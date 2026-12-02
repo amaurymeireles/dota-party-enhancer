@@ -45,7 +45,7 @@ Tudo fica no começo do `<script>` em `index.html`:
 | `STEAM_PROXY` | URL do Cloudflare Worker (Steam e lista de jogadores). Hoje: `https://steam-proxy.alefhmartins.workers.dev`. Se ele falhar, o app recorre a proxies públicos. |
 | `OPENDOTA_KEY` | Chave opcional do OpenDota. Vazia por padrão: sem chave, o limite é de 60 chamadas/min e 2.000/dia. Como a página é pública, qualquer chave colocada aqui fica visível. |
 | `DEFAULT_PLAYERS` | Lista padrão de segurança dos jogadores. A lista em uso fica no banco D1 (veja abaixo). |
-| `DEFAULT_SETTINGS.w` | Pesos padrão (preferência, desempenho, experiência, rank). Cada navegador pode alterá-los em **Ajustes do cálculo** e voltar ao padrão com **Restaurar padrão**. |
+| `DEFAULT_SETTINGS.w` | Pesos padrão (preferência, desempenho, experiência, rank). Cada navegador pode alterá-los em **Ajustes** e voltar ao padrão com **Restaurar padrão**. |
 
 ### Worker da Steam
 
