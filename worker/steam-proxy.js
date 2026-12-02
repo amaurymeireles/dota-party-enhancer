@@ -137,8 +137,10 @@ async function bench(req, env, url, u) {
     const b = await req.json().catch(() => null), now = Date.now(); let saved = 0;
     for (const [id, d] of Object.entries((b && b.heroes) || {}).slice(0, 60)) {
       const h = Number(id);
-      if (!(h > 0 && h < 1000) || !d || !okPts(d.gpm) || !okPts(d.xpm) || !(d.lhpm == null || okPts(d.lhpm))) continue;
-      await q(env, u, 'INSERT INTO bench (hero, data, at) VALUES (?, ?, ?) ON CONFLICT(hero) DO UPDATE SET data = excluded.data, at = excluded.at', h, JSON.stringify({ gpm: d.gpm, xpm: d.xpm, lhpm: d.lhpm || [] }), now);
+      if (!(h > 0 && h < 1000) || !d || !okPts(d.gpm) || !okPts(d.xpm)) continue;
+      const keep = { v: 2 };
+      for (const k of ['gpm', 'xpm', 'lhpm', 'kpm', 'hdpm', 'hhpm', 'td']) keep[k] = okPts(d[k]) ? d[k] : [];
+      await q(env, u, 'INSERT INTO bench (hero, data, at) VALUES (?, ?, ?) ON CONFLICT(hero) DO UPDATE SET data = excluded.data, at = excluded.at', h, JSON.stringify(keep), now);
       saved++;
     }
     return json({ saved });
@@ -181,7 +183,7 @@ const STRATZ_QUERY = `query P($id: Long!, $take: Int!, $skip: Int!, $start: Long
     steamAccount { name avatar seasonRank seasonLeaderboardRank }
     matches(request: { take: $take, skip: $skip, startDateTime: $start }) {
       id startDateTime didRadiantWin durationSeconds lobbyType
-      players(steamAccountId: $id) { isVictory position isRadiant heroId goldPerMinute experiencePerMinute numLastHits }
+      players(steamAccountId: $id) { isVictory position isRadiant heroId goldPerMinute experiencePerMinute numLastHits kills deaths assists heroDamage towerDamage heroHealing }
     }
   }
 }`;
@@ -219,8 +221,9 @@ async function stratz(url, env, u, kind, id) {
         if (!me) continue;
         if (ranked && !(m.lobbyType === 'RANKED' || m.lobbyType === 7)) continue;
         if (out.length >= want) break;
-        // [posição 1-5 (0 = desconhecida), vitória 0/1, herói, GPM, XPM, last hits, duração (s)]
-        out.push([POS[me.position] || 0, me.isVictory ? 1 : 0, me.heroId || 0, me.goldPerMinute ?? null, me.experiencePerMinute ?? null, me.numLastHits ?? null, m.durationSeconds || null]);
+        // [posição 1-5 (0 = desconhecida), vitória 0/1, herói, GPM, XPM, last hits, duração (s), abates, mortes, assistências, dano em heróis, dano em torres, cura, início]
+        out.push([POS[me.position] || 0, me.isVictory ? 1 : 0, me.heroId || 0, me.goldPerMinute ?? null, me.experiencePerMinute ?? null, me.numLastHits ?? null, m.durationSeconds || null,
+          me.kills ?? null, me.deaths ?? null, me.assists ?? null, me.heroDamage ?? null, me.towerDamage ?? null, me.heroHealing ?? null, m.startDateTime || null]);
       }
       if (ms.length < take) break;
       skip += take;

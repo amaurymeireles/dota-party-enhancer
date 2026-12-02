@@ -7,6 +7,21 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.0.0] - 2026-12-02
+
+### Novo modelo de rating
+- **Skill Rating** por posição (0–100, classes S a F): percentis de farm, experiência, luta e push contra quem jogou o mesmo herói, com peso por posição, média robusta, encolhimento para o nível geral do jogador e exclusão de partidas com menos de 15 minutos.
+- **Confiança** e **Contribuição para vitórias** como indicadores separados.
+- **Radar** com Fighting, Farming, Supporting (só cura), Pushing e Versatility; dimensões sem dados aparecem como "sem dados".
+- Referências de heróis passam a incluir abates, dano em heróis, cura e dano em torres. Partidas trazem dano em heróis, dano em torres e cura (OpenDota e STRATZ).
+
+### Distribuição
+- Pontuação = Skill + preferência (+ rodízio e sinergia, se ativados), com pesos fixos. Os ajustes manuais de peso foram removidos.
+- Tabela de pontuação mostra Skill, classe, posição no grupo e confiança.
+
+### Validação
+- Nova seção em Ajustes: estabilidade entre metades do histórico, correlação com MMR, previsão de vitória em partidas separadas para teste e dependência entre desempenho e resultado.
+
 ## [1.2.1] - 2026-12-02
 
 ### Correções

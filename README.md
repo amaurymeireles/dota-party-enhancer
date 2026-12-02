@@ -13,24 +13,23 @@ Página única que sugere a melhor distribuição de posições (Pos 1 a 5) para
 
 ## Como a nota é calculada
 
-Cada jogador recebe uma nota de 0 a 100 por posição. Os pesos são ajustáveis em **Ajustes**:
+O app mantém três indicadores por jogador e posição:
 
-| Fator | Peso padrão | O que mede |
-|---|---|---|
-| Preferência | 35 | Ordem de preferência do jogador (1ª = 100, 2ª = 85, 3ª = 60, 4ª = 25, 5ª = 0) |
-| Desempenho | 25 | GPM, XPM e (para núcleos) last hits por minuto na posição, em percentis contra quem joga o mesmo herói |
-| Experiência | 20 | Quantidade de partidas recentes na posição |
-| Rank | 10 | MMR estimado em relação à mediana do grupo, multiplicado pelo impacto da posição (1 e 2 maiores) |
-| Rodízio (opcional) | 10 | Prioriza quem jogou longe das preferências nos últimos 14 dias (composições confirmadas) |
-| Sinergia (opcional) | 10 | Bônus para duplas de lane que vencem mais juntas (OpenDota /peers) |
+- **Skill Rating (0–100):** habilidade individual. Cada partida vira percentis contra quem jogou o mesmo herói (referências do OpenDota): farm (GPM e last hits/min), experiência (XPM), luta (abates/min e dano em heróis/min) e push (dano em torres). O peso de cada componente depende da posição (veja `COMP_W`). A média é robusta (descarta os 10% extremos) e encolhida para o nível geral do jogador quando há poucas partidas. Partidas com menos de 15 minutos ficam de fora. Escala: percentil médio 0,5 → 50, 0,7 → 75, 0,82 → 90.
+- **Confiança:** partidas avaliadas ÷ (partidas avaliadas + 10). 10 partidas → 50%, 30 → 75%.
+- **Contribuição para vitórias:** taxa de vitória na posição ajustada para poucas partidas. É só referência e não entra na distribuição.
 
-O app testa todas as combinações possíveis e escolhe a de maior soma. Por padrão, só partidas ranqueadas são analisadas.
+| Classificação | S | A | B | C | D | F |
+|---|---|---|---|---|---|---|
+| Skill | 90–100 | 80–89 | 70–79 | 60–69 | 50–59 | 0–49 |
 
-A posição de cada partida vem do STRATZ ou é estimada com os dados do OpenDota:
-- **Lane:** safe, mid, off ou jungle, ou se o jogador estava roaming.
-- **Núcleo ou suporte:** definido pelo farm (last hits por minuto, com GPM como alternativa).
+**Radar:** Fighting, Farming, Pushing e Versatility (variedade de heróis e de posições) são medidos. Supporting só mede cura, porque visão (wards) não está disponível sem replay analisado; sem dados suficientes, aparece como "sem dados".
 
-Partidas sem lane identificada são distribuídas, inteiras, conforme o histórico do próprio jogador.
+**Distribuição:** o app testa todas as combinações e escolhe a de maior soma de `Skill + preferência (+ rodízio) (+ sinergia)`, com pesos fixos: preferência ±15 pontos (1ª vs 5ª = 30), rodízio até 15, sinergia ±10 por dupla. Posições vetadas nunca são sugeridas.
+
+**Validação:** em **Ajustes → Validação do modelo**, o app mede, com os jogadores do último cálculo, a estabilidade entre metades do histórico, a correlação com o MMR, a previsão de vitória em partidas separadas para teste e quanto a métrica depende do resultado da partida.
+
+**Limitações:** as referências por herói misturam todos os ranks e patches, então a nota compara com o jogador típico daquele herói, não com o do mesmo rank. Os pesos dos componentes e da distribuição são escolhas justificadas, não estimados estatisticamente.
 
 ## Fonte dos dados
 
@@ -71,7 +70,7 @@ Tudo fica no começo do `<script>` em `index.html`:
 | `OPENDOTA_KEY` | Chave opcional do OpenDota. Vazia por padrão: sem chave, o limite é de 60 chamadas/min e 2.000/dia. Como a página é pública, qualquer chave colocada aqui fica visível. |
 | `DEFAULT_PLAYERS` | Lista padrão de segurança dos jogadores. A lista em uso fica no banco D1 (veja abaixo). |
 | `APP_VERSION`, `APP_DATE` | Versão e data mostradas no rodapé. Aumente a cada publicação (correção → 1.0.**1**, recurso novo → 1.**1**.0, mudança grande → **2**.0.0) e registre a mudança em [`CHANGELOG.md`](CHANGELOG.md). |
-| `DEFAULT_SETTINGS.w` | Pesos padrão (preferência, desempenho, experiência, rank). Cada navegador pode alterá-los em **Ajustes** e voltar ao padrão com **Restaurar padrão**. |
+| `COMP_W`, `PREF_PTS`, `ROT_PTS`, `SYN_PTS` | Pesos do modelo e da distribuição (fixos). |
 
 ### Worker da Steam
 

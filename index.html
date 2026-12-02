@@ -159,7 +159,21 @@ main{min-width:0}
 .optx:empty{display:none}
 .optx label{display:grid;gap:2px;font-size:14px}.optx .wt{display:flex;justify-content:space-between;font-weight:600}.optx small{color:var(--mute)}
 .syn{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--mute);margin-top:10px}
-.total .syn{flex-basis:100%}.total .syn b{color:var(--ink);font:600 14px/1.4 Barlow,system-ui,sans-serif}
+.total .syn{flex-basis:100%}
+.gr{display:inline-grid;place-items:center;min-width:22px;height:20px;padding:0 5px;border-radius:6px;font:700 12px/1 Barlow,system-ui,sans-serif;color:#0d1015;background:var(--gc);vertical-align:middle}
+.conf{display:inline-flex;gap:2px;vertical-align:middle}.conf i{width:6px;height:10px;border-radius:2px;background:var(--line2)}.conf i.on{background:var(--ink)}
+.stbody{display:grid;gap:10px}
+.radar{border-top:1px solid var(--line);padding-top:10px;text-align:center}
+.radar svg{max-width:260px;margin:0 auto}
+.radar svg{width:100%;height:auto;display:block}
+.radar text{font:600 11px Barlow,system-ui,sans-serif;fill:var(--mute)}
+.radar .na{fill:#5b6573}
+.radar small{display:block;font-size:11px;color:var(--mute);line-height:1.35;margin-top:4px}
+#matrix td .gr{margin-left:6px}
+.val{display:grid;gap:10px;margin-top:12px}
+.val .vr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--field)}
+.val .vr b{font-weight:600}.val .vr em{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+.val .vr small{grid-column:1/-1;color:var(--mute);font-size:13px}.total .syn b{color:var(--ink);font:600 14px/1.4 Barlow,system-ui,sans-serif}
 .syn .up{color:var(--good)}.syn .dn{color:#ff8a78}
 .btn.ok{color:var(--good);border-color:rgba(79,191,122,.5)}
 .phead{display:flex;justify-content:space-between;align-items:center;gap:10px}.phead h3{margin:0}
@@ -318,7 +332,9 @@ a{color:var(--p2)}
 <div class="wrap view" id="view-ajustes" hidden>
   <h1>Ajustes</h1>
   <p class="sub">As mudanças valem na hora para o resultado atual e ficam salvas neste navegador.</p>
-  <div class="panel"><div class="phead"><h3>Pesos</h3><button class="btn ghost sm" id="resetW"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a8 8 0 1 1 2.3 5.7"/><path d="M4 4v7h7"/></svg>Restaurar padrão</button></div><p class="mute" style="margin:0">Quanto cada fator pesa na nota de cada jogador por posição. Alterações ficam salvas só neste navegador.</p><div class="weights" id="weights"></div></div>
+  <div class="panel"><h3>Como a nota é calculada</h3>
+    <p class="mute" style="margin:0">Cada jogador recebe um <b>Skill Rating</b> de 0 a 100 por posição, comparando farm, experiência, luta e push de cada partida com quem jogou o mesmo herói (50 = típico daquele herói). A <b>Confiança</b> mostra quanto dá para confiar na nota, pelo número de partidas avaliadas. A <b>Contribuição para vitórias</b> é a taxa de vitória ajustada, só como referência. A distribuição soma Skill, preferência e, se ativados, rodízio e sinergia, com pesos fixos.</p>
+  </div>
   <div class="panel"><h3>Dados analisados</h3>
     <div class="row" style="gap:16px">
       <label class="field"><span>Fonte dos dados</span><div class="sel"><select id="source"><option value="opendota">OpenDota</option><option value="stratz">STRATZ</option></select></div></label>
@@ -337,6 +353,10 @@ a{color:var(--p2)}
       <label class="switch"><input type="checkbox" id="optSyn"><span class="sw"></span><span class="swt"><b>Calcular com sinergia</b><small>Dá um bônus às duplas de lane (Carry + Suporte 5 e Offlane + Suporte 4) que vencem mais quando jogam juntas, segundo o histórico do OpenDota. Usa 1 chamada extra ao OpenDota por jogador.</small></span></label>
       <div class="optx" id="synX"></div>
     </div>
+  </div>
+  <div class="panel"><div class="phead"><h3>Validação do modelo</h3><button class="btn sm" id="valRun">Rodar validação</button></div>
+    <p class="mute" style="margin:0">Testa o modelo com os jogadores do último cálculo no Draft: estabilidade da nota entre metades do histórico, correlação com o MMR e previsão de vitória em partidas separadas para teste. Para resultados mais confiáveis, calcule antes com 5 jogadores e um período longo.</p>
+    <div id="valOut"></div>
   </div>
 </div>
 
@@ -395,7 +415,7 @@ const DEFAULT_PLAYERS=[
  {name:'Zanadreis',prefs:[2,4,5,3,1],accounts:[{url:'https://steamcommunity.com/id/zanadreis/'}]}
 ];
 // Versão do app: atualizada a cada mudança publicada (MAJOR.MINOR.PATCH) e mostrada no rodapé.
-const APP_VERSION='1.2.1', APP_DATE='2026-12-02';
+const APP_VERSION='2.0.0', APP_DATE='2026-12-02';
 // Configuração (só pelo código-fonte)
 const STEAM_PROXY='https://steam-proxy.alefhmartins.workers.dev'; // Cloudflare Worker em worker/steam-proxy.js
 const OPENDOTA_KEY=''; // opcional; a página é pública, então qualquer chave aqui fica visível
@@ -568,8 +588,8 @@ function hydrate(force){
   return hydrating;
 }
 
-const FIELDS=['hero_id','player_slot','radiant_win','duration','lane_role','is_roaming','gold_per_min','last_hits','kills','deaths','assists','start_time','xp_per_min','lobby_type'];
-const cacheKey=(src,id)=>{const {days,limit,ranked}=state.settings;return `${CACHE}v2:${src}:${id}:${days}:${limit}:${ranked?'r':'a'}`};
+const FIELDS=['hero_id','player_slot','radiant_win','duration','lane_role','is_roaming','gold_per_min','last_hits','kills','deaths','assists','start_time','xp_per_min','lobby_type','hero_damage','tower_damage','hero_healing'];
+const cacheKey=(src,id)=>{const {days,limit,ranked}=state.settings;return `${CACHE}v3:${src}:${id}:${days}:${limit}:${ranked?'r':'a'}`};
 function cacheSave(key,out){
   try{localStorage.setItem(key,JSON.stringify(out))}
   catch(e){ // cache cheio: apaga outros dados em cache e tenta de novo
@@ -609,7 +629,7 @@ async function fetchAccount(acc,force){
 const periodTxt=()=>{const d=state.settings.days;return !d?'no histórico todo':d===180?'em 6 meses':d%365===0?`em ${d/365} ano${d>365?'s':''}`:`em ${d} dias`};
 // ---------- análise (posição estimada pelas estatísticas do OpenDota) ----------
 // ---------- referências de desempenho por herói ----------
-const BENCH_KEY='dota-roles-bench', BENCH_TTL=7*864e5;
+const BENCH_KEY='dota-roles-bench2', BENCH_TTL=7*864e5;
 let BENCH=load(BENCH_KEY,{});
 const WORKER=STEAM_PROXY.replace(/\/+$/,'');
 async function workerGet(path){
@@ -622,7 +642,7 @@ async function workerGet(path){
 // por fim, o próprio OpenDota (no máximo BENCH_PER_RUN por cálculo, para respeitar 60 chamadas/min).
 const BENCH_PER_RUN=40;
 async function ensureBench(ids){
-  const now=Date.now(), fresh=h=>BENCH[h]&&now-BENCH[h].at<BENCH_TTL;
+  const now=Date.now(), fresh=h=>BENCH[h]&&BENCH[h].v===2&&now-BENCH[h].at<BENCH_TTL;
   let need=[...new Set(ids)].filter(h=>h>0&&!fresh(h));
   const total=need.length;
   if(!total) return {missing:0,total:0};
@@ -637,7 +657,7 @@ async function ensureBench(ids){
   const worker1=async()=>{while(todo.length){const h=todo.shift();
     try{const j=await api('/benchmarks',{hero_id:h}), r=j.result||{};
       const pick=a=>(a||[]).map(x=>[x.percentile,x.value]);
-      const d={gpm:pick(r.gold_per_min),xpm:pick(r.xp_per_min),lhpm:pick(r.last_hits_per_min)};
+      const d={v:2,gpm:pick(r.gold_per_min),xpm:pick(r.xp_per_min),lhpm:pick(r.last_hits_per_min),kpm:pick(r.kills_per_min),hdpm:pick(r.hero_damage_per_min),hhpm:pick(r.hero_healing_per_min),td:pick(r.tower_damage)};
       if(d.gpm.length&&d.xpm.length){BENCH[h]={...d,at:now};got[h]=d}
     }catch(e){if(/Limite/.test(e.message)){todo.length=0}}
     done++;progLabel(`Baixando referências de heróis do OpenDota (${done}/${Math.min(need.length,BENCH_PER_RUN)})…`);
@@ -650,22 +670,7 @@ async function ensureBench(ids){
   save(BENCH_KEY,BENCH);
   return {missing:need.filter(h=>!fresh(h)).length,total};
 }
-function pct(arr,v){ // percentil de v na distribuição [[percentil, valor], ...] do herói
-  if(v==null||!arr||!arr.length) return null;
-  if(v<=arr[0][1]) return arr[0][1]>0?Math.max(0,arr[0][0]*v/arr[0][1]):0;
-  for(let k=1;k<arr.length;k++){const [p0,v0]=arr[k-1],[p1,v1]=arr[k];if(v<=v1)return v1===v0?p1:p0+(p1-p0)*(v-v0)/(v1-v0)}
-  return arr[arr.length-1][0];
-}
-// Desempenho individual na partida (0–1): percentis de GPM, XPM e, para núcleos, last hits/min,
-// comparados com quem jogou o mesmo herói.
-function matchPerf(hero,gpm,xpm,lh,durS,core){
-  const b=BENCH[hero]; if(!b) return null;
-  const v=[pct(b.gpm,gpm),pct(b.xpm,xpm)];
-  if(core&&lh!=null&&durS) v.push(pct(b.lhpm,lh/(durS/60)));
-  const ok=v.filter(x=>x!=null); return ok.length?ok.reduce((a,c)=>a+c)/ok.length:null;
-}
-const heroesOf=raw=>raw.source==='stratz'?raw.matches.map(m=>m[2]):raw.matches.map(m=>m[0]);
-
+const heroesOf=raw=>raw.matches.map(m=>raw.source==='stratz'?m[2]:m[0]);
 function classify(m){
   const [hero,slot,rw,dur,lane,roam,gpm,lh]=m;
   const mins=dur?dur/60:null; let core;
@@ -677,42 +682,102 @@ function classify(m){
   if(lane===4) return core?'J':4;   // núcleo na jungle: Carry ou Offlane
   return core?'C':'S';              // sem lane: núcleo (1/2/3) ou suporte (4/5)
 }
-const newSt=()=>({1:{g:0,w:0,ps:0,pn:0},2:{g:0,w:0,ps:0,pn:0},3:{g:0,w:0,ps:0,pn:0},4:{g:0,w:0,ps:0,pn:0},5:{g:0,w:0,ps:0,pn:0}});
-function addTo(s,win,perf){s.g++;s.w+=win;if(perf!=null){s.ps+=perf;s.pn++}}
-// Distribui partidas inteiras entre posições, na proporção do histórico conhecido
-// do jogador (método dos maiores restos). Cada partida vai inteira para uma posição.
-function allocate(list,positions,st){
+// Distribui partidas inteiras entre posições, na proporção do histórico conhecido do jogador.
+function allocate(list,positions,count){
   if(!list.length) return;
-  const w=positions.map(p=>st[p].g+1), sum=w.reduce((a,b)=>a+b);
+  const w=positions.map(p=>count[p]+1), sum=w.reduce((a,b)=>a+b);
   const raw=w.map(x=>x/sum*list.length), cnt=raw.map(Math.floor);
   let left=list.length-cnt.reduce((a,b)=>a+b);
   raw.map((x,i)=>[x-Math.floor(x),i]).sort((a,b)=>b[0]-a[0]).forEach(([,i])=>{if(left>0){cnt[i]++;left--}});
-  let k=0;
-  positions.forEach((p,i)=>{for(let n=0;n<cnt[i];n++){const m=list[k++];addTo(st[p],m.win,m.perf)}});
+  let k=0; positions.forEach((p,i)=>{for(let n=0;n<cnt[i];n++){list[k++].pos=p;count[p]++}});
 }
-function finish(st,tot,wins,unk,raw){
-  let ps=0,pn=0; for(const r of [1,2,3,4,5]){ps+=st[r].ps;pn+=st[r].pn}
-  return {st,tot,wr:tot?wins/tot:.5,unk,pn,perfAvg:pn?ps/pn:null,mmr:mmr(raw.rank_tier,raw.leaderboard)};
-}
+// Normaliza as partidas das duas fontes num registro único, já com a posição de cada uma.
 function analyze(raw){
-  const st=newSt();
-  if(raw.source==='stratz'){ // [posição 1-5 (0 = desconhecida), vitória, herói, GPM, XPM, last hits, duração]
-    let tot=0,wins=0,unk=0;
-    for(const [pos,win,hero,gpm,xpm,lh,dur] of raw.matches){tot++;wins+=win;if(st[pos])addTo(st[pos],win,matchPerf(hero,gpm,xpm,lh,dur,pos<=3));else unk++}
-    return finish(st,tot,wins,unk,raw);
+  const recs=[]; let tot=0,wins=0,unk=0;
+  if(raw.source==='stratz'){
+    for(const m of raw.matches){
+      const [pos,win,hero,gpm,xpm,lh,dur,k,d,a,hd,td,hh,t]=m; tot++; wins+=win;
+      if(!pos){unk++;continue}
+      recs.push({pos,win,hero,gpm,xpm,lh,dur,k,d,a,hd,td,hh,t});
+    }
+  }else{
+    const count={1:0,2:0,3:0,4:0,5:0}, pend={J:[],C:[],S:[]};
+    for(const m of raw.matches){
+      if(m[2]==null) continue;
+      const win=+((m[1]<128)===m[2]); tot++; wins+=win;
+      const c=classify(m); if(c==null) continue;
+      const r={pos:typeof c==='number'?c:0,win,hero:m[0],gpm:m[6],xpm:m[12],lh:m[7],dur:m[3],k:m[8],d:m[9],a:m[10],hd:m[14],td:m[15],hh:m[16],t:m[11]};
+      if(typeof c==='string'){pend[c].push(r);unk++}else count[c]++;
+      recs.push(r);
+    }
+    allocate(pend.J,[1,3],count); allocate(pend.C,[1,2,3],count); allocate(pend.S,[4,5],count);
   }
-  let tot=0,wins=0; const pend={J:[],C:[],S:[]};
-  for(const m of raw.matches){
-    if(m[2]==null) continue;
-    const win=+((m[1]<128)===m[2]); tot++; wins+=win;
-    const c=classify(m); if(c==null) continue;
-    const core=typeof c==='string'?c!=='S':c<=3;
-    const perf=matchPerf(m[0],m[6],m[12],m[7],m[3],core);
-    if(typeof c==='string'){pend[c].push({win,perf});continue}
-    addTo(st[c],win,perf);
+  return {recs,tot,wr:tot?wins/tot:.5,unk,mmr:mmr(raw.rank_tier,raw.leaderboard)};
+}
+
+// ===================== Modelo de Skill Rating =====================
+// Cada partida vira percentis (0–1) contra quem jogou o mesmo herói (referências do OpenDota):
+// farm (GPM, last hits/min), experiência (XPM), luta (abates/min, dano em heróis/min), push (dano em torres), cura.
+// Partidas com menos de 15 minutos ficam de fora do rating (abandono/atropelo), mas contam como jogos.
+const MIN_DUR=15*60;
+function pct(arr,v){
+  if(v==null||!isFinite(v)||!arr||!arr.length) return null;
+  if(v<=arr[0][1]) return arr[0][1]>0?Math.max(0,arr[0][0]*v/arr[0][1]):0;
+  for(let k=1;k<arr.length;k++){const [p0,v0]=arr[k-1],[p1,v1]=arr[k];if(v<=v1)return v1===v0?p1:p0+(p1-p0)*(v-v0)/(v1-v0)}
+  return arr[arr.length-1][0];
+}
+const avgN=a=>{const v=a.filter(x=>x!=null);return v.length?v.reduce((s,x)=>s+x,0)/v.length:null};
+// Peso de cada componente por posição: escolha justificada (não há dados para estimá-los
+// estatisticamente com o tamanho do grupo). Componentes sem dado são redistribuídos.
+const COMP_W={1:{farm:.50,xp:.15,fight:.25,push:.10},2:{farm:.35,xp:.25,fight:.30,push:.10},3:{farm:.30,xp:.25,fight:.30,push:.15},4:{farm:.20,xp:.35,fight:.45,push:0},5:{farm:.20,xp:.45,fight:.35,push:0}};
+function matchMetrics(r){
+  const b=BENCH[r.hero]; if(!b||!r.dur||r.dur<MIN_DUR) return null;
+  const mins=r.dur/60;
+  const c={farm:avgN([pct(b.gpm,r.gpm),pct(b.lhpm,r.lh!=null?r.lh/mins:null)]), xp:pct(b.xpm,r.xpm),
+    fight:avgN([pct(b.kpm,r.k!=null?r.k/mins:null),pct(b.hdpm,r.hd!=null?r.hd/mins:null)]), push:pct(b.td,r.td),
+    heal:b.hhpm&&b.hhpm.length&&b.hhpm[b.hhpm.length-1][1]>1?pct(b.hhpm,r.hh!=null?r.hh/mins:null):null};
+  const W=COMP_W[r.pos]; let s=0,w=0;
+  for(const k of ['farm','xp','fight','push']) if(W[k]&&c[k]!=null){s+=W[k]*c[k];w+=W[k]}
+  if(!w) return null;
+  c.score=s/w; return c;
+}
+// Média robusta: com 10+ partidas, descarta os 10% extremos de cada lado (partidas atípicas).
+function robust(a){
+  if(!a.length) return null;
+  const v=a.slice().sort((x,y)=>x-y), cut=a.length>=10?Math.floor(a.length*.1):0, m=v.slice(cut,v.length-cut);
+  return m.reduce((s,x)=>s+x,0)/m.length;
+}
+const toScale=m=>Math.max(0,Math.min(100,50+(m-.5)*125)); // percentil médio .5 → 50, .7 → 75, .82 → 90
+function grade(n){return n>=90?'S':n>=80?'A':n>=70?'B':n>=60?'C':n>=50?'D':'F'}
+const GRADE_C={S:'#d1a93a',A:'#4fbf7a',B:'#3fb58e',C:'#4f8fe6',D:'#a77be0',F:'#8f9bad'};
+const SHRINK_K=8, NEW_POS_PENALTY=.04, CONF_K=10, WR_K=10;
+// Gera os três indicadores por posição (Skill Rating, Confidence, Win Contribution) e o radar.
+function rate(an){
+  if(!an) return null;
+  const by={1:[],2:[],3:[],4:[],5:[]};
+  for(const r of an.recs){ r.m=matchMetrics(r); if(r.pos) by[r.pos].push(r) }
+  const scored=an.recs.filter(r=>r.m&&r.pos);
+  const overall=scored.length?robust(scored.map(r=>r.m.score)):.5;
+  const pos={};
+  for(const p of [1,2,3,4,5]){
+    const all=by[p], sc=all.filter(r=>r.m).map(r=>r.m.score), n=sc.length, g=all.length, w=all.reduce((s,r)=>s+r.win,0);
+    // Encolhimento bayesiano: com poucas partidas, a nota se aproxima do nível geral do jogador
+    // (um pouco abaixo, pela falta de experiência na posição).
+    const prior=overall-NEW_POS_PENALTY, m=n?(n*robust(sc)+SHRINK_K*prior)/(n+SHRINK_K):prior;
+    pos[p]={g,n,skill:toScale(m),conf:n/(n+CONF_K),winc:(w+WR_K*.5)/(g+WR_K),wr:g?w/g:null};
   }
-  allocate(pend.J,[1,3],st); allocate(pend.C,[1,2,3],st); allocate(pend.S,[4,5],st);
-  return finish(st,tot,wins,pend.J.length+pend.C.length+pend.S.length,raw);
+  const dim=k=>{const v=scored.map(r=>r.m[k]).filter(x=>x!=null);return v.length>=5?Math.round(toScale(robust(v))):null};
+  const heals=scored.map(r=>r.m.heal).filter(x=>x!=null);
+  const hc={}; scored.forEach(r=>hc[r.hero]=(hc[r.hero]||0)+1);
+  const ent=-Object.values(hc).reduce((s,c)=>{const q=c/scored.length;return s+q*Math.log(q)},0);
+  const effHeroes=scored.length?Math.exp(ent):0;
+  const posPlayed=[1,2,3,4,5].filter(p=>pos[p].n>=10).length;
+  const radar={
+    Fighting:dim('fight'), Farming:dim('farm'),
+    Supporting:heals.length>=10?Math.round(toScale(robust(heals))):null,
+    Pushing:dim('push'),
+    Versatility:scored.length>=10?Math.round(100*(.6*Math.min(1,Math.log(Math.max(1,effHeroes))/Math.log(15))+.4*posPlayed/5)):null};
+  return {pos,radar,effHeroes,scoredN:scored.length,overall};
 }
 
 // ---------- sinergia (OpenDota /peers) ----------
@@ -763,28 +828,24 @@ function medal(t,lb){
 }
 const rankName=(t,lb)=>!t?'Sem rank':Math.floor(t/10)>=8?`Immortal${lb?' #'+lb:''}`:`${MEDALS[Math.floor(t/10)]} ${t%10}`;
 
-function weightsSum(){const {w,rot,syn}=state.settings;return (w.pref+w.perf+w.exp+w.rank+(rot?w.rot:0)+(syn?w.syn:0))||1}
-function scorePlayer(pl,an,skill,r,deficit){
-  const {w,rot}=state.settings, sum=weightsSum();
+// ===================== Distribuição =====================
+// Utilidade de cada jogador em cada posição, na escala do Skill Rating (0–100):
+//   Skill (já ajustado pela confiança) + preferência + rodízio (opcional) + sinergia (opcional).
+// Pesos fixos, escolhidos para que 1ª vs 5ª preferência valha 30 pontos (~3 faixas de classificação).
+const PREF_PTS=30, ROT_PTS=15, SYN_PTS=20;
+function utility(pl,rt,r,deficit){
   const pref=pl.prefs?PREF_W[pl.prefs.indexOf(r)]:.5;
-  let perf=.5,exp=.5,wrs=null,g=0,perfRaw=null,perfKind=null;
-  if(an&&an.tot){
-    const s=an.st[r]; g=s.g; exp=1-Math.exp(-s.g/8); wrs=(s.w+8*an.wr)/(s.g+8);
-    if(an.pn){perfRaw=(s.ps+8*an.perfAvg)/(s.pn+8);perf=Math.min(1,Math.max(0,(perfRaw-.3)/.4));perfKind='ind'}
-    else{perf=Math.min(1,Math.max(0,(wrs-.4)/.2));perfKind='wr'}
-  }
-  const rk=skill*IMPACT[r], rt=rot?deficit*pref:0;
-  return {total:100*(w.pref*pref+w.perf*perf+w.exp*exp+w.rank*rk+(rot?w.rot*rt:0))/sum,pref,perf,exp,rk,rt,wrs,g,perfRaw,perfKind};
+  const sk=rt?rt.pos[r]:null, skill=sk?sk.skill:50;
+  const prefPts=PREF_PTS*(pref-.5), rotPts=state.settings.rot?ROT_PTS*deficit*pref:0;
+  return {total:skill+prefPts+rotPts,skill,pref,prefPts,rotPts,conf:sk?sk.conf:0,g:sk?sk.g:0,n:sk?sk.n:0,winc:sk?sk.winc:null};
 }
-// Testa todas as distribuições; com sinergia, soma o bônus das duplas de lane (1+5 e 3+4).
 const PARTNER={1:5,5:1,3:4,4:3};
 function solve(players,scores,syn){
   const avail=[1,2,3,4,5], res=[], used=new Set(), cur=[];
-  const synW=syn?100*state.settings.w.syn/weightsSum():0;
   (function rec(i,acc){
     if(i===players.length){
       let bonus=0;
-      if(syn){const at={};cur.forEach((r,k)=>at[r]=k);cur.forEach((r,k)=>{const o=at[PARTNER[r]];bonus+=synW*(o!=null?syn[k][o].v:.5)})}
+      if(syn){const at={};cur.forEach((r,k)=>at[r]=k);cur.forEach((r,k)=>{const o=at[PARTNER[r]];bonus+=SYN_PTS*((o!=null?syn[k][o].v:.5)-.5)})}
       res.push({a:cur.slice(),s:acc+bonus,bonus});return;
     }
     const lock=players[i].lock;
@@ -850,25 +911,18 @@ $('clear').onclick=()=>{state.sel={};persist();renderRoster();clearResults()};
 function setStatus(t,bad){const s=$('status');s.textContent=t;s.className=bad?'err':'mute'}
 
 // ---------- ajustes ----------
-const WDESC={pref:['Preferência','Quanto vale jogar onde gosta'],perf:['Desempenho','Farm e experiência na posição, comparados a quem joga o mesmo herói'],exp:['Experiência','Partidas recentes na posição'],rank:['Rank','Mais habilidosos nas posições de maior impacto']};
 function renderSettings(){
-  $('weights').innerHTML=Object.entries(WDESC).map(([k,[t,d]])=>`<label><span class="wt">${t}<b id="wv-${k}">${state.settings.w[k]}</b></span><input type="range" min="0" max="100" step="5" value="${state.settings.w[k]}" data-w="${k}"><small>${d} · padrão ${DEFAULT_SETTINGS.w[k]}</small></label>`).join('');
-  syncResetW();
   $('source').value=state.settings.source;$('ranked').checked=!!state.settings.ranked;$('optRot').checked=!!state.settings.rot;$('optSyn').checked=!!state.settings.syn;renderOpts();$('days').value=state.settings.days;$('limit').value=state.settings.limit;
 }
-$('view-ajustes').addEventListener('input',e=>{const k=e.target.dataset.w;if(!k)return;state.settings.w[k]=Number(e.target.value);$('wv-'+k).textContent=e.target.value;persist();syncResetW();if(last)compute()});
-function syncResetW(){$('resetW').disabled=Object.keys(DEFAULT_SETTINGS.w).every(k=>state.settings.w[k]===DEFAULT_SETTINGS.w[k])}
-$('resetW').onclick=()=>{state.settings.w=clone(DEFAULT_SETTINGS.w);persist();renderSettings();if(last)compute()};
 $('source').onchange=e=>{state.settings.source=e.target.value;persist()};
 $('ranked').onchange=e=>{state.settings.ranked=e.target.checked;persist()};
-const slider=(k,t,d)=>`<label><span class="wt">${t}<b id="wv-${k}">${state.settings.w[k]}</b></span><input type="range" min="0" max="100" step="5" value="${state.settings.w[k]}" data-w="${k}"><small>${d} · padrão ${DEFAULT_SETTINGS.w[k]}</small></label>`;
 function renderOpts(){
-  $('rotX').innerHTML=state.settings.rot?slider('rot','Peso do rodízio','Quanto o rodízio compensa quem ficou longe das preferências')+`<span class="mute" id="rotInfo">${histCache.at?`${histCache.rows.length} composição(ões) confirmada(s) nos últimos ${ROT_DAYS} dias.`:'Carregando histórico…'}</span>`:'';
-  $('synX').innerHTML=state.settings.syn?slider('syn','Peso da sinergia','Quanto a vitória em dupla pesa na escolha das duplas de lane'):'';
+  $('rotX').innerHTML=state.settings.rot?`<span class="mute" id="rotInfo">${histCache.at?`${histCache.rows.length} composição(ões) confirmada(s) nos últimos ${ROT_DAYS} dias.`:'Carregando histórico…'}</span>`:'';
+  $('synX').innerHTML='';
   if(state.settings.rot&&!histCache.at) loadHistory().then(()=>{const e=$('rotInfo');if(e)e.textContent=histCache.err&&!histCache.rows.length?`Não foi possível ler o histórico (${histCache.err}).`:`${histCache.rows.length} composição(ões) confirmada(s) nos últimos ${ROT_DAYS} dias.`});
 }
-$('optRot').onchange=e=>{state.settings.rot=e.target.checked;persist();renderOpts();syncResetW();if(last)run(false)};
-$('optSyn').onchange=e=>{state.settings.syn=e.target.checked;persist();renderOpts();syncResetW();if(last)run(false)};
+$('optRot').onchange=e=>{state.settings.rot=e.target.checked;persist();renderOpts();if(last)run(false)};
+$('optSyn').onchange=e=>{state.settings.syn=e.target.checked;persist();renderOpts();if(last)run(false)};
 $('days').onchange=e=>{state.settings.days=Number(e.target.value);persist()};
 $('limit').onchange=e=>{state.settings.limit=Number(e.target.value);persist()};
 
@@ -903,7 +957,7 @@ async function run(force){
   }
   const okIds=ps.filter(p=>data[p.id]?.status==='ok');
   const bench=await ensureBench(okIds.flatMap(p=>heroesOf(data[p.id].raw))), benchMissing=bench.missing;
-  for(const p of okIds) data[p.id].an=analyze(data[p.id].raw);
+  for(const p of okIds){data[p.id].an=analyze(data[p.id].raw);data[p.id].rt=rate(data[p.id].an)}
   if(state.settings.rot){progLabel('Lendo o histórico do rodízio…');await loadHistory(true)}
   running=false; progEnd();
   const errs=ps.filter(p=>data[p.id]?.status!=='ok').length, fb=ps.filter(p=>data[p.id]?.fallback);
@@ -917,20 +971,22 @@ $('refresh').onclick=()=>run(true);
 function compute(){
   const ps=selected().map(p=>{const l=state.sel[p.id]?.lock||null;return {...p,lock:l&&!(p.vetos||[]).includes(l)?l:null}});
   if(!ps.length) return;
-  const an=ps.map(p=>data[p.id]?.accId===activeAcc(p)?.accountId?data[p.id].an:null);
-  // Rank absoluto: cada 1.000 de MMR estimado acima/abaixo da mediana do grupo move 0,5.
-  const mm=an.map(x=>x?.mmr??null), known=mm.filter(x=>x!=null).sort((a,b)=>a-b);
-  const med=known.length?known[Math.floor((known.length-1)/2)]/2+known[Math.ceil((known.length-1)/2)]/2:0;
-  const skill=mm.map(x=>x==null?.5:Math.min(1,Math.max(0,.5+(x-med)/2000)));
+  const rts=ps.map(p=>data[p.id]?.accId===activeAcc(p)?.accountId?data[p.id].rt:null);
   const def=ps.map(p=>state.settings.rot?rotDeficit(p):0);
-  const scores=ps.map((p,i)=>{const o={};[1,2,3,4,5].forEach(r=>o[r]=scorePlayer(p,an[i],skill[i],r,def[i]));return o});
+  const scores=ps.map((p,i)=>{const o={};[1,2,3,4,5].forEach(r=>o[r]=utility(p,rts[i],r,def[i]));return o});
   let syn=null;
   if(state.settings.syn){const info=ps.map(p=>({acc:activeAcc(p)?.accountId,peers:data[p.id]?.peers}));syn=info.map(a=>info.map(b=>synergy(a,b)))}
   const sol=solve(ps,scores,syn);
   if(!sol.length){clearResults();setStatus('Nenhuma combinação possível: os vetos e as posições fixadas dos jogadores selecionados se chocam. Ajuste uma fixação ou um veto.',true);return}
-  last={ps,scores,sol,syn,def,confirmed:false};
+  // Posição de cada jogador no grupo selecionado, por posição (contexto de grupo)
+  const groupRank={};
+  for(const r of [1,2,3,4,5]){const ord=ps.map((p,i)=>[i,scores[i][r].skill]).sort((a,b)=>b[1]-a[1]);ord.forEach(([i],k)=>{(groupRank[i]=groupRank[i]||{})[r]=k+1})}
+  last={ps,scores,sol,syn,def,rts,groupRank,confirmed:false};
   renderResult();renderMatrix();renderStats();
 }
+const gradeChip=n=>{const g=grade(n);return `<span class="gr" style="--gc:${GRADE_C[g]}">${g}</span>`};
+const confBars=c=>`<span class="conf" title="Confiança ${Math.round(c*100)}%">${[.25,.5,.75].map(t=>`<i class="${c>=t?'on':''}"></i>`).join('')}</span>`;
+const confTxt=c=>c>=.75?'alta':c>=.5?'média':c>=.25?'baixa':'muito baixa';
 
 function renderResult(){
   const {ps,scores,sol}=last, best=sol[0], byPos={};
@@ -940,19 +996,21 @@ function renderResult(){
     const i=byPos[r];
     if(i==null) return `<div class="slot empty" style="--c:var(--p${r})"><span class="pos">Pos ${r} · ${POS[r]}</span><span class="who">Aleatório</span><span class="why">completada no matchmaking</span></div>`;
     const p=ps[i], sc=scores[i][r], rk=p.prefs?p.prefs.indexOf(r)+1:null;
-    const perfTxt=sc.perfKind==='ind'?`desempenho ${Math.round(sc.perfRaw*100)}`:sc.perfKind==='wr'?`${Math.round(sc.wrs*100)}% WR (ajust.)`:'';
-    const why=[rk?`${rk}ª preferência`:'preferência a definir', sc.g>=1?`${sc.g} jogos · ${perfTxt}`:'sem jogos recentes na posição'];
-    if(last.def&&last.def[i]>=.2) why.push(`prioridade de rodízio`);
-    return `<div class="slot fresh" style="--c:var(--p${r})"><span class="pos">Pos ${r} · ${POS[r]}</span><span class="who">${esc(p.name)}</span><span class="why">${why.map(esc).join('<br>')}</span><span class="why">Nota ${sc.total.toFixed(0)}${p.lock?' · fixado':''}</span></div>`;
+    const lines=[`Skill ${Math.round(sc.skill)} ${gradeChip(sc.skill)} · confiança ${confTxt(sc.conf)}`,
+      esc(rk?`${rk}ª preferência`:'preferência a definir'),
+      esc(sc.g?`${sc.g} jogos na posição`:'sem jogos recentes na posição')];
+    if(last.def&&last.def[i]>=.2) lines.push('prioridade de rodízio');
+    return `<div class="slot fresh" style="--c:var(--p${r})"><span class="pos">Pos ${r} · ${POS[r]}</span><span class="who">${esc(p.name)}</span><span class="why">${lines.join('<br>')}</span>${p.lock?'<span class="why">fixado</span>':''}</div>`;
   }).join('');
   const txt=best.a.map((r,i)=>({r,n:ps[i].name})).sort((a,b)=>a.r-b.r).map(x=>`Pos ${x.r} ${x.n}`).join(' | ');
+  const teamSkill=best.a.reduce((s,r,i)=>s+scores[i][r].skill,0)/ps.length;
   let synHtml='';
   if(last.syn){
     const at={};best.a.forEach((r,k)=>at[r]=k);
     synHtml=`<div class="syn"><span>Sinergia das duplas:</span>`+[[1,5],[3,4]].map(([x,y])=>{const a=at[x],b=at[y];if(a==null||b==null)return '';const v=last.syn[a][b];
       return `<span><b>${esc(ps[a].name)} + ${esc(ps[b].name)}</b> ${v.g?`<span class="${v.wr>=.5?'up':'dn'}">${Math.round(v.wr*100)}%</span> em ${nf(v.g)} jogo${v.g>1?'s':''} juntos`:'sem jogos juntos'}</span>`}).join('')+`</div>`;
   }
-  $('total').innerHTML=`<span>Nota do time <b>${(best.s/ps.length).toFixed(1)}</b> <span class="mute">média por jogador</span></span><button class="btn sm" id="copyRes">Copiar para o Discord</button>${state.settings.rot?`<button class="btn sm${last.confirmed?' ok':''}" id="confirmRes" ${last.confirmed?'disabled':''}>${last.confirmed?'Composição confirmada ✓':'Confirmar composição'}</button>`:''}<span class="mute" id="copyMsg"></span>${synHtml}`;
+  $('total').innerHTML=`<span>Skill médio do time <b>${Math.round(teamSkill)}</b> ${gradeChip(teamSkill)}</span><button class="btn sm" id="copyRes">Copiar para o Discord</button>${state.settings.rot?`<button class="btn sm${last.confirmed?' ok':''}" id="confirmRes" ${last.confirmed?'disabled':''}>${last.confirmed?'Composição confirmada ✓':'Confirmar composição'}</button>`:''}<span class="mute" id="copyMsg"></span>${synHtml}`;
   $('copyRes').onclick=async()=>{try{await navigator.clipboard.writeText(txt);$('copyMsg').textContent='Copiado.'}catch(e){$('copyMsg').textContent=txt}};
   if($('confirmRes')) $('confirmRes').onclick=async e=>{
     const b=e.currentTarget; b.disabled=true; b.textContent='Confirmando…';
@@ -965,18 +1023,33 @@ function renderResult(){
     }catch(err){b.disabled=false;b.textContent='Confirmar composição';$('copyMsg').textContent=`Não foi possível confirmar: ${err.message}`}
   };
   const alts=sol.slice(1,4);
-  $('alts').innerHTML=alts.length?`<p class="mute" style="margin:0">Alternativas próximas</p>`+alts.map(s=>{
+  $('alts').innerHTML=alts.length?`<p class="mute" style="margin:0">Alternativas próximas (diferença na pontuação da distribuição)</p>`+alts.map(s=>{
     const diff=s.a.map((r,i)=>({r,i})).filter(x=>best.a[x.i]!==x.r).map(x=>`<span class="tag" style="--c:var(--p${x.r})">${esc(ps[x.i].name)} <i>${x.r}</i></span>`).join('');
     return `<div class="alt">${diff}<span class="d">−${((best.s-s.s)/ps.length).toFixed(1)}</span></div>`}).join(''):'';
 }
 const heat=v=>`hsl(${Math.round(v*1.2)} 45% ${18+v*0.12}%)`;
 function renderMatrix(){
-  const {ps,scores,sol}=last; $('matrixSec').hidden=false;
+  const {ps,scores,sol,groupRank}=last; $('matrixSec').hidden=false;
   $('matrix').innerHTML=`<tr><th>Jogador</th>${[1,2,3,4,5].map(r=>`<th style="color:var(--p${r})">${r} ${POS[r]}</th>`).join('')}</tr>`+
   ps.map((p,i)=>`<tr><td>${esc(p.name)}</td>${[1,2,3,4,5].map(r=>{const s=scores[i][r];
-    const tip=`Preferência ${Math.round(s.pref*100)} · Desempenho ${Math.round(s.perf*100)} · Experiência ${Math.round(s.exp*100)} · Rank×impacto ${Math.round(s.rk*100)}${state.settings.rot?` · Rodízio ${Math.round(s.rt*100)}`:''}`;
     if(p.vetos?.includes(r)) return `<td class="mute" title="Posição vetada por ${esc(p.name)}">vetada</td>`;
-    return `<td class="${sol[0].a[i]===r?'best':''}" style="background:${heat(s.total)}" title="${tip}">${s.total.toFixed(0)}</td>`}).join('')}</tr>`).join('');
+    const tip=`Skill ${Math.round(s.skill)} (${grade(s.skill)}) · ${groupRank[i][r]}º no grupo · Confiança ${Math.round(s.conf*100)}% (${s.n} partidas avaliadas) · Preferência ${s.prefPts>=0?'+':''}${Math.round(s.prefPts)}${s.rotPts?` · Rodízio +${Math.round(s.rotPts)}`:''} · Pontuação na distribuição ${Math.round(s.total)}`;
+    return `<td class="${sol[0].a[i]===r?'best':''}" style="background:${heat(s.skill)}" title="${tip}">${Math.round(s.skill)}${gradeChip(s.skill)}</td>`}).join('')}</tr>`).join('');
+}
+// Radar com as 5 dimensões; dimensões sem dados aparecem como "sem dados", nunca preenchidas.
+function radarSVG(rd){
+  const keys=['Fighting','Farming','Supporting','Pushing','Versatility'], R=56, cx=120, cy=92;
+  const pt=(k,v)=>{const a=-Math.PI/2+k*2*Math.PI/5;return [cx+R*v*Math.cos(a),cy+R*v*Math.sin(a)]};
+  const ring=f=>keys.map((_,k)=>pt(k,f).map(x=>x.toFixed(1)).join(',')).join(' ');
+  const vals=keys.map(k=>rd[k]);
+  const poly=vals.map((v,k)=>pt(k,(v??0)/100).map(x=>x.toFixed(1)).join(',')).join(' ');
+  const labels=keys.map((k,i)=>{const [x,y]=pt(i,1.22);const v=vals[i];return `<text x="${x.toFixed(1)}" y="${(y+3).toFixed(1)}" text-anchor="middle" class="${v==null?'na':''}">${k}${v==null?'':' '+v}</text>`}).join('');
+  return `<svg viewBox="0 0 240 180" role="img" aria-label="Perfil: ${keys.map((k,i)=>`${k} ${vals[i]??'sem dados'}`).join(', ')}">
+    ${[.25,.5,.75,1].map(f=>`<polygon points="${ring(f)}" fill="none" stroke="var(--line)" stroke-width="1"/>`).join('')}
+    ${keys.map((_,k)=>{const [x,y]=pt(k,1);return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--line)" stroke-width="1" ${vals[k]==null?'stroke-dasharray="3 3"':''}/>`}).join('')}
+    <polygon points="${poly}" fill="rgba(79,143,230,.22)" stroke="var(--p2)" stroke-width="2" stroke-linejoin="round"/>
+    ${vals.map((v,k)=>v==null?'':`<circle cx="${pt(k,v/100)[0].toFixed(1)}" cy="${pt(k,v/100)[1].toFixed(1)}" r="2.6" fill="var(--p2)"/>`).join('')}
+    ${labels}</svg>`;
 }
 function renderStats(){
   const {ps}=last; $('statsSec').hidden=false;
@@ -990,23 +1063,67 @@ function renderStats(){
       <div class="row"><input id="lnk-${esc(p.id)}" placeholder="ou cole o Friend ID / link do Dotabuff"><button class="small" data-link="${esc(p.id)}">Vincular</button></div>`;
     }else if(d.status==='err') body=`<p class="err">${esc(d.msg)}</p>`;
     else if(d.status==='ok'){
-      const an=d.an, raw=d.raw;
-      body=`<p class="meta">${an.tot} partidas ${periodTxt()} · ${Math.round(an.wr*100)}% vitórias${an.unk?(raw.source==='stratz'?` · ${an.unk} sem posição definida`:` · ${an.unk} sem lane (estimadas)`):''}${raw.source==='recent'?' · só últimas 20':''}${raw.truncated?' · limitado às 3.000 mais recentes':''} · fonte: ${raw.source==='stratz'?'STRATZ':'OpenDota'}${d.fallback?' (STRATZ falhou)':''}</p>
-      ${an.tot?`<table><tr><th>Pos</th><th>Jogos</th><th>Vitórias</th><th title="Média dos percentis de farm e experiência, comparados a quem joga o mesmo herói (50 = mediano)">Desemp.</th></tr>${[1,2,3,4,5].map(r=>{const s=an.st[r];return `<tr><td style="color:var(--p${r})">${POS[r]}</td><td>${nf(s.g)}</td><td>${s.g>=1?Math.round(s.w/s.g*100)+'%':'–'}</td><td>${s.pn?Math.round(s.ps/s.pn*100):'–'}</td></tr>`}).join('')}</table>`:'<p class="mute">Sem partidas no período (perfil privado ou inativo). Usando só preferência.</p>'}`;
+      const an=d.an, raw=d.raw, rt=d.rt;
+      const meta=`<p class="meta">${an.tot} partidas ${periodTxt()} · ${rt.scoredN} avaliadas · ${Math.round(an.wr*100)}% vitórias${an.unk?(raw.source==='stratz'?` · ${an.unk} sem posição definida`:` · ${an.unk} sem lane (posição estimada)`):''}${raw.source==='recent'?' · só últimas 20':''}${raw.truncated?' · limitado às 3.000 mais recentes':''} · fonte: ${raw.source==='stratz'?'STRATZ':'OpenDota'}${d.fallback?' (STRATZ falhou)':''}</p>`;
+      const table=an.tot?`<table><tr><th>Pos</th><th>Jogos</th><th title="Skill Rating: 0–100 contra quem joga o mesmo herói (50 = típico)">Skill</th><th title="Confiança da nota, pelo número de partidas avaliadas">Conf.</th><th title="Contribuição para vitórias: taxa de vitória ajustada para poucas partidas">Vit. aj.</th></tr>${[1,2,3,4,5].map(r=>{const s=rt.pos[r];return `<tr><td style="color:var(--p${r})">${POS[r]}</td><td>${nf(s.g)}</td><td>${Math.round(s.skill)} ${gradeChip(s.skill)}</td><td>${confBars(s.conf)}</td><td>${Math.round(s.winc*100)}%</td></tr>`}).join('')}</table>`:'<p class="mute">Sem partidas no período (perfil privado ou inativo). Skill fica em 50 com confiança zero.</p>';
+      const radar=rt.scoredN?`<div class="radar">${radarSVG(rt.radar)}<small>Perfil em todas as partidas avaliadas.${rt.radar.Supporting==null?' Supporting: sem dados suficientes (visão não está disponível; só cura é medida).':' Supporting mede só cura.'}</small></div>`:'';
+      body=meta+`<div class="stbody"><div>${table}</div>${radar}</div>`;
     }
     return `<div class="card st"><h3>${esc(p.name)} ${d.raw&&d.accId===a?.accountId?medal(d.raw.rank_tier,d.raw.leaderboard):''}</h3><p class="meta">${esc(a?.persona||'')}</p><div class="links">${links}</div>${body}</div>`;
   }).join('');
 }
-$('stats').addEventListener('click',async e=>{
-  const t=e.target;
-  if(t.dataset.retry){proxiesDown=false;await hydrate(true);run(false)}
-  if(t.dataset.link){
-    const id=t.dataset.link, p=state.players.find(x=>x.id===id), a=activeAcc(p);
-    const r=parseAccount($('lnk-'+id).value);
-    if(!r||r.id==null){setStatus('ID inválido. Use o Friend ID (número) ou o link do Dotabuff.',true);return}
-    a.accountId=r.id; a.failed=false; a.nameAt=0; persist(); await hydrate(false); run(false);
+
+// ===================== Validação do modelo =====================
+function pearson(x,y){const n=x.length;if(n<3)return null;const mx=x.reduce((a,b)=>a+b)/n,my=y.reduce((a,b)=>a+b)/n;let sxy=0,sx=0,sy=0;for(let i=0;i<n;i++){sxy+=(x[i]-mx)*(y[i]-my);sx+=(x[i]-mx)**2;sy+=(y[i]-my)**2}return sx&&sy?sxy/Math.sqrt(sx*sy):null}
+const ranks=a=>{const o=a.map((v,i)=>[v,i]).sort((p,q)=>p[0]-q[0]),r=Array(a.length);o.forEach(([,i],k)=>r[i]=k);return r};
+const spearman=(x,y)=>pearson(ranks(x),ranks(y));
+function auc(pred,out){ // probabilidade de uma vitória ter previsão maior que uma derrota
+  const P=pred.filter((_,i)=>out[i]),N=pred.filter((_,i)=>!out[i]);if(P.length<5||N.length<5)return null;
+  let c=0;for(const p of P)for(const q of N)c+=p>q?1:p===q?.5:0;return c/(P.length*N.length);
+}
+function validate(){
+  const players=(last?.ps||[]).map(p=>data[p.id]).filter(d=>d?.status==='ok'&&d.rt);
+  if(!players.length) return {err:'Calcule um draft primeiro. A validação usa os jogadores do último cálculo.'};
+  // 1) Estabilidade: nota com partidas ímpares vs pares, por jogador e posição (10+ partidas avaliadas)
+  const A=[],B=[];
+  for(const d of players) for(const p of [1,2,3,4,5]){
+    const sc=d.an.recs.filter(r=>r.pos===p&&r.m).map(r=>r.m.score);
+    if(sc.length<10) continue;
+    A.push(toScale(robust(sc.filter((_,k)=>k%2===0))));B.push(toScale(robust(sc.filter((_,k)=>k%2===1))));
   }
-});
+  const stab=pearson(A,B), mae=A.length?A.reduce((s,a,k)=>s+Math.abs(a-B[k]),0)/A.length:null;
+  // 2) Correlação com MMR: Skill geral (média ponderada pelas partidas) vs MMR estimado
+  const xs=[],ys=[];
+  for(const d of players){if(d.an.mmr==null)continue;let s=0,n=0;for(const p of [1,2,3,4,5]){s+=d.rt.pos[p].skill*d.rt.pos[p].n;n+=d.rt.pos[p].n}if(n>=10){xs.push(s/n);ys.push(d.an.mmr)}}
+  const mmrRho=xs.length>=4?spearman(xs,ys):null;
+  // 3) Previsão fora da amostra: nota calculada com as 70% partidas mais antigas, testada nas 30% mais recentes.
+  //    Também mede quanto a métrica da própria partida depende do resultado (independência).
+  const pred=[],out=[],mp=[],mo=[];
+  for(const d of players){
+    const rs=d.an.recs.filter(r=>r.m&&r.pos&&r.t).sort((a,b)=>a.t-b.t); if(rs.length<20) continue;
+    const cut=Math.floor(rs.length*.7), train=rs.slice(0,cut), test=rs.slice(cut);
+    const base=robust(train.map(r=>r.m.score));
+    for(const r of test){
+      const tp=train.filter(x=>x.pos===r.pos).map(x=>x.m.score);
+      const m=tp.length?(tp.length*robust(tp)+SHRINK_K*(base-NEW_POS_PENALTY))/(tp.length+SHRINK_K):base-NEW_POS_PENALTY;
+      pred.push(m);out.push(r.win);mp.push(r.m.score);mo.push(r.win);
+    }
+  }
+  return {stab,mae,pairs:A.length,mmrRho,mmrN:xs.length,aucPred:auc(pred,out),aucMatch:auc(mp,mo),testN:pred.length,players:players.length};
+}
+function renderValidation(){
+  const v=validate(), box=$('valOut');
+  if(v.err){box.innerHTML=`<p class="err" style="margin-top:12px">${esc(v.err)}</p>`;return}
+  const f=(x,d=2)=>x==null?'—':x.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+  const verdict=(x,good,ok)=>x==null?'dados insuficientes':x>=good?'boa':x>=ok?'moderada':'fraca';
+  box.innerHTML=`<div class="val">
+    <div class="vr"><b>Estabilidade entre metades do histórico</b><em>r = ${f(v.stab)}</em><small>${v.pairs} combinações jogador × posição com 10+ partidas. Diferença média entre as duas metades: ${v.mae==null?'—':f(v.mae,1)+' pontos'}. Estabilidade ${verdict(v.stab,.6,.35)} (r ≥ 0,6 boa; 0,35–0,6 moderada).</small></div>
+    <div class="vr"><b>Correlação com o MMR</b><em>ρ = ${f(v.mmrRho)}</em><small>${v.mmrN} jogadores com rank e 10+ partidas avaliadas. ${v.mmrN<4?'Poucos jogadores para concluir algo.':v.mmrN<8?'Com tão poucos jogadores, o resultado é só um indício.':''} Como a nota compara cada jogador com todos os ranks, espera-se correlação positiva (ρ ≥ 0,4).</small></div>
+    <div class="vr"><b>Previsão de vitória fora da amostra</b><em>AUC = ${f(v.aucPred)}</em><small>Nota calculada com as 70% partidas mais antigas e testada em ${v.testN} partidas mais recentes. 0,50 = sem poder de previsão. Em partidas públicas, valores entre 0,52 e 0,60 já indicam sinal real, porque o resultado depende de outros 9 jogadores.</small></div>
+    <div class="vr"><b>Dependência entre desempenho e resultado</b><em>AUC = ${f(v.aucMatch)}</em><small>Quanto a métrica de uma partida "adivinha" se ela foi vencida. Acima de 0,80, a nota estaria medindo mais o resultado do time do que o jogador; entre 0,60 e 0,80 é o esperado (quem vence farma mais).</small></div>
+  </div><p class="mute" style="margin:10px 0 0">Resultado com ${v.players} jogador(es) do último cálculo. Estes números testam o modelo nos dados de vocês; não são garantia de precisão.</p>`;
+}
+$('valRun').onclick=renderValidation;
 
 // ---------- jogadores compartilhados (Worker + D1) ----------
 const toShared=p=>({name:p.name,prefs:p.prefs,vetos:p.vetos||[],accounts:p.accounts.map(a=>({url:a.url}))});
