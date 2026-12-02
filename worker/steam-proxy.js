@@ -8,7 +8,8 @@
 //   GET    /usage                              uso do dia (UTC) e dos últimos 7 dias
 //   GET    /stratz/player/<id>?days=&limit=    rank e posição/resultado das partidas (STRATZ)
 //   GET    /stratz/raw/<id>                    resposta bruta do STRATZ (para diagnóstico)
-//   GET    /bench?heroes=1,2,3                 referências de desempenho por herói (OpenDota, cache de 7 dias)
+//   GET    /bench?heroes=1,2,3                 referências de desempenho por herói guardadas (7 dias)
+//   POST   /bench                              guarda referências baixadas pelo navegador {heroes: {id: {gpm, xpm, lhpm}}}
 //   GET    /history?days=14                    composições confirmadas (rodízio)
 //   POST   /history                            confirma uma composição {players: [{id, pos}]}
 //
@@ -124,31 +125,30 @@ async function players(req, env, url, id, u) {
   return json({ error: 'Método não suportado.' }, 405);
 }
 
-// ---------- Referências de desempenho por herói (OpenDota /benchmarks) ----------
-const BENCH_TTL = 7 * 864e5, BENCH_MAX_FETCH = 25;
-const pick = arr => (arr || []).map(x => [x.percentile, x.value]);
-async function bench(url, env, u) {
+// ---------- Referências de desempenho por herói ----------
+// O navegador baixa as referências do OpenDota (/benchmarks) e envia para cá; o Worker só guarda
+// e compartilha com o grupo, porque o OpenDota costuma limitar chamadas vindas da Cloudflare.
+const BENCH_TTL = 7 * 864e5;
+const okPts = a => Array.isArray(a) && a.length > 0 && a.length <= 20 && a.every(x => Array.isArray(x) && x.length === 2 && x.every(n => typeof n === 'number' && isFinite(n)));
+async function bench(req, env, url, u) {
   if (!env.DB) return json({ error: 'Banco D1 não configurado (binding DB).' }, 503);
   await init(env, u);
+  if (req.method === 'POST') {
+    const b = await req.json().catch(() => null), now = Date.now(); let saved = 0;
+    for (const [id, d] of Object.entries((b && b.heroes) || {}).slice(0, 60)) {
+      const h = Number(id);
+      if (!(h > 0 && h < 1000) || !d || !okPts(d.gpm) || !okPts(d.xpm) || !(d.lhpm == null || okPts(d.lhpm))) continue;
+      await q(env, u, 'INSERT INTO bench (hero, data, at) VALUES (?, ?, ?) ON CONFLICT(hero) DO UPDATE SET data = excluded.data, at = excluded.at', h, JSON.stringify({ gpm: d.gpm, xpm: d.xpm, lhpm: d.lhpm || [] }), now);
+      saved++;
+    }
+    return json({ saved });
+  }
   const ids = [...new Set((url.searchParams.get('heroes') || '').split(',').map(Number).filter(n => n > 0 && n < 1000))].slice(0, 200);
   if (!ids.length) return json({ heroes: {}, missing: [] });
   const rows = await q(env, u, `SELECT hero, data, at FROM bench WHERE hero IN (${ids.map(() => '?').join(',')})`, ...ids);
   const heroes = {}, now = Date.now();
   for (const r of rows) if (now - r.at < BENCH_TTL) heroes[r.hero] = JSON.parse(r.data);
-  const todo = ids.filter(id => !heroes[id]), missing = [];
-  for (const [i, id] of todo.entries()) {
-    if (i >= BENCH_MAX_FETCH) { missing.push(id); continue; }
-    try {
-      const r = await fetch(`https://api.opendota.com/api/benchmarks?hero_id=${id}`);
-      if (!r.ok) { missing.push(id); if (r.status === 429) { missing.push(...todo.slice(i + 1).filter(x => !missing.includes(x))); break; } continue; }
-      const j = await r.json(), res = j.result || {};
-      const d = { gpm: pick(res.gold_per_min), xpm: pick(res.xp_per_min), lhpm: pick(res.last_hits_per_min) };
-      if (!d.gpm.length) { missing.push(id); continue; }
-      heroes[id] = d;
-      await q(env, u, 'INSERT INTO bench (hero, data, at) VALUES (?, ?, ?) ON CONFLICT(hero) DO UPDATE SET data = excluded.data, at = excluded.at', id, JSON.stringify(d), now);
-    } catch (e) { missing.push(id); }
-  }
-  return json({ heroes, missing });
+  return json({ heroes, missing: ids.filter(id => !heroes[id]) });
 }
 
 // ---------- Histórico de composições (rodízio) ----------
@@ -267,7 +267,7 @@ export default {
     try {
       if (m) return done(await players(req, env, url, m[1], u));
       if (/^\/usage\/?$/.test(url.pathname)) return done(await usage(env, u));
-      if (/^\/bench\/?$/.test(url.pathname)) return done(await bench(url, env, u));
+      if (/^\/bench\/?$/.test(url.pathname)) return done(await bench(req, env, url, u));
       if (/^\/history\/?$/.test(url.pathname)) return done(await history(req, env, url, u));
       const sm = url.pathname.match(/^\/stratz\/(player|raw)\/(\d{1,12})\/?$/);
       if (sm) return done(await stratz(url, env, u, sm[1], sm[2]));

@@ -7,6 +7,12 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [1.2.1] - 2026-12-02
+
+### Correções
+- Referências de desempenho por herói não carregavam: o OpenDota recusa as chamadas feitas pelo Worker. Agora o navegador baixa as referências (até 40 por cálculo, 3 de cada vez) e envia ao Worker, que guarda e compartilha com o grupo por 7 dias.
+- O aviso de referências pendentes deixou de aparecer como erro e mostra quantas já foram carregadas.
+
 ## [1.2.0] - 2026-12-02
 
 ### Jogadores

@@ -395,7 +395,7 @@ const DEFAULT_PLAYERS=[
  {name:'Zanadreis',prefs:[2,4,5,3,1],accounts:[{url:'https://steamcommunity.com/id/zanadreis/'}]}
 ];
 // Versão do app: atualizada a cada mudança publicada (MAJOR.MINOR.PATCH) e mostrada no rodapé.
-const APP_VERSION='1.2.0', APP_DATE='2026-12-02';
+const APP_VERSION='1.2.1', APP_DATE='2026-12-02';
 // Configuração (só pelo código-fonte)
 const STEAM_PROXY='https://steam-proxy.alefhmartins.workers.dev'; // Cloudflare Worker em worker/steam-proxy.js
 const OPENDOTA_KEY=''; // opcional; a página é pública, então qualquer chave aqui fica visível
@@ -618,20 +618,37 @@ async function workerGet(path){
   if(!r.ok) throw new Error(j.error||`Worker respondeu ${r.status}`);
   return j;
 }
+// Referências por herói: primeiro o cache do navegador, depois o cache compartilhado no Worker e,
+// por fim, o próprio OpenDota (no máximo BENCH_PER_RUN por cálculo, para respeitar 60 chamadas/min).
+const BENCH_PER_RUN=40;
 async function ensureBench(ids){
-  const now=Date.now(), need=[...new Set(ids)].filter(h=>h>0&&!(BENCH[h]&&now-BENCH[h].at<BENCH_TTL));
-  let missing=0;
-  for(let k=0;k<need.length;k+=25){
-    const chunk=need.slice(k,k+25);
-    progLabel(`Carregando referências de heróis (${Math.min(k+25,need.length)}/${need.length})…`);
-    try{const j=await workerGet(`/bench?heroes=${chunk.join(',')}`);
-      for(const [h,d] of Object.entries(j.heroes||{})) BENCH[h]={...d,at:now};
-      missing+=(j.missing||[]).length; if((j.missing||[]).length&&k+25<need.length) await new Promise(r=>setTimeout(r,1500));
-    }catch(e){missing+=chunk.length;break}
+  const now=Date.now(), fresh=h=>BENCH[h]&&now-BENCH[h].at<BENCH_TTL;
+  let need=[...new Set(ids)].filter(h=>h>0&&!fresh(h));
+  const total=need.length;
+  if(!total) return {missing:0,total:0};
+  progLabel('Carregando referências de desempenho…');
+  for(let k=0;k<need.length;k+=100){
+    try{const j=await workerGet(`/bench?heroes=${need.slice(k,k+100).join(',')}`);
+      for(const [h,d] of Object.entries(j.heroes||{})) BENCH[h]={...d,at:now};}catch(e){}
+  }
+  need=need.filter(h=>!fresh(h));
+  const got={}, todo=need.slice(0,BENCH_PER_RUN);
+  let done=0;
+  const worker1=async()=>{while(todo.length){const h=todo.shift();
+    try{const j=await api('/benchmarks',{hero_id:h}), r=j.result||{};
+      const pick=a=>(a||[]).map(x=>[x.percentile,x.value]);
+      const d={gpm:pick(r.gold_per_min),xpm:pick(r.xp_per_min),lhpm:pick(r.last_hits_per_min)};
+      if(d.gpm.length&&d.xpm.length){BENCH[h]={...d,at:now};got[h]=d}
+    }catch(e){if(/Limite/.test(e.message)){todo.length=0}}
+    done++;progLabel(`Baixando referências de heróis do OpenDota (${done}/${Math.min(need.length,BENCH_PER_RUN)})…`);
+  }};
+  await Promise.all([worker1(),worker1(),worker1()]);
+  if(Object.keys(got).length){
+    try{const t0=performance.now();await fetch(WORKER+'/bench',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({heroes:got})}).finally(()=>callDone(performance.now()-t0))}catch(e){}
   }
   for(const h of Object.keys(BENCH)) if(now-BENCH[h].at>BENCH_TTL*4) delete BENCH[h];
   save(BENCH_KEY,BENCH);
-  return missing;
+  return {missing:need.filter(h=>!fresh(h)).length,total};
 }
 function pct(arr,v){ // percentil de v na distribuição [[percentil, valor], ...] do herói
   if(v==null||!arr||!arr.length) return null;
@@ -885,13 +902,13 @@ async function run(force){
     if(state.settings.syn&&data[p.id].status==='ok'){progLabel(`Buscando parceiros de ${p.name}…`);try{data[p.id].peers=await fetchPeers(a,force)}catch(e){data[p.id].peers=null}}
   }
   const okIds=ps.filter(p=>data[p.id]?.status==='ok');
-  const benchMissing=await ensureBench(okIds.flatMap(p=>heroesOf(data[p.id].raw)));
+  const bench=await ensureBench(okIds.flatMap(p=>heroesOf(data[p.id].raw))), benchMissing=bench.missing;
   for(const p of okIds) data[p.id].an=analyze(data[p.id].raw);
   if(state.settings.rot){progLabel('Lendo o histórico do rodízio…');await loadHistory(true)}
   running=false; progEnd();
   const errs=ps.filter(p=>data[p.id]?.status!=='ok').length, fb=ps.filter(p=>data[p.id]?.fallback);
-  const st0=errs||benchMissing||fb.length;
-  setStatus(errs?`${errs} jogador(es) sem dados: usando só preferência para eles.`:benchMissing?`Referências de ${benchMissing} herói(s) ainda não carregadas; o desempenho dessas partidas fica de fora até o próximo cálculo.`:fb.length?`STRATZ indisponível para ${fb.map(p=>p.name).join(', ')} (${data[fb[0].id].fallback}). Usado o OpenDota.`:`Dados atualizados (${src==='stratz'?'STRATZ':'OpenDota'}).`,!!st0);
+  const st0=errs||fb.length;
+  setStatus(errs?`${errs} jogador(es) sem dados: usando só preferência para eles.`:benchMissing?`Referências de desempenho: ${bench.total-benchMissing} de ${bench.total} heróis carregados agora; os outros ${benchMissing} completam nos próximos cálculos (limite do OpenDota). Até lá, essas partidas contam só para jogos e vitórias.`:fb.length?`STRATZ indisponível para ${fb.map(p=>p.name).join(', ')} (${data[fb[0].id].fallback}). Usado o OpenDota.`:`Dados atualizados (${src==='stratz'?'STRATZ':'OpenDota'}).`,!!st0);
   renderRoster(); compute();
 }
 $('calc').onclick=()=>run(false);
