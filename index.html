@@ -76,6 +76,9 @@ textarea{width:100%;min-height:140px;font-family:ui-monospace,monospace;font-siz
 .nav a:hover{background:var(--panel);color:var(--ink)}
 .nav a.act{background:var(--panel2);color:var(--ink);box-shadow:inset 3px 0 0 var(--red)}
 .side .foot{margin-top:auto;font-size:12px;color:var(--mute);padding:0 8px}
+.side .foot .ver{display:block;margin-top:8px;font-variant-numeric:tabular-nums;opacity:.8}
+.mfoot{display:none;padding:0 16px 28px;font-size:12px;color:var(--mute)}
+.mfoot .ver{white-space:nowrap}
 main{min-width:0}
 .view[hidden]{display:none}
 /* Usage */
@@ -230,6 +233,7 @@ pre{background:var(--field);border:1px solid var(--line);border-radius:10px;padd
 a{color:var(--p2)}
 @media(max-width:900px){.app{grid-template-columns:1fr}.side{position:sticky;top:0;z-index:10;height:auto;flex-direction:row;align-items:center;gap:10px;padding:10px 12px;border-right:0;border-bottom:1px solid var(--line)}.brand span,.side .foot{display:none}.nav{display:flex;flex:1;overflow-x:auto}.nav a{flex:none;padding:0 10px;font-size:14px}.nav a.act{box-shadow:inset 0 -3px 0 var(--red)}.nav .lg{display:none}.nav .sm{display:inline}.nav{gap:2px}.nav a{gap:6px;padding:0 8px;font-size:13px}.nav a svg{width:17px;height:17px}}
 @media(max-width:440px){.nav a svg{display:none}.nav a{padding:0 8px;font-size:14px}}
+@media(max-width:900px){.mfoot{display:block}}
 @media(max-width:600px){.bar{bottom:8px;gap:8px;padding:10px}.btn.go{flex:1 1 100%;margin-left:0;order:-1}.btn.sec{flex:1;min-height:44px;padding:0 10px;font-size:14px;white-space:nowrap}.btn .lg,.count .lg{display:none}.count{padding:0 2px}}
 @media(prefers-reduced-motion:reduce){.spin,.skel{animation:none}}
 @media(max-width:820px){.board{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.edrow{grid-template-columns:minmax(0,1fr);grid-template-areas:"name" "pref" "accs" "add" "msg" "acts"}.edrow .acts .btn{flex:1}.pref{flex-wrap:wrap}.pref .pcs{flex:1 1 100%}.pc{flex:1;width:auto}.acc a{max-width:160px}}
@@ -246,7 +250,7 @@ a{color:var(--p2)}
     <a href="#jogadores" data-v="jogadores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14.5c2.3 0 4 1.5 4.5 4"/></svg><span><span class="lg">Gerenciar </span><span class="sm">J</span><span class="lg">j</span>ogadores</span></a>
     <a href="#usage" data-v="usage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-6"/><path d="M4 18h16" opacity=".5"/></svg><span>Usage</span></a>
   </nav>
-  <p class="foot">Estatísticas: OpenDota. Nomes e IDs: Steam.</p>
+  <p class="foot">Estatísticas: OpenDota. Nomes e IDs: Steam.<span class="ver" data-ver></span></p>
 </aside>
 <main>
 <div class="wrap view" id="view-draft">
@@ -321,6 +325,7 @@ a{color:var(--p2)}
   <p class="mute" id="uNote" style="margin-top:14px"></p>
   <div class="utip" id="utip" hidden></div>
 </div>
+<footer class="mfoot">Estatísticas: OpenDota. Nomes e IDs: Steam. <span class="ver" data-ver></span></footer>
 </main>
 </div>
 
@@ -354,6 +359,8 @@ const DEFAULT_PLAYERS=[
  {name:'Thales',prefs:[4,1,2,3,5],accounts:[{url:'https://steamcommunity.com/id/SpaceAndroid2/'}]},
  {name:'Zanadreis',prefs:[2,4,5,3,1],accounts:[{url:'https://steamcommunity.com/id/zanadreis/'}]}
 ];
+// Versão do app: atualizada a cada mudança publicada (MAJOR.MINOR.PATCH) e mostrada no rodapé.
+const APP_VERSION='1.0.0', APP_DATE='2026-12-02';
 // Configuração (só pelo código-fonte)
 const STEAM_PROXY='https://steam-proxy.alefhmartins.workers.dev'; // Cloudflare Worker em worker/steam-proxy.js
 const OPENDOTA_KEY=''; // opcional; a página é pública, então qualquer chave aqui fica visível
@@ -1092,6 +1099,7 @@ document.querySelector('#nav a[data-v=draft]').addEventListener('click',()=>{if(
 $('calc').dataset.ic=$('calc').querySelector('.ic').innerHTML;
 function renderAll(){renderRoster();renderSettings();renderEditor()}
 route();
+document.querySelectorAll('[data-ver]').forEach(e=>{e.textContent=`Versão ${APP_VERSION} · ${APP_DATE.split('-').reverse().join('/')}`});
 renderAll();
 pull().then(schedule);
 hydrate(false);
