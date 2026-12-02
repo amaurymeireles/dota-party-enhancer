@@ -7,6 +7,11 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.1.0] - 2026-12-02
+
+### Novo
+- Seção **Sobre**, com a explicação do cálculo do draft e ilustrações próprias: fluxo do cálculo, posição de cada partida, comparação por percentil, pesos por posição, classes S a F, curva de confiança, bônus de preferência e um exemplo de distribuição. Os gráficos são gerados a partir das constantes do modelo, então acompanham mudanças de peso.
+
 ## [2.0.0] - 2026-12-02
 
 ### Novo modelo de rating
