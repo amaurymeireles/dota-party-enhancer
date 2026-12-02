@@ -164,7 +164,15 @@ th{color:var(--mute);font-weight:600;font-size:13px}
 td.best{outline:2px solid var(--ink);outline-offset:-3px;border-radius:4px;font-weight:700}
 .stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px}
 .st h3{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
-.st .rank{font-family:Barlow;font-size:14px;font-weight:600;color:var(--warn)}
+.st h3{align-items:center}
+.medal{display:inline-flex;align-items:center;gap:10px;font-family:Barlow,system-ui,sans-serif}
+.medal svg{width:46px;height:46px;flex:none;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5))}
+.medal .mt{display:grid;gap:3px;text-align:right}
+.medal b{font-size:14px;font-weight:700;color:var(--ink);line-height:1}
+.medal .stars{display:flex;gap:3px;justify-content:flex-end}
+.medal .stars i{width:7px;height:7px;border-radius:50%;background:var(--line2)}
+.medal .stars i.on{background:var(--mc)}
+.medal small{font-size:12px;color:var(--mute);line-height:1}
 .st .meta{font-size:13px;color:var(--mute);margin:4px 0 8px}
 .st table{font-size:14px}.st td,.st th{padding:4px 6px}
 .links{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px}
@@ -568,6 +576,16 @@ function mmr(t,lb){
   if(medal>=8) return 5620+(lb?Math.max(0,3000-lb)/3:0);
   return (medal-1)*770+(Math.max(star,1)-1)*154+77;
 }
+// Insígnia original do app para o rank (cor por faixa + estrelas); não usa a arte oficial do jogo.
+const TIER_C=['#5b6573','#9a7b55','#8fa0ad','#4fae7f','#3d8fd8','#33b8a8','#d1a93a','#9f8cf0','#e0553a'];
+function medal(t,lb){
+  const tier=t?Math.floor(t/10):0, star=t?t%10:0, c=TIER_C[Math.min(tier,8)], name=tier?MEDALS[tier]:'Sem rank';
+  const L=tier?name[0]:'?';
+  const hex=(r)=>[0,1,2,3,4,5].map(k=>{const a=Math.PI/3*k-Math.PI/2;return `${(24+r*Math.cos(a)).toFixed(1)},${(24+r*Math.sin(a)).toFixed(1)}`}).join(' ');
+  const svg=`<svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="mg${tier}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="${c}" stop-opacity=".55"/></linearGradient></defs><polygon points="${hex(22)}" fill="url(#mg${tier})"/><polygon points="${hex(16.5)}" fill="#12161c" stroke="${c}" stroke-width="1.2" stroke-opacity=".6"/><text x="24" y="24" dy=".36em" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="700" font-size="17" fill="${c}">${L}</text></svg>`;
+  const stars=tier&&tier<8?`<span class="stars">${[1,2,3,4,5].map(k=>`<i class="${k<=star?'on':''}"></i>`).join('')}</span>`:tier>=8&&lb?`<small>#${lb} no ranking</small>`:'';
+  return `<span class="medal" style="--mc:${c}" title="${esc(rankName(t,lb))}"><span class="mt"><b>${esc(name)}</b>${stars}</span>${svg}</span>`;
+}
 const rankName=(t,lb)=>!t?'Sem rank':Math.floor(t/10)>=8?`Immortal${lb?' #'+lb:''}`:`${MEDALS[Math.floor(t/10)]} ${t%10}`;
 
 function scorePlayer(pl,an,skill,r){
@@ -743,9 +761,9 @@ function renderStats(){
     else if(d.status==='ok'){
       const an=d.an, raw=d.raw;
       body=`<p class="meta">${an.tot} partidas em ${state.settings.days} dias · ${Math.round(an.wr*100)}% vitórias${an.unk?` · ${an.unk} sem lane (estimadas)`:''}${raw.source==='recent'?' · só últimas 20':''}</p>
-      ${an.tot?`<table><tr><th>Pos</th><th>Jogos</th><th>Vitórias</th></tr>${[1,2,3,4,5].map(r=>{const s=an.st[r];return `<tr><td style="color:var(--p${r})">${r} ${POS[r]}</td><td>${s.g.toFixed(s.g%1?1:0)}</td><td>${s.g>=1?Math.round(s.w/s.g*100)+'%':'–'}</td></tr>`}).join('')}</table>`:'<p class="mute">Sem partidas no período (perfil privado ou inativo). Usando só preferência.</p>'}`;
+      ${an.tot?`<table><tr><th>Pos</th><th>Jogos</th><th>Vitórias</th></tr>${[1,2,3,4,5].map(r=>{const s=an.st[r];return `<tr><td style="color:var(--p${r})">${POS[r]}</td><td>${s.g.toFixed(s.g%1?1:0)}</td><td>${s.g>=1?Math.round(s.w/s.g*100)+'%':'–'}</td></tr>`}).join('')}</table>`:'<p class="mute">Sem partidas no período (perfil privado ou inativo). Usando só preferência.</p>'}`;
     }
-    return `<div class="card st"><h3>${esc(p.name)} <span class="rank">${d.raw&&d.accId===a?.accountId?esc(rankName(d.raw.rank_tier,d.raw.leaderboard)):''}</span></h3><p class="meta">${esc(a?.persona||'')}</p><div class="links">${links}</div>${body}</div>`;
+    return `<div class="card st"><h3>${esc(p.name)} ${d.raw&&d.accId===a?.accountId?medal(d.raw.rank_tier,d.raw.leaderboard):''}</h3><p class="meta">${esc(a?.persona||'')}</p><div class="links">${links}</div>${body}</div>`;
   }).join('');
 }
 $('stats').addEventListener('click',async e=>{
