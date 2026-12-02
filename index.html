@@ -645,7 +645,7 @@ function renderRoster(){
 $('roster').addEventListener('click',e=>{
   const card=e.target.closest('.pl'); if(!card) return; const id=card.dataset.id;
   if(e.target.closest('[data-act=tog]')){
-    if(state.sel[id]) delete state.sel[id];
+    if(state.sel[id]){delete state.sel[id];if(!selected().length)clearResults()}
     else{ if(selected().length>=5){setStatus('Máximo de 5 jogadores.',true);return} state.sel[id]={lock:null}}
     persist();renderRoster();return;
   }
@@ -657,7 +657,8 @@ $('roster').addEventListener('change',e=>{
   const id=e.target.closest('.pl').dataset.id; state.acc[id]=Number(e.target.value); persist(); renderRoster();
   if(last&&state.sel[id]) run(false);
 });
-$('clear').onclick=()=>{state.sel={};persist();renderRoster()};
+function clearResults(){last=null;['resultSec','matrixSec','statsSec'].forEach(id=>$(id).hidden=true);$('board').innerHTML='';$('total').innerHTML='';$('alts').innerHTML='';setStatus('')}
+$('clear').onclick=()=>{state.sel={};persist();renderRoster();clearResults()};
 function setStatus(t,bad){const s=$('status');s.textContent=t;s.className=bad?'err':'mute'}
 
 // ---------- ajustes ----------
