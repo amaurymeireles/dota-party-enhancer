@@ -293,9 +293,10 @@ a{color:var(--p2)}
   <div class="panel"><div class="phead"><h3>Pesos</h3><button class="btn ghost sm" id="resetW"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a8 8 0 1 1 2.3 5.7"/><path d="M4 4v7h7"/></svg>Restaurar padrão</button></div><p class="mute" style="margin:0">Quanto cada fator pesa na nota de cada jogador por posição. Alterações ficam salvas só neste navegador.</p><div class="weights" id="weights"></div></div>
   <div class="panel"><h3>Dados analisados</h3>
     <div class="row" style="gap:16px">
-      <label class="field"><span>Período analisado</span><div class="sel"><select id="days"><option value="30">30 dias</option><option value="60">60 dias</option><option value="90">90 dias</option><option value="180">180 dias</option><option value="365">1 ano</option></select></div></label>
-      <label class="field"><span>Máx. partidas</span><div class="sel"><select id="limit"><option>50</option><option>100</option><option>200</option></select></div></label>
+      <label class="field"><span>Período analisado</span><div class="sel"><select id="days"><option value="7">7 dias</option><option value="14">14 dias</option><option value="30">30 dias</option><option value="60">60 dias</option><option value="90">90 dias</option><option value="180">6 meses</option><option value="365">1 ano</option><option value="730">2 anos</option><option value="1095">3 anos</option><option value="0">Sem limite</option></select></div></label>
+      <label class="field"><span>Máx. partidas (as mais recentes)</span><div class="sel"><select id="limit"><option value="20">20</option><option value="50">50</option><option value="100">100</option><option value="200">200</option><option value="500">500</option><option value="1000">1.000</option><option value="2000">2.000</option><option value="0">Todas</option></select></div></label>
     </div>
+    <p class="mute" style="margin:10px 0 0">Períodos longos e "Todas" refletem melhor o histórico, mas o primeiro cálculo demora mais e o resultado pesa menos o momento atual de cada um. O que vier primeiro, período ou número de partidas, limita a busca.</p>
   </div>
 </div>
 
@@ -529,18 +530,24 @@ async function fetchAccount(acc,force){
   const c=load(key,null);
   if(c&&!force&&Date.now()-c.at<TTL) return c;
   const prof=await api(`/players/${id}`);
-  let matches=await api(`/players/${id}/matches`,{date:days,limit,project:FIELDS});
+  const prm={project:FIELDS}; if(days) prm.date=days; if(limit) prm.limit=limit;
+  let matches=await api(`/players/${id}/matches`,prm);
   let source='matches';
   if(matches.length&&matches.every(m=>m.gold_per_min==null&&m.last_hits==null)){
-    const cut=Date.now()/1e3-days*86400;
+    const cut=days?Date.now()/1e3-days*86400:0;
     matches=(await api(`/players/${id}/recentMatches`)).filter(m=>m.start_time>=cut); source='recent';
   }
   if(!acc.persona&&prof.profile){acc.persona=prof.profile.personaname||'';acc.avatar=prof.profile.avatarmedium||acc.avatar;acc.nameAt=Date.now();persist()}
   const out={at:Date.now(),source,rank_tier:prof.rank_tier??null,leaderboard:prof.leaderboard_rank??null,
     matches:matches.map(m=>FIELDS.map(f=>m[f]??null))};
-  save(key,out); return out;
+  try{localStorage.setItem(key,JSON.stringify(out))}
+  catch(e){ // cache cheio: apaga outros dados em cache e tenta de novo
+    try{Object.keys(localStorage).filter(k=>k.startsWith(CACHE)&&k!==key).forEach(k=>localStorage.removeItem(k));localStorage.setItem(key,JSON.stringify(out))}catch(e2){}
+  }
+  return out;
 }
 
+const periodTxt=()=>{const d=state.settings.days;return !d?'no histórico todo':d===180?'em 6 meses':d%365===0?`em ${d/365} ano${d>365?'s':''}`:`em ${d} dias`};
 // ---------- análise (posição estimada pelas estatísticas do OpenDota) ----------
 function classify(m){
   const [hero,slot,rw,dur,lane,roam,gpm,lh]=m;
@@ -761,7 +768,7 @@ function renderStats(){
     }else if(d.status==='err') body=`<p class="err">${esc(d.msg)}</p>`;
     else if(d.status==='ok'){
       const an=d.an, raw=d.raw;
-      body=`<p class="meta">${an.tot} partidas em ${state.settings.days} dias · ${Math.round(an.wr*100)}% vitórias${an.unk?` · ${an.unk} sem lane (estimadas)`:''}${raw.source==='recent'?' · só últimas 20':''}</p>
+      body=`<p class="meta">${an.tot} partidas ${periodTxt()} · ${Math.round(an.wr*100)}% vitórias${an.unk?` · ${an.unk} sem lane (estimadas)`:''}${raw.source==='recent'?' · só últimas 20':''}</p>
       ${an.tot?`<table><tr><th>Pos</th><th>Jogos</th><th>Vitórias</th></tr>${[1,2,3,4,5].map(r=>{const s=an.st[r];return `<tr><td style="color:var(--p${r})">${POS[r]}</td><td>${s.g.toFixed(s.g%1?1:0)}</td><td>${s.g>=1?Math.round(s.w/s.g*100)+'%':'–'}</td></tr>`}).join('')}</table>`:'<p class="mute">Sem partidas no período (perfil privado ou inativo). Usando só preferência.</p>'}`;
     }
     return `<div class="card st"><h3>${esc(p.name)} ${d.raw&&d.accId===a?.accountId?medal(d.raw.rank_tier,d.raw.leaderboard):''}</h3><p class="meta">${esc(a?.persona||'')}</p><div class="links">${links}</div>${body}</div>`;
