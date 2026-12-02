@@ -7,7 +7,7 @@ Página única que sugere a melhor distribuição de posições (Pos 1 a 5) para
 ## Como usar
 
 1. Marque quem vai jogar (até 5) e confira a conta Steam de cada um.
-2. Se quiser, fixe alguém numa posição ou desligue posições em **Ajustes do cálculo** (útil em grupo de 3).
+2. Se quiser, fixe alguém numa posição. Com menos de 5 jogadores, as posições que sobrarem ficam para os aleatórios do matchmaking.
 3. Clique em **Calcular posições**. O app mostra a composição sugerida, alternativas próximas, a nota de cada jogador por posição e os dados recentes.
 4. **Copiar para o Discord** gera uma linha pronta para colar.
 
