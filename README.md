@@ -30,6 +30,15 @@ A posição de cada partida é estimada com os dados do OpenDota:
 
 Partidas sem lane identificada são distribuídas conforme o histórico do próprio jogador.
 
+## Fonte dos dados
+
+Em **Ajustes → Dados analisados**, a **Fonte dos dados** pode ser:
+
+- **OpenDota** (padrão): consultado direto do navegador. A posição de cada partida é estimada pela lane e pelo farm.
+- **STRATZ**: consultado pelo Worker com o secret `STRATZ_TOKEN`. A posição de cada partida vem pronta do STRATZ. Se o STRATZ falhar (fora do ar, limite ou token ausente), o app usa o OpenDota automaticamente naquele cálculo.
+
+Para diagnosticar a integração com o STRATZ, abra `https://steam-proxy.alefhmartins.workers.dev/stratz/raw/<account_id>`, que devolve a resposta bruta de uma consulta.
+
 ## Usage
 
 A tela **Usage** mostra o consumo do dia em relação aos limites gratuitos, com histórico de 7 dias e contagem regressiva até o reset diário (00:00 UTC):
@@ -39,6 +48,7 @@ A tela **Usage** mostra o consumo do dia em relação aos limites gratuitos, com
 | Steam Web API | 100.000 chamadas por chave | O Worker, a cada chamada que faz à Steam |
 | Cloudflare Workers | 100.000 requisições | O Worker, a cada requisição recebida |
 | Cloudflare D1 | 100.000 linhas gravadas e 5 milhões lidas | O Worker, somando o `meta` de cada consulta |
+| STRATZ | 10.000 chamadas por token (2.000/hora) | O Worker, a cada consulta ao STRATZ |
 | OpenDota | 2.000 chamadas por IP (60/min) | Cada navegador, para as próprias chamadas |
 
 Os números do Worker ficam na tabela `usage` do D1 (uma linha por dia UTC). São contagens do próprio app e podem diferir um pouco do painel da Cloudflare.
