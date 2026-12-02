@@ -52,4 +52,4 @@ O código está em [`worker/steam-proxy.js`](worker/steam-proxy.js). A chave da 
 
 ### Grupo
 
-Mudanças feitas pela tela **Gerenciar grupo** ficam salvas só no navegador de quem fez. Para mudar o grupo de todo mundo, edite `DEFAULT_PLAYERS`. Quem já tinha usado o app vê a versão nova clicando em **Restaurar grupo padrão**.
+Mudanças feitas pela tela **Gerenciar jogadores** ficam salvas só no navegador de quem fez. Para mudar o grupo de todo mundo, edite `DEFAULT_PLAYERS`. Quem já tinha usado o app vê a versão nova clicando em **Restaurar padrão**.

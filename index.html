@@ -18,7 +18,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:var(--cond);font-weight:700;line-height:1.05;margin:0}
 h1{font-size:clamp(32px,5vw,48px)}h2{font-size:26px;margin-bottom:12px}h3{font-size:20px}
-.wrap{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(20px,3vw,40px) max(3vw,16px) 40px}
 .sub{color:var(--mute);margin:6px 0 0;max-width:70ch}
 section{margin-top:28px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
@@ -64,8 +64,48 @@ textarea{width:100%;min-height:140px;font-family:ui-monospace,monospace;font-siz
 .seg button.act{background:var(--c,var(--panel2));color:#fff}
 .warnline{font-size:13px;color:var(--warn)}
 
-.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:16px}
-.count{font-family:var(--cond);font-size:24px;font-weight:700}
+.app{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;background:#0c0f13;border-right:1px solid var(--line);padding:22px 14px;display:flex;flex-direction:column;gap:22px}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px;font-family:var(--cond);font-size:22px;font-weight:700;line-height:1}
+.brand svg{flex:none}
+.nav{display:grid;gap:4px}
+.nav a{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:10px;color:var(--mute);text-decoration:none;font-weight:600;font-size:15px}
+.nav a svg{width:20px;height:20px;flex:none}
+.nav .sm{display:none}
+.nav a:hover{background:var(--panel);color:var(--ink)}
+.nav a.act{background:var(--panel2);color:var(--ink);box-shadow:inset 3px 0 0 var(--red)}
+.side .foot{margin-top:auto;font-size:12px;color:var(--mute);padding:0 8px}
+main{min-width:0}
+.view[hidden]{display:none}
+/* barra de ações */
+.bar{position:sticky;bottom:16px;z-index:5;margin-top:18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px;background:rgba(24,28,35,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line2);border-radius:16px;box-shadow:0 18px 40px -18px rgba(0,0,0,.8)}
+.count{display:flex;align-items:center;gap:10px;padding:0 8px 0 4px;font-weight:600;font-size:15px;white-space:nowrap}
+.dots{display:flex;gap:4px}.dots i{width:10px;height:10px;border-radius:50%;background:var(--line2)}.dots i.on{background:var(--red);box-shadow:0 0 8px rgba(217,71,43,.7)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:0 18px;border-radius:12px;font-weight:700;font-size:15px;border:1px solid var(--line2);background:var(--panel2);transition:transform .12s,filter .12s,background .12s}
+.btn svg{width:18px;height:18px;flex:none}
+.btn:hover{background:#2a313c}
+.btn:active{transform:translateY(1px)}
+.btn.go{margin-left:auto;padding:0 26px;font-size:16px;color:#fff;border:0;background:linear-gradient(180deg,#ec5a3c,#c73a20);box-shadow:0 8px 22px -8px rgba(217,71,43,.9),inset 0 1px 0 rgba(255,255,255,.18)}
+.btn.go:hover{filter:brightness(1.08);background:linear-gradient(180deg,#ec5a3c,#c73a20)}
+.btn.ghost{background:none;border-color:transparent;color:var(--mute)}.btn.ghost:hover{color:var(--ink);background:var(--panel2)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btn.go:disabled{opacity:1;filter:saturate(.7)}
+.btn .ic{display:inline-flex}
+.spin{display:inline-block;width:18px;height:18px;border-radius:50%;border:2.5px solid rgba(255,255,255,.3);border-top-color:#fff;animation:spin .8s linear infinite;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.prog{flex-basis:100%;display:grid;gap:8px;padding:6px 6px 2px}
+.prog[hidden]{display:none}
+.prog .ln{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;font-size:14px}
+.prog .ln b{font-weight:600}.prog .eta{color:var(--warn);font-weight:600;white-space:nowrap}
+.track{height:6px;border-radius:6px;background:var(--field);overflow:hidden}
+.track i{display:block;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,var(--red),#f08a5d);transition:width .25s linear}
+#status{flex-basis:100%;padding:0 6px;font-size:14px}#status:empty{display:none}
+.skel{background:linear-gradient(100deg,var(--panel) 30%,#232a35 50%,var(--panel) 70%);background-size:300% 100%;animation:shim 1.3s linear infinite}
+.skel .pos{opacity:.6}
+@keyframes shim{from{background-position:100% 0}to{background-position:0 0}}
+.ph{display:block;height:12px;border-radius:6px;background:rgba(255,255,255,.06)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:14px}
+.panel h3{margin-bottom:6px}
 .board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
 .slot{border-radius:14px;padding:14px;background:var(--panel);border:1px solid var(--line);border-top:5px solid var(--c);min-height:160px;display:flex;flex-direction:column;gap:4px}
 .slot .pos{font-family:var(--cond);font-size:18px;color:var(--c);font-weight:700}
@@ -95,7 +135,7 @@ td.best{outline:2px solid var(--ink);outline-offset:-3px;border-radius:4px;font-
 .row input{flex:1;min-width:160px}
 details{margin-top:12px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
 .weights{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px 20px;margin-top:8px}
-.weights label{display:grid;gap:2px;font-size:14px}.weights small{color:var(--mute)}
+.weights label{display:grid;gap:2px;font-size:14px}.weights .wt{display:flex;justify-content:space-between;font-weight:600}.weights small{color:var(--mute)}
 input[type=range]{padding:0;min-height:28px;accent-color:var(--red);border:0;background:none}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips button{border-color:var(--c);color:var(--c);min-height:38px;padding:6px 12px}
@@ -105,35 +145,43 @@ input[type=range]{padding:0;min-height:28px;accent-color:var(--red);border:0;bac
 .msg{min-height:24px;font-size:14px;margin-top:8px}
 pre{background:var(--field);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:12px;max-height:280px}
 a{color:var(--p2)}
+@media(max-width:900px){.app{grid-template-columns:1fr}.side{position:sticky;top:0;z-index:10;height:auto;flex-direction:row;align-items:center;gap:10px;padding:10px 12px;border-right:0;border-bottom:1px solid var(--line)}.brand span,.side .foot{display:none}.nav{display:flex;flex:1;overflow-x:auto}.nav a{flex:none;padding:0 10px;font-size:14px}.nav a.act{box-shadow:inset 0 -3px 0 var(--red)}.nav .lg{display:none}.nav .sm{display:inline}}
+@media(max-width:600px){.bar{bottom:8px;gap:8px;padding:10px}.btn.go{flex:1 1 100%;margin-left:0;order:-1}.btn.sec{flex:1;min-height:44px;padding:0 10px;font-size:14px;white-space:nowrap}.btn .lg,.count .lg{display:none}.count{padding:0 2px}}
+@media(prefers-reduced-motion:reduce){.spin,.skel{animation:none}}
 @media(max-width:820px){.board{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.edrow{grid-template-columns:1fr 1fr}.edrow textarea{grid-column:1/-1}}
 @media(prefers-reduced-motion:no-preference){.slot.fresh{animation:pop .35s ease-out}@keyframes pop{from{transform:translateY(8px);opacity:.3}}}
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="app">
+<aside class="side">
+  <div class="brand"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#d9472b"/><g fill="#fff"><rect x="6" y="15" width="3" height="9" rx="1"/><rect x="10.5" y="10" width="3" height="14" rx="1"/><rect x="15" y="6" width="3" height="18" rx="1"/><rect x="19.5" y="12" width="3" height="12" rx="1" opacity=".7"/></g></svg><span>Draft de posições</span></div>
+  <nav class="nav" id="nav">
+    <a href="#draft" data-v="draft"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 4v16M13 4v16M18 4v16" opacity=".6"/></svg>Draft</a>
+    <a href="#ajustes" data-v="ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>Ajustes<span class="lg"> do cálculo</span></span></a>
+    <a href="#jogadores" data-v="jogadores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14.5c2.3 0 4 1.5 4.5 4"/></svg><span><span class="lg">Gerenciar </span><span class="sm">J</span><span class="lg">j</span>ogadores</span></a>
+  </nav>
+  <p class="foot">Estatísticas: OpenDota. Nomes e IDs: Steam. Dotabuff só como link.</p>
+</aside>
+<main>
+<div class="wrap view" id="view-draft">
   <h1>Draft de posições</h1>
   <p class="sub">Marque quem vai jogar (até 5), confira a conta e clique em calcular. A distribuição combina a preferência de cada um, o desempenho recente por posição (OpenDota), a experiência na posição e o rank.</p>
 
   <section>
     <h2>Quem está jogando</h2>
     <div class="roster" id="roster"></div>
-    <div class="bar">
-      <span class="count" id="count">0/5</span>
-      <button class="primary" id="calc">Calcular posições</button>
-      <button id="refresh">Atualizar dados</button>
-      <button id="clear">Limpar seleção</button>
-      <span class="mute" id="status"></span>
-    </div>
-    <details class="card" style="margin-top:14px">
-      <summary>Ajustes do cálculo</summary>
-      <div class="weights" id="weights"></div>
-      <p class="mute" style="margin:14px 0 6px">Posições disponíveis (útil em grupo de 3 ou com alguém de fora):</p>
-      <div class="chips" id="posAvail"></div>
-      <div class="row" style="gap:16px;margin-top:14px">
-        <label class="field"><span>Período analisado</span><div class="sel"><select id="days"><option value="30">30 dias</option><option value="60">60 dias</option><option value="90">90 dias</option><option value="180">180 dias</option><option value="365">1 ano</option></select></div></label>
-        <label class="field"><span>Máx. partidas</span><div class="sel"><select id="limit"><option>50</option><option>100</option><option>200</option></select></div></label>
+    <div class="bar" id="bar">
+      <span class="count"><span class="dots" id="dots"></span><span id="count">0/5</span></span>
+      <button class="btn ghost sec" id="clear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Limpar<span class="lg"> seleção</span></span></button>
+      <button class="btn sec" id="refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span>Atualizar<span class="lg"> dados</span></span></button>
+      <button class="btn go" id="calc"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg></span><span class="lb">Calcular posições</span></button>
+      <div class="prog" id="prog" hidden>
+        <div class="ln"><b id="progLabel">Preparando…</b><span class="eta" id="progEta"></span></div>
+        <div class="track"><i id="progBar"></i></div>
       </div>
-    </details>
+      <div id="status" class="mute"></div>
+    </div>
   </section>
 
   <section id="resultSec" hidden>
@@ -153,18 +201,31 @@ a{color:var(--p2)}
     <h2>Dados recentes</h2>
     <div class="stats" id="stats"></div>
   </section>
+</div>
 
-  <section>
-    <details class="card">
-      <summary>Gerenciar grupo</summary>
-      <p class="mute">Preferência: posições da mais para a menos preferida (ex.: <b>13245</b>); deixe vazio se ainda não definida. Contas: uma por linha, <b>rótulo | link</b> (o rótulo é só para você; o dropdown mostra o nome atual da Steam). Aceita links da Steam (/id/… ou /profiles/…), Dotabuff, OpenDota ou o Friend ID do Dota.</p>
-      <div id="editor"></div>
-      <div class="row"><button id="addPl">+ Adicionar jogador</button><button class="primary" id="saveEd">Salvar alterações</button><button id="resetAll">Restaurar grupo padrão</button></div>
-      <div class="msg" id="edMsg"></div>
+<div class="wrap view" id="view-ajustes" hidden>
+  <h1>Ajustes do cálculo</h1>
+  <p class="sub">As mudanças valem na hora para o resultado atual e ficam salvas neste navegador.</p>
+  <div class="panel"><h3>Pesos</h3><p class="mute" style="margin:0">Quanto cada fator pesa na nota de cada jogador por posição.</p><div class="weights" id="weights"></div></div>
+  <div class="panel"><h3>Posições disponíveis</h3><p class="mute" style="margin:0 0 10px">Útil em grupo de 3 ou com alguém de fora: desligue as posições que não serão do grupo.</p><div class="chips" id="posAvail"></div></div>
+  <div class="panel"><h3>Dados analisados</h3>
+    <div class="row" style="gap:16px">
+      <label class="field"><span>Período analisado</span><div class="sel"><select id="days"><option value="30">30 dias</option><option value="60">60 dias</option><option value="90">90 dias</option><option value="180">180 dias</option><option value="365">1 ano</option></select></div></label>
+      <label class="field"><span>Máx. partidas</span><div class="sel"><select id="limit"><option>50</option><option>100</option><option>200</option></select></div></label>
+    </div>
+  </div>
+</div>
 
-    </details>
-  </section>
-  <p class="mute" style="margin-top:28px">Estatísticas: OpenDota. Nomes e IDs: Steam. Dotabuff aparece só como link de acesso rápido.</p>
+<div class="wrap view" id="view-jogadores" hidden>
+  <h1>Gerenciar jogadores</h1>
+  <p class="sub">Preferência: posições da mais para a menos preferida (ex.: <b>13245</b>); deixe vazio se ainda não definida. Contas: uma por linha, <b>rótulo | link</b> (o rótulo é só para você; o dropdown mostra o nome atual da Steam). Aceita links da Steam (/id/… ou /profiles/…), Dotabuff, OpenDota ou o Friend ID do Dota.</p>
+  <div class="panel">
+    <div id="editor"></div>
+    <div class="row"><button class="btn" id="addPl">+ Adicionar jogador</button><button class="btn go" style="margin-left:0" id="saveEd">Salvar alterações</button><button class="btn ghost" id="resetAll">Restaurar padrão</button></div>
+    <div class="msg" id="edMsg"></div>
+  </div>
+</div>
+</main>
 </div>
 
 <script>
@@ -241,8 +302,8 @@ const PROXIES=[
 ];
 let goodProxy=0, proxiesDown=false;
 async function getText(url,ms=9000){
-  const c=new AbortController(), t=setTimeout(()=>c.abort(),ms);
-  try{const r=await fetch(url,{signal:c.signal});if(!r.ok)throw new Error(r.status);return await r.text()}finally{clearTimeout(t)}
+  const c=new AbortController(), t=setTimeout(()=>c.abort(),ms), t0=performance.now();
+  try{const r=await fetch(url,{signal:c.signal});if(!r.ok)throw new Error(r.status);return await r.text()}finally{clearTimeout(t);callDone(performance.now()-t0)}
 }
 function parseSteam(t){
   const id=(t.match(/<steamID64>(\d{17})<\/steamID64>/)||t.match(/"steamid":"(\d{17})"/)||[])[1];
@@ -265,12 +326,43 @@ async function steamProfile(path){
   proxiesDown=true; throw new Error('proxies indisponíveis');
 }
 
+// ---------- progresso / tempo estimado ----------
+let avgCall=load('dota-roles-avgcall',900);
+const prog={on:false,planned:0,done:0,label:'',t:0,timer:null};
+function callDone(ms){
+  avgCall=Math.round(avgCall*.7+Math.min(ms,8000)*.3); save('dota-roles-avgcall',avgCall);
+  if(prog.on){prog.done++;prog.planned=Math.max(prog.planned,prog.done);prog.t=performance.now();drawProg()}
+}
+function progStart(planned,label){
+  if(prog.on){prog.planned+=planned;if(label)prog.label=label;drawProg();return false}
+  Object.assign(prog,{on:true,planned:Math.max(planned,1),done:0,label,t:performance.now()});
+  $('prog').hidden=false;$('status').textContent='';busy(true);drawProg();prog.timer=setInterval(drawProg,250);return true;
+}
+function progLabel(l){prog.label=l;drawProg()}
+function progEnd(){if(!prog.on)return;clearInterval(prog.timer);prog.on=false;$('progBar').style.width='100%';setTimeout(()=>{if(!prog.on)$('prog').hidden=true},350);busy(false)}
+function drawProg(){
+  if(!prog.on) return;
+  const part=Math.min(.9,(performance.now()-prog.t)/avgCall);
+  const left=Math.max(0,prog.planned-prog.done);
+  const pct=left?Math.min(.97,(prog.done+part)/prog.planned):1;
+  const sec=Math.ceil(Math.max(0,left*avgCall-(left?Math.min(performance.now()-prog.t,avgCall*.9):0))/1000);
+  $('progBar').style.width=(pct*100).toFixed(1)+'%';
+  $('progLabel').textContent=prog.label;
+  $('progEta').textContent=left?(sec<=1?'quase lá…':`≈ ${sec} s restantes`):'finalizando…';
+}
+function busy(on){
+  const c=$('calc'); c.disabled=on; $('refresh').disabled=on; $('clear').disabled=on;
+  c.querySelector('.ic').innerHTML=on?'<span class="spin"></span>':c.dataset.ic;
+  c.querySelector('.lb').textContent=on?'Calculando…':'Calcular posições';
+}
+
 // ---------- OpenDota ----------
 async function api(path,params={}){
   const q=new URLSearchParams();
   for(const [k,v] of Object.entries(params)) (Array.isArray(v)?v:[v]).forEach(x=>q.append(k,x));
   if(OPENDOTA_KEY) q.append('api_key',OPENDOTA_KEY);
-  const r=await fetch(`${API}${path}?${q}`);
+  const t0=performance.now(); let r;
+  try{r=await fetch(`${API}${path}?${q}`)}finally{callDone(performance.now()-t0)}
   if(r.status===429) throw new Error('Limite de chamadas do OpenDota atingido. Espere um minuto.');
   if(!r.ok) throw new Error(`OpenDota respondeu ${r.status}`);
   return r.json();
@@ -283,10 +375,13 @@ function hydrate(force){
   hydrating=(async()=>{
     if(force){proxiesDown=false}
     const all=state.players.flatMap(p=>p.accounts.map(a=>[p,a]));
+    const needId=all.filter(([p,a])=>parseAccount(a.url)?.vanity&&(a.accountId==null||force)).length;
+    const needName=all.filter(([p,a])=>force||!a.persona||Date.now()-a.nameAt>=NAME_TTL).length;
+    const mine=(needId+needName)?progStart(needId+needName,'Atualizando perfis da Steam…'):false;
     for(const [p,a] of all){
       const v=parseAccount(a.url)?.vanity;
       if(!v||(a.accountId!=null&&!force)) continue;
-      setStatus(`Consultando Steam: ${v}…`);
+      progLabel(`Consultando Steam: ${v}…`);
       try{const r=await steamProfile(`id/${v}`);
         if(r){a.accountId=to32(r.id64);a.persona=r.name||a.persona;a.avatar=r.avatar||a.avatar;a.nameAt=Date.now();a.failed=false}else a.failed=true}
       catch(e){a.failed=a.accountId==null}
@@ -302,9 +397,10 @@ function hydrate(force){
       if(got) a.nameAt=Date.now();
       persist();renderRoster();
     }
+    if(mine) progEnd();
     const fails=all.filter(([p,a])=>a.accountId==null).map(([p])=>p.name);
-    setStatus(fails.length?`Não consegui resolver: ${fails.join(', ')}. Calcule com eles selecionados para tentar de novo ou vincular manualmente.`:'',!!fails.length);
-  })().finally(()=>{hydrating=null});
+    if(fails.length||mine) setStatus(fails.length?`Não consegui resolver: ${fails.join(', ')}. Selecione e calcule para tentar de novo ou vincular manualmente.`:'',!!fails.length);
+  })().finally(()=>{hydrating=null;if(prog.on&&!running)progEnd()});
   return hydrating;
 }
 
@@ -415,7 +511,7 @@ function renderRoster(){
           ${[1,2,3,4,5].map(r=>`<button data-lock="${r}" class="${lock===r?'act':''}" style="--c:var(--p${r})" title="${POS[r]}">${r}</button>`).join('')}
         </div></div>`:''}
       </div></div>`}).join('');
-  $('count').textContent=`${selected().length}/5`;
+  const n=selected().length; $('count').innerHTML=`${n}/5<span class="lg"> jogando</span>`; $('dots').innerHTML=[0,1,2,3,4].map(k=>`<i class="${k<n?'on':''}"></i>`).join('');
 }
 $('roster').addEventListener('click',e=>{
   const card=e.target.closest('.pl'); if(!card) return; const id=card.dataset.id;
@@ -438,7 +534,7 @@ function setStatus(t,bad){const s=$('status');s.textContent=t;s.className=bad?'e
 // ---------- ajustes ----------
 const WDESC={pref:['Preferência','Quanto vale jogar onde gosta'],perf:['Desempenho','Win rate recente na posição'],exp:['Experiência','Partidas recentes na posição'],rank:['Rank','Mais habilidosos nas posições de maior impacto']};
 function renderSettings(){
-  $('weights').innerHTML=Object.entries(WDESC).map(([k,[t,d]])=>`<label>${t}: <b id="wv-${k}">${state.settings.w[k]}</b><input type="range" min="0" max="100" step="5" value="${state.settings.w[k]}" data-w="${k}"><small>${d}</small></label>`).join('');
+  $('weights').innerHTML=Object.entries(WDESC).map(([k,[t,d]])=>`<label><span class="wt">${t}<b id="wv-${k}">${state.settings.w[k]}</b></span><input type="range" min="0" max="100" step="5" value="${state.settings.w[k]}" data-w="${k}"><small>${d}</small></label>`).join('');
   $('posAvail').innerHTML=[1,2,3,4,5].map(r=>`<button style="--c:var(--p${r})" class="${state.settings.avail.includes(r)?'':'off'}" data-r="${r}">Pos ${r} · ${POS[r]}</button>`).join('');
   $('days').value=state.settings.days;$('limit').value=state.settings.limit;
 }
@@ -449,20 +545,31 @@ $('days').onchange=e=>{state.settings.days=Number(e.target.value);persist()};
 $('limit').onchange=e=>{state.settings.limit=Number(e.target.value);persist()};
 
 // ---------- cálculo ----------
+let running=false;
+function skeleton(){
+  if(last) return;
+  $('resultSec').hidden=false;$('total').innerHTML='';$('alts').innerHTML='';
+  $('board').innerHTML=[1,2,3,4,5].map(r=>`<div class="slot skel" style="--c:var(--p${r})"><span class="pos">Pos ${r} · ${POS[r]}</span><span class="ph" style="width:70%;height:26px;margin-top:auto"></span><span class="ph" style="width:90%"></span><span class="ph" style="width:55%"></span></div>`).join('');
+}
 async function run(force){
   const ps=selected();
   if(!ps.length){setStatus('Selecione pelo menos um jogador.',true);return}
-  $('calc').disabled=true;
-  if(ps.some(p=>activeAcc(p)&&activeAcc(p).accountId==null)) await hydrate(false);
+  running=true;
+  const {days,limit}=state.settings;
+  const planned=ps.reduce((n,p)=>{const a=activeAcc(p);if(!a)return n;const c=a.accountId!=null&&load(`${CACHE}${a.accountId}:${days}:${limit}`,null);
+    return n+(a.accountId==null?2:0)+(force||!c||Date.now()-c.at>=TTL?2:0)},0);
+  progStart(planned,'Preparando…');
+  skeleton();
+  if(ps.some(p=>activeAcc(p)&&activeAcc(p).accountId==null)){progLabel('Consultando perfis da Steam…');await hydrate(false)}
   let i=0;
   for(const p of ps){
     const a=activeAcc(p); i++;
     if(!a||a.accountId==null){data[p.id]={status:'noid'};continue}
-    setStatus(`Buscando estatísticas ${i}/${ps.length}: ${p.name}…`);
+    progLabel(`Buscando estatísticas de ${p.name} (${i}/${ps.length})`);
     try{const raw=await fetchAccount(a,force);data[p.id]={status:'ok',raw,an:analyze(raw),accId:a.accountId}}
     catch(err){data[p.id]={status:'err',msg:err.message||'Falha de rede'}}
   }
-  $('calc').disabled=false;
+  running=false; progEnd();
   const errs=ps.filter(p=>data[p.id]?.status!=='ok').length;
   setStatus(errs?`${errs} jogador(es) sem dados: usando só preferência para eles.`:'Dados atualizados.',!!errs);
   renderRoster(); compute();
@@ -576,7 +683,17 @@ $('saveEd').onclick=()=>{
 };
 $('resetAll').onclick=()=>{state={players:normPlayers(DEFAULT_PLAYERS),settings:clone(DEFAULT_SETTINGS),sel:{},acc:{}};persist();renderAll();$('edMsg').innerHTML='<span class="ok">Restaurado.</span>';hydrate(false)};
 
+const VIEWS=['draft','ajustes','jogadores'];
+function route(){
+  const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'draft';
+  VIEWS.forEach(x=>{$('view-'+x).hidden=x!==v});
+  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('act',a.dataset.v===v));
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',route);
+$('calc').dataset.ic=$('calc').querySelector('.ic').innerHTML;
 function renderAll(){renderRoster();renderSettings();renderEditor()}
+route();
 renderAll();
 hydrate(false);
 window.__test={parseAccount,parseSteam,classify,analyze,solve};
