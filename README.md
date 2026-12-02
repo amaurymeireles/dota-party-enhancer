@@ -36,9 +36,9 @@ Partidas sem lane identificada são distribuídas conforme o histórico do próp
 - **Steam:** IDs numéricos de perfis `/id/nome`, nomes e avatares atuais.
 - **Dotabuff:** só como link em cada jogador.
 
-## Proxy da Steam (recomendado)
+## Proxy da Steam
 
-A Steam não aceita consultas direto do navegador. Sem configuração, o app usa proxies públicos gratuitos, que podem falhar. Para usar a API oficial:
+A Steam não aceita consultas direto do navegador, então o app consulta a API oficial por um Cloudflare Worker. O Worker do grupo (`https://steam-proxy.alefhmartins.workers.dev`) já é o padrão; se ele falhar, o app recorre a proxies públicos. Para hospedar outro Worker:
 
 1. Pegue uma chave em https://steamcommunity.com/dev/apikey. O campo "Domain" pode ser `henriquemsa.github.io`.
 2. No Cloudflare (dash.cloudflare.com), crie um Worker com o código de [`worker/steam-proxy.js`](worker/steam-proxy.js).

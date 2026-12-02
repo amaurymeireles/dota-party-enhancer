@@ -170,9 +170,9 @@ a{color:var(--p2)}
       <h3 style="margin-top:18px">Conexões</h3>
       <div class="row" style="gap:16px">
         <label class="field" style="flex:1"><span>Chave da API OpenDota (opcional)</span><input id="apiKey" placeholder="Sem chave: 60 chamadas/min, 2.000/dia"></label>
-        <label class="field" style="flex:1"><span>Proxy Steam próprio (opcional)</span><input id="proxy" placeholder="https://seu-worker.workers.dev"></label>
+        <label class="field" style="flex:1"><span>Proxy Steam próprio (opcional)</span><input id="proxy" placeholder="Padrão: steam-proxy.alefhmartins.workers.dev"></label>
       </div>
-      <p class="mute">A Steam não aceita consultas direto do navegador. Sem proxy próprio, o app usa proxies públicos gratuitos, que podem falhar de vez em quando. Para algo à prova de falhas, crie um Cloudflare Worker grátis com o código abaixo e uma variável <b>STEAM_KEY</b> (chave em steamcommunity.com/dev/apikey), e cole a URL dele acima.</p>
+      <p class="mute">A Steam não aceita consultas direto do navegador. O app já usa o Worker do grupo (API oficial da Steam) e, se ele falhar, recorre a proxies públicos. Deixe o campo vazio para usar o padrão. Para hospedar outro, crie um Cloudflare Worker grátis com o código abaixo e uma variável <b>STEAM_KEY</b> (chave em steamcommunity.com/dev/apikey), e cole a URL dele acima.</p>
       <pre id="workerCode"></pre>
       <div class="row"><button class="small" id="copyWorker">Copiar código do Worker</button><button class="small" id="reresolve">Reconsultar todos os perfis da Steam</button></div>
     </details>
@@ -230,6 +230,7 @@ const DEFAULT_PLAYERS=[
  {name:'Thales',prefs:[4,1,2,3,5],accounts:[{label:'Main',url:'https://steamcommunity.com/id/SpaceAndroid2/'}]},
  {name:'Zanadreis',prefs:[2,4,5,3,1],accounts:[{label:'Main',url:'https://steamcommunity.com/id/zanadreis/'}]}
 ];
+const DEFAULT_PROXY='https://steam-proxy.alefhmartins.workers.dev';
 const DEFAULT_SETTINGS={w:{pref:40,perf:25,exp:20,rank:15},days:90,limit:100,avail:[1,2,3,4,5],apiKey:'',proxy:''};
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -284,7 +285,7 @@ function parseSteam(t){
   return id?{id64:id,name:name||'',avatar:avatar||''}:null;
 }
 async function steamProfile(path){
-  const own=state.settings.proxy.replace(/\/+$/,'');
+  const own=(state.settings.proxy||DEFAULT_PROXY).replace(/\/+$/,'');
   if(own){
     try{const j=JSON.parse(await getText(`${own}?path=${encodeURIComponent(path)}`));if(j.steamid)return {id64:j.steamid,name:j.name||'',avatar:j.avatar||''};return null}
     catch(e){/* cai para os proxies públicos */}
@@ -328,7 +329,7 @@ function hydrate(force){
     for(const [p,a] of all){
       if(a.accountId==null||(!force&&a.persona&&Date.now()-a.nameAt<NAME_TTL)) continue;
       let got=false;
-      if(!proxiesDown||state.settings.proxy){
+      {
         try{const r=await steamProfile(`profiles/${to64(a.accountId)}`);if(r){a.persona=r.name||a.persona;a.avatar=r.avatar||a.avatar;got=!!r.name}}catch(e){}
       }
       if(!got){try{const j=await api(`/players/${a.accountId}`);if(j.profile){a.persona=j.profile.personaname||a.persona;a.avatar=j.profile.avatarmedium||a.avatar;got=true}}catch(e){}}
