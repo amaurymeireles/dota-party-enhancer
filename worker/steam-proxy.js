@@ -8,6 +8,9 @@
 //   GET    /usage                              uso do dia (UTC) e dos últimos 7 dias
 //   GET    /stratz/player/<id>?days=&limit=    rank e posição/resultado das partidas (STRATZ)
 //   GET    /stratz/raw/<id>                    resposta bruta do STRATZ (para diagnóstico)
+//   GET    /bench?heroes=1,2,3                 referências de desempenho por herói (OpenDota, cache de 7 dias)
+//   GET    /history?days=14                    composições confirmadas (rodízio)
+//   POST   /history                            confirma uma composição {players: [{id, pos}]}
 //
 // Configuração no painel da Cloudflare (Settings → Bindings / Variables and Secrets):
 //   STEAM_KEY  secret com a chave da Steam Web API
@@ -19,7 +22,7 @@
 
 const CORS = {
   'access-control-allow-origin': '*',
-  'access-control-allow-methods': 'GET,PUT,DELETE,OPTIONS',
+  'access-control-allow-methods': 'GET,POST,PUT,DELETE,OPTIONS',
   'access-control-allow-headers': 'content-type'
 };
 const MAX_PLAYERS = 40;
@@ -43,6 +46,8 @@ async function init(env, u) {
   await q(env, u, 'CREATE TABLE IF NOT EXISTS players (id TEXT PRIMARY KEY, data TEXT NOT NULL, updated INTEGER NOT NULL, deleted INTEGER NOT NULL DEFAULT 0)');
   await q(env, u, 'CREATE TABLE IF NOT EXISTS usage (day TEXT PRIMARY KEY, req INTEGER NOT NULL DEFAULT 0, steam INTEGER NOT NULL DEFAULT 0, d1r INTEGER NOT NULL DEFAULT 0, d1w INTEGER NOT NULL DEFAULT 0, stratz INTEGER NOT NULL DEFAULT 0)');
   try { await q(env, u, 'ALTER TABLE usage ADD COLUMN stratz INTEGER NOT NULL DEFAULT 0'); } catch (e) { /* coluna já existe */ }
+  await q(env, u, 'CREATE TABLE IF NOT EXISTS bench (hero INTEGER PRIMARY KEY, data TEXT NOT NULL, at INTEGER NOT NULL)');
+  await q(env, u, 'CREATE TABLE IF NOT EXISTS history (id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, data TEXT NOT NULL)');
   tableReady = true;
 }
 const today = () => new Date().toISOString().slice(0, 10);
@@ -118,6 +123,55 @@ async function players(req, env, url, id, u) {
   return json({ error: 'Método não suportado.' }, 405);
 }
 
+// ---------- Referências de desempenho por herói (OpenDota /benchmarks) ----------
+const BENCH_TTL = 7 * 864e5, BENCH_MAX_FETCH = 25;
+const pick = arr => (arr || []).map(x => [x.percentile, x.value]);
+async function bench(url, env, u) {
+  if (!env.DB) return json({ error: 'Banco D1 não configurado (binding DB).' }, 503);
+  await init(env, u);
+  const ids = [...new Set((url.searchParams.get('heroes') || '').split(',').map(Number).filter(n => n > 0 && n < 1000))].slice(0, 200);
+  if (!ids.length) return json({ heroes: {}, missing: [] });
+  const rows = await q(env, u, `SELECT hero, data, at FROM bench WHERE hero IN (${ids.map(() => '?').join(',')})`, ...ids);
+  const heroes = {}, now = Date.now();
+  for (const r of rows) if (now - r.at < BENCH_TTL) heroes[r.hero] = JSON.parse(r.data);
+  const todo = ids.filter(id => !heroes[id]), missing = [];
+  for (const [i, id] of todo.entries()) {
+    if (i >= BENCH_MAX_FETCH) { missing.push(id); continue; }
+    try {
+      const r = await fetch(`https://api.opendota.com/api/benchmarks?hero_id=${id}`);
+      if (!r.ok) { missing.push(id); if (r.status === 429) { missing.push(...todo.slice(i + 1).filter(x => !missing.includes(x))); break; } continue; }
+      const j = await r.json(), res = j.result || {};
+      const d = { gpm: pick(res.gold_per_min), xpm: pick(res.xp_per_min), lhpm: pick(res.last_hits_per_min) };
+      if (!d.gpm.length) { missing.push(id); continue; }
+      heroes[id] = d;
+      await q(env, u, 'INSERT INTO bench (hero, data, at) VALUES (?, ?, ?) ON CONFLICT(hero) DO UPDATE SET data = excluded.data, at = excluded.at', id, JSON.stringify(d), now);
+    } catch (e) { missing.push(id); }
+  }
+  return json({ heroes, missing });
+}
+
+// ---------- Histórico de composições (rodízio) ----------
+async function history(req, env, url, u) {
+  if (!env.DB) return json({ error: 'Banco D1 não configurado (binding DB).' }, 503);
+  await init(env, u);
+  if (req.method === 'GET') {
+    const days = Math.min(90, Number(url.searchParams.get('days') || 14));
+    const rows = await q(env, u, 'SELECT id, at, data FROM history WHERE at >= ? ORDER BY at DESC LIMIT 200', Date.now() - days * 864e5);
+    return json({ rows: rows.map(r => ({ id: r.id, at: r.at, ...JSON.parse(r.data) })) });
+  }
+  if (req.method === 'POST') {
+    const b = await req.json().catch(() => null);
+    const players = (b && Array.isArray(b.players) ? b.players : []).slice(0, 5)
+      .map(p => ({ id: String(p && p.id || '').slice(0, 40), pos: Number(p && p.pos) }))
+      .filter(p => /^[\w-]+$/.test(p.id) && p.pos >= 1 && p.pos <= 5);
+    if (!players.length) return json({ error: 'Composição inválida.' }, 400);
+    const now = Date.now();
+    await q(env, u, 'INSERT INTO history (at, data) VALUES (?, ?)', now, JSON.stringify({ players }));
+    return json({ at: now, players });
+  }
+  return json({ error: 'Método não suportado.' }, 405);
+}
+
 // ---------- STRATZ ----------
 const STRATZ_PAGE = 100;     // máximo por consulta no STRATZ
 const STRATZ_MAX_PAGES = 30; // o plano gratuito do Worker permite 50 subrequisições por requisição
@@ -125,8 +179,8 @@ const STRATZ_QUERY = `query P($id: Long!, $take: Int!, $skip: Int!, $start: Long
   player(steamAccountId: $id) {
     steamAccount { name avatar seasonRank seasonLeaderboardRank }
     matches(request: { take: $take, skip: $skip, startDateTime: $start }) {
-      id startDateTime didRadiantWin
-      players(steamAccountId: $id) { isVictory position isRadiant }
+      id startDateTime didRadiantWin durationSeconds lobbyType
+      players(steamAccountId: $id) { isVictory position isRadiant heroId goldPerMinute experiencePerMinute numLastHits }
     }
   }
 }`;
@@ -147,13 +201,14 @@ async function stratzGql(env, u, variables) {
 const POS = { POSITION_1: 1, POSITION_2: 2, POSITION_3: 3, POSITION_4: 4, POSITION_5: 5 };
 async function stratz(url, env, u, kind, id) {
   const days = Number(url.searchParams.get('days') || 0), limit = Number(url.searchParams.get('limit') || 0);
+  const ranked = url.searchParams.get('ranked') === '1';
   const start = days ? Math.floor(Date.now() / 1000) - days * 86400 : null;
   try {
     if (kind === 'raw') return json(await stratzGql(env, u, { id: Number(id), take: 5, skip: 0, start }));
     const want = limit || STRATZ_PAGE * STRATZ_MAX_PAGES;
     let acct = null, out = [], skip = 0;
     for (let page = 0; page < STRATZ_MAX_PAGES && out.length < want; page++) {
-      const take = Math.min(STRATZ_PAGE, want - out.length);
+      const take = ranked ? STRATZ_PAGE : Math.min(STRATZ_PAGE, want - out.length);
       const p = (await stratzGql(env, u, { id: Number(id), take, skip, start })).data.player;
       if (!p) break;
       acct = acct || p.steamAccount;
@@ -161,8 +216,10 @@ async function stratz(url, env, u, kind, id) {
       for (const m of ms) {
         const me = (m.players || [])[0];
         if (!me) continue;
-        // [posição 1-5 (0 = desconhecida), vitória 0/1]
-        out.push([POS[me.position] || 0, me.isVictory ? 1 : 0]);
+        if (ranked && !(m.lobbyType === 'RANKED' || m.lobbyType === 7)) continue;
+        if (out.length >= want) break;
+        // [posição 1-5 (0 = desconhecida), vitória 0/1, herói, GPM, XPM, last hits, duração (s)]
+        out.push([POS[me.position] || 0, me.isVictory ? 1 : 0, me.heroId || 0, me.goldPerMinute ?? null, me.experiencePerMinute ?? null, me.numLastHits ?? null, m.durationSeconds || null]);
       }
       if (ms.length < take) break;
       skip += take;
@@ -209,6 +266,8 @@ export default {
     try {
       if (m) return done(await players(req, env, url, m[1], u));
       if (/^\/usage\/?$/.test(url.pathname)) return done(await usage(env, u));
+      if (/^\/bench\/?$/.test(url.pathname)) return done(await bench(url, env, u));
+      if (/^\/history\/?$/.test(url.pathname)) return done(await history(req, env, url, u));
       const sm = url.pathname.match(/^\/stratz\/(player|raw)\/(\d{1,12})\/?$/);
       if (sm) return done(await stratz(url, env, u, sm[1], sm[2]));
       return done(await steam(url, env, u));

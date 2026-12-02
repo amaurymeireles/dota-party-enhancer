@@ -145,6 +145,22 @@ main{min-width:0}
 .ph{display:block;height:12px;border-radius:6px;background:rgba(255,255,255,.06)}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:14px}
 .panel h3{margin-bottom:6px}
+.switch{display:flex;gap:14px;align-items:flex-start;cursor:pointer;margin-top:14px}
+.switch input{position:absolute;opacity:0;width:1px;height:1px}
+.switch .sw{flex:none;width:44px;height:26px;border-radius:999px;background:var(--line2);position:relative;transition:background .2s;margin-top:1px}
+.switch .sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.4);transition:transform .2s ease}
+.switch input:checked+.sw{background:var(--red)}
+.switch input:checked+.sw::after{transform:translateX(18px)}
+.switch input:focus-visible+.sw{outline:2px solid var(--p2);outline-offset:2px}
+.switch .swt{display:grid;gap:2px}.switch .swt b{font-weight:600}.switch .swt small{color:var(--mute);font-size:14px;line-height:1.45}
+.opt+.opt{border-top:1px solid var(--line);margin-top:16px}
+.optx{margin:12px 0 0 58px;display:grid;gap:10px;max-width:520px}
+.optx:empty{display:none}
+.optx label{display:grid;gap:2px;font-size:14px}.optx .wt{display:flex;justify-content:space-between;font-weight:600}.optx small{color:var(--mute)}
+.syn{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--mute);margin-top:10px}
+.total .syn{flex-basis:100%}.total .syn b{color:var(--ink);font:600 14px/1.4 Barlow,system-ui,sans-serif}
+.syn .up{color:var(--good)}.syn .dn{color:#ff8a78}
+.btn.ok{color:var(--good);border-color:rgba(79,191,122,.5)}
 .phead{display:flex;justify-content:space-between;align-items:center;gap:10px}.phead h3{margin:0}
 .btn.sm{min-height:38px;padding:0 12px;font-size:14px}.weights small.def{color:var(--mute)}
 .board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
@@ -234,6 +250,7 @@ a{color:var(--p2)}
 @media(max-width:900px){.app{grid-template-columns:1fr}.side{position:sticky;top:0;z-index:10;height:auto;flex-direction:row;align-items:center;gap:10px;padding:10px 12px;border-right:0;border-bottom:1px solid var(--line)}.brand span,.side .foot{display:none}.nav{display:flex;flex:1;overflow-x:auto}.nav a{flex:none;padding:0 10px;font-size:14px}.nav a.act{box-shadow:inset 0 -3px 0 var(--red)}.nav .lg{display:none}.nav .sm{display:inline}.nav{gap:2px}.nav a{gap:6px;padding:0 8px;font-size:13px}.nav a svg{width:17px;height:17px}}
 @media(max-width:440px){.nav a svg{display:none}.nav a{padding:0 8px;font-size:14px}}
 @media(max-width:900px){.mfoot{display:block}}
+@media(max-width:600px){.optx{margin-left:0}}
 @media(max-width:600px){.bar{bottom:8px;gap:8px;padding:10px}.btn.go{flex:1 1 100%;margin-left:0;order:-1}.btn.sec{flex:1;min-height:44px;padding:0 10px;font-size:14px;white-space:nowrap}.btn .lg,.count .lg{display:none}.count{padding:0 2px}}
 @media(prefers-reduced-motion:reduce){.spin,.skel{animation:none}}
 @media(max-width:820px){.board{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.edrow{grid-template-columns:minmax(0,1fr);grid-template-areas:"name" "pref" "accs" "add" "msg" "acts"}.edrow .acts .btn{flex:1}.pref{flex-wrap:wrap}.pref .pcs{flex:1 1 100%}.pc{flex:1;width:auto}.acc a{max-width:160px}}
@@ -301,7 +318,18 @@ a{color:var(--p2)}
       <label class="field"><span>Período analisado</span><div class="sel"><select id="days"><option value="7">7 dias</option><option value="14">14 dias</option><option value="30">30 dias</option><option value="60">60 dias</option><option value="90">90 dias</option><option value="180">6 meses</option><option value="365">1 ano</option><option value="730">2 anos</option><option value="1095">3 anos</option><option value="0">Sem limite</option></select></div></label>
       <label class="field"><span>Máx. partidas (as mais recentes)</span><div class="sel"><select id="limit"><option value="20">20</option><option value="50">50</option><option value="100">100</option><option value="200">200</option><option value="500">500</option><option value="1000">1.000</option><option value="2000">2.000</option><option value="0">Todas</option></select></div></label>
     </div>
-    <p class="mute" style="margin:10px 0 0">Períodos longos e "Todas" refletem melhor o histórico, mas o primeiro cálculo demora mais e o resultado pesa menos o momento atual de cada um. O que vier primeiro, período ou número de partidas, limita a busca. O OpenDota estima a posição de cada partida pela lane e pelo farm; o STRATZ informa a posição já calculada. Se o STRATZ falhar, o app usa o OpenDota automaticamente.</p>
+    <label class="switch"><input type="checkbox" id="ranked"><span class="sw"></span><span class="swt"><b>Só partidas ranqueadas</b><small>Ignora partidas normais, turbo e outros modos, que costumam ser jogadas de forma menos séria.</small></span></label>
+    <p class="mute" style="margin:12px 0 0">Períodos longos e "Todas" refletem melhor o histórico, mas o primeiro cálculo demora mais e o resultado pesa menos o momento atual de cada um. O que vier primeiro, período ou número de partidas, limita a busca. O OpenDota estima a posição de cada partida pela lane e pelo farm; o STRATZ informa a posição já calculada. Se o STRATZ falhar, o app usa o OpenDota automaticamente.</p>
+  </div>
+  <div class="panel"><h3>Opções de cálculo</h3>
+    <div class="opt">
+      <label class="switch"><input type="checkbox" id="optRot"><span class="sw"></span><span class="swt"><b>Calcular com rodízio</b><small>Quem jogou longe das posições preferidas nos últimos 14 dias ganha prioridade nas próximas composições. Para funcionar, confirme a composição no Draft quando o grupo for jogar com ela.</small></span></label>
+      <div class="optx" id="rotX"></div>
+    </div>
+    <div class="opt">
+      <label class="switch"><input type="checkbox" id="optSyn"><span class="sw"></span><span class="swt"><b>Calcular com sinergia</b><small>Dá um bônus às duplas de lane (Carry + Suporte 5 e Offlane + Suporte 4) que vencem mais quando jogam juntas, segundo o histórico do OpenDota. Usa 1 chamada extra ao OpenDota por jogador.</small></span></label>
+      <div class="optx" id="synX"></div>
+    </div>
   </div>
 </div>
 
@@ -332,7 +360,7 @@ a{color:var(--p2)}
 <script>
 {
 const POS={1:'Carry',2:'Mid',3:'Offlane',4:'Suporte 4',5:'Suporte 5'};
-const PREF_W=[1,.75,.5,.25,0];
+const PREF_W=[1,.85,.6,.25,0];
 const IMPACT={1:1,2:1,3:.75,4:.45,5:.3};
 const MEDALS=['','Herald','Guardian','Crusader','Archon','Legend','Ancient','Divine','Immortal'];
 const API='https://api.opendota.com/api';
@@ -360,11 +388,11 @@ const DEFAULT_PLAYERS=[
  {name:'Zanadreis',prefs:[2,4,5,3,1],accounts:[{url:'https://steamcommunity.com/id/zanadreis/'}]}
 ];
 // Versão do app: atualizada a cada mudança publicada (MAJOR.MINOR.PATCH) e mostrada no rodapé.
-const APP_VERSION='1.0.0', APP_DATE='2026-12-02';
+const APP_VERSION='1.1.0', APP_DATE='2026-12-02';
 // Configuração (só pelo código-fonte)
 const STEAM_PROXY='https://steam-proxy.alefhmartins.workers.dev'; // Cloudflare Worker em worker/steam-proxy.js
 const OPENDOTA_KEY=''; // opcional; a página é pública, então qualquer chave aqui fica visível
-const DEFAULT_SETTINGS={w:{pref:40,perf:25,exp:20,rank:15},days:90,limit:100,source:'opendota'};
+const DEFAULT_SETTINGS={w:{pref:35,perf:25,exp:20,rank:10,rot:10,syn:10},days:90,limit:100,source:'opendota',ranked:true,rot:false,syn:false};
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
@@ -532,8 +560,8 @@ function hydrate(force){
   return hydrating;
 }
 
-const FIELDS=['hero_id','player_slot','radiant_win','duration','lane_role','is_roaming','gold_per_min','last_hits','kills','deaths','assists','start_time'];
-const cacheKey=(src,id)=>{const {days,limit}=state.settings;return `${CACHE}${src}:${id}:${days}:${limit}`};
+const FIELDS=['hero_id','player_slot','radiant_win','duration','lane_role','is_roaming','gold_per_min','last_hits','kills','deaths','assists','start_time','xp_per_min','lobby_type'];
+const cacheKey=(src,id)=>{const {days,limit,ranked}=state.settings;return `${CACHE}v2:${src}:${id}:${days}:${limit}:${ranked?'r':'a'}`};
 function cacheSave(key,out){
   try{localStorage.setItem(key,JSON.stringify(out))}
   catch(e){ // cache cheio: apaga outros dados em cache e tenta de novo
@@ -544,7 +572,7 @@ async function fetchStratz(acc,force){
   const id=acc.accountId,{days,limit}=state.settings, key=cacheKey('stratz',id);
   const c=load(key,null);
   if(c&&!force&&Date.now()-c.at<TTL) return c;
-  const qs=new URLSearchParams(); if(days) qs.set('days',days); if(limit) qs.set('limit',limit);
+  const qs=new URLSearchParams(); if(days) qs.set('days',days); if(limit) qs.set('limit',limit); if(state.settings.ranked) qs.set('ranked','1');
   const t0=performance.now(); let r,j;
   try{r=await fetch(`${STEAM_PROXY.replace(/\/+$/,'')}/stratz/player/${id}?${qs}`,{cache:'no-store'});j=await r.json().catch(()=>({}))}
   finally{callDone(performance.now()-t0)}
@@ -557,12 +585,12 @@ async function fetchAccount(acc,force){
   const c=load(key,null);
   if(c&&!force&&Date.now()-c.at<TTL) return c;
   const prof=await api(`/players/${id}`);
-  const prm={project:FIELDS}; if(days) prm.date=days; if(limit) prm.limit=limit;
+  const prm={project:FIELDS}; if(days) prm.date=days; if(limit) prm.limit=limit; if(state.settings.ranked) prm.lobby_type=7;
   let matches=await api(`/players/${id}/matches`,prm);
   let source='matches';
   if(matches.length&&matches.every(m=>m.gold_per_min==null&&m.last_hits==null)){
     const cut=days?Date.now()/1e3-days*86400:0;
-    matches=(await api(`/players/${id}/recentMatches`)).filter(m=>m.start_time>=cut); source='recent';
+    matches=(await api(`/players/${id}/recentMatches`)).filter(m=>m.start_time>=cut&&(!state.settings.ranked||m.lobby_type===7)); source='recent';
   }
   if(!acc.persona&&prof.profile){acc.persona=prof.profile.personaname||'';acc.avatar=prof.profile.avatarmedium||acc.avatar;acc.nameAt=Date.now();persist()}
   const out={at:Date.now(),source,rank_tier:prof.rank_tier??null,leaderboard:prof.leaderboard_rank??null,
@@ -572,6 +600,47 @@ async function fetchAccount(acc,force){
 
 const periodTxt=()=>{const d=state.settings.days;return !d?'no histórico todo':d===180?'em 6 meses':d%365===0?`em ${d/365} ano${d>365?'s':''}`:`em ${d} dias`};
 // ---------- análise (posição estimada pelas estatísticas do OpenDota) ----------
+// ---------- referências de desempenho por herói ----------
+const BENCH_KEY='dota-roles-bench', BENCH_TTL=7*864e5;
+let BENCH=load(BENCH_KEY,{});
+const WORKER=STEAM_PROXY.replace(/\/+$/,'');
+async function workerGet(path){
+  const t0=performance.now(); let r,j;
+  try{r=await fetch(WORKER+path,{cache:'no-store'});j=await r.json().catch(()=>({}))}finally{callDone(performance.now()-t0)}
+  if(!r.ok) throw new Error(j.error||`Worker respondeu ${r.status}`);
+  return j;
+}
+async function ensureBench(ids){
+  const now=Date.now(), need=[...new Set(ids)].filter(h=>h>0&&!(BENCH[h]&&now-BENCH[h].at<BENCH_TTL));
+  let missing=0;
+  for(let k=0;k<need.length;k+=25){
+    const chunk=need.slice(k,k+25);
+    progLabel(`Carregando referências de heróis (${Math.min(k+25,need.length)}/${need.length})…`);
+    try{const j=await workerGet(`/bench?heroes=${chunk.join(',')}`);
+      for(const [h,d] of Object.entries(j.heroes||{})) BENCH[h]={...d,at:now};
+      missing+=(j.missing||[]).length; if((j.missing||[]).length&&k+25<need.length) await new Promise(r=>setTimeout(r,1500));
+    }catch(e){missing+=chunk.length;break}
+  }
+  for(const h of Object.keys(BENCH)) if(now-BENCH[h].at>BENCH_TTL*4) delete BENCH[h];
+  save(BENCH_KEY,BENCH);
+  return missing;
+}
+function pct(arr,v){ // percentil de v na distribuição [[percentil, valor], ...] do herói
+  if(v==null||!arr||!arr.length) return null;
+  if(v<=arr[0][1]) return arr[0][1]>0?Math.max(0,arr[0][0]*v/arr[0][1]):0;
+  for(let k=1;k<arr.length;k++){const [p0,v0]=arr[k-1],[p1,v1]=arr[k];if(v<=v1)return v1===v0?p1:p0+(p1-p0)*(v-v0)/(v1-v0)}
+  return arr[arr.length-1][0];
+}
+// Desempenho individual na partida (0–1): percentis de GPM, XPM e, para núcleos, last hits/min,
+// comparados com quem jogou o mesmo herói.
+function matchPerf(hero,gpm,xpm,lh,durS,core){
+  const b=BENCH[hero]; if(!b) return null;
+  const v=[pct(b.gpm,gpm),pct(b.xpm,xpm)];
+  if(core&&lh!=null&&durS) v.push(pct(b.lhpm,lh/(durS/60)));
+  const ok=v.filter(x=>x!=null); return ok.length?ok.reduce((a,c)=>a+c)/ok.length:null;
+}
+const heroesOf=raw=>raw.source==='stratz'?raw.matches.map(m=>m[2]):raw.matches.map(m=>m[0]);
+
 function classify(m){
   const [hero,slot,rw,dur,lane,roam,gpm,lh]=m;
   const mins=dur?dur/60:null; let core;
@@ -583,6 +652,8 @@ function classify(m){
   if(lane===4) return core?'J':4;   // núcleo na jungle: Carry ou Offlane
   return core?'C':'S';              // sem lane: núcleo (1/2/3) ou suporte (4/5)
 }
+const newSt=()=>({1:{g:0,w:0,ps:0,pn:0},2:{g:0,w:0,ps:0,pn:0},3:{g:0,w:0,ps:0,pn:0},4:{g:0,w:0,ps:0,pn:0},5:{g:0,w:0,ps:0,pn:0}});
+function addTo(s,win,perf){s.g++;s.w+=win;if(perf!=null){s.ps+=perf;s.pn++}}
 // Distribui partidas inteiras entre posições, na proporção do histórico conhecido
 // do jogador (método dos maiores restos). Cada partida vai inteira para uma posição.
 function allocate(list,positions,st){
@@ -592,26 +663,64 @@ function allocate(list,positions,st){
   let left=list.length-cnt.reduce((a,b)=>a+b);
   raw.map((x,i)=>[x-Math.floor(x),i]).sort((a,b)=>b[0]-a[0]).forEach(([,i])=>{if(left>0){cnt[i]++;left--}});
   let k=0;
-  positions.forEach((p,i)=>{for(let n=0;n<cnt[i];n++){const win=list[k++];st[p].g++;st[p].w+=win}});
+  positions.forEach((p,i)=>{for(let n=0;n<cnt[i];n++){const m=list[k++];addTo(st[p],m.win,m.perf)}});
+}
+function finish(st,tot,wins,unk,raw){
+  let ps=0,pn=0; for(const r of [1,2,3,4,5]){ps+=st[r].ps;pn+=st[r].pn}
+  return {st,tot,wr:tot?wins/tot:.5,unk,pn,perfAvg:pn?ps/pn:null,mmr:mmr(raw.rank_tier,raw.leaderboard)};
 }
 function analyze(raw){
-  const st={1:{g:0,w:0},2:{g:0,w:0},3:{g:0,w:0},4:{g:0,w:0},5:{g:0,w:0}};
-  if(raw.source==='stratz'){ // posição já vem calculada pelo STRATZ: [posição 1-5 (0 = desconhecida), vitória]
+  const st=newSt();
+  if(raw.source==='stratz'){ // [posição 1-5 (0 = desconhecida), vitória, herói, GPM, XPM, last hits, duração]
     let tot=0,wins=0,unk=0;
-    for(const [pos,win] of raw.matches){tot++;wins+=win;if(st[pos]){st[pos].g++;st[pos].w+=win}else unk++}
-    return {st,tot,wr:tot?wins/tot:.5,unk,mmr:mmr(raw.rank_tier,raw.leaderboard)};
+    for(const [pos,win,hero,gpm,xpm,lh,dur] of raw.matches){tot++;wins+=win;if(st[pos])addTo(st[pos],win,matchPerf(hero,gpm,xpm,lh,dur,pos<=3));else unk++}
+    return finish(st,tot,wins,unk,raw);
   }
   let tot=0,wins=0; const pend={J:[],C:[],S:[]};
   for(const m of raw.matches){
     if(m[2]==null) continue;
-    const win=(m[1]<128)===m[2]; tot++; wins+=win;
+    const win=+((m[1]<128)===m[2]); tot++; wins+=win;
     const c=classify(m); if(c==null) continue;
-    if(typeof c==='string'){pend[c].push(+win);continue}
-    st[c].g++; st[c].w+=win;
+    const core=typeof c==='string'?c!=='S':c<=3;
+    const perf=matchPerf(m[0],m[6],m[12],m[7],m[3],core);
+    if(typeof c==='string'){pend[c].push({win,perf});continue}
+    addTo(st[c],win,perf);
   }
   allocate(pend.J,[1,3],st); allocate(pend.C,[1,2,3],st); allocate(pend.S,[4,5],st);
-  return {st,tot,wr:tot?wins/tot:.5,unk:pend.J.length+pend.C.length+pend.S.length,mmr:mmr(raw.rank_tier,raw.leaderboard)};
+  return finish(st,tot,wins,pend.J.length+pend.C.length+pend.S.length,raw);
 }
+
+// ---------- sinergia (OpenDota /peers) ----------
+async function fetchPeers(acc,force){
+  const {days}=state.settings, key=`${CACHE}peers:${acc.accountId}:${days}:${state.settings.ranked?'r':'a'}`;
+  const c=load(key,null); if(c&&!force&&Date.now()-c.at<TTL) return c.peers;
+  const prm={}; if(days) prm.date=days; if(state.settings.ranked) prm.lobby_type=7;
+  const list=await api(`/players/${acc.accountId}/peers`,prm);
+  const peers={}; for(const x of list||[]) if(x.with_games) peers[x.account_id]=[x.with_games,x.with_win];
+  cacheSave(key,{at:Date.now(),peers}); return peers;
+}
+function synergy(a,b){ // a,b: {acc, peers}
+  const x=a.peers?.[b.acc]||[0,0], y=b.peers?.[a.acc]||[0,0], [g,w]=x[0]>=y[0]?x:y;
+  if(!g) return {v:.5,g:0,wr:null};
+  const wr=(w+10*.5)/(g+10);
+  return {v:Math.min(1,Math.max(0,(wr-.4)/.2)),g,wr:w/g};
+}
+
+// ---------- rodízio (histórico de composições confirmadas) ----------
+const ROT_DAYS=14, ROT_LAST=10;
+let histCache={at:0,rows:[]};
+async function loadHistory(force){
+  if(!force&&Date.now()-histCache.at<60e3) return histCache.rows;
+  try{const j=await workerGet(`/history?days=${ROT_DAYS}`);histCache={at:Date.now(),rows:j.rows||[]}}catch(e){histCache.err=e.message}
+  return histCache.rows;
+}
+function rotDeficit(p){ // 0 = sempre jogou onde prefere; 1 = sempre na última preferência
+  if(!p.prefs) return 0;
+  const got=histCache.rows.map(r=>r.players.find(x=>x.id===p.id)).filter(Boolean).slice(0,ROT_LAST);
+  if(!got.length) return 0;
+  return got.reduce((a,x)=>a+(1-PREF_W[p.prefs.indexOf(x.pos)]),0)/got.length;
+}
+
 function mmr(t,lb){
   if(!t) return null; const medal=Math.floor(t/10), star=t%10;
   if(medal>=8) return 5620+(lb?Math.max(0,3000-lb)/3:0);
@@ -629,18 +738,30 @@ function medal(t,lb){
 }
 const rankName=(t,lb)=>!t?'Sem rank':Math.floor(t/10)>=8?`Immortal${lb?' #'+lb:''}`:`${MEDALS[Math.floor(t/10)]} ${t%10}`;
 
-function scorePlayer(pl,an,skill,r){
-  const {pref:wP,perf:wD,exp:wE,rank:wR}=state.settings.w, sum=wP+wD+wE+wR||1;
+function weightsSum(){const {w,rot,syn}=state.settings;return (w.pref+w.perf+w.exp+w.rank+(rot?w.rot:0)+(syn?w.syn:0))||1}
+function scorePlayer(pl,an,skill,r,deficit){
+  const {w,rot}=state.settings, sum=weightsSum();
   const pref=pl.prefs?PREF_W[pl.prefs.indexOf(r)]:.5;
-  let perf=.5,exp=.5,wrs=null,g=0;
-  if(an&&an.tot){const s=an.st[r];g=s.g;wrs=(s.w+8*an.wr)/(s.g+8);perf=Math.min(1,Math.max(0,(wrs-.4)/.2));exp=1-Math.exp(-s.g/8)}
-  const rk=skill*IMPACT[r];
-  return {total:100*(wP*pref+wD*perf+wE*exp+wR*rk)/sum,pref,perf,exp,rk,wrs,g};
+  let perf=.5,exp=.5,wrs=null,g=0,perfRaw=null,perfKind=null;
+  if(an&&an.tot){
+    const s=an.st[r]; g=s.g; exp=1-Math.exp(-s.g/8); wrs=(s.w+8*an.wr)/(s.g+8);
+    if(an.pn){perfRaw=(s.ps+8*an.perfAvg)/(s.pn+8);perf=Math.min(1,Math.max(0,(perfRaw-.3)/.4));perfKind='ind'}
+    else{perf=Math.min(1,Math.max(0,(wrs-.4)/.2));perfKind='wr'}
+  }
+  const rk=skill*IMPACT[r], rt=rot?deficit*pref:0;
+  return {total:100*(w.pref*pref+w.perf*perf+w.exp*exp+w.rank*rk+(rot?w.rot*rt:0))/sum,pref,perf,exp,rk,rt,wrs,g,perfRaw,perfKind};
 }
-function solve(players,scores){
+// Testa todas as distribuições; com sinergia, soma o bônus das duplas de lane (1+5 e 3+4).
+const PARTNER={1:5,5:1,3:4,4:3};
+function solve(players,scores,syn){
   const avail=[1,2,3,4,5], res=[], used=new Set(), cur=[];
+  const synW=syn?100*state.settings.w.syn/weightsSum():0;
   (function rec(i,acc){
-    if(i===players.length){res.push({a:cur.slice(),s:acc});return}
+    if(i===players.length){
+      let bonus=0;
+      if(syn){const at={};cur.forEach((r,k)=>at[r]=k);cur.forEach((r,k)=>{const o=at[PARTNER[r]];bonus+=synW*(o!=null?syn[k][o].v:.5)})}
+      res.push({a:cur.slice(),s:acc+bonus,bonus});return;
+    }
     const lock=players[i].lock;
     for(const r of avail){
       if(used.has(r)||(lock&&lock!==r)) continue;
@@ -703,16 +824,25 @@ $('clear').onclick=()=>{state.sel={};persist();renderRoster();clearResults()};
 function setStatus(t,bad){const s=$('status');s.textContent=t;s.className=bad?'err':'mute'}
 
 // ---------- ajustes ----------
-const WDESC={pref:['Preferência','Quanto vale jogar onde gosta'],perf:['Desempenho','Win rate recente na posição'],exp:['Experiência','Partidas recentes na posição'],rank:['Rank','Mais habilidosos nas posições de maior impacto']};
+const WDESC={pref:['Preferência','Quanto vale jogar onde gosta'],perf:['Desempenho','Farm e experiência na posição, comparados a quem joga o mesmo herói'],exp:['Experiência','Partidas recentes na posição'],rank:['Rank','Mais habilidosos nas posições de maior impacto']};
 function renderSettings(){
   $('weights').innerHTML=Object.entries(WDESC).map(([k,[t,d]])=>`<label><span class="wt">${t}<b id="wv-${k}">${state.settings.w[k]}</b></span><input type="range" min="0" max="100" step="5" value="${state.settings.w[k]}" data-w="${k}"><small>${d} · padrão ${DEFAULT_SETTINGS.w[k]}</small></label>`).join('');
   syncResetW();
-  $('source').value=state.settings.source;$('days').value=state.settings.days;$('limit').value=state.settings.limit;
+  $('source').value=state.settings.source;$('ranked').checked=!!state.settings.ranked;$('optRot').checked=!!state.settings.rot;$('optSyn').checked=!!state.settings.syn;renderOpts();$('days').value=state.settings.days;$('limit').value=state.settings.limit;
 }
-$('weights').addEventListener('input',e=>{const k=e.target.dataset.w;if(!k)return;state.settings.w[k]=Number(e.target.value);$('wv-'+k).textContent=e.target.value;persist();syncResetW();if(last)compute()});
+$('view-ajustes').addEventListener('input',e=>{const k=e.target.dataset.w;if(!k)return;state.settings.w[k]=Number(e.target.value);$('wv-'+k).textContent=e.target.value;persist();syncResetW();if(last)compute()});
 function syncResetW(){$('resetW').disabled=Object.keys(DEFAULT_SETTINGS.w).every(k=>state.settings.w[k]===DEFAULT_SETTINGS.w[k])}
 $('resetW').onclick=()=>{state.settings.w=clone(DEFAULT_SETTINGS.w);persist();renderSettings();if(last)compute()};
 $('source').onchange=e=>{state.settings.source=e.target.value;persist()};
+$('ranked').onchange=e=>{state.settings.ranked=e.target.checked;persist()};
+const slider=(k,t,d)=>`<label><span class="wt">${t}<b id="wv-${k}">${state.settings.w[k]}</b></span><input type="range" min="0" max="100" step="5" value="${state.settings.w[k]}" data-w="${k}"><small>${d} · padrão ${DEFAULT_SETTINGS.w[k]}</small></label>`;
+function renderOpts(){
+  $('rotX').innerHTML=state.settings.rot?slider('rot','Peso do rodízio','Quanto o rodízio compensa quem ficou longe das preferências')+`<span class="mute" id="rotInfo">${histCache.at?`${histCache.rows.length} composição(ões) confirmada(s) nos últimos ${ROT_DAYS} dias.`:'Carregando histórico…'}</span>`:'';
+  $('synX').innerHTML=state.settings.syn?slider('syn','Peso da sinergia','Quanto a vitória em dupla pesa na escolha das duplas de lane'):'';
+  if(state.settings.rot&&!histCache.at) loadHistory().then(()=>{const e=$('rotInfo');if(e)e.textContent=histCache.err&&!histCache.rows.length?`Não foi possível ler o histórico (${histCache.err}).`:`${histCache.rows.length} composição(ões) confirmada(s) nos últimos ${ROT_DAYS} dias.`});
+}
+$('optRot').onchange=e=>{state.settings.rot=e.target.checked;persist();renderOpts();syncResetW();if(last)run(false)};
+$('optSyn').onchange=e=>{state.settings.syn=e.target.checked;persist();renderOpts();syncResetW();if(last)run(false)};
 $('days').onchange=e=>{state.settings.days=Number(e.target.value);persist()};
 $('limit').onchange=e=>{state.settings.limit=Number(e.target.value);persist()};
 
@@ -741,12 +871,18 @@ async function run(force){
     progLabel(`Buscando estatísticas de ${p.name} (${i}/${ps.length})`);
     let raw=null, fallback='';
     if(src==='stratz'){try{raw=await fetchStratz(a,force)}catch(err){fallback=err.message||'Falha de rede';progLabel(`STRATZ falhou para ${p.name}; usando OpenDota…`)}}
-    try{raw=raw||await fetchAccount(a,force);data[p.id]={status:'ok',raw,an:analyze(raw),accId:a.accountId,fallback}}
+    try{raw=raw||await fetchAccount(a,force);data[p.id]={status:'ok',raw,accId:a.accountId,fallback}}
     catch(err){data[p.id]={status:'err',msg:err.message||'Falha de rede'}}
+    if(state.settings.syn&&data[p.id].status==='ok'){progLabel(`Buscando parceiros de ${p.name}…`);try{data[p.id].peers=await fetchPeers(a,force)}catch(e){data[p.id].peers=null}}
   }
+  const okIds=ps.filter(p=>data[p.id]?.status==='ok');
+  const benchMissing=await ensureBench(okIds.flatMap(p=>heroesOf(data[p.id].raw)));
+  for(const p of okIds) data[p.id].an=analyze(data[p.id].raw);
+  if(state.settings.rot){progLabel('Lendo o histórico do rodízio…');await loadHistory(true)}
   running=false; progEnd();
   const errs=ps.filter(p=>data[p.id]?.status!=='ok').length, fb=ps.filter(p=>data[p.id]?.fallback);
-  setStatus(errs?`${errs} jogador(es) sem dados: usando só preferência para eles.`:fb.length?`STRATZ indisponível para ${fb.map(p=>p.name).join(', ')} (${data[fb[0].id].fallback}). Usado o OpenDota.`:`Dados atualizados (${src==='stratz'?'STRATZ':'OpenDota'}).`,!!(errs||fb.length));
+  const st0=errs||benchMissing||fb.length;
+  setStatus(errs?`${errs} jogador(es) sem dados: usando só preferência para eles.`:benchMissing?`Referências de ${benchMissing} herói(s) ainda não carregadas; o desempenho dessas partidas fica de fora até o próximo cálculo.`:fb.length?`STRATZ indisponível para ${fb.map(p=>p.name).join(', ')} (${data[fb[0].id].fallback}). Usado o OpenDota.`:`Dados atualizados (${src==='stratz'?'STRATZ':'OpenDota'}).`,!!st0);
   renderRoster(); compute();
 }
 $('calc').onclick=()=>run(false);
@@ -756,13 +892,17 @@ function compute(){
   const ps=selected().map(p=>({...p,lock:state.sel[p.id]?.lock||null}));
   if(!ps.length) return;
   const an=ps.map(p=>data[p.id]?.accId===activeAcc(p)?.accountId?data[p.id].an:null);
-  const mm=an.map(x=>x?.mmr??null), known=mm.filter(x=>x!=null);
-  const lo=Math.min(...known),hi=Math.max(...known);
-  const skill=mm.map(x=>x==null||hi===lo?.5:(x-lo)/(hi-lo));
-  const scores=ps.map((p,i)=>{const o={};[1,2,3,4,5].forEach(r=>o[r]=scorePlayer(p,an[i],skill[i],r));return o});
-  const sol=solve(ps,scores);
+  // Rank absoluto: cada 1.000 de MMR estimado acima/abaixo da mediana do grupo move 0,5.
+  const mm=an.map(x=>x?.mmr??null), known=mm.filter(x=>x!=null).sort((a,b)=>a-b);
+  const med=known.length?known[Math.floor((known.length-1)/2)]/2+known[Math.ceil((known.length-1)/2)]/2:0;
+  const skill=mm.map(x=>x==null?.5:Math.min(1,Math.max(0,.5+(x-med)/2000)));
+  const def=ps.map(p=>state.settings.rot?rotDeficit(p):0);
+  const scores=ps.map((p,i)=>{const o={};[1,2,3,4,5].forEach(r=>o[r]=scorePlayer(p,an[i],skill[i],r,def[i]));return o});
+  let syn=null;
+  if(state.settings.syn){const info=ps.map(p=>({acc:activeAcc(p)?.accountId,peers:data[p.id]?.peers}));syn=info.map(a=>info.map(b=>synergy(a,b)))}
+  const sol=solve(ps,scores,syn);
   if(!sol.length){setStatus('Nenhuma combinação possível com as posições fixadas.',true);return}
-  last={ps,scores,sol};
+  last={ps,scores,sol,syn,def,confirmed:false};
   renderResult();renderMatrix();renderStats();
 }
 
@@ -774,12 +914,30 @@ function renderResult(){
     const i=byPos[r];
     if(i==null) return `<div class="slot empty" style="--c:var(--p${r})"><span class="pos">Pos ${r} · ${POS[r]}</span><span class="who">Aleatório</span><span class="why">completada no matchmaking</span></div>`;
     const p=ps[i], sc=scores[i][r], rk=p.prefs?p.prefs.indexOf(r)+1:null;
-    const why=[rk?`${rk}ª preferência`:'preferência a definir', sc.g>=1?`${Math.round(sc.g)} jogos, ${Math.round(sc.wrs*100)}% WR (ajust.)`:'sem jogos recentes na posição'];
+    const perfTxt=sc.perfKind==='ind'?`desempenho ${Math.round(sc.perfRaw*100)}`:sc.perfKind==='wr'?`${Math.round(sc.wrs*100)}% WR (ajust.)`:'';
+    const why=[rk?`${rk}ª preferência`:'preferência a definir', sc.g>=1?`${sc.g} jogos · ${perfTxt}`:'sem jogos recentes na posição'];
+    if(last.def&&last.def[i]>=.2) why.push(`prioridade de rodízio`);
     return `<div class="slot fresh" style="--c:var(--p${r})"><span class="pos">Pos ${r} · ${POS[r]}</span><span class="who">${esc(p.name)}</span><span class="why">${why.map(esc).join('<br>')}</span><span class="why">Nota ${sc.total.toFixed(0)}${p.lock?' · fixado':''}</span></div>`;
   }).join('');
   const txt=best.a.map((r,i)=>({r,n:ps[i].name})).sort((a,b)=>a.r-b.r).map(x=>`Pos ${x.r} ${x.n}`).join(' | ');
-  $('total').innerHTML=`<span>Nota do time <b>${(best.s/ps.length).toFixed(1)}</b> <span class="mute">média por jogador</span></span><button class="small" id="copyRes">Copiar para o Discord</button><span class="mute" id="copyMsg"></span>`;
+  let synHtml='';
+  if(last.syn){
+    const at={};best.a.forEach((r,k)=>at[r]=k);
+    synHtml=`<div class="syn"><span>Sinergia das duplas:</span>`+[[1,5],[3,4]].map(([x,y])=>{const a=at[x],b=at[y];if(a==null||b==null)return '';const v=last.syn[a][b];
+      return `<span><b>${esc(ps[a].name)} + ${esc(ps[b].name)}</b> ${v.g?`<span class="${v.wr>=.5?'up':'dn'}">${Math.round(v.wr*100)}%</span> em ${nf(v.g)} jogo${v.g>1?'s':''} juntos`:'sem jogos juntos'}</span>`}).join('')+`</div>`;
+  }
+  $('total').innerHTML=`<span>Nota do time <b>${(best.s/ps.length).toFixed(1)}</b> <span class="mute">média por jogador</span></span><button class="btn sm" id="copyRes">Copiar para o Discord</button>${state.settings.rot?`<button class="btn sm${last.confirmed?' ok':''}" id="confirmRes" ${last.confirmed?'disabled':''}>${last.confirmed?'Composição confirmada ✓':'Confirmar composição'}</button>`:''}<span class="mute" id="copyMsg"></span>${synHtml}`;
   $('copyRes').onclick=async()=>{try{await navigator.clipboard.writeText(txt);$('copyMsg').textContent='Copiado.'}catch(e){$('copyMsg').textContent=txt}};
+  if($('confirmRes')) $('confirmRes').onclick=async e=>{
+    const b=e.currentTarget; b.disabled=true; b.textContent='Confirmando…';
+    try{
+      const t0=performance.now(); let r;
+      try{r=await fetch(WORKER+'/history',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({players:best.a.map((pos,k)=>({id:ps[k].id,pos}))})})}finally{callDone(performance.now()-t0)}
+      if(!r.ok) throw new Error((await r.json().catch(()=>({}))).error||`Worker respondeu ${r.status}`);
+      last.confirmed=true; histCache.at=0; b.textContent='Composição confirmada ✓'; b.classList.add('ok');
+      $('copyMsg').textContent='Registrada para o rodízio.';
+    }catch(err){b.disabled=false;b.textContent='Confirmar composição';$('copyMsg').textContent=`Não foi possível confirmar: ${err.message}`}
+  };
   const alts=sol.slice(1,4);
   $('alts').innerHTML=alts.length?`<p class="mute" style="margin:0">Alternativas próximas</p>`+alts.map(s=>{
     const diff=s.a.map((r,i)=>({r,i})).filter(x=>best.a[x.i]!==x.r).map(x=>`<span class="tag" style="--c:var(--p${x.r})">${esc(ps[x.i].name)} <i>${x.r}</i></span>`).join('');
@@ -790,7 +948,7 @@ function renderMatrix(){
   const {ps,scores,sol}=last; $('matrixSec').hidden=false;
   $('matrix').innerHTML=`<tr><th>Jogador</th>${[1,2,3,4,5].map(r=>`<th style="color:var(--p${r})">${r} ${POS[r]}</th>`).join('')}</tr>`+
   ps.map((p,i)=>`<tr><td>${esc(p.name)}</td>${[1,2,3,4,5].map(r=>{const s=scores[i][r];
-    const tip=`Preferência ${Math.round(s.pref*100)} · Desempenho ${Math.round(s.perf*100)} · Experiência ${Math.round(s.exp*100)} · Rank×impacto ${Math.round(s.rk*100)}`;
+    const tip=`Preferência ${Math.round(s.pref*100)} · Desempenho ${Math.round(s.perf*100)} · Experiência ${Math.round(s.exp*100)} · Rank×impacto ${Math.round(s.rk*100)}${state.settings.rot?` · Rodízio ${Math.round(s.rt*100)}`:''}`;
     return `<td class="${sol[0].a[i]===r?'best':''}" style="background:${heat(s.total)}" title="${tip}">${s.total.toFixed(0)}</td>`}).join('')}</tr>`).join('');
 }
 function renderStats(){
@@ -807,7 +965,7 @@ function renderStats(){
     else if(d.status==='ok'){
       const an=d.an, raw=d.raw;
       body=`<p class="meta">${an.tot} partidas ${periodTxt()} · ${Math.round(an.wr*100)}% vitórias${an.unk?(raw.source==='stratz'?` · ${an.unk} sem posição definida`:` · ${an.unk} sem lane (estimadas)`):''}${raw.source==='recent'?' · só últimas 20':''}${raw.truncated?' · limitado às 3.000 mais recentes':''} · fonte: ${raw.source==='stratz'?'STRATZ':'OpenDota'}${d.fallback?' (STRATZ falhou)':''}</p>
-      ${an.tot?`<table><tr><th>Pos</th><th>Jogos</th><th>Vitórias</th></tr>${[1,2,3,4,5].map(r=>{const s=an.st[r];return `<tr><td style="color:var(--p${r})">${POS[r]}</td><td>${nf(s.g)}</td><td>${s.g>=1?Math.round(s.w/s.g*100)+'%':'–'}</td></tr>`}).join('')}</table>`:'<p class="mute">Sem partidas no período (perfil privado ou inativo). Usando só preferência.</p>'}`;
+      ${an.tot?`<table><tr><th>Pos</th><th>Jogos</th><th>Vitórias</th><th title="Média dos percentis de farm e experiência, comparados a quem joga o mesmo herói (50 = mediano)">Desemp.</th></tr>${[1,2,3,4,5].map(r=>{const s=an.st[r];return `<tr><td style="color:var(--p${r})">${POS[r]}</td><td>${nf(s.g)}</td><td>${s.g>=1?Math.round(s.w/s.g*100)+'%':'–'}</td><td>${s.pn?Math.round(s.ps/s.pn*100):'–'}</td></tr>`}).join('')}</table>`:'<p class="mute">Sem partidas no período (perfil privado ou inativo). Usando só preferência.</p>'}`;
     }
     return `<div class="card st"><h3>${esc(p.name)} ${d.raw&&d.accId===a?.accountId?medal(d.raw.rank_tier,d.raw.leaderboard):''}</h3><p class="meta">${esc(a?.persona||'')}</p><div class="links">${links}</div>${body}</div>`;
   }).join('');

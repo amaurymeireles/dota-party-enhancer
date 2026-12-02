@@ -7,6 +7,23 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [1.1.0] - 2026-12-02
+
+### Cálculo
+- **Desempenho individual:** deixa de usar a taxa de vitória e passa a comparar GPM, XPM e, para núcleos, last hits por minuto com quem joga o mesmo herói (referências do OpenDota, guardadas pelo Worker por 7 dias para o grupo todo). Sem referências, volta à taxa de vitória.
+- **Rank absoluto:** a diferença de MMR estimado em relação à mediana do grupo passa a valer (cada 1.000 move meio ponto da escala), em vez de comparar só a ordem dentro do grupo.
+- **Preferência em curva:** 100 / 85 / 60 / 25 / 0, em vez de 100 / 75 / 50 / 25 / 0.
+- **Pesos padrão:** Preferência 35, Desempenho 25, Experiência 20, Rank 10.
+
+### Novas opções em Ajustes
+- **Só partidas ranqueadas** (ativa por padrão), para OpenDota e STRATZ.
+- **Calcular com rodízio:** prioriza quem jogou longe das posições preferidas nos últimos 14 dias, usando as composições confirmadas no Draft (botão "Confirmar composição"). Peso padrão 10.
+- **Calcular com sinergia:** bônus para duplas de lane (Carry + Suporte 5, Offlane + Suporte 4) que vencem mais juntas, segundo o OpenDota. Peso padrão 10.
+
+### Interface
+- Dados recentes ganham a coluna "Desemp." por posição.
+- Composição sugerida mostra a sinergia das duplas e quem teve prioridade de rodízio.
+
 ## [1.0.0] - 2026-12-02
 
 Primeira versão numerada. Reúne tudo o que foi construído até aqui.

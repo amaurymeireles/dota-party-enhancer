@@ -13,22 +13,24 @@ Página única que sugere a melhor distribuição de posições (Pos 1 a 5) para
 
 ## Como a nota é calculada
 
-Cada jogador recebe uma nota de 0 a 100 por posição. Os pesos são ajustáveis:
+Cada jogador recebe uma nota de 0 a 100 por posição. Os pesos são ajustáveis em **Ajustes**:
 
 | Fator | Peso padrão | O que mede |
 |---|---|---|
-| Preferência | 40 | Ordem de preferência do jogador (1ª = 100%, 5ª = 0%) |
-| Desempenho | 25 | Win rate recente na posição, ajustado para amostras pequenas |
+| Preferência | 35 | Ordem de preferência do jogador (1ª = 100, 2ª = 85, 3ª = 60, 4ª = 25, 5ª = 0) |
+| Desempenho | 25 | GPM, XPM e (para núcleos) last hits por minuto na posição, em percentis contra quem joga o mesmo herói |
 | Experiência | 20 | Quantidade de partidas recentes na posição |
-| Rank | 15 | Coloca os jogadores de rank mais alto do grupo nas posições de maior impacto (1 e 2) |
+| Rank | 10 | MMR estimado em relação à mediana do grupo, multiplicado pelo impacto da posição (1 e 2 maiores) |
+| Rodízio (opcional) | 10 | Prioriza quem jogou longe das preferências nos últimos 14 dias (composições confirmadas) |
+| Sinergia (opcional) | 10 | Bônus para duplas de lane que vencem mais juntas (OpenDota /peers) |
 
-O app testa todas as combinações possíveis e escolhe a de maior soma.
+O app testa todas as combinações possíveis e escolhe a de maior soma. Por padrão, só partidas ranqueadas são analisadas.
 
-A posição de cada partida é estimada com os dados do OpenDota:
+A posição de cada partida vem do STRATZ ou é estimada com os dados do OpenDota:
 - **Lane:** safe, mid, off ou jungle, ou se o jogador estava roaming.
 - **Núcleo ou suporte:** definido pelo farm (last hits por minuto, com GPM como alternativa).
 
-Partidas sem lane identificada são distribuídas conforme o histórico do próprio jogador.
+Partidas sem lane identificada são distribuídas, inteiras, conforme o histórico do próprio jogador.
 
 ## Fonte dos dados
 
