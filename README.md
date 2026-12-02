@@ -42,15 +42,31 @@ Tudo fica no começo do `<script>` em `index.html`:
 
 | Constante | Para que serve |
 |---|---|
-| `STEAM_PROXY` | URL do Cloudflare Worker que consulta a API oficial da Steam. Hoje: `https://steam-proxy.alefhmartins.workers.dev`. Se ele falhar, o app recorre a proxies públicos. |
+| `STEAM_PROXY` | URL do Cloudflare Worker (Steam e lista de jogadores). Hoje: `https://steam-proxy.alefhmartins.workers.dev`. Se ele falhar, o app recorre a proxies públicos. |
 | `OPENDOTA_KEY` | Chave opcional do OpenDota. Vazia por padrão: sem chave, o limite é de 60 chamadas/min e 2.000/dia. Como a página é pública, qualquer chave colocada aqui fica visível. |
-| `DEFAULT_PLAYERS` | Grupo padrão: nome, preferência e contas de cada jogador. |
+| `DEFAULT_PLAYERS` | Lista padrão de segurança dos jogadores. A lista em uso fica no banco D1 (veja abaixo). |
 | `DEFAULT_SETTINGS.w` | Pesos padrão (preferência, desempenho, experiência, rank). Cada navegador pode alterá-los em **Ajustes do cálculo** e voltar ao padrão com **Restaurar padrão**. |
 
 ### Worker da Steam
 
 O código está em [`worker/steam-proxy.js`](worker/steam-proxy.js). A chave da Steam fica só no secret `STEAM_KEY` do Worker, no painel da Cloudflare, e nunca neste repositório. Para trocar o Worker, publique o código em outro e atualize `STEAM_PROXY`.
 
-### Grupo
+### Jogadores (compartilhados)
 
-Mudanças feitas pela tela **Gerenciar jogadores** ficam salvas só no navegador de quem fez. Para mudar o grupo de todo mundo, edite `DEFAULT_PLAYERS`. Quem já tinha usado o app vê a versão nova clicando em **Restaurar padrão**.
+A lista de jogadores fica num banco D1 ligado ao Worker. Qualquer pessoa com o link pode adicionar, editar ou remover jogadores em **Gerenciar jogadores**, e as mudanças aparecem para todos em poucos segundos (o app verifica a cada 4 s enquanto a aba está aberta).
+
+`DEFAULT_PLAYERS` em `index.html` é a lista padrão de segurança. Se o banco estiver vazio, o app recria a lista a partir dela. Para voltar a essa lista um dia, rode no console do D1 (Cloudflare → Storage & Databases → D1 → seu banco → Console):
+
+```sql
+DELETE FROM players;
+```
+
+Na próxima vez que alguém abrir o app, a lista padrão é recriada.
+
+Pesos e a conta escolhida para cada jogador continuam salvos por navegador.
+
+### Configurar o banco D1 (uma vez)
+
+1. Na Cloudflare, vá em **Storage & Databases → D1 → Create database** e crie um banco (por exemplo, `dota-roles`).
+2. No Worker, vá em **Settings → Bindings → Add → D1 database**, com o nome de variável `DB`, e selecione o banco.
+3. Publique o código atual de [`worker/steam-proxy.js`](worker/steam-proxy.js) no Worker (**Edit code → Deploy**). A tabela é criada sozinha na primeira chamada.

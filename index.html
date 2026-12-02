@@ -132,7 +132,7 @@ td.best{outline:2px solid var(--ink);outline-offset:-3px;border-radius:4px;font-
 .st .meta{font-size:13px;color:var(--mute);margin:4px 0 8px}
 .st table{font-size:14px}.st td,.st th{padding:4px 6px}
 .links{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px}
-.err{color:#ff8a78;font-size:14px}.ok{color:var(--good)}.mute{color:var(--mute);font-size:14px}
+.err{color:#ff8a78;font-size:14px}.warn{color:var(--warn)}.ok{color:var(--good)}.mute{color:var(--mute);font-size:14px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
 .row input{flex:1;min-width:160px}
 details{margin-top:12px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
@@ -142,7 +142,18 @@ input[type=range]{padding:0;min-height:28px;accent-color:var(--red);border:0;bac
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips button{border-color:var(--c);color:var(--c);min-height:38px;padding:6px 12px}
 .chips button.off{opacity:.35;border-style:dashed}
-.edrow{display:grid;grid-template-columns:1fr 120px 2fr auto;gap:8px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line)}
+.edrow{display:grid;grid-template-columns:1fr 120px 2fr auto;gap:8px;align-items:start;padding:12px 0;border-bottom:1px solid var(--line)}
+.edrow .acts{display:flex;gap:6px}
+.edrow .btn.go:disabled{opacity:.3;filter:grayscale(.7);box-shadow:none;cursor:default}
+.edrow .rmsg{grid-column:1/-1;font-size:13px;min-height:0}.edrow .rmsg:empty{display:none}
+.edrow.dirty{background:linear-gradient(90deg,rgba(224,166,58,.07),transparent 60%)}
+.edrow.flash{animation:flash 1.2s ease-out}@keyframes flash{from{background:rgba(79,143,230,.18)}}
+.btn.danger{color:#ff8a78;border-color:rgba(255,138,120,.5)}
+.vh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.sync{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--mute);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 12px}
+.sync i{width:8px;height:8px;border-radius:50%;background:var(--warn)}
+.sync.on i{background:var(--good);box-shadow:0 0 8px var(--good)}.sync.off i{background:#ff6b57}
+.edit-off .edrow input,.edit-off .edrow textarea,.edit-off .edrow button,.edit-off #addPl{pointer-events:none;opacity:.55}
 .edrow textarea{min-height:64px}
 .msg{min-height:24px;font-size:14px;margin-top:8px}
 pre{background:var(--field);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:12px;max-height:280px}
@@ -150,7 +161,7 @@ a{color:var(--p2)}
 @media(max-width:900px){.app{grid-template-columns:1fr}.side{position:sticky;top:0;z-index:10;height:auto;flex-direction:row;align-items:center;gap:10px;padding:10px 12px;border-right:0;border-bottom:1px solid var(--line)}.brand span,.side .foot{display:none}.nav{display:flex;flex:1;overflow-x:auto}.nav a{flex:none;padding:0 10px;font-size:14px}.nav a.act{box-shadow:inset 0 -3px 0 var(--red)}.nav .lg{display:none}.nav .sm{display:inline}}
 @media(max-width:600px){.bar{bottom:8px;gap:8px;padding:10px}.btn.go{flex:1 1 100%;margin-left:0;order:-1}.btn.sec{flex:1;min-height:44px;padding:0 10px;font-size:14px;white-space:nowrap}.btn .lg,.count .lg{display:none}.count{padding:0 2px}}
 @media(prefers-reduced-motion:reduce){.spin,.skel{animation:none}}
-@media(max-width:820px){.board{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.edrow{grid-template-columns:1fr 1fr}.edrow textarea{grid-column:1/-1}}
+@media(max-width:820px){.board{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.edrow{grid-template-columns:1fr 1fr}.edrow textarea,.edrow .acts{grid-column:1/-1}.edrow .acts .btn{flex:1}}
 @media(prefers-reduced-motion:no-preference){.slot.fresh{animation:pop .35s ease-out}@keyframes pop{from{transform:translateY(8px);opacity:.3}}}
 </style>
 </head>
@@ -217,11 +228,11 @@ a{color:var(--p2)}
 </div>
 
 <div class="wrap view" id="view-jogadores" hidden>
-  <h1>Gerenciar jogadores</h1>
-  <p class="sub">Preferência: posições da mais para a menos preferida (ex.: <b>13245</b>); deixe vazio se ainda não definida. Contas: uma por linha, <b>rótulo | link</b> (o rótulo é só para você; o dropdown mostra o nome atual da Steam). Aceita links da Steam (/id/… ou /profiles/…), Dotabuff, OpenDota ou o Friend ID do Dota.</p>
+  <div class="vh"><h1>Gerenciar jogadores</h1><span class="sync" id="sync"><i></i><span>Conectando…</span></span></div>
+  <p class="sub">Preferência: posições da mais para a menos preferida (ex.: <b>13245</b>); deixe vazio se ainda não definida. Contas: uma por linha, <b>rótulo | link</b> (o rótulo é só para você; o dropdown mostra o nome atual da Steam). Aceita links da Steam (/id/… ou /profiles/…), Dotabuff, OpenDota ou o Friend ID do Dota. As alterações valem para todo o grupo e aparecem para todos em poucos segundos.</p>
   <div class="panel">
     <div id="editor"></div>
-    <div class="row"><button class="btn" id="addPl">+ Adicionar jogador</button><button class="btn go" style="margin-left:0" id="saveEd">Salvar alterações</button><button class="btn ghost" id="resetAll">Restaurar padrão</button></div>
+    <div class="row"><button class="btn" id="addPl">+ Adicionar jogador</button></div>
     <div class="msg" id="edMsg"></div>
   </div>
 </div>
@@ -238,6 +249,9 @@ const API='https://api.opendota.com/api';
 const STORE='dota-roles-v2', CACHE='dota-roles-cache:';
 const TTL=6*3600e3, NAME_TTL=24*3600e3, OFFSET=76561197960265728n;
 
+// Lista padrão de jogadores (base de segurança). A lista em uso fica no banco D1 do Worker e é
+// editada por qualquer pessoa em "Gerenciar jogadores". Se o banco estiver vazio (por exemplo, após
+// `DELETE FROM players;` no console do D1), o app recria a lista a partir daqui.
 const DEFAULT_PLAYERS=[
  {name:'Alef',prefs:[1,3,2,4,5],accounts:[
    {label:'Main',url:'https://steamcommunity.com/id/maybemeaning/'},
@@ -284,13 +298,16 @@ function mkAccount(a,prev){
   return {label:a.label||'Conta',url:a.url||'',accountId:r.id??keep?.accountId??a.accountId??null,
     persona:keep?.persona??a.persona??'',avatar:keep?.avatar??a.avatar??'',nameAt:keep?.nameAt??a.nameAt??0,failed:false};
 }
-const normPlayers=list=>list.map(p=>({id:p.id||uid(),name:p.name,prefs:p.prefs&&p.prefs.length===5?p.prefs:null,accounts:(p.accounts||[]).map(a=>mkAccount(a))}));
+const slug=n=>String(n).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,30)||uid();
+const byName=(a,b)=>a.name.localeCompare(b.name,'pt-BR');
+const normPlayers=list=>list.map(p=>({id:p.id||slug(p.name),name:p.name,prefs:p.prefs&&p.prefs.length===5?p.prefs:null,accounts:(p.accounts||[]).map(a=>mkAccount(a))}));
 
-let state=load(STORE,null);
-if(!state) state={players:normPlayers(DEFAULT_PLAYERS),settings:clone(DEFAULT_SETTINGS),sel:{},acc:{}};
+let state=load('dota-roles-v3',null);
+const SHARED=STEAM_PROXY.replace(/\/+$/,'')+'/players';
+if(!state) state={players:normPlayers(DEFAULT_PLAYERS),settings:clone(load(STORE,{}).settings||DEFAULT_SETTINGS),sel:{},acc:{}};
 state.settings={...clone(DEFAULT_SETTINGS),...state.settings,w:{...DEFAULT_SETTINGS.w,...(state.settings||{}).w}};
 state.sel=state.sel||{}; state.acc=state.acc||{};
-const persist=()=>save(STORE,state);
+const persist=()=>save('dota-roles-v3',state);
 const data={};
 let last=null;
 
@@ -644,42 +661,125 @@ $('stats').addEventListener('click',async e=>{
     const id=t.dataset.link, p=state.players.find(x=>x.id===id), a=activeAcc(p);
     const r=parseAccount($('lnk-'+id).value);
     if(!r||r.id==null){setStatus('ID inválido. Use o Friend ID (número) ou o link do Dotabuff.',true);return}
-    a.accountId=r.id; a.failed=false; a.nameAt=0; persist(); renderEditor(); await hydrate(false); run(false);
+    a.accountId=r.id; a.failed=false; a.nameAt=0; persist(); await hydrate(false); run(false);
   }
 });
 
-// ---------- editor ----------
-function renderEditor(){
-  $('editor').innerHTML=state.players.map(p=>`<div class="edrow" data-id="${esc(p.id)}">
-    <input data-f="name" value="${esc(p.name)}" aria-label="Nome">
-    <input data-f="prefs" value="${p.prefs?p.prefs.join(''):''}" placeholder="13245" inputmode="numeric" aria-label="Preferência">
-    <textarea data-f="acc" aria-label="Contas">${esc(p.accounts.map(a=>`${a.label} | ${a.url||a.accountId}`).join('\n'))}</textarea>
-    <button class="small" data-del="${esc(p.id)}">Remover</button></div>`).join('');
+// ---------- jogadores compartilhados (Worker + D1) ----------
+const toShared=p=>({name:p.name,prefs:p.prefs,accounts:p.accounts.map(a=>({label:a.label,url:a.url}))});
+const fromShared=(r,old)=>({id:r.id,name:r.name,prefs:r.prefs&&r.prefs.length===5?r.prefs:null,accounts:(r.accounts||[]).map(a=>mkAccount(a,old?.accounts.find(x=>x.url===a.url)))});
+const sync={online:null,cursor:0,timer:null,fails:0,err:''};
+function setSync(st,txt){sync.online=st;const e=$('sync');e.className='sync '+(st===true?'on':st===false?'off':'');e.lastElementChild.textContent=txt;$('view-jogadores').classList.toggle('edit-off',st===false)}
+async function req(method,path='',body){
+  const r=await fetch(SHARED+path,{method,headers:body?{'content-type':'application/json'}:{},body:body?JSON.stringify(body):undefined,cache:'no-store'});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(j.error||`Servidor respondeu ${r.status}`);
+  return j;
 }
-$('editor').addEventListener('click',e=>{const id=e.target.dataset.del;if(!id)return;
-  state.players=state.players.filter(p=>p.id!==id);delete state.sel[id];persist();renderEditor();renderRoster()});
-$('addPl').onclick=()=>{state.players.push({id:uid(),name:'Novo jogador',prefs:null,accounts:[]});renderEditor();
-  const rows=$('editor').querySelectorAll('.edrow');rows[rows.length-1].querySelector('input').select()};
-$('saveEd').onclick=()=>{
-  const out=[],errs=[];
-  for(const row of $('editor').querySelectorAll('.edrow')){
-    const name=row.querySelector('[data-f=name]').value.trim(), pr=row.querySelector('[data-f=prefs]').value.replace(/\D/g,'');
-    if(!name) continue;
-    let prefs=null;
-    if(pr){const a=[...pr].map(Number);if(a.length!==5||new Set(a).size!==5||a.some(x=>x<1||x>5)){errs.push(`${name}: a preferência precisa ter as posições 1 a 5, sem repetir`);continue}prefs=a}
-    const old=state.players.find(p=>p.id===row.dataset.id);
-    const accounts=row.querySelector('[data-f=acc]').value.split('\n').map(l=>l.trim()).filter(Boolean).map((l,i)=>{
-      const [label,url]=l.includes('|')?l.split('|').map(x=>x.trim()):[i?`Conta ${i+1}`:'Main',l];
-      if(!parseAccount(url)) errs.push(`${name}: link de conta não reconhecido (${url})`);
-      return mkAccount({label,url},old?.accounts.find(a=>a.url===url));
-    });
-    out.push({id:row.dataset.id,name,prefs,accounts});
+function applyRows(rows,full){
+  const before=new Map(state.players.map(p=>[p.id,p])); const changed=new Set();
+  let list=full?[]:state.players.slice();
+  for(const r of rows){
+    list=list.filter(p=>p.id!==r.id);
+    if(!r.deleted){const old=before.get(r.id);const np=fromShared(r,old);list.push(np);if(!old||JSON.stringify(toShared(old))!==JSON.stringify(toShared(np)))changed.add(r.id)}
+    else if(before.has(r.id)) changed.add(r.id);
   }
-  if(errs.length){$('edMsg').innerHTML=`<span class="err">${errs.map(esc).join('<br>')}</span>`;return}
-  state.players=out; for(const id in state.sel) if(!out.find(p=>p.id===id)) delete state.sel[id];
-  persist();renderEditor();renderRoster();$('edMsg').innerHTML='<span class="ok">Salvo.</span>';hydrate(false);
+  if(full) for(const id of before.keys()) if(!list.find(p=>p.id===id)) changed.add(id);
+  if(!changed.size&&!full) return;
+  state.players=list.sort(byName);
+  for(const id in state.sel) if(!list.find(p=>p.id===id)) delete state.sel[id];
+  persist(); renderRoster(); renderEditor(changed);
+  if(state.players.some(p=>p.accounts.some(a=>a.accountId==null||!a.persona))) hydrate(false);
+}
+async function pull(){
+  try{
+    const full=!sync.cursor, j=await req('GET',`?since=${sync.cursor}`);
+    if(!Array.isArray(j.rows)) throw new Error('Worker desatualizado: publique o código novo de worker/steam-proxy.js');
+    if(full&&j.total===0){ // banco vazio: cria a partir da lista padrão do código
+      for(const p of normPlayers(DEFAULT_PLAYERS)) await req('PUT','/'+encodeURIComponent(p.id),toShared(p));
+      return pull();
+    }
+    applyRows(j.rows,full);
+    sync.cursor=Math.max(0,j.now-5000); sync.fails=0;
+    setSync(true,'Sincronizado');
+  }catch(e){
+    sync.fails++; sync.err=e.message;
+    setSync(false,/D1/.test(e.message)?'Banco não configurado':/desatualizado/.test(e.message)?'Worker desatualizado':'Sem conexão');
+    $('edMsg').innerHTML=`<span class="err">Não foi possível falar com o servidor (${esc(e.message)}). Mostrando a última lista conhecida; edição desativada até a conexão voltar.</span>`;
+  }
+  if(sync.online) $('edMsg').innerHTML='';
+}
+function schedule(){
+  clearTimeout(sync.timer);
+  if(document.visibilityState!=='visible') return;
+  sync.timer=setTimeout(async()=>{await pull();schedule()},sync.fails?15000:4000);
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){pull().then(schedule)}else clearTimeout(sync.timer)});
+
+// ---------- editor ----------
+function rowHTML(p,isNew){
+  return `<div class="edrow${isNew?' new dirty':''}" data-id="${esc(p.id)}">
+    <input data-f="name" value="${esc(p.name)}" aria-label="Nome" placeholder="Nome">
+    <input data-f="prefs" value="${p.prefs?p.prefs.join(''):''}" placeholder="13245" inputmode="numeric" aria-label="Preferência">
+    <textarea data-f="acc" aria-label="Contas" placeholder="Main | https://steamcommunity.com/id/…">${esc(p.accounts.map(a=>`${a.label} | ${a.url||a.accountId}`).join('\n'))}</textarea>
+    <div class="acts"><button class="btn sm go" data-save ${isNew?'':'disabled'}>Salvar</button><button class="btn sm" data-del>${isNew?'Descartar':'Remover'}</button></div>
+    <div class="rmsg"></div></div>`;
+}
+function renderEditor(changed){
+  const box=$('editor'), keep=new Map();
+  for(const row of box.querySelectorAll('.edrow')) if(row.classList.contains('dirty')||row.contains(document.activeElement)) keep.set(row.dataset.id,row);
+  const frag=document.createElement('div');
+  for(const p of state.players){
+    const k=keep.get(p.id);
+    if(k){keep.delete(p.id);if(changed?.has(p.id)&&k.classList.contains('dirty'))k.querySelector('.rmsg').innerHTML='<span class="warn">Outra pessoa alterou este jogador. Salvar vai sobrescrever com a sua versão.</span>';frag.appendChild(k);continue}
+    frag.insertAdjacentHTML('beforeend',rowHTML(p,false));
+    if(changed?.has(p.id)) frag.lastElementChild.classList.add('flash');
+  }
+  for(const [id,row] of keep){ // linhas novas ainda não salvas, ou removidas por outra pessoa durante a edição
+    if(!row.classList.contains('new')) row.querySelector('.rmsg').innerHTML='<span class="warn">Outra pessoa removeu este jogador. Salvar vai recriá-lo.</span>';
+    frag.appendChild(row);
+  }
+  box.replaceChildren(...frag.children);
+}
+function readRow(row){
+  const name=row.querySelector('[data-f=name]').value.trim(), pr=row.querySelector('[data-f=prefs]').value.replace(/\D/g,''), errs=[];
+  if(!name) errs.push('Informe o nome.');
+  let prefs=null;
+  if(pr){const a=[...pr].map(Number);if(a.length!==5||new Set(a).size!==5||a.some(x=>x<1||x>5))errs.push('A preferência precisa ter as posições 1 a 5, sem repetir.');else prefs=a}
+  const accounts=row.querySelector('[data-f=acc]').value.split('\n').map(l=>l.trim()).filter(Boolean).map((l,i)=>{
+    const [label,url]=l.includes('|')?l.split('|').map(x=>x.trim()):[i?`Conta ${i+1}`:'Main',l];
+    if(!parseAccount(url)) errs.push(`Link de conta não reconhecido: ${url}`);
+    return {label:label||'Conta',url};
+  });
+  return {errs,data:{name,prefs,accounts}};
+}
+$('editor').addEventListener('input',e=>{const row=e.target.closest('.edrow');if(!row)return;row.classList.add('dirty');row.querySelector('[data-save]').disabled=false});
+$('editor').addEventListener('click',async e=>{
+  const row=e.target.closest('.edrow'); if(!row) return;
+  const msg=row.querySelector('.rmsg'), id=row.dataset.id;
+  if(e.target.closest('[data-save]')){
+    const {errs,data}=readRow(row);
+    if(errs.length){msg.innerHTML=`<span class="err">${errs.map(esc).join('<br>')}</span>`;return}
+    const b=e.target.closest('[data-save]'); b.disabled=true; b.textContent='Salvando…';
+    try{const r=await req('PUT','/'+encodeURIComponent(id),data);row.classList.remove('dirty','new');row.remove();applyRows([r],false);
+      const nr=$('editor').querySelector(`.edrow[data-id="${CSS.escape(id)}"]`);if(nr){nr.classList.add('flash');nr.querySelector('.rmsg').innerHTML='<span class="ok">Salvo para todos.</span>';setTimeout(()=>{nr.querySelector('.rmsg').innerHTML=''},2500)}}
+    catch(err){b.disabled=false;b.textContent='Salvar';msg.innerHTML=`<span class="err">${esc(err.message)}</span>`}
+    return;
+  }
+  const del=e.target.closest('[data-del]');
+  if(del){
+    if(row.classList.contains('new')){row.remove();return}
+    if(!del.classList.contains('danger')){del.classList.add('danger');del.textContent='Confirmar remoção';setTimeout(()=>{if(del.isConnected){del.classList.remove('danger');del.textContent='Remover'}},4000);return}
+    del.disabled=true; del.textContent='Removendo…';
+    try{const r=await req('DELETE','/'+encodeURIComponent(id));row.remove();applyRows([r],false)}
+    catch(err){del.disabled=false;del.textContent='Remover';msg.innerHTML=`<span class="err">${esc(err.message)}</span>`}
+  }
+});
+$('addPl').onclick=()=>{
+  const id='p-'+uid();
+  $('editor').insertAdjacentHTML('beforeend',rowHTML({id,name:'',prefs:null,accounts:[]},true));
+  $('editor').lastElementChild.querySelector('input').focus();
 };
-$('resetAll').onclick=()=>{state={players:normPlayers(DEFAULT_PLAYERS),settings:clone(DEFAULT_SETTINGS),sel:{},acc:{}};persist();renderAll();$('edMsg').innerHTML='<span class="ok">Restaurado.</span>';hydrate(false)};
 
 const VIEWS=['draft','ajustes','jogadores'];
 function route(){
@@ -693,6 +793,7 @@ $('calc').dataset.ic=$('calc').querySelector('.ic').innerHTML;
 function renderAll(){renderRoster();renderSettings();renderEditor()}
 route();
 renderAll();
+pull().then(schedule);
 hydrate(false);
 window.__test={parseAccount,parseSteam,classify,analyze,solve};
 }
