@@ -145,6 +145,9 @@ main{min-width:0}
 .hist .cap{font-size:12px;color:var(--mute)}
 .bars{display:flex;align-items:flex-end;gap:2px;height:54px}
 .bars span{flex:1;min-height:2px;border-radius:4px 4px 0 0;background:var(--p2);opacity:.55;cursor:default;position:relative}
+.uc.loading .bars .sk{flex:1;opacity:1}
+.bars span.sk{background:linear-gradient(90deg,var(--panel2) 25%,#2f3745 37%,var(--panel2) 63%);background-size:400% 100%;border-radius:4px 4px 0 0}
+.accs.sk-accs::before{content:none}
 .bars span.today{opacity:1}
 .bars span:hover{opacity:1;filter:brightness(1.2)}
 .bars span::after{content:"";position:absolute;inset:-10px -1px 0}
@@ -178,6 +181,10 @@ main{min-width:0}
 .skel{background:linear-gradient(100deg,var(--panel) 30%,#232a35 50%,var(--panel) 70%);background-size:300% 100%;animation:shim 1.3s linear infinite}
 .skel .pos{opacity:.6}
 @keyframes shim{from{background-position:100% 0}to{background-position:0 0}}
+/* Padrão de carregamento: enquanto um dado não chegou, mostra um bloco piscando no lugar dele. */
+.sk{display:inline-block;vertical-align:middle;max-width:100%;background:linear-gradient(90deg,var(--panel2) 25%,#2f3745 37%,var(--panel2) 63%);background-size:400% 100%;animation:shim 1.3s ease-in-out infinite}
+.sk.blk{display:block}
+.uc.loading .sk{display:block}
 .ph{display:block;height:12px;border-radius:6px;background:rgba(255,255,255,.06)}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:14px}
 .panel h3{margin-bottom:6px}
@@ -330,7 +337,7 @@ a{color:var(--p2)}
 @media(max-width:900px){.mfoot{display:block}}
 @media(max-width:600px){.optx{margin-left:0}}
 @media(max-width:600px){.bar{bottom:8px;gap:8px;padding:10px}.btn.go{flex:1 1 100%;margin-left:0;order:-1}.btn.sec{flex:1;min-height:44px;padding:0 10px;font-size:14px;white-space:nowrap}.btn .lg,.count .lg{display:none}.count{padding:0 2px}}
-@media(prefers-reduced-motion:reduce){.spin,.skel{animation:none}}
+@media(prefers-reduced-motion:reduce){.spin,.skel,.sk{animation:none}}
 @media(max-width:820px){.board{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.edrow{grid-template-columns:minmax(0,1fr);grid-template-areas:"name" "pref" "accs" "add" "msg" "acts"}.edrow .acts .btn{flex:1}.pref{flex-wrap:wrap}.pref .pcs{flex:1 1 100%}.pc{flex:1;width:auto}.acc a{max-width:160px}}
 @media(prefers-reduced-motion:no-preference){.slot.fresh{animation:pop .35s ease-out}@keyframes pop{from{transform:translateY(8px);opacity:.3}}}
 </style>
@@ -419,7 +426,7 @@ a{color:var(--p2)}
 </div>
 
 <div class="wrap view" id="view-jogadores" hidden>
-  <div class="vh"><h1>Gerenciar jogadores</h1><span class="sync" id="sync"><i></i><span>Conectando…</span></span></div>
+  <div class="vh"><h1>Gerenciar jogadores</h1><span class="sync" id="sync"><i></i><span>Sincronizando…</span></span></div>
   <p class="sub">Arraste os cards de posição para ordenar a preferência de cada jogador: da esquerda (mais preferida) para a direita (menos preferida). Toque num card para vetar a posição (até 2 por jogador); o app nunca a sugere. Para adicionar uma conta, cole o link do perfil da Steam e clique em <b>Adicionar conta</b>. Para usar o STRATZ, cada conta precisa do token do próprio dono (stratz.com/api), salvo de forma criptografada. Clique em <b>Salvar</b> para confirmar: as alterações valem para todo o grupo e aparecem para todos em poucos segundos.</p>
   <p class="err" id="tokWarn" hidden></p>
   <div class="panel">
@@ -581,7 +588,7 @@ const DEFAULT_PLAYERS=[
  {name:'Zanadreis',prefs:[2,4,5,3,1],accounts:[{url:'https://steamcommunity.com/id/zanadreis/'}]}
 ];
 // Versão do app: atualizada a cada mudança publicada (MAJOR.MINOR.PATCH) e mostrada no rodapé.
-const APP_VERSION='2.2.1', APP_DATE='2026-12-02';
+const APP_VERSION='2.3.0', APP_DATE='2026-12-02';
 // Configuração (só pelo código-fonte)
 const STEAM_PROXY='https://steam-proxy.alefhmartins.workers.dev'; // Cloudflare Worker em worker/steam-proxy.js
 const OPENDOTA_KEY=''; // opcional; a página é pública, então qualquer chave aqui fica visível
@@ -734,7 +741,7 @@ function hydrate(force){
       try{const r=await steamProfile(`id/${v}`);
         if(r){a.accountId=to32(r.id64);a.persona=r.name||a.persona;a.avatar=r.avatar||a.avatar;a.nameAt=Date.now();a.failed=false}else a.failed=true}
       catch(e){a.failed=a.accountId==null}
-      persist();renderRoster();
+      triedAcc.add(a.url); persist();renderRoster();refreshChips(a.url);
     }
     for(const [p,a] of all){
       if(a.accountId==null||(!force&&a.persona&&Date.now()-a.nameAt<NAME_TTL)) continue;
@@ -744,9 +751,10 @@ function hydrate(force){
       }
       if(!got){try{const j=await api(`/players/${a.accountId}`);if(j.profile){a.persona=j.profile.personaname||a.persona;a.avatar=j.profile.avatarmedium||a.avatar;got=true}}catch(e){}}
       if(got) a.nameAt=Date.now();
-      persist();renderRoster();
+      triedAcc.add(a.url); persist();renderRoster();refreshChips(a.url);
     }
     if(mine) progEnd();
+    all.forEach(([,a])=>triedAcc.add(a.url)); renderRoster();
     renderEditor();
     const fails=all.filter(([p,a])=>a.accountId==null).map(([p])=>p.name);
     if(fails.length||mine) setStatus(fails.length?`Não consegui resolver: ${fails.join(', ')}. Selecione e calcule para tentar de novo ou vincular manualmente.`:'',!!fails.length);
@@ -1057,9 +1065,13 @@ function solve(players,scores,syn){
 const selected=()=>state.players.filter(p=>state.sel[p.id]);
 const accIdx=p=>Math.min(state.acc[p.id]||0,Math.max(0,p.accounts.length-1));
 const activeAcc=p=>p.accounts[accIdx(p)];
+// Bloco de carregamento (skeleton). Use sempre que um dado ainda não chegou.
+const SK=(w='100%',h=12,r=6,blk)=>`<span class="sk${blk?' blk':''}" style="width:${w};height:${h}px;border-radius:${r}px" aria-hidden="true"></span>`;
+const triedAcc=new Set(); // contas já consultadas nesta visita (com ou sem sucesso)
+const accLoaded=a=>!a||!!a.persona||!!a.failed||triedAcc.has(a.url);
 function accName(a,list){
   if(!a) return 'Sem conta';
-  let n=a.persona||(a.accountId==null?(a.failed?'Perfil não resolvido':'Consultando Steam…'):'Carregando nome…');
+  let n=a.persona||(a.failed?'Perfil não resolvido':shortAcc(a.url));
   if(a.persona&&list.filter(x=>x.persona===a.persona).length>1) n+=` (${shortAcc(a.url)})`;
   return n;
 }
@@ -1068,7 +1080,8 @@ function renderRoster(){
     const on=!!state.sel[p.id], a=activeAcc(p), lock=state.sel[p.id]?.lock||null;
     const vt=p.vetos||[];
     const prefs=p.prefs?p.prefs.map(x=>`<i class="${vt.includes(x)?'vt':''}" style="--c:var(--p${x})" ${vt.includes(x)?`title="Pos ${x} vetada"`:''}>${x}</i>`).join(''):(vt.length?`<em>a definir · veta ${vt.join(' e ')}</em>`:'<em>preferência a definir</em>');
-    const av=a?.avatar?`<img src="${esc(a.avatar)}" alt="" loading="lazy">`:esc(p.name.slice(0,1).toUpperCase());
+    const ld=accLoaded(a);
+    const av=!ld?SK('100%',44,10,1):a?.avatar?`<img src="${esc(a.avatar)}" alt="" loading="lazy">`:esc(p.name.slice(0,1).toUpperCase());
     const opts=p.accounts.length?p.accounts.map((x,i)=>`<option value="${i}" ${i===accIdx(p)?'selected':''}>${esc(accName(x,p.accounts))}</option>`).join(''):'<option>Sem conta cadastrada</option>';
     return `<div class="pl ${on?'on':''}" data-id="${esc(p.id)}">
       <button class="head" data-act="tog" aria-pressed="${on}">
@@ -1078,7 +1091,7 @@ function renderRoster(){
       </button>
       <div class="body">
         <div class="prefs" title="Preferência, da maior para a menor">${prefs}</div>
-        <label class="field"><span>Conta Steam</span><div class="sel"><select data-act="acc" ${p.accounts.length?'':'disabled'}>${opts}</select></div></label>
+        <label class="field"><span>Conta Steam</span>${ld?`<div class="sel"><select data-act="acc" ${p.accounts.length?'':'disabled'}>${opts}</select></div>`:SK('100%',44,10,1)}</label>
         ${a&&a.accountId==null&&a.failed?'<div class="warnline">Não consegui obter o ID desta conta. Calcule para tentar de novo ou vincular manualmente.</div>':''}
         ${on?`<div class="field"><span>Fixar posição</span><div class="seg">
           <button data-lock="" class="${lock?'':'act'}">Livre</button>
@@ -1113,7 +1126,7 @@ function renderSettings(){
 $('source').onchange=e=>{state.settings.source=e.target.value;persist()};
 $('ranked').onchange=e=>{state.settings.ranked=e.target.checked;persist()};
 function renderOpts(){
-  $('rotX').innerHTML=state.settings.rot?`<span class="mute" id="rotInfo">${histCache.at?`${histCache.rows.length} composição(ões) confirmada(s) nos últimos ${ROT_DAYS} dias.`:'Carregando histórico…'}</span>`:'';
+  $('rotX').innerHTML=state.settings.rot?`<span class="mute" id="rotInfo">${histCache.at?`${histCache.rows.length} composição(ões) confirmada(s) nos últimos ${ROT_DAYS} dias.`:SK('260px',14)}</span>`:'';
   $('synX').innerHTML='';
   if(state.settings.rot&&!histCache.at) loadHistory().then(()=>{const e=$('rotInfo');if(e)e.textContent=histCache.err&&!histCache.rows.length?`Não foi possível ler o histórico (${histCache.err}).`:`${histCache.rows.length} composição(ões) confirmada(s) nos últimos ${ROT_DAYS} dias.`});
 }
@@ -1361,12 +1374,16 @@ async function pull(){
       for(const p of normPlayers(DEFAULT_PLAYERS)) await req('PUT','/'+encodeURIComponent(p.id),toShared(p));
       return pull();
     }
-    applyRows(j.rows,full);
+    const first=sync.online===null;
+    sync.online=true; applyRows(j.rows,full);
     sync.cursor=Math.max(0,j.now-5000); sync.fails=0;
     setSync(true,'Sincronizado');
+    if(first) renderEditor();
   }catch(e){
     sync.fails++; sync.err=e.message;
+    const first=sync.online===null;
     setSync(false,/D1/.test(e.message)?'Banco não configurado':/desatualizado/.test(e.message)?'Worker desatualizado':'Sem conexão');
+    if(first) renderEditor();
     $('edMsg').innerHTML=`<span class="err">Não foi possível falar com o servidor (${esc(e.message)}). Mostrando a última lista conhecida; edição desativada até a conexão voltar.</span>`;
   }
   if(sync.online) $('edMsg').innerHTML='';
@@ -1380,26 +1397,29 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 
 // ---------- editor ----------
 // ---------- tokens do STRATZ por conta (guardados criptografados no Worker) ----------
-let TOKENS={}; // url normalizada → últimos 4 caracteres
+let TOKENS={}, TOKENS_LOADED=false; // url normalizada → últimos 4 caracteres
 const normUrl=u=>(steamUrl(u)||String(u||'')).toLowerCase(); // mesma normalização do Worker
 let TOKENS_ERR='';
 async function loadTokens(){
   try{const j=await workerGet('/tokens');
     if(!Array.isArray(j.tokens)) throw new Error('o Worker publicado ainda não tem a rota de tokens');
-    TOKENS_ERR='';TOKENS={};for(const t of j.tokens)TOKENS[normUrl(t.url)]=t.last4;
+    TOKENS_ERR='';TOKENS={};for(const t of j.tokens)TOKENS[normUrl(t.url)]=t.last4;TOKENS_LOADED=true;
     if($('tokWarn'))$('tokWarn').hidden=true;
     document.querySelectorAll('#editor .tok').forEach(el=>{if(!el.querySelector('input:focus'))el.outerHTML=tokHTML(el.dataset.url)});}
-  catch(e){TOKENS_ERR=e.message;const w=$('tokWarn');if(w){w.hidden=false;w.textContent=`Tokens do STRATZ indisponíveis: ${e.message}. Publique o código atual de worker/steam-proxy.js no Cloudflare e confira o secret TOKEN_KEY.`}}
+  catch(e){TOKENS_ERR=e.message;TOKENS_LOADED=true;document.querySelectorAll('#editor .tok').forEach(el=>{el.outerHTML=tokHTML(el.dataset.url)});const w=$('tokWarn');if(w){w.hidden=false;w.textContent=`Tokens do STRATZ indisponíveis: ${e.message}. Publique o código atual de worker/steam-proxy.js no Cloudflare e confira o secret TOKEN_KEY.`}}
 }
 function tokHTML(url,editing){
+  if(!TOKENS_LOADED) return `<div class="tok" data-url="${esc(url)}">${SK('min(100%,320px)',36,10)}</div>`;
   const last4=TOKENS[normUrl(url)];
   if(last4&&!editing) return `<div class="tok" data-url="${esc(url)}"><span class="mask" title="Token salvo e criptografado; só os 4 últimos caracteres são mostrados"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Token STRATZ <b>••••••••${esc(last4)}</b></span><button type="button" class="btn sm ghost" data-tchange>Trocar</button><button type="button" class="btn sm ghost" data-tdel>Remover</button></div>`;
   return `<div class="tok" data-url="${esc(url)}"><input type="password" data-f="token" autocomplete="off" spellcheck="false" placeholder="${last4?'Novo token do STRATZ':'Token do STRATZ (opcional)'}" aria-label="Token do STRATZ desta conta"><button type="button" class="btn sm" data-tsave>Salvar token</button>${last4?'<button type="button" class="btn sm ghost" data-tcancel>Cancelar</button>':''}</div>`;
 }
 const accRow=(url,pending)=>`<div class="accrow" data-url="${esc(url)}">${accChip(url,pending)}${tokHTML(url)}</div>`;
+function refreshChips(url){document.querySelectorAll(`#editor .acc[data-url="${CSS.escape(url)}"]`).forEach(c=>{c.outerHTML=accChip(url,c.classList.contains('pend'))})}
 function accChip(url,pending){
   const a=state.players.flatMap(p=>p.accounts).find(x=>x.url===url);
   const nm=a?.persona||shortAcc(url);
+  if(a&&!accLoaded(a)) return `<span class="acc${pending?' pend':''}" data-url="${esc(url)}" title="${esc(url)}"><span class="av">${SK('100%',28,14,1)}</span>${SK('110px',14)}<button type="button" data-rmacc aria-label="Remover conta">×</button></span>`;
   const av=a?.avatar?`<img src="${esc(a.avatar)}" alt="">`:esc(nm.replace(/^…/,'').slice(0,1).toUpperCase());
   return `<span class="acc${pending?' pend':''}" data-url="${esc(url)}" title="${esc(url)}"><span class="av">${av}</span><a href="${esc(url)}" target="_blank" rel="noopener">${esc(nm)}</a><button type="button" data-rmacc aria-label="Remover conta">×</button></span>`;
 }
@@ -1425,8 +1445,12 @@ function rowHTML(p,isNew){
     <span class="addacc"><input data-f="newacc" placeholder="Link do perfil da Steam" aria-label="Nova conta Steam"><button type="button" class="btn sm" data-addacc>Adicionar conta</button></span>
     <div class="rmsg"></div></div>`;
 }
+const edSkeleton=()=>Array.from({length:4},()=>`<div class="edrow" aria-hidden="true">${SK('100%',44,10,1)}<span style="grid-area:pref;display:flex;gap:6px">${SK('62px',48,10).repeat(5)}</span><span style="grid-area:acts;display:flex;gap:6px">${SK('76px',38,10)}${SK('84px',38,10)}</span><div class="accs sk-accs">${SK('210px',36,999)}</div><span style="grid-area:add">${SK('min(100%,520px)',38,10,1)}</span></div>`).join('');
 function renderEditor(changed){
   const box=$('editor'), keep=new Map();
+  if(sync.online===null){box.innerHTML=edSkeleton();$('addPl').disabled=true;return}
+  $('addPl').disabled=false;
+  if(box.querySelector('.edrow[aria-hidden]')) box.innerHTML='';
   for(const row of box.querySelectorAll('.edrow')) if(row.classList.contains('dirty')||row.contains(document.activeElement)) keep.set(row.dataset.id,row);
   const frag=document.createElement('div');
   for(const p of state.players){
@@ -1611,7 +1635,12 @@ function card(key,icon,title,sub,pct,body,src){
   const [cls,lab]=status(pct);
   return `<article class="uc"><header><span class="lg">${icon}</span><div><h3>${title}</h3><small>${sub}</small></div><span class="st-pill ${cls}"><i></i>${lab}</span></header>${body}<p class="src">${src}</p></article>`;
 }
+function usageSkeleton(){
+  return Array.from({length:5},()=>`<article class="uc loading" aria-hidden="true"><header><span class="lg">${SK('100%',34,10,1)}</span><div style="flex:1;display:grid;gap:6px">${SK('60%',18)}${SK('40%',12)}</div>${SK('86px',24,999)}</header>
+    <div style="display:grid;gap:8px">${SK('55%',32,8)}${SK('100%',8,8)}</div><div class="bars">${[40,55,30,65,45,70,90].map(h=>SK('100%',Math.round(h*.54),4)).join('')}</div>${SK('80%',12)}</article>`).join('');
+}
 function renderUsage(){
+  if(!usage.at&&!usage.err){$('ugrid').innerHTML=usageSkeleton();$('uNote').textContent='';return}
   const d=usage.data, t=d?.today, H=d?Object.fromEntries((d.history||[]).map(r=>[r.day,r])):{};
   const od=load(OD_USE,{}), odToday=od.days?.[utcDay()]||0;
   const na=usage.err?`<p class="err" style="margin:0">${esc(usage.err)}</p>`:'';

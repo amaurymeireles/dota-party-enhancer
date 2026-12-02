@@ -7,6 +7,11 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.3.0] - 2026-12-02
+
+### Interface
+- **Padrão de carregamento:** enquanto um dado ainda não chegou, a tela mostra um bloco piscando (skeleton) no lugar dele, em vez de campos vazios ou textos provisórios. Aplicado a: foto e conta Steam nos cards do Draft, lista de Gerenciar jogadores até a primeira sincronização, contas e campos de token, histórico do rodízio em Ajustes e cards da tela Usage.
+
 ## [2.2.1] - 2026-12-02
 
 ### Correções

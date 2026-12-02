@@ -54,6 +54,12 @@ A tela **Usage** mostra o consumo do dia em relação aos limites gratuitos, com
 
 Os números do Worker ficam na tabela `usage` do D1 (uma linha por dia UTC). São contagens do próprio app e podem diferir um pouco do painel da Cloudflare.
 
+## Padrões de interface
+
+- **Carregamento:** enquanto um dado ainda não chegou, a tela mostra um bloco piscando no lugar dele (função `SK` e classe `.sk` em `index.html`), nunca um campo vazio ou um texto provisório. Se o carregamento falhar, o bloco dá lugar a uma mensagem de erro.
+- **Cards:** estrutura fixa e mesma altura entre cards lado a lado.
+- As demais convenções (versão, histórico, segurança) estão em [`CLAUDE.md`](CLAUDE.md).
+
 ## Dados
 
 - **OpenDota:** rank e partidas. Funciona sem chave: 60 chamadas/min e 2.000/dia, com cache de 6 h no navegador.
