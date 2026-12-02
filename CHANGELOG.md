@@ -7,6 +7,11 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.1.2] - 2026-12-02
+
+### Interface
+- Cards da composição sugerida redesenhados com estrutura fixa e igual entre eles: posição, nome em uma linha, Skill com classe e barra, e Confiança, Preferência e Jogos alinhados em tabela. Etiquetas (fixado, rodízio) ficam numa área reservada, sem alterar a altura dos cards.
+
 ## [2.1.1] - 2026-12-02
 
 ### Melhorias

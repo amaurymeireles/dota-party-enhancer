@@ -214,13 +214,26 @@ main{min-width:0}
 .phead{display:flex;justify-content:space-between;align-items:center;gap:10px}.phead h3{margin:0}
 .btn.sm{min-height:38px;padding:0 12px;font-size:14px}.weights small.def{color:var(--mute)}
 .board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
-.slot{border-radius:14px;padding:14px;background:var(--panel);border:1px solid var(--line);border-top:5px solid var(--c);min-height:160px;display:flex;flex-direction:column;gap:4px}
-.slot .pos{font-family:var(--cond);font-size:18px;color:var(--c);font-weight:700}
-.slot .who{font-family:var(--cond);font-size:clamp(24px,2.6vw,34px);font-weight:700;line-height:1.05;margin-top:auto}
-.slot .why{font-size:13px;color:var(--mute)}
-.slot.empty{opacity:.45}.slot.empty .who{font-size:18px;color:var(--mute)}
-.total{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:baseline;margin:12px 0 0}
-.total b{font-family:var(--cond);font-size:32px}
+.slot{border-radius:14px;padding:14px 14px 12px;background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--c);display:grid;grid-template-rows:auto auto auto auto 1fr auto;gap:8px;min-width:0}
+.slot .pos{font-family:var(--cond);font-size:16px;color:var(--c);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slot .who{font-family:var(--cond);font-size:clamp(22px,2.2vw,30px);font-weight:700;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slot .sk{display:flex;align-items:center;gap:8px;height:34px}
+.slot .sk b{font-family:var(--cond);font-size:32px;line-height:1;font-variant-numeric:tabular-nums}
+.slot .sk .gr{height:22px;min-width:24px;font-size:13px}
+.slot .sk small{margin-left:auto;font-size:12px;color:var(--mute);font-weight:600}
+.slot .skbar{height:6px;border-radius:6px;background:var(--field);overflow:hidden}
+.slot .skbar i{display:block;height:100%;border-radius:6px;background:var(--gc,var(--c))}
+.slot .kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 8px;margin:0;font-size:13px;align-content:start}
+.slot .kv dt{color:var(--mute);white-space:nowrap}
+.slot .kv dd{margin:0;text-align:right;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.slot .kv dd .conf{margin-right:6px}
+@media(max-width:600px){.slot .kv dd .conf{display:none}.slot{padding:12px}}
+.slot .tags{display:flex;flex-wrap:wrap;gap:4px;min-height:22px;align-items:center}
+.slot .tags span{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--panel2);color:var(--mute);white-space:nowrap}
+.slot .tags span.rot{color:var(--p4)}
+.slot.empty{border-top-color:var(--line2)}.slot.empty .who,.slot.empty .sk b{color:var(--mute)}.slot.empty .pos{color:var(--c);opacity:.6}
+.total{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;margin:14px 0 0}
+.total b{font-family:var(--cond);font-size:32px;line-height:1;vertical-align:middle;margin:0 4px}
 .alts{display:grid;gap:8px;margin-top:14px}
 .alt{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:15px}
 .alt .d{color:var(--warn);font-weight:600;margin-left:auto;white-space:nowrap}
@@ -558,7 +571,7 @@ const DEFAULT_PLAYERS=[
  {name:'Zanadreis',prefs:[2,4,5,3,1],accounts:[{url:'https://steamcommunity.com/id/zanadreis/'}]}
 ];
 // Versão do app: atualizada a cada mudança publicada (MAJOR.MINOR.PATCH) e mostrada no rodapé.
-const APP_VERSION='2.1.1', APP_DATE='2026-12-02';
+const APP_VERSION='2.1.2', APP_DATE='2026-12-02';
 // Configuração (só pelo código-fonte)
 const STEAM_PROXY='https://steam-proxy.alefhmartins.workers.dev'; // Cloudflare Worker em worker/steam-proxy.js
 const OPENDOTA_KEY=''; // opcional; a página é pública, então qualquer chave aqui fica visível
@@ -1165,15 +1178,21 @@ function renderResult(){
   const {ps,scores,sol}=last, best=sol[0], byPos={};
   best.a.forEach((r,i)=>byPos[r]=i);
   $('resultSec').hidden=false;
+  const confShort=c=>c>=.75?'alta':c>=.5?'média':c>=.25?'baixa':'mínima';
   $('board').innerHTML=[1,2,3,4,5].map(r=>{
     const i=byPos[r];
-    if(i==null) return `<div class="slot empty" style="--c:var(--p${r})"><span class="pos">Pos ${r} · ${POS[r]}</span><span class="who">Aleatório</span><span class="why">completada no matchmaking</span></div>`;
-    const p=ps[i], sc=scores[i][r], rk=p.prefs?p.prefs.indexOf(r)+1:null;
-    const lines=[`Skill ${Math.round(sc.skill)} ${gradeChip(sc.skill)} · confiança ${confTxt(sc.conf)}`,
-      esc(rk?`${rk}ª preferência`:'preferência a definir'),
-      esc(sc.g?`${sc.g} jogos na posição`:'sem jogos recentes na posição')];
-    if(last.def&&last.def[i]>=.2) lines.push('prioridade de rodízio');
-    return `<div class="slot fresh" style="--c:var(--p${r})"><span class="pos">Pos ${r} · ${POS[r]}</span><span class="who">${esc(p.name)}</span><span class="why">${lines.join('<br>')}</span>${p.lock?'<span class="why">fixado</span>':''}</div>`;
+    if(i==null) return `<div class="slot empty" style="--c:var(--p${r})"><span class="pos">Pos ${r} · ${POS[r]}</span><span class="who">Aleatório</span>
+      <div class="sk"><b>—</b><small>Skill</small></div><div class="skbar"></div>
+      <dl class="kv"><dt>Confiança</dt><dd>—</dd><dt>Preferência</dt><dd>—</dd><dt>Jogos</dt><dd>—</dd></dl><div class="tags"><span>completada no matchmaking</span></div></div>`;
+    const p=ps[i], sc=scores[i][r], rk=p.prefs?p.prefs.indexOf(r)+1:null, g=grade(sc.skill);
+    const tags=[p.lock?'<span>fixado</span>':'', last.def&&last.def[i]>=.2?'<span class="rot">prioridade de rodízio</span>':''].join('');
+    return `<div class="slot fresh" style="--c:var(--p${r});--gc:${GRADE_C[g]}"><span class="pos">Pos ${r} · ${POS[r]}</span><span class="who" title="${esc(p.name)}">${esc(p.name)}</span>
+      <div class="sk"><b>${Math.round(sc.skill)}</b>${gradeChip(sc.skill)}<small>Skill</small></div>
+      <div class="skbar"><i style="width:${Math.round(sc.skill)}%"></i></div>
+      <dl class="kv"><dt>Confiança</dt><dd>${confBars(sc.conf)}${confShort(sc.conf)}</dd>
+        <dt>Preferência</dt><dd>${rk?`${rk}ª`:'a definir'}</dd>
+        <dt>Jogos</dt><dd>${sc.g?nf(sc.g):'nenhum'}</dd></dl>
+      <div class="tags">${tags}</div></div>`;
   }).join('');
   const txt=best.a.map((r,i)=>({r,n:ps[i].name})).sort((a,b)=>a.r-b.r).map(x=>`Pos ${x.r} ${x.n}`).join(' | ');
   const teamSkill=best.a.reduce((s,r,i)=>s+scores[i][r].skill,0)/ps.length;
