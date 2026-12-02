@@ -558,7 +558,7 @@ const DEFAULT_PLAYERS=[
  {name:'Zanadreis',prefs:[2,4,5,3,1],accounts:[{url:'https://steamcommunity.com/id/zanadreis/'}]}
 ];
 // Versão do app: atualizada a cada mudança publicada (MAJOR.MINOR.PATCH) e mostrada no rodapé.
-const APP_VERSION='2.1.0', APP_DATE='2026-12-02';
+const APP_VERSION='2.1.1', APP_DATE='2026-12-02';
 // Configuração (só pelo código-fonte)
 const STEAM_PROXY='https://steam-proxy.alefhmartins.workers.dev'; // Cloudflare Worker em worker/steam-proxy.js
 const OPENDOTA_KEY=''; // opcional; a página é pública, então qualquer chave aqui fica visível
@@ -772,7 +772,7 @@ async function fetchAccount(acc,force){
 const periodTxt=()=>{const d=state.settings.days;return !d?'no histórico todo':d===180?'em 6 meses':d%365===0?`em ${d/365} ano${d>365?'s':''}`:`em ${d} dias`};
 // ---------- análise (posição estimada pelas estatísticas do OpenDota) ----------
 // ---------- referências de desempenho por herói ----------
-const BENCH_KEY='dota-roles-bench2', BENCH_TTL=7*864e5;
+const BENCH_KEY='dota-roles-bench2', BENCH_TTL=30*864e5;
 let BENCH=load(BENCH_KEY,{});
 const WORKER=STEAM_PROXY.replace(/\/+$/,'');
 async function workerGet(path){
@@ -783,35 +783,65 @@ async function workerGet(path){
 }
 // Referências por herói: primeiro o cache do navegador, depois o cache compartilhado no Worker e,
 // por fim, o próprio OpenDota (no máximo BENCH_PER_RUN por cálculo, para respeitar 60 chamadas/min).
+// Referências por herói. Ordem: cache do navegador → cache do grupo no Worker → OpenDota.
+// Uma referência vencida (mais de 30 dias) continua valendo até a nova chegar.
 const BENCH_PER_RUN=40;
-async function ensureBench(ids){
-  const now=Date.now(), fresh=h=>BENCH[h]&&BENCH[h].v===2&&now-BENCH[h].at<BENCH_TTL;
-  let need=[...new Set(ids)].filter(h=>h>0&&!fresh(h));
-  const total=need.length;
-  if(!total) return {missing:0,total:0};
-  progLabel('Carregando referências de desempenho…');
-  for(let k=0;k<need.length;k+=100){
-    try{const j=await workerGet(`/bench?heroes=${need.slice(k,k+100).join(',')}`);
-      for(const [h,d] of Object.entries(j.heroes||{})) BENCH[h]={...d,at:now};}catch(e){}
+const hasRef=h=>BENCH[h]&&BENCH[h].v===2, isFresh=h=>hasRef(h)&&Date.now()-BENCH[h].at<BENCH_TTL;
+const pickPts=a=>(a||[]).map(x=>[x.percentile,x.value]);
+async function fetchBenchOne(h){
+  const j=await api('/benchmarks',{hero_id:h}), r=j.result||{};
+  const d={v:2,gpm:pickPts(r.gold_per_min),xpm:pickPts(r.xp_per_min),lhpm:pickPts(r.last_hits_per_min),kpm:pickPts(r.kills_per_min),hdpm:pickPts(r.hero_damage_per_min),hhpm:pickPts(r.hero_healing_per_min),td:pickPts(r.tower_damage)};
+  if(!d.gpm.length||!d.xpm.length) return null;
+  BENCH[h]={...d,at:Date.now()}; return d;
+}
+async function pushBench(got){
+  if(!Object.keys(got).length) return;
+  try{const t0=performance.now();await fetch(WORKER+'/bench',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({heroes:got})}).finally(()=>callDone(performance.now()-t0))}catch(e){}
+}
+async function pullShared(ids){
+  for(let k=0;k<ids.length;k+=100){
+    try{const j=await workerGet(`/bench?heroes=${ids.slice(k,k+100).join(',')}`);
+      for(const [h,d] of Object.entries(j.heroes||{})){const at=d._at||Date.now();if(d.v===2&&(!hasRef(h)||at>BENCH[h].at))BENCH[h]={...d,at}}
+    }catch(e){break}
   }
-  need=need.filter(h=>!fresh(h));
-  const got={}, todo=need.slice(0,BENCH_PER_RUN);
-  let done=0;
-  const worker1=async()=>{while(todo.length){const h=todo.shift();
-    try{const j=await api('/benchmarks',{hero_id:h}), r=j.result||{};
-      const pick=a=>(a||[]).map(x=>[x.percentile,x.value]);
-      const d={v:2,gpm:pick(r.gold_per_min),xpm:pick(r.xp_per_min),lhpm:pick(r.last_hits_per_min),kpm:pick(r.kills_per_min),hdpm:pick(r.hero_damage_per_min),hhpm:pick(r.hero_healing_per_min),td:pick(r.tower_damage)};
-      if(d.gpm.length&&d.xpm.length){BENCH[h]={...d,at:now};got[h]=d}
-    }catch(e){if(/Limite/.test(e.message)){todo.length=0}}
+  save(BENCH_KEY,BENCH);
+}
+// Usada no cálculo: só baixa o que falta por completo (até BENCH_PER_RUN por vez).
+async function ensureBench(ids){
+  const all=[...new Set(ids)].filter(h=>h>0);
+  let need=all.filter(h=>!hasRef(h));
+  if(need.length){ progLabel('Carregando referências de desempenho…'); await pullShared(need); need=need.filter(h=>!hasRef(h)) }
+  const got={}, todo=need.slice(0,BENCH_PER_RUN); let done=0;
+  const one=async()=>{while(todo.length){const h=todo.shift();
+    try{const d=await fetchBenchOne(h);if(d)got[h]=d}catch(e){if(/Limite/.test(e.message))todo.length=0}
     done++;progLabel(`Baixando referências de heróis do OpenDota (${done}/${Math.min(need.length,BENCH_PER_RUN)})…`);
   }};
-  await Promise.all([worker1(),worker1(),worker1()]);
-  if(Object.keys(got).length){
-    try{const t0=performance.now();await fetch(WORKER+'/bench',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({heroes:got})}).finally(()=>callDone(performance.now()-t0))}catch(e){}
-  }
-  for(const h of Object.keys(BENCH)) if(now-BENCH[h].at>BENCH_TTL*4) delete BENCH[h];
-  save(BENCH_KEY,BENCH);
-  return {missing:need.filter(h=>!fresh(h)).length,total};
+  await Promise.all([one(),one(),one()]);
+  await pushBench(got); save(BENCH_KEY,BENCH);
+  setTimeout(warmBench,2000);
+  return {missing:all.filter(h=>!hasRef(h)).length,total:all.length};
+}
+// Em segundo plano: completa e renova as referências de todos os heróis do jogo, ~45 por minuto,
+// pausando durante os cálculos. O primeiro navegador do grupo faz o trabalho; os outros reaproveitam.
+let warming=false;
+async function warmBench(){
+  if(warming) return; warming=true;
+  try{
+    let heroes=load('dota-roles-heroes',null);
+    if(!heroes||Date.now()-heroes.at>BENCH_TTL){const list=await api('/heroes');heroes={at:Date.now(),ids:list.map(h=>h.id).filter(Boolean)};save('dota-roles-heroes',heroes)}
+    let todo=heroes.ids.filter(h=>!isFresh(h));
+    if(todo.length){await pullShared(todo);todo=todo.filter(h=>!isFresh(h))}
+    // primeiro os heróis sem referência nenhuma, depois os vencidos
+    todo.sort((a,b)=>hasRef(a)-hasRef(b));
+    let got={};
+    for(const h of todo){
+      while(running||document.visibilityState!=='visible') await new Promise(r=>setTimeout(r,1500));
+      try{const d=await fetchBenchOne(h);if(d)got[h]=d}catch(e){if(/Limite/.test(e.message))break}
+      if(Object.keys(got).length>=10){await pushBench(got);got={};save(BENCH_KEY,BENCH)}
+      await new Promise(r=>setTimeout(r,1300));
+    }
+    await pushBench(got); save(BENCH_KEY,BENCH);
+  }catch(e){}finally{warming=false}
 }
 const heroesOf=raw=>raw.matches.map(m=>raw.source==='stratz'?m[2]:m[0]);
 function classify(m){
@@ -1105,7 +1135,7 @@ async function run(force){
   running=false; progEnd();
   const errs=ps.filter(p=>data[p.id]?.status!=='ok').length, fb=ps.filter(p=>data[p.id]?.fallback);
   const st0=errs||fb.length;
-  setStatus(errs?`${errs} jogador(es) sem dados: usando só preferência para eles.`:benchMissing?`Referências de desempenho: ${bench.total-benchMissing} de ${bench.total} heróis carregados agora; os outros ${benchMissing} completam nos próximos cálculos (limite do OpenDota). Até lá, essas partidas contam só para jogos e vitórias.`:fb.length?`STRATZ indisponível para ${fb.map(p=>p.name).join(', ')} (${data[fb[0].id].fallback}). Usado o OpenDota.`:`Dados atualizados (${src==='stratz'?'STRATZ':'OpenDota'}).`,!!st0);
+  setStatus(errs?`${errs} jogador(es) sem dados: usando só preferência para eles.`:benchMissing?`Referências de desempenho: ${bench.total-benchMissing} de ${bench.total} heróis prontos. O restante está sendo baixado em segundo plano e entra no próximo cálculo; até lá, essas partidas contam só para jogos e vitórias.`:fb.length?`STRATZ indisponível para ${fb.map(p=>p.name).join(', ')} (${data[fb[0].id].fallback}). Usado o OpenDota.`:`Dados atualizados (${src==='stratz'?'STRATZ':'OpenDota'}).`,!!st0);
   renderRoster(); compute();
 }
 $('calc').onclick=()=>run(false);
@@ -1581,7 +1611,7 @@ route();
 document.querySelectorAll('[data-ver]').forEach(e=>{e.textContent=`Versão ${APP_VERSION} · ${APP_DATE.split('-').reverse().join('/')}`});
 renderAll();
 pull().then(schedule);
-hydrate(false);
+hydrate(false).then(()=>setTimeout(warmBench,3000));
 window.__test={parseAccount,parseSteam,classify,analyze,solve};
 }
 </script>

@@ -8,7 +8,7 @@
 //   GET    /usage                              uso do dia (UTC) e dos últimos 7 dias
 //   GET    /stratz/player/<id>?days=&limit=    rank e posição/resultado das partidas (STRATZ)
 //   GET    /stratz/raw/<id>                    resposta bruta do STRATZ (para diagnóstico)
-//   GET    /bench?heroes=1,2,3                 referências de desempenho por herói guardadas (7 dias)
+//   GET    /bench?heroes=1,2,3                 referências de desempenho por herói guardadas (30 dias; vencidas também são devolvidas)
 //   POST   /bench                              guarda referências baixadas pelo navegador {heroes: {id: {gpm, xpm, lhpm}}}
 //   GET    /history?days=14                    composições confirmadas (rodízio)
 //   POST   /history                            confirma uma composição {players: [{id, pos}]}
@@ -128,7 +128,7 @@ async function players(req, env, url, id, u) {
 // ---------- Referências de desempenho por herói ----------
 // O navegador baixa as referências do OpenDota (/benchmarks) e envia para cá; o Worker só guarda
 // e compartilha com o grupo, porque o OpenDota costuma limitar chamadas vindas da Cloudflare.
-const BENCH_TTL = 7 * 864e5;
+const BENCH_TTL = 30 * 864e5;
 const okPts = a => Array.isArray(a) && a.length > 0 && a.length <= 20 && a.every(x => Array.isArray(x) && x.length === 2 && x.every(n => typeof n === 'number' && isFinite(n)));
 async function bench(req, env, url, u) {
   if (!env.DB) return json({ error: 'Banco D1 não configurado (binding DB).' }, 503);
@@ -149,8 +149,9 @@ async function bench(req, env, url, u) {
   if (!ids.length) return json({ heroes: {}, missing: [] });
   const rows = await q(env, u, `SELECT hero, data, at FROM bench WHERE hero IN (${ids.map(() => '?').join(',')})`, ...ids);
   const heroes = {}, now = Date.now();
-  for (const r of rows) if (now - r.at < BENCH_TTL) heroes[r.hero] = JSON.parse(r.data);
-  return json({ heroes, missing: ids.filter(id => !heroes[id]) });
+  // devolve também referências vencidas (com a data), para o navegador usá-las enquanto renova
+  for (const r of rows) heroes[r.hero] = { ...JSON.parse(r.data), _at: r.at };
+  return json({ heroes, missing: ids.filter(id => !heroes[id] || now - heroes[id]._at >= BENCH_TTL) });
 }
 
 // ---------- Histórico de composições (rodízio) ----------

@@ -7,6 +7,12 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.1.1] - 2026-12-02
+
+### Melhorias
+- Referências de desempenho dos heróis passam a ser baixadas em segundo plano ao abrir o app (cerca de 45 por minuto, pausando durante os cálculos) e compartilhadas com o grupo pelo Worker. O aviso de referências pendentes deixa de aparecer depois da primeira carga.
+- Validade das referências aumentada de 7 para 30 dias; referências vencidas continuam valendo enquanto a nova é baixada.
+
 ## [2.1.0] - 2026-12-02
 
 ### Novo
