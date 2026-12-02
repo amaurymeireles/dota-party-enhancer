@@ -421,6 +421,7 @@ a{color:var(--p2)}
 <div class="wrap view" id="view-jogadores" hidden>
   <div class="vh"><h1>Gerenciar jogadores</h1><span class="sync" id="sync"><i></i><span>Conectando…</span></span></div>
   <p class="sub">Arraste os cards de posição para ordenar a preferência de cada jogador: da esquerda (mais preferida) para a direita (menos preferida). Toque num card para vetar a posição (até 2 por jogador); o app nunca a sugere. Para adicionar uma conta, cole o link do perfil da Steam e clique em <b>Adicionar conta</b>. Para usar o STRATZ, cada conta precisa do token do próprio dono (stratz.com/api), salvo de forma criptografada. Clique em <b>Salvar</b> para confirmar: as alterações valem para todo o grupo e aparecem para todos em poucos segundos.</p>
+  <p class="err" id="tokWarn" hidden></p>
   <div class="panel">
     <div id="editor"></div>
     <div class="row"><button class="btn" id="addPl">+ Adicionar jogador</button></div>
@@ -580,7 +581,7 @@ const DEFAULT_PLAYERS=[
  {name:'Zanadreis',prefs:[2,4,5,3,1],accounts:[{url:'https://steamcommunity.com/id/zanadreis/'}]}
 ];
 // Versão do app: atualizada a cada mudança publicada (MAJOR.MINOR.PATCH) e mostrada no rodapé.
-const APP_VERSION='2.2.0', APP_DATE='2026-12-02';
+const APP_VERSION='2.2.1', APP_DATE='2026-12-02';
 // Configuração (só pelo código-fonte)
 const STEAM_PROXY='https://steam-proxy.alefhmartins.workers.dev'; // Cloudflare Worker em worker/steam-proxy.js
 const OPENDOTA_KEY=''; // opcional; a página é pública, então qualquer chave aqui fica visível
@@ -1380,11 +1381,15 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 // ---------- editor ----------
 // ---------- tokens do STRATZ por conta (guardados criptografados no Worker) ----------
 let TOKENS={}; // url normalizada → últimos 4 caracteres
-const normUrl=u=>String(u||'').toLowerCase();
+const normUrl=u=>(steamUrl(u)||String(u||'')).toLowerCase(); // mesma normalização do Worker
+let TOKENS_ERR='';
 async function loadTokens(){
-  try{const j=await workerGet('/tokens');TOKENS={};for(const t of j.tokens||[])TOKENS[normUrl(t.url)]=t.last4;
+  try{const j=await workerGet('/tokens');
+    if(!Array.isArray(j.tokens)) throw new Error('o Worker publicado ainda não tem a rota de tokens');
+    TOKENS_ERR='';TOKENS={};for(const t of j.tokens)TOKENS[normUrl(t.url)]=t.last4;
+    if($('tokWarn'))$('tokWarn').hidden=true;
     document.querySelectorAll('#editor .tok').forEach(el=>{if(!el.querySelector('input:focus'))el.outerHTML=tokHTML(el.dataset.url)});}
-  catch(e){}
+  catch(e){TOKENS_ERR=e.message;const w=$('tokWarn');if(w){w.hidden=false;w.textContent=`Tokens do STRATZ indisponíveis: ${e.message}. Publique o código atual de worker/steam-proxy.js no Cloudflare e confira o secret TOKEN_KEY.`}}
 }
 function tokHTML(url,editing){
   const last4=TOKENS[normUrl(url)];
@@ -1528,7 +1533,8 @@ $('editor').addEventListener('click',async e=>{
         const t0=performance.now(); let r;
         try{r=await fetch(WORKER+'/tokens',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify({url,token:v})})}finally{callDone(performance.now()-t0)}
         const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error(j.error||`Worker respondeu ${r.status}`);
-        TOKENS[normUrl(j.url||url)]=j.last4; tok.outerHTML=tokHTML(url); tmsg('<span class="ok">Token salvo e criptografado. Só os 4 últimos caracteres ficam visíveis.</span>');
+        if(!j.last4) throw new Error('O Worker não confirmou o salvamento: o código publicado no Cloudflare está desatualizado. Publique o worker/steam-proxy.js atual e crie o secret TOKEN_KEY.');
+        TOKENS[normUrl(url)]=j.last4; tok.outerHTML=tokHTML(url); tmsg('<span class="ok">Token salvo e criptografado. Só os 4 últimos caracteres ficam visíveis.</span>');
         for(const id in data) if(data[id]?.raw?.source==='stratz'||data[id]?.fallback) delete data[id];
       }catch(err){b.disabled=false;b.textContent='Salvar token';tmsg(`<span class="err">${esc(err.message)}</span>`)}
       return;
@@ -1541,6 +1547,7 @@ $('editor').addEventListener('click',async e=>{
         const t0=performance.now(); let r;
         try{r=await fetch(WORKER+'/tokens?url='+encodeURIComponent(url),{method:'DELETE'})}finally{callDone(performance.now()-t0)}
         const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error(j.error||`Worker respondeu ${r.status}`);
+        if(!j.deleted) throw new Error('O Worker não confirmou a remoção: o código publicado no Cloudflare está desatualizado.');
         delete TOKENS[normUrl(url)]; tok.outerHTML=tokHTML(url); tmsg('<span class="ok">Token removido.</span>');
       }catch(err){del.disabled=false;tmsg(`<span class="err">${esc(err.message)}</span>`)}
       return;

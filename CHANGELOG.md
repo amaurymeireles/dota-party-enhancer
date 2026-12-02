@@ -7,6 +7,13 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.2.1] - 2026-12-02
+
+### Correções
+- Salvar ou remover token do STRATZ agora confere a resposta do Worker: se o Worker publicado estiver desatualizado, aparece um erro explicando, em vez de um falso "salvo" com o campo vazio.
+- Gerenciar jogadores mostra um aviso quando a lista de tokens não pode ser lida.
+- Links de conta são comparados com a mesma normalização do Worker (maiúsculas, "www.", barra final).
+
 ## [2.2.0] - 2026-12-02
 
 ### Novo
