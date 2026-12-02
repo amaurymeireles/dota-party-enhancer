@@ -553,30 +553,36 @@ function classify(m){
   const [hero,slot,rw,dur,lane,roam,gpm,lh]=m;
   const mins=dur?dur/60:null; let core;
   if(lh!=null&&mins) core=lh/mins>=2.6; else if(gpm!=null) core=gpm>=430; else return null;
-  if(roam) return {4:1};
-  if(lane===2) return core?{2:1}:{4:1};
-  if(lane===1) return core?{1:1}:{5:1};
-  if(lane===3) return core?{3:1}:{4:1};
-  if(lane===4) return core?{1:.5,3:.5}:{4:1};
-  return core?'C':'S';
+  if(roam) return 4;
+  if(lane===2) return core?2:4;
+  if(lane===1) return core?1:5;
+  if(lane===3) return core?3:4;
+  if(lane===4) return core?'J':4;   // núcleo na jungle: Carry ou Offlane
+  return core?'C':'S';              // sem lane: núcleo (1/2/3) ou suporte (4/5)
+}
+// Distribui partidas inteiras entre posições, na proporção do histórico conhecido
+// do jogador (método dos maiores restos). Cada partida vai inteira para uma posição.
+function allocate(list,positions,st){
+  if(!list.length) return;
+  const w=positions.map(p=>st[p].g+1), sum=w.reduce((a,b)=>a+b);
+  const raw=w.map(x=>x/sum*list.length), cnt=raw.map(Math.floor);
+  let left=list.length-cnt.reduce((a,b)=>a+b);
+  raw.map((x,i)=>[x-Math.floor(x),i]).sort((a,b)=>b[0]-a[0]).forEach(([,i])=>{if(left>0){cnt[i]++;left--}});
+  let k=0;
+  positions.forEach((p,i)=>{for(let n=0;n<cnt[i];n++){const win=list[k++];st[p].g++;st[p].w+=win}});
 }
 function analyze(raw){
   const st={1:{g:0,w:0},2:{g:0,w:0},3:{g:0,w:0},4:{g:0,w:0},5:{g:0,w:0}};
-  let tot=0,wins=0,unk=[];
+  let tot=0,wins=0; const pend={J:[],C:[],S:[]};
   for(const m of raw.matches){
     if(m[2]==null) continue;
     const win=(m[1]<128)===m[2]; tot++; wins+=win;
-    const c=classify(m); if(!c) continue;
-    if(typeof c==='string'){unk.push([c,win]);continue}
-    for(const p in c){st[p].g+=c[p];st[p].w+=c[p]*win}
+    const c=classify(m); if(c==null) continue;
+    if(typeof c==='string'){pend[c].push(+win);continue}
+    st[c].g++; st[c].w+=win;
   }
-  const cs=[1,2,3].map(p=>st[p].g+1), ss=[4,5].map(p=>st[p].g+1);
-  const csum=cs.reduce((a,b)=>a+b), ssum=ss.reduce((a,b)=>a+b);
-  for(const [t,win] of unk){
-    if(t==='C') [1,2,3].forEach((p,i)=>{const f=cs[i]/csum;st[p].g+=f;st[p].w+=f*win});
-    else [4,5].forEach((p,i)=>{const f=ss[i]/ssum;st[p].g+=f;st[p].w+=f*win});
-  }
-  return {st,tot,wr:tot?wins/tot:.5,unk:unk.length,mmr:mmr(raw.rank_tier,raw.leaderboard)};
+  allocate(pend.J,[1,3],st); allocate(pend.C,[1,2,3],st); allocate(pend.S,[4,5],st);
+  return {st,tot,wr:tot?wins/tot:.5,unk:pend.J.length+pend.C.length+pend.S.length,mmr:mmr(raw.rank_tier,raw.leaderboard)};
 }
 function mmr(t,lb){
   if(!t) return null; const medal=Math.floor(t/10), star=t%10;
@@ -769,7 +775,7 @@ function renderStats(){
     else if(d.status==='ok'){
       const an=d.an, raw=d.raw;
       body=`<p class="meta">${an.tot} partidas ${periodTxt()} · ${Math.round(an.wr*100)}% vitórias${an.unk?` · ${an.unk} sem lane (estimadas)`:''}${raw.source==='recent'?' · só últimas 20':''}</p>
-      ${an.tot?`<table><tr><th>Pos</th><th>Jogos</th><th>Vitórias</th></tr>${[1,2,3,4,5].map(r=>{const s=an.st[r];return `<tr><td style="color:var(--p${r})">${POS[r]}</td><td>${s.g.toFixed(s.g%1?1:0)}</td><td>${s.g>=1?Math.round(s.w/s.g*100)+'%':'–'}</td></tr>`}).join('')}</table>`:'<p class="mute">Sem partidas no período (perfil privado ou inativo). Usando só preferência.</p>'}`;
+      ${an.tot?`<table><tr><th>Pos</th><th>Jogos</th><th>Vitórias</th></tr>${[1,2,3,4,5].map(r=>{const s=an.st[r];return `<tr><td style="color:var(--p${r})">${POS[r]}</td><td>${nf(s.g)}</td><td>${s.g>=1?Math.round(s.w/s.g*100)+'%':'–'}</td></tr>`}).join('')}</table>`:'<p class="mute">Sem partidas no período (perfil privado ou inativo). Usando só preferência.</p>'}`;
     }
     return `<div class="card st"><h3>${esc(p.name)} ${d.raw&&d.accId===a?.accountId?medal(d.raw.rank_tier,d.raw.leaderboard):''}</h3><p class="meta">${esc(a?.persona||'')}</p><div class="links">${links}</div>${body}</div>`;
   }).join('');
