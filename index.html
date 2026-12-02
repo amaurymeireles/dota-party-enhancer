@@ -143,7 +143,18 @@ input[type=range]{padding:0;min-height:28px;accent-color:var(--red);border:0;bac
 .chips button{border-color:var(--c);color:var(--c);min-height:38px;padding:6px 12px}
 .chips button.off{opacity:.35;border-style:dashed}
 .edrow{display:grid;grid-template-columns:1fr 120px 2fr auto;gap:8px;align-items:start;padding:12px 0;border-bottom:1px solid var(--line)}
+.edrow{grid-template-columns:minmax(0,1fr) 130px auto!important}
 .edrow .acts{display:flex;gap:6px}
+.accs{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.acc{display:inline-flex;align-items:center;gap:8px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:4px 4px 4px 4px;max-width:100%}
+.acc .av{width:28px;height:28px;border-radius:50%;font-size:13px}
+.acc a{color:var(--ink);text-decoration:none;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
+.acc a:hover{text-decoration:underline}
+.acc.pend{border-style:dashed;border-color:var(--warn)}
+.acc button{width:28px;height:28px;min-height:28px;padding:0;border-radius:50%;border:0;background:none;color:var(--mute);font-size:18px;line-height:1}
+.acc button:hover{background:rgba(255,138,120,.15);color:#ff8a78}
+.addacc{display:flex;gap:6px;flex:1 1 320px;min-width:220px}
+.addacc input{flex:1;min-height:38px;padding:6px 12px;font-size:14px}
 .edrow .btn.go:disabled{opacity:.3;filter:grayscale(.7);box-shadow:none;cursor:default}
 .edrow .rmsg{grid-column:1/-1;font-size:13px;min-height:0}.edrow .rmsg:empty{display:none}
 .edrow.dirty{background:linear-gradient(90deg,rgba(224,166,58,.07),transparent 60%)}
@@ -161,7 +172,7 @@ a{color:var(--p2)}
 @media(max-width:900px){.app{grid-template-columns:1fr}.side{position:sticky;top:0;z-index:10;height:auto;flex-direction:row;align-items:center;gap:10px;padding:10px 12px;border-right:0;border-bottom:1px solid var(--line)}.brand span,.side .foot{display:none}.nav{display:flex;flex:1;overflow-x:auto}.nav a{flex:none;padding:0 10px;font-size:14px}.nav a.act{box-shadow:inset 0 -3px 0 var(--red)}.nav .lg{display:none}.nav .sm{display:inline}}
 @media(max-width:600px){.bar{bottom:8px;gap:8px;padding:10px}.btn.go{flex:1 1 100%;margin-left:0;order:-1}.btn.sec{flex:1;min-height:44px;padding:0 10px;font-size:14px;white-space:nowrap}.btn .lg,.count .lg{display:none}.count{padding:0 2px}}
 @media(prefers-reduced-motion:reduce){.spin,.skel{animation:none}}
-@media(max-width:820px){.board{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.edrow{grid-template-columns:1fr 1fr}.edrow textarea,.edrow .acts{grid-column:1/-1}.edrow .acts .btn{flex:1}}
+@media(max-width:820px){.board{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.edrow{grid-template-columns:1fr 100px!important}.edrow .acts{grid-column:1/-1;order:5}.edrow .acts .btn{flex:1}.acc a{max-width:160px}}
 @media(prefers-reduced-motion:no-preference){.slot.fresh{animation:pop .35s ease-out}@keyframes pop{from{transform:translateY(8px);opacity:.3}}}
 </style>
 </head>
@@ -229,7 +240,7 @@ a{color:var(--p2)}
 
 <div class="wrap view" id="view-jogadores" hidden>
   <div class="vh"><h1>Gerenciar jogadores</h1><span class="sync" id="sync"><i></i><span>Conectando…</span></span></div>
-  <p class="sub">Preferência: posições da mais para a menos preferida (ex.: <b>13245</b>); deixe vazio se ainda não definida. Contas: uma por linha, <b>rótulo | link</b> (o rótulo é só para você; o dropdown mostra o nome atual da Steam). Aceita links da Steam (/id/… ou /profiles/…), Dotabuff, OpenDota ou o Friend ID do Dota. As alterações valem para todo o grupo e aparecem para todos em poucos segundos.</p>
+  <p class="sub">Preferência: posições da mais para a menos preferida (ex.: <b>13245</b>); deixe vazio se ainda não definida. Contas: cole o link do perfil da Steam (steamcommunity.com/id/… ou /profiles/…) e clique em <b>Adicionar conta</b>; o nome atual da Steam aparece sozinho. As alterações valem para todo o grupo e aparecem para todos em poucos segundos.</p>
   <div class="panel">
     <div id="editor"></div>
     <div class="row"><button class="btn" id="addPl">+ Adicionar jogador</button></div>
@@ -254,20 +265,20 @@ const TTL=6*3600e3, NAME_TTL=24*3600e3, OFFSET=76561197960265728n;
 // `DELETE FROM players;` no console do D1), o app recria a lista a partir daqui.
 const DEFAULT_PLAYERS=[
  {name:'Alef',prefs:[1,3,2,4,5],accounts:[
-   {label:'Main',url:'https://steamcommunity.com/id/maybemeaning/'},
-   {label:'Smurf 1',url:'https://steamcommunity.com/profiles/76561198336088202/'},
-   {label:'Smurf 2',url:'https://steamcommunity.com/profiles/76561198057147682/'}]},
- {name:'Amaury',prefs:[4,3,2,5,1],accounts:[{label:'Main',url:'https://steamcommunity.com/profiles/76561198087424639/'}]},
- {name:'Atleta',prefs:[5,1,4,3,2],accounts:[{label:'Main',url:'https://steamcommunity.com/profiles/76561198036234287/'}]},
- {name:'Bernardo',prefs:[4,5,2,3,1],accounts:[{label:'Main',url:'https://steamcommunity.com/profiles/76561198070067697/'}]},
- {name:'Daniel',prefs:null,accounts:[{label:'Main',url:'https://steamcommunity.com/profiles/76561198094572313/'}]},
- {name:'Fred',prefs:null,accounts:[{label:'Main',url:'https://steamcommunity.com/profiles/76561198051125930/'}]},
- {name:'Lua',prefs:[5,4,3,1,2],accounts:[{label:'Main',url:'https://steamcommunity.com/profiles/76561198149527799/'}]},
- {name:'Mainarti',prefs:[2,4,5,1,3],accounts:[{label:'Main',url:'https://steamcommunity.com/id/titiomainarti/'}]},
- {name:'Mario',prefs:[3,4,2,5,1],accounts:[{label:'Main',url:'https://steamcommunity.com/id/astopho/'}]},
- {name:'Olavo',prefs:[5,4,3,2,1],accounts:[{label:'Main',url:'https://steamcommunity.com/id/olavohaase/'}]},
- {name:'Thales',prefs:[4,1,2,3,5],accounts:[{label:'Main',url:'https://steamcommunity.com/id/SpaceAndroid2/'}]},
- {name:'Zanadreis',prefs:[2,4,5,3,1],accounts:[{label:'Main',url:'https://steamcommunity.com/id/zanadreis/'}]}
+   {url:'https://steamcommunity.com/id/maybemeaning/'},
+   {url:'https://steamcommunity.com/profiles/76561198336088202/'},
+   {url:'https://steamcommunity.com/profiles/76561198057147682/'}]},
+ {name:'Amaury',prefs:[4,3,2,5,1],accounts:[{url:'https://steamcommunity.com/profiles/76561198087424639/'}]},
+ {name:'Atleta',prefs:[5,1,4,3,2],accounts:[{url:'https://steamcommunity.com/profiles/76561198036234287/'}]},
+ {name:'Bernardo',prefs:[4,5,2,3,1],accounts:[{url:'https://steamcommunity.com/profiles/76561198070067697/'}]},
+ {name:'Daniel',prefs:null,accounts:[{url:'https://steamcommunity.com/profiles/76561198094572313/'}]},
+ {name:'Fred',prefs:null,accounts:[{url:'https://steamcommunity.com/profiles/76561198051125930/'}]},
+ {name:'Lua',prefs:[5,4,3,1,2],accounts:[{url:'https://steamcommunity.com/profiles/76561198149527799/'}]},
+ {name:'Mainarti',prefs:[2,4,5,1,3],accounts:[{url:'https://steamcommunity.com/id/titiomainarti/'}]},
+ {name:'Mario',prefs:[3,4,2,5,1],accounts:[{url:'https://steamcommunity.com/id/astopho/'}]},
+ {name:'Olavo',prefs:[5,4,3,2,1],accounts:[{url:'https://steamcommunity.com/id/olavohaase/'}]},
+ {name:'Thales',prefs:[4,1,2,3,5],accounts:[{url:'https://steamcommunity.com/id/SpaceAndroid2/'}]},
+ {name:'Zanadreis',prefs:[2,4,5,3,1],accounts:[{url:'https://steamcommunity.com/id/zanadreis/'}]}
 ];
 // Configuração (só pelo código-fonte)
 const STEAM_PROXY='https://steam-proxy.alefhmartins.workers.dev'; // Cloudflare Worker em worker/steam-proxy.js
@@ -295,9 +306,17 @@ function parseAccount(s){
 function mkAccount(a,prev){
   const r=parseAccount(a.url)||{};
   const keep=prev&&prev.url===a.url?prev:null;
-  return {label:a.label||'Conta',url:a.url||'',accountId:r.id??keep?.accountId??a.accountId??null,
+  return {url:a.url||'',accountId:r.id??keep?.accountId??a.accountId??null,
     persona:keep?.persona??a.persona??'',avatar:keep?.avatar??a.avatar??'',nameAt:keep?.nameAt??a.nameAt??0,failed:false};
 }
+// Normaliza um link de perfil da Steam; devolve null se não for um.
+function steamUrl(s){
+  const m=String(s||'').trim().match(/^(?:https?:\/\/)?(?:www\.)?steamcommunity\.com\/(id|profiles)\/([^\/?#\s]+)/i);
+  if(!m) return null;
+  if(m[1].toLowerCase()==='profiles'&&!/^7656119\d{10}$/.test(m[2])) return null;
+  return `https://steamcommunity.com/${m[1].toLowerCase()}/${m[2]}/`;
+}
+const shortAcc=u=>{const m=String(u).match(/\/(id|profiles)\/([^\/]+)/);return m?(m[1]==='id'?m[2]:'…'+m[2].slice(-5)):u};
 const slug=n=>String(n).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,30)||uid();
 const byName=(a,b)=>a.name.localeCompare(b.name,'pt-BR');
 const normPlayers=list=>list.map(p=>({id:p.id||slug(p.name),name:p.name,prefs:p.prefs&&p.prefs.length===5?p.prefs:null,accounts:(p.accounts||[]).map(a=>mkAccount(a))}));
@@ -415,6 +434,7 @@ function hydrate(force){
       persist();renderRoster();
     }
     if(mine) progEnd();
+    renderEditor();
     const fails=all.filter(([p,a])=>a.accountId==null).map(([p])=>p.name);
     if(fails.length||mine) setStatus(fails.length?`Não consegui resolver: ${fails.join(', ')}. Selecione e calcule para tentar de novo ou vincular manualmente.`:'',!!fails.length);
   })().finally(()=>{hydrating=null;if(prog.on&&!running)progEnd()});
@@ -504,7 +524,7 @@ const activeAcc=p=>p.accounts[accIdx(p)];
 function accName(a,list){
   if(!a) return 'Sem conta';
   let n=a.persona||(a.accountId==null?(a.failed?'Perfil não resolvido':'Consultando Steam…'):'Carregando nome…');
-  if(a.persona&&list.filter(x=>x.persona===a.persona).length>1) n+=` (${a.label})`;
+  if(a.persona&&list.filter(x=>x.persona===a.persona).length>1) n+=` (${shortAcc(a.url)})`;
   return n;
 }
 function renderRoster(){
@@ -516,7 +536,7 @@ function renderRoster(){
     return `<div class="pl ${on?'on':''}" data-id="${esc(p.id)}">
       <button class="head" data-act="tog" aria-pressed="${on}">
         <span class="av">${av}</span>
-        <span class="nm"><b>${esc(p.name)}</b><small>${esc(p.accounts.length>1?`${a.label} · ${p.accounts.length} contas`:(a?.label||'Sem conta'))}</small></span>
+        <span class="nm"><b>${esc(p.name)}</b><small>${p.accounts.length?`${p.accounts.length} conta${p.accounts.length>1?'s':''} Steam`:'Sem conta'}</small></span>
         <span class="chk">${on?'✓':''}</span>
       </button>
       <div class="body">
@@ -666,7 +686,7 @@ $('stats').addEventListener('click',async e=>{
 });
 
 // ---------- jogadores compartilhados (Worker + D1) ----------
-const toShared=p=>({name:p.name,prefs:p.prefs,accounts:p.accounts.map(a=>({label:a.label,url:a.url}))});
+const toShared=p=>({name:p.name,prefs:p.prefs,accounts:p.accounts.map(a=>({url:a.url}))});
 const fromShared=(r,old)=>({id:r.id,name:r.name,prefs:r.prefs&&r.prefs.length===5?r.prefs:null,accounts:(r.accounts||[]).map(a=>mkAccount(a,old?.accounts.find(x=>x.url===a.url)))});
 const sync={online:null,cursor:0,timer:null,fails:0,err:''};
 function setSync(st,txt){sync.online=st;const e=$('sync');e.className='sync '+(st===true?'on':st===false?'off':'');e.lastElementChild.textContent=txt;$('view-jogadores').classList.toggle('edit-off',st===false)}
@@ -717,12 +737,18 @@ function schedule(){
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){pull().then(schedule)}else clearTimeout(sync.timer)});
 
 // ---------- editor ----------
+function accChip(url,pending){
+  const a=state.players.flatMap(p=>p.accounts).find(x=>x.url===url);
+  const nm=a?.persona||shortAcc(url);
+  const av=a?.avatar?`<img src="${esc(a.avatar)}" alt="">`:esc(nm.replace(/^…/,'').slice(0,1).toUpperCase());
+  return `<span class="acc${pending?' pend':''}" data-url="${esc(url)}" title="${esc(url)}"><span class="av">${av}</span><a href="${esc(url)}" target="_blank" rel="noopener">${esc(nm)}</a><button type="button" data-rmacc aria-label="Remover conta">×</button></span>`;
+}
 function rowHTML(p,isNew){
   return `<div class="edrow${isNew?' new dirty':''}" data-id="${esc(p.id)}">
     <input data-f="name" value="${esc(p.name)}" aria-label="Nome" placeholder="Nome">
     <input data-f="prefs" value="${p.prefs?p.prefs.join(''):''}" placeholder="13245" inputmode="numeric" aria-label="Preferência">
-    <textarea data-f="acc" aria-label="Contas" placeholder="Main | https://steamcommunity.com/id/…">${esc(p.accounts.map(a=>`${a.label} | ${a.url||a.accountId}`).join('\n'))}</textarea>
     <div class="acts"><button class="btn sm go" data-save ${isNew?'':'disabled'}>Salvar</button><button class="btn sm" data-del>${isNew?'Descartar':'Remover'}</button></div>
+    <div class="accs">${p.accounts.map(a=>accChip(a.url)).join('')}<span class="addacc"><input data-f="newacc" placeholder="Link do perfil da Steam" aria-label="Nova conta Steam"><button type="button" class="btn sm" data-addacc>Adicionar conta</button></span></div>
     <div class="rmsg"></div></div>`;
 }
 function renderEditor(changed){
@@ -746,17 +772,27 @@ function readRow(row){
   if(!name) errs.push('Informe o nome.');
   let prefs=null;
   if(pr){const a=[...pr].map(Number);if(a.length!==5||new Set(a).size!==5||a.some(x=>x<1||x>5))errs.push('A preferência precisa ter as posições 1 a 5, sem repetir.');else prefs=a}
-  const accounts=row.querySelector('[data-f=acc]').value.split('\n').map(l=>l.trim()).filter(Boolean).map((l,i)=>{
-    const [label,url]=l.includes('|')?l.split('|').map(x=>x.trim()):[i?`Conta ${i+1}`:'Main',l];
-    if(!parseAccount(url)) errs.push(`Link de conta não reconhecido: ${url}`);
-    return {label:label||'Conta',url};
-  });
+  if(row.querySelector('[data-f=newacc]').value.trim()) errs.push('Há um link no campo de nova conta: clique em "Adicionar conta" ou apague o campo.');
+  const accounts=[...row.querySelectorAll('.acc')].map(c=>({url:c.dataset.url}));
   return {errs,data:{name,prefs,accounts}};
 }
-$('editor').addEventListener('input',e=>{const row=e.target.closest('.edrow');if(!row)return;row.classList.add('dirty');row.querySelector('[data-save]').disabled=false});
+function markDirty(row){row.classList.add('dirty');row.querySelector('[data-save]').disabled=false}
+function addAcc(row){
+  const inp=row.querySelector('[data-f=newacc]'), msg=row.querySelector('.rmsg'), url=steamUrl(inp.value);
+  if(!url){msg.innerHTML='<span class="err">Cole o link de um perfil da Steam, como https://steamcommunity.com/id/nome/ ou /profiles/7656119…</span>';inp.focus();return}
+  if([...row.querySelectorAll('.acc')].some(c=>c.dataset.url.toLowerCase()===url.toLowerCase())){msg.innerHTML='<span class="err">Essa conta já está neste jogador.</span>';return}
+  const other=state.players.find(p=>p.id!==row.dataset.id&&p.accounts.some(a=>a.url.toLowerCase()===url.toLowerCase()));
+  row.querySelector('.addacc').insertAdjacentHTML('beforebegin',accChip(url,true));
+  inp.value=''; markDirty(row);
+  msg.innerHTML=other?`<span class="warn">Essa conta também está em ${esc(other.name)}. Clique em Salvar para confirmar.</span>`:'<span class="warn">Clique em Salvar para confirmar.</span>';
+}
+$('editor').addEventListener('input',e=>{const row=e.target.closest('.edrow');if(!row||e.target.dataset.f==='newacc')return;markDirty(row)});
+$('editor').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.f==='newacc'){e.preventDefault();addAcc(e.target.closest('.edrow'))}});
 $('editor').addEventListener('click',async e=>{
   const row=e.target.closest('.edrow'); if(!row) return;
   const msg=row.querySelector('.rmsg'), id=row.dataset.id;
+  if(e.target.closest('[data-addacc]')){addAcc(row);return}
+  if(e.target.closest('[data-rmacc]')){e.target.closest('.acc').remove();markDirty(row);msg.innerHTML='<span class="warn">Clique em Salvar para confirmar.</span>';return}
   if(e.target.closest('[data-save]')){
     const {errs,data}=readRow(row);
     if(errs.length){msg.innerHTML=`<span class="err">${errs.map(esc).join('<br>')}</span>`;return}

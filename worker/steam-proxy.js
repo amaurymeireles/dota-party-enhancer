@@ -3,7 +3,7 @@
 // Rotas:
 //   GET    /?path=id/<nome> | profiles/<id64>   perfil da Steam (API oficial)
 //   GET    /players?since=<ms>                  jogadores alterados desde <ms> (0 = todos)
-//   PUT    /players/<id>                        cria ou atualiza um jogador {name, prefs, accounts}
+//   PUT    /players/<id>                        cria ou atualiza um jogador {name, prefs, accounts: [{url}]}
 //   DELETE /players/<id>                        remove um jogador
 //
 // Configuração no painel da Cloudflare (Settings → Bindings / Variables and Secrets):
@@ -42,8 +42,9 @@ function clean(b) {
     if (p.length === 5 && new Set(p).size === 5 && p.every(x => x >= 1 && x <= 5)) prefs = p;
   }
   const accounts = (Array.isArray(b.accounts) ? b.accounts : []).slice(0, 6)
-    .map(a => ({ label: String((a && a.label) || 'Conta').trim().slice(0, 30), url: String((a && a.url) || '').trim().slice(0, 200) }))
-    .filter(a => a.url);
+    .map(a => String((a && a.url) || '').trim().slice(0, 200))
+    .filter(u => /^https:\/\/steamcommunity\.com\/(id|profiles)\/[^\/?#\s]+\/$/.test(u))
+    .map(url => ({ url }));
   return { name, prefs, accounts };
 }
 
