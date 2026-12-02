@@ -465,11 +465,11 @@ a{color:var(--p2)}
 
   <section class="ab">
     <h2>1. Em que posição foi cada partida</h2>
-    <p>Com o STRATZ, a posição já vem calculada. Com o OpenDota, o app olha a lane em que o jogador ficou e quanto ele farmou: com 2,6 ou mais last hits por minuto (ou GPM de 430 ou mais), ele é considerado núcleo; abaixo disso, suporte.</p>
+    <p>Com o STRATZ, a posição já vem calculada. Com o OpenDota, o app olha a lane em que o jogador ficou e quanto ele farmou: com 2,6 ou mais last hits por minuto (ou GPM de 430 ou mais), ele é considerado Core; abaixo disso, suporte.</p>
     <div class="lanes">
-      <div class="ln"><span class="lnn">Safe lane</span><span class="pill" style="--c:var(--p1)">núcleo → Carry</span><span class="pill" style="--c:var(--p5)">suporte → Suporte 5</span></div>
-      <div class="ln"><span class="lnn">Mid lane</span><span class="pill" style="--c:var(--p2)">núcleo → Mid</span><span class="pill" style="--c:var(--p4)">suporte → Suporte 4</span></div>
-      <div class="ln"><span class="lnn">Offlane</span><span class="pill" style="--c:var(--p3)">núcleo → Offlane</span><span class="pill" style="--c:var(--p4)">suporte → Suporte 4</span></div>
+      <div class="ln"><span class="lnn">Safe lane</span><span class="pill" style="--c:var(--p1)">Core → Carry</span><span class="pill" style="--c:var(--p5)">suporte → Suporte 5</span></div>
+      <div class="ln"><span class="lnn">Mid lane</span><span class="pill" style="--c:var(--p2)">Core → Mid</span><span class="pill" style="--c:var(--p4)">suporte → Suporte 4</span></div>
+      <div class="ln"><span class="lnn">Offlane</span><span class="pill" style="--c:var(--p3)">Core → Offlane</span><span class="pill" style="--c:var(--p4)">suporte → Suporte 4</span></div>
       <div class="ln"><span class="lnn">Roaming</span><span class="pill" style="--c:var(--p4)">→ Suporte 4</span></div>
     </div>
     <p class="mute">Partidas sem lane identificada vão, inteiras, para as posições que o jogador mais joga, na mesma proporção do histórico dele.</p>
@@ -589,7 +589,7 @@ const DEFAULT_PLAYERS=[
  {name:'Zanadreis',prefs:[2,4,5,3,1],accounts:[{url:'https://steamcommunity.com/id/zanadreis/'}]}
 ];
 // Versão do app: atualizada a cada mudança publicada (MAJOR.MINOR.PATCH) e mostrada no rodapé.
-const APP_VERSION='2.3.1', APP_DATE='2026-12-02';
+const APP_VERSION='2.3.2', APP_DATE='2026-12-02';
 // Configuração (só pelo código-fonte)
 const STEAM_PROXY='https://steam-proxy.alefhmartins.workers.dev'; // Cloudflare Worker em worker/steam-proxy.js
 const OPENDOTA_KEY=''; // opcional; a página é pública, então qualquer chave aqui fica visível
@@ -884,8 +884,8 @@ function classify(m){
   if(lane===2) return core?2:4;
   if(lane===1) return core?1:5;
   if(lane===3) return core?3:4;
-  if(lane===4) return core?'J':4;   // núcleo na jungle: Carry ou Offlane
-  return core?'C':'S';              // sem lane: núcleo (1/2/3) ou suporte (4/5)
+  if(lane===4) return core?'J':4;   // Core na jungle: Carry ou Offlane
+  return core?'C':'S';              // sem lane: Core (1/2/3) ou suporte (4/5)
 }
 // Distribui partidas inteiras entre posições, na proporção do histórico conhecido do jogador.
 function allocate(list,positions,count){

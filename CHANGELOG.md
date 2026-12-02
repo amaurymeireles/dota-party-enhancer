@@ -7,6 +7,11 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.3.2] - 2026-12-02
+
+### Interface
+- O termo "núcleo" passa a ser "Core" em todo o app.
+
 ## [2.3.1] - 2026-12-02
 
 ### Interface
