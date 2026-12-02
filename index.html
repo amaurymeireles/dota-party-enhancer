@@ -272,8 +272,17 @@ input[type=range]{padding:0;min-height:28px;accent-color:var(--red);border:0;bac
 .edrow::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:3px;background:var(--p2);opacity:0;transform:scaleY(.4);transition:opacity .3s ease,transform .3s ease}
 .edrow [data-f=name]{grid-area:name;width:100%}
 .edrow .acts{grid-area:acts;display:flex;gap:6px}
-.accs{grid-area:accs;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.accs:empty::before{content:"Nenhuma conta ainda";font-size:13px;color:var(--mute)}
+.accs{grid-area:accs;display:grid;gap:8px}
+.accrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.accrow .acc{flex:none;width:210px;justify-content:flex-start}.accrow .acc a{flex:1;max-width:none}
+@media(max-width:600px){.accrow .acc{width:100%}}
+.tok{display:flex;flex-wrap:wrap;align-items:center;gap:6px;flex:1 1 300px;min-width:0}
+.tok input{flex:1 1 200px;min-height:36px;padding:6px 12px;font-size:14px;font-family:ui-monospace,monospace;max-width:360px}
+.tok .mask{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)}
+.tok .mask svg{width:15px;height:15px;color:var(--good)}
+.tok .mask b{font-family:ui-monospace,monospace;color:var(--ink);font-weight:600;letter-spacing:.5px}
+.edit-off .tok input,.edit-off .tok button{pointer-events:none;opacity:.55}
+.accs:not(:has(.accrow))::before{content:"Nenhuma conta ainda";font-size:13px;color:var(--mute)}
 .pref{grid-area:pref;display:flex;align-items:center;gap:6px}
 .pref .pcs{display:flex;gap:6px}
 .pref small{font-size:12px;color:var(--mute);white-space:nowrap}
@@ -391,7 +400,7 @@ a{color:var(--p2)}
       <label class="field"><span>Máx. partidas (as mais recentes)</span><div class="sel"><select id="limit"><option value="20">20</option><option value="50">50</option><option value="100">100</option><option value="200">200</option><option value="500">500</option><option value="1000">1.000</option><option value="2000">2.000</option><option value="0">Todas</option></select></div></label>
     </div>
     <label class="switch"><input type="checkbox" id="ranked"><span class="sw"></span><span class="swt"><b>Só partidas ranqueadas</b><small>Ignora partidas normais, turbo e outros modos, que costumam ser jogadas de forma menos séria.</small></span></label>
-    <p class="mute" style="margin:12px 0 0">Períodos longos e "Todas" refletem melhor o histórico, mas o primeiro cálculo demora mais e o resultado pesa menos o momento atual de cada um. O que vier primeiro, período ou número de partidas, limita a busca. O OpenDota estima a posição de cada partida pela lane e pelo farm; o STRATZ informa a posição já calculada. Se o STRATZ falhar, o app usa o OpenDota automaticamente.</p>
+    <p class="mute" style="margin:12px 0 0">Períodos longos e "Todas" refletem melhor o histórico, mas o primeiro cálculo demora mais e o resultado pesa menos o momento atual de cada um. O que vier primeiro, período ou número de partidas, limita a busca. O OpenDota estima a posição de cada partida pela lane e pelo farm; o STRATZ informa a posição já calculada, mas só para contas com token salvo em Gerenciar jogadores. Se o STRATZ falhar ou a conta não tiver token, o app usa o OpenDota automaticamente.</p>
   </div>
   <div class="panel"><h3>Opções de cálculo</h3>
     <div class="opt">
@@ -411,7 +420,7 @@ a{color:var(--p2)}
 
 <div class="wrap view" id="view-jogadores" hidden>
   <div class="vh"><h1>Gerenciar jogadores</h1><span class="sync" id="sync"><i></i><span>Conectando…</span></span></div>
-  <p class="sub">Arraste os cards de posição para ordenar a preferência de cada jogador: da esquerda (mais preferida) para a direita (menos preferida). Toque num card para vetar a posição (até 2 por jogador); o app nunca a sugere. Para adicionar uma conta, cole o link do perfil da Steam e clique em <b>Adicionar conta</b>. Clique em <b>Salvar</b> para confirmar: as alterações valem para todo o grupo e aparecem para todos em poucos segundos.</p>
+  <p class="sub">Arraste os cards de posição para ordenar a preferência de cada jogador: da esquerda (mais preferida) para a direita (menos preferida). Toque num card para vetar a posição (até 2 por jogador); o app nunca a sugere. Para adicionar uma conta, cole o link do perfil da Steam e clique em <b>Adicionar conta</b>. Para usar o STRATZ, cada conta precisa do token do próprio dono (stratz.com/api), salvo de forma criptografada. Clique em <b>Salvar</b> para confirmar: as alterações valem para todo o grupo e aparecem para todos em poucos segundos.</p>
   <div class="panel">
     <div id="editor"></div>
     <div class="row"><button class="btn" id="addPl">+ Adicionar jogador</button></div>
@@ -571,7 +580,7 @@ const DEFAULT_PLAYERS=[
  {name:'Zanadreis',prefs:[2,4,5,3,1],accounts:[{url:'https://steamcommunity.com/id/zanadreis/'}]}
 ];
 // Versão do app: atualizada a cada mudança publicada (MAJOR.MINOR.PATCH) e mostrada no rodapé.
-const APP_VERSION='2.1.2', APP_DATE='2026-12-02';
+const APP_VERSION='2.2.0', APP_DATE='2026-12-02';
 // Configuração (só pelo código-fonte)
 const STEAM_PROXY='https://steam-proxy.alefhmartins.workers.dev'; // Cloudflare Worker em worker/steam-proxy.js
 const OPENDOTA_KEY=''; // opcional; a página é pública, então qualquer chave aqui fica visível
@@ -756,7 +765,7 @@ async function fetchStratz(acc,force){
   const id=acc.accountId,{days,limit}=state.settings, key=cacheKey('stratz',id);
   const c=load(key,null);
   if(c&&!force&&Date.now()-c.at<TTL) return c;
-  const qs=new URLSearchParams(); if(days) qs.set('days',days); if(limit) qs.set('limit',limit); if(state.settings.ranked) qs.set('ranked','1');
+  const qs=new URLSearchParams(); if(days) qs.set('days',days); if(limit) qs.set('limit',limit); if(state.settings.ranked) qs.set('ranked','1'); qs.set('url',acc.url);
   const t0=performance.now(); let r,j;
   try{r=await fetch(`${STEAM_PROXY.replace(/\/+$/,'')}/stratz/player/${id}?${qs}`,{cache:'no-store'});j=await r.json().catch(()=>({}))}
   finally{callDone(performance.now()-t0)}
@@ -1369,6 +1378,20 @@ function schedule(){
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){pull().then(schedule)}else clearTimeout(sync.timer)});
 
 // ---------- editor ----------
+// ---------- tokens do STRATZ por conta (guardados criptografados no Worker) ----------
+let TOKENS={}; // url normalizada → últimos 4 caracteres
+const normUrl=u=>String(u||'').toLowerCase();
+async function loadTokens(){
+  try{const j=await workerGet('/tokens');TOKENS={};for(const t of j.tokens||[])TOKENS[normUrl(t.url)]=t.last4;
+    document.querySelectorAll('#editor .tok').forEach(el=>{if(!el.querySelector('input:focus'))el.outerHTML=tokHTML(el.dataset.url)});}
+  catch(e){}
+}
+function tokHTML(url,editing){
+  const last4=TOKENS[normUrl(url)];
+  if(last4&&!editing) return `<div class="tok" data-url="${esc(url)}"><span class="mask" title="Token salvo e criptografado; só os 4 últimos caracteres são mostrados"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Token STRATZ <b>••••••••${esc(last4)}</b></span><button type="button" class="btn sm ghost" data-tchange>Trocar</button><button type="button" class="btn sm ghost" data-tdel>Remover</button></div>`;
+  return `<div class="tok" data-url="${esc(url)}"><input type="password" data-f="token" autocomplete="off" spellcheck="false" placeholder="${last4?'Novo token do STRATZ':'Token do STRATZ (opcional)'}" aria-label="Token do STRATZ desta conta"><button type="button" class="btn sm" data-tsave>Salvar token</button>${last4?'<button type="button" class="btn sm ghost" data-tcancel>Cancelar</button>':''}</div>`;
+}
+const accRow=(url,pending)=>`<div class="accrow" data-url="${esc(url)}">${accChip(url,pending)}${tokHTML(url)}</div>`;
 function accChip(url,pending){
   const a=state.players.flatMap(p=>p.accounts).find(x=>x.url===url);
   const nm=a?.persona||shortAcc(url);
@@ -1393,7 +1416,7 @@ function rowHTML(p,isNew){
     <input data-f="name" value="${esc(p.name)}" aria-label="Nome" placeholder="Nome">
     ${prefHTML(p.prefs,p.vetos)}
     <div class="acts"><button class="btn sm go" data-save ${isNew?'':'disabled'}>Salvar</button><button class="btn sm" data-del>${isNew?'Descartar':'Remover'}</button></div>
-    <div class="accs">${p.accounts.map(a=>accChip(a.url)).join('')}</div>
+    <div class="accs">${p.accounts.map(a=>accRow(a.url)).join('')}</div>
     <span class="addacc"><input data-f="newacc" placeholder="Link do perfil da Steam" aria-label="Nova conta Steam"><button type="button" class="btn sm" data-addacc>Adicionar conta</button></span>
     <div class="rmsg"></div></div>`;
 }
@@ -1429,7 +1452,7 @@ function addAcc(row){
   if(!url){msg.innerHTML='<span class="err">Cole o link de um perfil da Steam, como https://steamcommunity.com/id/nome/ ou /profiles/7656119…</span>';inp.focus();return}
   if([...row.querySelectorAll('.acc')].some(c=>c.dataset.url.toLowerCase()===url.toLowerCase())){msg.innerHTML='<span class="err">Essa conta já está neste jogador.</span>';return}
   const other=state.players.find(p=>p.id!==row.dataset.id&&p.accounts.some(a=>a.url.toLowerCase()===url.toLowerCase()));
-  row.querySelector('.accs').insertAdjacentHTML('beforeend',accChip(url,true));
+  row.querySelector('.accs').insertAdjacentHTML('beforeend',accRow(url,true));
   inp.value=''; markDirty(row);
   msg.innerHTML=other?`<span class="warn">Essa conta também está em ${esc(other.name)}. Clique em Salvar para confirmar.</span>`:'<span class="warn">Clique em Salvar para confirmar.</span>';
 }
@@ -1486,13 +1509,45 @@ $('editor').addEventListener('keydown',e=>{
   if(e.key==='ArrowLeft'&&!t) return; if(e.key==='ArrowRight'&&!c.nextElementSibling) return;
   flip(pcs,()=>pcs.insertBefore(c,t)); c.focus(); prefChanged(pcs);
 });
-$('editor').addEventListener('input',e=>{const row=e.target.closest('.edrow');if(!row||e.target.dataset.f==='newacc')return;markDirty(row)});
-$('editor').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.f==='newacc'){e.preventDefault();addAcc(e.target.closest('.edrow'))}});
+$('editor').addEventListener('input',e=>{const row=e.target.closest('.edrow');if(!row||e.target.dataset.f==='newacc'||e.target.dataset.f==='token')return;markDirty(row)});
+$('editor').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.f==='newacc'){e.preventDefault();addAcc(e.target.closest('.edrow'))}
+  if(e.key==='Enter'&&e.target.dataset.f==='token'){e.preventDefault();e.target.closest('.tok').querySelector('[data-tsave]').click()}});
 $('editor').addEventListener('click',async e=>{
   const row=e.target.closest('.edrow'); if(!row) return;
   const msg=row.querySelector('.rmsg'), id=row.dataset.id;
   if(e.target.closest('[data-addacc]')){addAcc(row);return}
-  if(e.target.closest('[data-rmacc]')){e.target.closest('.acc').remove();markDirty(row);msg.innerHTML='<span class="warn">Clique em Salvar para confirmar.</span>';return}
+  const tok=e.target.closest('.tok');
+  if(tok){
+    const url=tok.dataset.url, tmsg=t=>{msg.innerHTML=t};
+    if(e.target.closest('[data-tchange]')){tok.outerHTML=tokHTML(url,true);row.querySelector(`.tok[data-url="${CSS.escape(url)}"] input`)?.focus();return}
+    if(e.target.closest('[data-tcancel]')){tok.outerHTML=tokHTML(url);return}
+    if(e.target.closest('[data-tsave]')){
+      const v=tok.querySelector('input').value.trim(); if(!v){tmsg('<span class="err">Cole o token do STRATZ desta conta.</span>');return}
+      const b=e.target.closest('[data-tsave]'); b.disabled=true; b.textContent='Salvando…';
+      try{
+        const t0=performance.now(); let r;
+        try{r=await fetch(WORKER+'/tokens',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify({url,token:v})})}finally{callDone(performance.now()-t0)}
+        const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error(j.error||`Worker respondeu ${r.status}`);
+        TOKENS[normUrl(j.url||url)]=j.last4; tok.outerHTML=tokHTML(url); tmsg('<span class="ok">Token salvo e criptografado. Só os 4 últimos caracteres ficam visíveis.</span>');
+        for(const id in data) if(data[id]?.raw?.source==='stratz'||data[id]?.fallback) delete data[id];
+      }catch(err){b.disabled=false;b.textContent='Salvar token';tmsg(`<span class="err">${esc(err.message)}</span>`)}
+      return;
+    }
+    const del=e.target.closest('[data-tdel]');
+    if(del){
+      if(!del.classList.contains('danger')){del.classList.add('danger');del.textContent='Confirmar';setTimeout(()=>{if(del.isConnected){del.classList.remove('danger');del.textContent='Remover'}},4000);return}
+      del.disabled=true;
+      try{
+        const t0=performance.now(); let r;
+        try{r=await fetch(WORKER+'/tokens?url='+encodeURIComponent(url),{method:'DELETE'})}finally{callDone(performance.now()-t0)}
+        const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error(j.error||`Worker respondeu ${r.status}`);
+        delete TOKENS[normUrl(url)]; tok.outerHTML=tokHTML(url); tmsg('<span class="ok">Token removido.</span>');
+      }catch(err){del.disabled=false;tmsg(`<span class="err">${esc(err.message)}</span>`)}
+      return;
+    }
+    return;
+  }
+  if(e.target.closest('[data-rmacc]')){e.target.closest('.accrow').remove();markDirty(row);msg.innerHTML='<span class="warn">Clique em Salvar para confirmar.</span>';return}
   if(e.target.closest('[data-save]')){
     const {errs,data}=readRow(row);
     if(errs.length){msg.innerHTML=`<span class="err">${errs.map(esc).join('<br>')}</span>`;return}
@@ -1619,6 +1674,7 @@ function route(){
   VIEWS.forEach(x=>{$('view-'+x).hidden=x!==v});
   document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('act',a.dataset.v===v));
   usageOn(v==='usage');
+  if(v==='jogadores') loadTokens();
   window.scrollTo(0,0);
 }
 window.addEventListener('hashchange',route);
@@ -1630,6 +1686,7 @@ route();
 document.querySelectorAll('[data-ver]').forEach(e=>{e.textContent=`Versão ${APP_VERSION} · ${APP_DATE.split('-').reverse().join('/')}`});
 renderAll();
 pull().then(schedule);
+loadTokens();
 hydrate(false).then(()=>setTimeout(warmBench,3000));
 window.__test={parseAccount,parseSteam,classify,analyze,solve};
 }

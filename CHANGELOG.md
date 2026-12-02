@@ -7,6 +7,12 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.2.0] - 2026-12-02
+
+### Novo
+- **Token do STRATZ por conta:** em Gerenciar jogadores, cada conta Steam tem um campo para o token do STRATZ do próprio dono (o token padrão do STRATZ só consulta a conta de quem o gerou). O token é salvo na hora, criptografado com AES-256-GCM no banco do Worker (chave no secret `TOKEN_KEY`), e nunca é devolvido ao app: depois de salvo, aparece só como máscara com os 4 últimos caracteres, com opções Trocar e Remover.
+- Consultas ao STRATZ usam o token da conta consultada; sem token, o app usa o OpenDota.
+
 ## [2.1.2] - 2026-12-02
 
 ### Interface

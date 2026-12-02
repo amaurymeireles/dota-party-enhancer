@@ -12,11 +12,15 @@
 //   POST   /bench                              guarda referências baixadas pelo navegador {heroes: {id: {gpm, xpm, lhpm}}}
 //   GET    /history?days=14                    composições confirmadas (rodízio)
 //   POST   /history                            confirma uma composição {players: [{id, pos}]}
+//   GET    /tokens                             contas com token do STRATZ salvo [{url, last4}] (nunca o token)
+//   PUT    /tokens                             salva o token de uma conta {url, token} (criptografado)
+//   DELETE /tokens?url=                        remove o token de uma conta
 //
 // Configuração no painel da Cloudflare (Settings → Bindings / Variables and Secrets):
 //   STEAM_KEY  secret com a chave da Steam Web API
 //   DB         banco D1 (a tabela é criada automaticamente)
-//   STRATZ_TOKEN  secret com o token da API do STRATZ (stratz.com/api)
+//   STRATZ_TOKEN  secret opcional com um token do STRATZ usado quando a conta não tem token próprio
+//   TOKEN_KEY  secret com uma frase longa e aleatória, usada para criptografar os tokens das contas
 //
 // Para voltar à lista padrão do código (DEFAULT_PLAYERS em index.html),
 // rode no console do D1:  DELETE FROM players;
@@ -49,6 +53,7 @@ async function init(env, u) {
   try { await q(env, u, 'ALTER TABLE usage ADD COLUMN stratz INTEGER NOT NULL DEFAULT 0'); } catch (e) { /* coluna já existe */ }
   await q(env, u, 'CREATE TABLE IF NOT EXISTS bench (hero INTEGER PRIMARY KEY, data TEXT NOT NULL, at INTEGER NOT NULL)');
   await q(env, u, 'CREATE TABLE IF NOT EXISTS history (id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, data TEXT NOT NULL)');
+  await q(env, u, 'CREATE TABLE IF NOT EXISTS stratz_tokens (url TEXT PRIMARY KEY, enc TEXT NOT NULL, iv TEXT NOT NULL, last4 TEXT NOT NULL, updated INTEGER NOT NULL)');
   tableReady = true;
 }
 const today = () => new Date().toISOString().slice(0, 10);
@@ -154,6 +159,62 @@ async function bench(req, env, url, u) {
   return json({ heroes, missing: ids.filter(id => !heroes[id] || now - heroes[id]._at >= BENCH_TTL) });
 }
 
+// ---------- Tokens do STRATZ por conta (AES-256-GCM, chave derivada do secret TOKEN_KEY) ----------
+const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const normUrl = u => { const m = String(u || '').trim().match(/^(?:https?:\/\/)?(?:www\.)?steamcommunity\.com\/(id|profiles)\/([^\/?#\s]+)/i); return m ? `https://steamcommunity.com/${m[1].toLowerCase()}/${m[2].toLowerCase()}/` : null; };
+let aesKey = null, aesFor = null;
+async function key(env) {
+  if (!env.TOKEN_KEY || env.TOKEN_KEY.length < 16) throw Object.assign(new Error('Secret TOKEN_KEY não configurado no Worker (mínimo 16 caracteres).'), { status: 503 });
+  if (!aesKey || aesFor !== env.TOKEN_KEY) { aesKey = await crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', new TextEncoder().encode(env.TOKEN_KEY)), 'AES-GCM', false, ['encrypt', 'decrypt']); aesFor = env.TOKEN_KEY; }
+  return aesKey;
+}
+async function encrypt(env, text) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const enc = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await key(env), new TextEncoder().encode(text));
+  return { enc: b64(enc), iv: b64(iv) };
+}
+async function decrypt(env, enc, iv) {
+  try {
+    const out = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(iv) }, await key(env), unb64(enc));
+    return new TextDecoder().decode(out);
+  } catch (e) {
+    if (e.status) throw e;
+    throw Object.assign(new Error('Não foi possível decifrar o token desta conta (o TOKEN_KEY mudou?). Salve o token de novo.'), { status: 500 });
+  }
+}
+async function tokenFor(env, u, url) {
+  const n = normUrl(url);
+  if (n && env.DB) {
+    await init(env, u);
+    const r = (await q(env, u, 'SELECT enc, iv FROM stratz_tokens WHERE url = ?', n))[0];
+    if (r) return decrypt(env, r.enc, r.iv);
+  }
+  return env.STRATZ_TOKEN || null;
+}
+async function tokens(req, env, url, u) {
+  if (!env.DB) return json({ error: 'Banco D1 não configurado (binding DB).' }, 503);
+  await init(env, u);
+  try {
+    if (req.method === 'GET') return json({ tokens: await q(env, u, 'SELECT url, last4, updated FROM stratz_tokens') });
+    if (req.method === 'PUT') {
+      const b = await req.json().catch(() => null), n = normUrl(b && b.url), t = String((b && b.token) || '').trim();
+      if (!n) return json({ error: 'Link de conta Steam inválido.' }, 400);
+      if (t.length < 20 || t.length > 4000 || /\s/.test(t)) return json({ error: 'Token inválido: cole o token completo do STRATZ, sem espaços.' }, 400);
+      const { enc, iv } = await encrypt(env, t), last4 = t.slice(-4);
+      await q(env, u, 'INSERT INTO stratz_tokens (url, enc, iv, last4, updated) VALUES (?, ?, ?, ?, ?) ON CONFLICT(url) DO UPDATE SET enc = excluded.enc, iv = excluded.iv, last4 = excluded.last4, updated = excluded.updated', n, enc, iv, last4, Date.now());
+      return json({ url: n, last4 });
+    }
+    if (req.method === 'DELETE') {
+      const n = normUrl(url.searchParams.get('url'));
+      if (!n) return json({ error: 'Link de conta Steam inválido.' }, 400);
+      await q(env, u, 'DELETE FROM stratz_tokens WHERE url = ?', n);
+      return json({ url: n, deleted: true });
+    }
+  } catch (e) { return json({ error: e.message }, e.status || 500); }
+  return json({ error: 'Método não suportado.' }, 405);
+}
+
 // ---------- Histórico de composições (rodízio) ----------
 async function history(req, env, url, u) {
   if (!env.DB) return json({ error: 'Banco D1 não configurado (binding DB).' }, 503);
@@ -188,12 +249,12 @@ const STRATZ_QUERY = `query P($id: Long!, $take: Int!, $skip: Int!, $start: Long
     }
   }
 }`;
-async function stratzGql(env, u, variables) {
-  if (!env.STRATZ_TOKEN) throw Object.assign(new Error('Token do STRATZ não configurado (secret STRATZ_TOKEN).'), { status: 503 });
+async function stratzGql(env, u, variables, token) {
+  if (!token) throw Object.assign(new Error('Esta conta não tem token do STRATZ (adicione em Gerenciar jogadores).'), { status: 503 });
   u.stratz++;
   const r = await fetch('https://api.stratz.com/graphql', {
     method: 'POST',
-    headers: { 'content-type': 'application/json', 'authorization': `Bearer ${env.STRATZ_TOKEN}`, 'user-agent': 'STRATZ_API' },
+    headers: { 'content-type': 'application/json', 'authorization': `Bearer ${token}`, 'user-agent': 'STRATZ_API' },
     body: JSON.stringify({ query: STRATZ_QUERY, variables })
   });
   const text = await r.text();
@@ -208,12 +269,13 @@ async function stratz(url, env, u, kind, id) {
   const ranked = url.searchParams.get('ranked') === '1';
   const start = days ? Math.floor(Date.now() / 1000) - days * 86400 : null;
   try {
-    if (kind === 'raw') return json(await stratzGql(env, u, { id: Number(id), take: 5, skip: 0, start }));
+    const token = await tokenFor(env, u, url.searchParams.get('url'));
+    if (kind === 'raw') return json(await stratzGql(env, u, { id: Number(id), take: 5, skip: 0, start }, token));
     const want = limit || STRATZ_PAGE * STRATZ_MAX_PAGES;
     let acct = null, out = [], skip = 0;
     for (let page = 0; page < STRATZ_MAX_PAGES && out.length < want; page++) {
       const take = ranked ? STRATZ_PAGE : Math.min(STRATZ_PAGE, want - out.length);
-      const p = (await stratzGql(env, u, { id: Number(id), take, skip, start })).data.player;
+      const p = (await stratzGql(env, u, { id: Number(id), take, skip, start }, token)).data.player;
       if (!p) break;
       acct = acct || p.steamAccount;
       const ms = p.matches || [];
@@ -273,6 +335,7 @@ export default {
       if (/^\/usage\/?$/.test(url.pathname)) return done(await usage(env, u));
       if (/^\/bench\/?$/.test(url.pathname)) return done(await bench(req, env, url, u));
       if (/^\/history\/?$/.test(url.pathname)) return done(await history(req, env, url, u));
+      if (/^\/tokens\/?$/.test(url.pathname)) return done(await tokens(req, env, url, u));
       const sm = url.pathname.match(/^\/stratz\/(player|raw)\/(\d{1,12})\/?$/);
       if (sm) return done(await stratz(url, env, u, sm[1], sm[2]));
       return done(await steam(url, env, u));
