@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Draft de Posições</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sala de draft antes da partida — direto, rápido, sem enrolação
+   IDEA: a tela de seleção do jogo: cinco slots de posição que se preenchem
+   PICTURE: o tabuleiro de 5 posições com o jogador escolhido em cada uma
+   COLOUR/TYPE: ardósia escura, vermelho de batalha, cor própria por posição; Barlow Condensed + Barlow
+   LAYOUT: quem joga → tabuleiro → alternativas → matriz → dados por jogador → gerenciar grupo */
+:root{--bg:#101318;--panel:#181c23;--panel2:#20262f;--field:#0d1015;--line:#2a313c;--line2:#3a4350;--ink:#e9ecf1;--mute:#8f9bad;--red:#d9472b;--good:#4fbf7a;--warn:#e0a63a;
+--p1:#e2564a;--p2:#4f8fe6;--p3:#e39a3b;--p4:#3fb58e;--p5:#a77be0;--cond:"Barlow Condensed","Arial Narrow",sans-serif;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--cond);font-weight:700;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:26px;margin-bottom:12px}h3{font-size:20px}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.sub{color:var(--mute);margin:6px 0 0;max-width:70ch}
+section{margin-top:28px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+button,select,input,textarea{font:inherit;color:inherit}
+button{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-height:44px;cursor:pointer}
+button:hover{border-color:var(--line2)}
+:focus-visible{outline:2px solid var(--p2);outline-offset:2px}
+button.primary{background:var(--red);border-color:var(--red);color:#fff;font-weight:600;padding-inline:22px}
+button.small{min-height:36px;padding:6px 12px;font-size:14px}
+input,textarea{background:var(--field);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-height:44px;font-size:16px}
+textarea{width:100%;min-height:140px;font-family:ui-monospace,monospace;font-size:13px}
+
+/* campo + select modernos */
+.field{display:grid;gap:6px}
+.field>span{font-size:13px;font-weight:600;color:var(--mute)}
+.sel{position:relative}
+.sel select{appearance:none;-webkit-appearance:none;width:100%;height:44px;padding:0 40px 0 12px;background:var(--field);border:1px solid var(--line);border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;text-overflow:ellipsis}
+.sel select:hover{border-color:var(--line2)}
+.sel::after{content:"";position:absolute;right:15px;top:50%;width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:translateY(-70%) rotate(45deg);pointer-events:none}
+.sel select option{background:#1a1f27;color:var(--ink)}
+
+/* cards de jogador */
+.roster{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;align-items:start}
+.pl{background:var(--panel);border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;overflow:hidden;transition:border-color .15s}
+.pl.on{border-color:var(--red);box-shadow:0 0 0 1px var(--red),0 8px 24px -12px rgba(217,71,43,.5)}
+.pl .head{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;border-radius:0;padding:14px 14px 10px;text-align:left;min-height:64px}
+.pl .head:hover{background:rgba(255,255,255,.02)}
+.av{width:44px;height:44px;border-radius:10px;flex:none;background:var(--panel2);display:grid;place-items:center;font-family:var(--cond);font-size:20px;color:var(--mute);overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover;display:block}
+.nm{flex:1;display:grid;line-height:1.15}
+.nm b{font-family:var(--cond);font-size:23px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nm small{color:var(--mute);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chk{width:26px;height:26px;border-radius:50%;border:2px solid var(--line2);flex:none;display:grid;place-items:center;color:#fff;font-size:14px;font-weight:700}
+.pl.on .chk{background:var(--red);border-color:var(--red)}
+.pl .body{display:grid;gap:12px;padding:0 14px 14px}
+.prefs{display:flex;gap:5px;align-items:center}
+.prefs i{font-style:normal;font-size:13px;font-weight:700;color:#fff;width:26px;height:24px;border-radius:6px;display:grid;place-items:center;background:var(--c)}
+.prefs i+i{opacity:.78}.prefs i:nth-child(n+4){opacity:.55}
+.prefs em{font-style:normal;font-size:13px;color:var(--mute);background:var(--panel2);border-radius:6px;padding:2px 8px}
+.seg{display:grid;grid-template-columns:1.6fr repeat(5,1fr);background:var(--field);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
+.seg button{min-height:36px;padding:0;border:0;border-radius:7px;background:none;font-size:14px;font-weight:700;color:var(--mute)}
+.seg button:hover{color:var(--ink)}
+.seg button.act{background:var(--c,var(--panel2));color:#fff}
+.warnline{font-size:13px;color:var(--warn)}
+
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:16px}
+.count{font-family:var(--cond);font-size:24px;font-weight:700}
+.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.slot{border-radius:14px;padding:14px;background:var(--panel);border:1px solid var(--line);border-top:5px solid var(--c);min-height:160px;display:flex;flex-direction:column;gap:4px}
+.slot .pos{font-family:var(--cond);font-size:18px;color:var(--c);font-weight:700}
+.slot .who{font-family:var(--cond);font-size:clamp(24px,2.6vw,34px);font-weight:700;line-height:1.05;margin-top:auto}
+.slot .why{font-size:13px;color:var(--mute)}
+.slot.empty{opacity:.45}.slot.empty .who{font-size:18px;color:var(--mute)}
+.total{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:baseline;margin:12px 0 0}
+.total b{font-family:var(--cond);font-size:32px}
+.alts{display:grid;gap:8px;margin-top:14px}
+.alt{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:15px}
+.alt .d{color:var(--warn);font-weight:600;margin-left:auto;white-space:nowrap}
+.tag{display:inline-flex;gap:5px;align-items:center;white-space:nowrap}.tag i{font-style:normal;font-weight:700;color:var(--c)}
+.scroll,pre{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--mute);font-weight:600;font-size:13px}
+td.best{outline:2px solid var(--ink);outline-offset:-3px;border-radius:4px;font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px}
+.st h3{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.st .rank{font-family:Barlow;font-size:14px;font-weight:600;color:var(--warn)}
+.st .meta{font-size:13px;color:var(--mute);margin:4px 0 8px}
+.st table{font-size:14px}.st td,.st th{padding:4px 6px}
+.links{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px}
+.err{color:#ff8a78;font-size:14px}.ok{color:var(--good)}.mute{color:var(--mute);font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.row input{flex:1;min-width:160px}
+details{margin-top:12px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.weights{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px 20px;margin-top:8px}
+.weights label{display:grid;gap:2px;font-size:14px}.weights small{color:var(--mute)}
+input[type=range]{padding:0;min-height:28px;accent-color:var(--red);border:0;background:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border-color:var(--c);color:var(--c);min-height:38px;padding:6px 12px}
+.chips button.off{opacity:.35;border-style:dashed}
+.edrow{display:grid;grid-template-columns:1fr 120px 2fr auto;gap:8px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line)}
+.edrow textarea{min-height:64px}
+.msg{min-height:24px;font-size:14px;margin-top:8px}
+pre{background:var(--field);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:12px;max-height:280px}
+a{color:var(--p2)}
+@media(max-width:820px){.board{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.edrow{grid-template-columns:1fr 1fr}.edrow textarea{grid-column:1/-1}}
+@media(prefers-reduced-motion:no-preference){.slot.fresh{animation:pop .35s ease-out}@keyframes pop{from{transform:translateY(8px);opacity:.3}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Draft de posições</h1>
+  <p class="sub">Marque quem vai jogar (até 5), confira a conta e clique em calcular. A distribuição combina a preferência de cada um, o desempenho recente por posição (OpenDota), a experiência na posição e o rank.</p>
+
+  <section>
+    <h2>Quem está jogando</h2>
+    <div class="roster" id="roster"></div>
+    <div class="bar">
+      <span class="count" id="count">0/5</span>
+      <button class="primary" id="calc">Calcular posições</button>
+      <button id="refresh">Atualizar dados</button>
+      <button id="clear">Limpar seleção</button>
+      <span class="mute" id="status"></span>
+    </div>
+    <details class="card" style="margin-top:14px">
+      <summary>Ajustes do cálculo</summary>
+      <div class="weights" id="weights"></div>
+      <p class="mute" style="margin:14px 0 6px">Posições disponíveis (útil em grupo de 3 ou com alguém de fora):</p>
+      <div class="chips" id="posAvail"></div>
+      <div class="row" style="gap:16px;margin-top:14px">
+        <label class="field"><span>Período analisado</span><div class="sel"><select id="days"><option value="30">30 dias</option><option value="60">60 dias</option><option value="90">90 dias</option><option value="180">180 dias</option><option value="365">1 ano</option></select></div></label>
+        <label class="field"><span>Máx. partidas</span><div class="sel"><select id="limit"><option>50</option><option>100</option><option>200</option></select></div></label>
+      </div>
+    </details>
+  </section>
+
+  <section id="resultSec" hidden>
+    <h2>Composição sugerida</h2>
+    <div class="board" id="board"></div>
+    <div class="total" id="total"></div>
+    <div class="alts" id="alts"></div>
+  </section>
+
+  <section id="matrixSec" hidden>
+    <h2>Pontuação por jogador e posição</h2>
+    <p class="mute" style="margin-top:-6px">0–100. O contorno marca a posição escolhida. Passe o mouse para ver a composição da nota.</p>
+    <div class="card scroll"><table id="matrix"></table></div>
+  </section>
+
+  <section id="statsSec" hidden>
+    <h2>Dados recentes</h2>
+    <div class="stats" id="stats"></div>
+  </section>
+
+  <section>
+    <details class="card">
+      <summary>Gerenciar grupo</summary>
+      <p class="mute">Preferência: posições da mais para a menos preferida (ex.: <b>13245</b>); deixe vazio se ainda não definida. Contas: uma por linha, <b>rótulo | link</b> (o rótulo é só para você; o dropdown mostra o nome atual da Steam). Aceita links da Steam (/id/… ou /profiles/…), Dotabuff, OpenDota ou o Friend ID do Dota.</p>
+      <div id="editor"></div>
+      <div class="row"><button id="addPl">+ Adicionar jogador</button><button class="primary" id="saveEd">Salvar alterações</button></div>
+      <div class="msg" id="edMsg"></div>
+
+      <h3 style="margin-top:18px">Compartilhar configuração</h3>
+      <p class="mute">Copie o JSON e mande para os amigos; eles colam e importam.</p>
+      <textarea id="json" spellcheck="false"></textarea>
+      <div class="row"><button id="copyJson">Copiar JSON</button><button id="importJson">Importar JSON colado</button><button id="resetAll">Restaurar padrão</button></div>
+
+      <h3 style="margin-top:18px">Conexões</h3>
+      <div class="row" style="gap:16px">
+        <label class="field" style="flex:1"><span>Chave da API OpenDota (opcional)</span><input id="apiKey" placeholder="Sem chave: 60 chamadas/min, 2.000/dia"></label>
+        <label class="field" style="flex:1"><span>Proxy Steam próprio (opcional)</span><input id="proxy" placeholder="https://seu-worker.workers.dev"></label>
+      </div>
+      <p class="mute">A Steam não aceita consultas direto do navegador. Sem proxy próprio, o app usa proxies públicos gratuitos, que podem falhar de vez em quando. Para algo à prova de falhas, crie um Cloudflare Worker grátis com o código abaixo e uma variável <b>STEAM_KEY</b> (chave em steamcommunity.com/dev/apikey), e cole a URL dele acima.</p>
+      <pre id="workerCode"></pre>
+      <div class="row"><button class="small" id="copyWorker">Copiar código do Worker</button><button class="small" id="reresolve">Reconsultar todos os perfis da Steam</button></div>
+    </details>
+  </section>
+  <p class="mute" style="margin-top:28px">Estatísticas: OpenDota. Nomes e IDs: Steam. Dotabuff aparece só como link de acesso rápido.</p>
+</div>
+
+<script type="text/plain" id="workerSrc">// Cloudflare Worker: resolve perfis da Steam com a API oficial.
+// Configure a variável secreta STEAM_KEY no painel do Worker.
+export default {
+  async fetch(req, env) {
+    const path = new URL(req.url).searchParams.get('path') || '';
+    const key = env.STEAM_KEY;
+    let id64 = null, m;
+    if ((m = path.match(/^id\/([^\/]+)$/))) {
+      const r = await fetch(`https://api.steampowered.com/ISteamUser/ResolveVanityURL/v1/?key=${key}&vanityurl=${encodeURIComponent(m[1])}`).then(r => r.json());
+      if (r.response && r.response.success === 1) id64 = r.response.steamid;
+    } else if ((m = path.match(/^profiles\/(\d{17})$/))) id64 = m[1];
+    let name = null, avatar = null;
+    if (id64) {
+      const s = await fetch(`https://api.steampowered.com/ISteamUser/GetPlayerSummaries/v2/?key=${key}&steamids=${id64}`).then(r => r.json());
+      const p = s.response && s.response.players && s.response.players[0];
+      if (p) { name = p.personaname; avatar = p.avatarmedium; }
+    }
+    return new Response(JSON.stringify({ steamid: id64, name, avatar }), {
+      headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' }
+    });
+  }
+};
+</script>
+<script>
+{
+const POS={1:'Carry',2:'Mid',3:'Offlane',4:'Suporte 4',5:'Suporte 5'};
+const PREF_W=[1,.75,.5,.25,0];
+const IMPACT={1:1,2:1,3:.75,4:.45,5:.3};
+const MEDALS=['','Herald','Guardian','Crusader','Archon','Legend','Ancient','Divine','Immortal'];
+const API='https://api.opendota.com/api';
+const STORE='dota-roles-v2', CACHE='dota-roles-cache:';
+const TTL=6*3600e3, NAME_TTL=24*3600e3, OFFSET=76561197960265728n;
+
+const DEFAULT_PLAYERS=[
+ {name:'Alef',prefs:[1,3,2,4,5],accounts:[
+   {label:'Main',url:'https://steamcommunity.com/id/maybemeaning/'},
+   {label:'Smurf 1',url:'https://steamcommunity.com/profiles/76561198336088202/'},
+   {label:'Smurf 2',url:'https://steamcommunity.com/profiles/76561198057147682/'}]},
+ {name:'Amaury',prefs:[4,3,2,5,1],accounts:[{label:'Main',url:'https://steamcommunity.com/profiles/76561198087424639/'}]},
+ {name:'Atleta',prefs:[5,1,4,3,2],accounts:[{label:'Main',url:'https://steamcommunity.com/profiles/76561198036234287/'}]},
+ {name:'Bernardo',prefs:[4,5,2,3,1],accounts:[{label:'Main',url:'https://steamcommunity.com/profiles/76561198070067697/'}]},
+ {name:'Daniel',prefs:null,accounts:[{label:'Main',url:'https://steamcommunity.com/profiles/76561198094572313/'}]},
+ {name:'Fred',prefs:null,accounts:[{label:'Main',url:'https://steamcommunity.com/profiles/76561198051125930/'}]},
+ {name:'Lua',prefs:[5,4,3,1,2],accounts:[{label:'Main',url:'https://steamcommunity.com/profiles/76561198149527799/'}]},
+ {name:'Mainarti',prefs:[2,4,5,1,3],accounts:[{label:'Main',url:'https://steamcommunity.com/id/titiomainarti/'}]},
+ {name:'Mario',prefs:[3,4,2,5,1],accounts:[{label:'Main',url:'https://steamcommunity.com/id/astopho/'}]},
+ {name:'Olavo',prefs:[5,4,3,2,1],accounts:[{label:'Main',url:'https://steamcommunity.com/id/olavohaase/'}]},
+ {name:'Thales',prefs:[4,1,2,3,5],accounts:[{label:'Main',url:'https://steamcommunity.com/id/SpaceAndroid2/'}]},
+ {name:'Zanadreis',prefs:[2,4,5,3,1],accounts:[{label:'Main',url:'https://steamcommunity.com/id/zanadreis/'}]}
+];
+const DEFAULT_SETTINGS={w:{pref:40,perf:25,exp:20,rank:15},days:90,limit:100,avail:[1,2,3,4,5],apiKey:'',proxy:''};
+
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const load=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const to32=id64=>Number(BigInt(id64)-OFFSET);
+const to64=id32=>String(BigInt(id32)+OFFSET);
+
+function parseAccount(s){
+  s=String(s||'').trim(); if(!s) return null; let m;
+  if(/^\d{1,10}$/.test(s)) return {id:Number(s)};
+  if(/^7656119\d{10}$/.test(s)) return {id:to32(s)};
+  if(m=s.match(/profiles\/(7656119\d{10})/)) return {id:to32(m[1])};
+  if(m=s.match(/(?:dotabuff\.com|opendota\.com|stratz\.com)\/players\/(\d+)/)) return {id:Number(m[1])};
+  if(m=s.match(/\/id\/([^\/?#]+)/)) return {vanity:m[1]};
+  return null;
+}
+function mkAccount(a,prev){
+  const r=parseAccount(a.url)||{};
+  const keep=prev&&prev.url===a.url?prev:null;
+  return {label:a.label||'Conta',url:a.url||'',accountId:r.id??keep?.accountId??a.accountId??null,
+    persona:keep?.persona??a.persona??'',avatar:keep?.avatar??a.avatar??'',nameAt:keep?.nameAt??a.nameAt??0,failed:false};
+}
+const normPlayers=list=>list.map(p=>({id:p.id||uid(),name:p.name,prefs:p.prefs&&p.prefs.length===5?p.prefs:null,accounts:(p.accounts||[]).map(a=>mkAccount(a))}));
+
+let state=load(STORE,null);
+if(!state) state={players:normPlayers(DEFAULT_PLAYERS),settings:clone(DEFAULT_SETTINGS),sel:{},acc:{}};
+state.settings={...clone(DEFAULT_SETTINGS),...state.settings,w:{...DEFAULT_SETTINGS.w,...(state.settings||{}).w}};
+state.sel=state.sel||{}; state.acc=state.acc||{};
+const persist=()=>save(STORE,state);
+const data={};
+let last=null;
+
+// ---------- Steam ----------
+const PROXIES=[
+  u=>`https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
+  u=>`https://corsproxy.io/?url=${encodeURIComponent(u)}`,
+  u=>`https://api.codetabs.com/v1/proxy/?quest=${encodeURIComponent(u)}`
+];
+let goodProxy=0, proxiesDown=false;
+async function getText(url,ms=9000){
+  const c=new AbortController(), t=setTimeout(()=>c.abort(),ms);
+  try{const r=await fetch(url,{signal:c.signal});if(!r.ok)throw new Error(r.status);return await r.text()}finally{clearTimeout(t)}
+}
+function parseSteam(t){
+  const id=(t.match(/<steamID64>(\d{17})<\/steamID64>/)||t.match(/"steamid":"(\d{17})"/)||[])[1];
+  const name=(t.match(/<steamID><!\[CDATA\[([\s\S]*?)\]\]><\/steamID>/)||t.match(/"personaname":"((?:[^"\\]|\\.)*)"/)||[])[1];
+  const avatar=(t.match(/<avatarMedium><!\[CDATA\[(.*?)\]\]>/)||[])[1];
+  return id?{id64:id,name:name||'',avatar:avatar||''}:null;
+}
+async function steamProfile(path){
+  const own=state.settings.proxy.replace(/\/+$/,'');
+  if(own){
+    try{const j=JSON.parse(await getText(`${own}?path=${encodeURIComponent(path)}`));if(j.steamid)return {id64:j.steamid,name:j.name||'',avatar:j.avatar||''};return null}
+    catch(e){/* cai para os proxies públicos */}
+  }
+  if(proxiesDown) throw new Error('proxies indisponíveis');
+  const url=`https://steamcommunity.com/${path}/?xml=1`;
+  for(let k=0;k<PROXIES.length;k++){
+    const i=(goodProxy+k)%PROXIES.length;
+    try{const r=parseSteam(await getText(PROXIES[i](url)));goodProxy=i;return r}catch(e){}
+  }
+  proxiesDown=true; throw new Error('proxies indisponíveis');
+}
+
+// ---------- OpenDota ----------
+async function api(path,params={}){
+  const q=new URLSearchParams();
+  for(const [k,v] of Object.entries(params)) (Array.isArray(v)?v:[v]).forEach(x=>q.append(k,x));
+  if(state.settings.apiKey) q.append('api_key',state.settings.apiKey);
+  const r=await fetch(`${API}${path}?${q}`);
+  if(r.status===429) throw new Error('Limite de chamadas do OpenDota atingido. Espere um minuto.');
+  if(!r.ok) throw new Error(`OpenDota respondeu ${r.status}`);
+  return r.json();
+}
+
+// Resolve IDs de /id/… e atualiza nomes/avatares sempre que necessário.
+let hydrating=null;
+function hydrate(force){
+  if(hydrating) return hydrating;
+  hydrating=(async()=>{
+    if(force){proxiesDown=false}
+    const all=state.players.flatMap(p=>p.accounts.map(a=>[p,a]));
+    for(const [p,a] of all){
+      const v=parseAccount(a.url)?.vanity;
+      if(!v||(a.accountId!=null&&!force)) continue;
+      setStatus(`Consultando Steam: ${v}…`);
+      try{const r=await steamProfile(`id/${v}`);
+        if(r){a.accountId=to32(r.id64);a.persona=r.name||a.persona;a.avatar=r.avatar||a.avatar;a.nameAt=Date.now();a.failed=false}else a.failed=true}
+      catch(e){a.failed=a.accountId==null}
+      persist();renderRoster();
+    }
+    for(const [p,a] of all){
+      if(a.accountId==null||(!force&&a.persona&&Date.now()-a.nameAt<NAME_TTL)) continue;
+      let got=false;
+      if(!proxiesDown||state.settings.proxy){
+        try{const r=await steamProfile(`profiles/${to64(a.accountId)}`);if(r){a.persona=r.name||a.persona;a.avatar=r.avatar||a.avatar;got=!!r.name}}catch(e){}
+      }
+      if(!got){try{const j=await api(`/players/${a.accountId}`);if(j.profile){a.persona=j.profile.personaname||a.persona;a.avatar=j.profile.avatarmedium||a.avatar;got=true}}catch(e){}}
+      if(got) a.nameAt=Date.now();
+      persist();renderRoster();
+    }
+    const fails=all.filter(([p,a])=>a.accountId==null).map(([p])=>p.name);
+    setStatus(fails.length?`Não consegui resolver: ${fails.join(', ')}. Tente de novo em "Gerenciar grupo" ou vincule manualmente.`:'',!!fails.length);
+  })().finally(()=>{hydrating=null});
+  return hydrating;
+}
+
+const FIELDS=['hero_id','player_slot','radiant_win','duration','lane_role','is_roaming','gold_per_min','last_hits','kills','deaths','assists','start_time'];
+async function fetchAccount(acc,force){
+  const id=acc.accountId,{days,limit}=state.settings, key=`${CACHE}${id}:${days}:${limit}`;
+  const c=load(key,null);
+  if(c&&!force&&Date.now()-c.at<TTL) return c;
+  const prof=await api(`/players/${id}`);
+  let matches=await api(`/players/${id}/matches`,{date:days,limit,project:FIELDS});
+  let source='matches';
+  if(matches.length&&matches.every(m=>m.gold_per_min==null&&m.last_hits==null)){
+    const cut=Date.now()/1e3-days*86400;
+    matches=(await api(`/players/${id}/recentMatches`)).filter(m=>m.start_time>=cut); source='recent';
+  }
+  if(!acc.persona&&prof.profile){acc.persona=prof.profile.personaname||'';acc.avatar=prof.profile.avatarmedium||acc.avatar;acc.nameAt=Date.now();persist()}
+  const out={at:Date.now(),source,rank_tier:prof.rank_tier??null,leaderboard:prof.leaderboard_rank??null,
+    matches:matches.map(m=>FIELDS.map(f=>m[f]??null))};
+  save(key,out); return out;
+}
+
+// ---------- análise (posição estimada pelas estatísticas do OpenDota) ----------
+function classify(m){
+  const [hero,slot,rw,dur,lane,roam,gpm,lh]=m;
+  const mins=dur?dur/60:null; let core;
+  if(lh!=null&&mins) core=lh/mins>=2.6; else if(gpm!=null) core=gpm>=430; else return null;
+  if(roam) return {4:1};
+  if(lane===2) return core?{2:1}:{4:1};
+  if(lane===1) return core?{1:1}:{5:1};
+  if(lane===3) return core?{3:1}:{4:1};
+  if(lane===4) return core?{1:.5,3:.5}:{4:1};
+  return core?'C':'S';
+}
+function analyze(raw){
+  const st={1:{g:0,w:0},2:{g:0,w:0},3:{g:0,w:0},4:{g:0,w:0},5:{g:0,w:0}};
+  let tot=0,wins=0,unk=[];
+  for(const m of raw.matches){
+    if(m[2]==null) continue;
+    const win=(m[1]<128)===m[2]; tot++; wins+=win;
+    const c=classify(m); if(!c) continue;
+    if(typeof c==='string'){unk.push([c,win]);continue}
+    for(const p in c){st[p].g+=c[p];st[p].w+=c[p]*win}
+  }
+  const cs=[1,2,3].map(p=>st[p].g+1), ss=[4,5].map(p=>st[p].g+1);
+  const csum=cs.reduce((a,b)=>a+b), ssum=ss.reduce((a,b)=>a+b);
+  for(const [t,win] of unk){
+    if(t==='C') [1,2,3].forEach((p,i)=>{const f=cs[i]/csum;st[p].g+=f;st[p].w+=f*win});
+    else [4,5].forEach((p,i)=>{const f=ss[i]/ssum;st[p].g+=f;st[p].w+=f*win});
+  }
+  return {st,tot,wr:tot?wins/tot:.5,unk:unk.length,mmr:mmr(raw.rank_tier,raw.leaderboard)};
+}
+function mmr(t,lb){
+  if(!t) return null; const medal=Math.floor(t/10), star=t%10;
+  if(medal>=8) return 5620+(lb?Math.max(0,3000-lb)/3:0);
+  return (medal-1)*770+(Math.max(star,1)-1)*154+77;
+}
+const rankName=(t,lb)=>!t?'Sem rank':Math.floor(t/10)>=8?`Immortal${lb?' #'+lb:''}`:`${MEDALS[Math.floor(t/10)]} ${t%10}`;
+
+function scorePlayer(pl,an,skill,r){
+  const {pref:wP,perf:wD,exp:wE,rank:wR}=state.settings.w, sum=wP+wD+wE+wR||1;
+  const pref=pl.prefs?PREF_W[pl.prefs.indexOf(r)]:.5;
+  let perf=.5,exp=.5,wrs=null,g=0;
+  if(an&&an.tot){const s=an.st[r];g=s.g;wrs=(s.w+8*an.wr)/(s.g+8);perf=Math.min(1,Math.max(0,(wrs-.4)/.2));exp=1-Math.exp(-s.g/8)}
+  const rk=skill*IMPACT[r];
+  return {total:100*(wP*pref+wD*perf+wE*exp+wR*rk)/sum,pref,perf,exp,rk,wrs,g};
+}
+function solve(players,scores){
+  const avail=state.settings.avail.slice().sort(), res=[], used=new Set(), cur=[];
+  (function rec(i,acc){
+    if(i===players.length){res.push({a:cur.slice(),s:acc});return}
+    const lock=players[i].lock;
+    for(const r of avail){
+      if(used.has(r)||(lock&&lock!==r)) continue;
+      used.add(r);cur.push(r);rec(i+1,acc+scores[i][r].total);cur.pop();used.delete(r);
+    }
+  })(0,0);
+  return res.sort((a,b)=>b.s-a.s);
+}
+
+// ---------- roster ----------
+const selected=()=>state.players.filter(p=>state.sel[p.id]);
+const accIdx=p=>Math.min(state.acc[p.id]||0,Math.max(0,p.accounts.length-1));
+const activeAcc=p=>p.accounts[accIdx(p)];
+function accName(a,list){
+  if(!a) return 'Sem conta';
+  let n=a.persona||(a.accountId==null?(a.failed?'Perfil não resolvido':'Consultando Steam…'):'Carregando nome…');
+  if(a.persona&&list.filter(x=>x.persona===a.persona).length>1) n+=` (${a.label})`;
+  return n;
+}
+function renderRoster(){
+  $('roster').innerHTML=state.players.map(p=>{
+    const on=!!state.sel[p.id], a=activeAcc(p), lock=state.sel[p.id]?.lock||null;
+    const prefs=p.prefs?p.prefs.map(x=>`<i style="--c:var(--p${x})">${x}</i>`).join(''):'<em>preferência a definir</em>';
+    const av=a?.avatar?`<img src="${esc(a.avatar)}" alt="" loading="lazy">`:esc(p.name.slice(0,1).toUpperCase());
+    const opts=p.accounts.length?p.accounts.map((x,i)=>`<option value="${i}" ${i===accIdx(p)?'selected':''}>${esc(accName(x,p.accounts))}</option>`).join(''):'<option>Sem conta cadastrada</option>';
+    return `<div class="pl ${on?'on':''}" data-id="${esc(p.id)}">
+      <button class="head" data-act="tog" aria-pressed="${on}">
+        <span class="av">${av}</span>
+        <span class="nm"><b>${esc(p.name)}</b><small>${esc(p.accounts.length>1?`${a.label} · ${p.accounts.length} contas`:(a?.label||'Sem conta'))}</small></span>
+        <span class="chk">${on?'✓':''}</span>
+      </button>
+      <div class="body">
+        <div class="prefs" title="Preferência, da maior para a menor">${prefs}</div>
+        <label class="field"><span>Conta Steam</span><div class="sel"><select data-act="acc" ${p.accounts.length?'':'disabled'}>${opts}</select></div></label>
+        ${a&&a.accountId==null&&a.failed?'<div class="warnline">Não consegui obter o ID desta conta. Veja "Gerenciar grupo".</div>':''}
+        ${on?`<div class="field"><span>Fixar posição</span><div class="seg">
+          <button data-lock="" class="${lock?'':'act'}">Livre</button>
+          ${[1,2,3,4,5].map(r=>`<button data-lock="${r}" class="${lock===r?'act':''}" style="--c:var(--p${r})" title="${POS[r]}">${r}</button>`).join('')}
+        </div></div>`:''}
+      </div></div>`}).join('');
+  $('count').textContent=`${selected().length}/5`;
+}
+$('roster').addEventListener('click',e=>{
+  const card=e.target.closest('.pl'); if(!card) return; const id=card.dataset.id;
+  if(e.target.closest('[data-act=tog]')){
+    if(state.sel[id]) delete state.sel[id];
+    else{ if(selected().length>=5){setStatus('Máximo de 5 jogadores.',true);return} state.sel[id]={lock:null}}
+    persist();renderRoster();return;
+  }
+  const lb=e.target.closest('[data-lock]');
+  if(lb&&state.sel[id]){state.sel[id].lock=lb.dataset.lock?Number(lb.dataset.lock):null;persist();renderRoster();if(last)compute()}
+});
+$('roster').addEventListener('change',e=>{
+  if(e.target.dataset.act!=='acc') return;
+  const id=e.target.closest('.pl').dataset.id; state.acc[id]=Number(e.target.value); persist(); renderRoster();
+  if(last&&state.sel[id]) run(false);
+});
+$('clear').onclick=()=>{state.sel={};persist();renderRoster()};
+function setStatus(t,bad){const s=$('status');s.textContent=t;s.className=bad?'err':'mute'}
+
+// ---------- ajustes ----------
+const WDESC={pref:['Preferência','Quanto vale jogar onde gosta'],perf:['Desempenho','Win rate recente na posição'],exp:['Experiência','Partidas recentes na posição'],rank:['Rank','Mais habilidosos nas posições de maior impacto']};
+function renderSettings(){
+  $('weights').innerHTML=Object.entries(WDESC).map(([k,[t,d]])=>`<label>${t}: <b id="wv-${k}">${state.settings.w[k]}</b><input type="range" min="0" max="100" step="5" value="${state.settings.w[k]}" data-w="${k}"><small>${d}</small></label>`).join('');
+  $('posAvail').innerHTML=[1,2,3,4,5].map(r=>`<button style="--c:var(--p${r})" class="${state.settings.avail.includes(r)?'':'off'}" data-r="${r}">Pos ${r} · ${POS[r]}</button>`).join('');
+  $('days').value=state.settings.days;$('limit').value=state.settings.limit;$('apiKey').value=state.settings.apiKey||'';$('proxy').value=state.settings.proxy||'';
+}
+$('weights').addEventListener('input',e=>{const k=e.target.dataset.w;if(!k)return;state.settings.w[k]=Number(e.target.value);$('wv-'+k).textContent=e.target.value;persist();if(last)compute()});
+$('posAvail').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;const r=Number(b.dataset.r),a=state.settings.avail;
+  state.settings.avail=a.includes(r)?a.filter(x=>x!==r):[...a,r];persist();renderSettings();if(last)compute()});
+$('days').onchange=e=>{state.settings.days=Number(e.target.value);persist()};
+$('limit').onchange=e=>{state.settings.limit=Number(e.target.value);persist()};
+$('apiKey').onchange=e=>{state.settings.apiKey=e.target.value.trim();persist()};
+$('proxy').onchange=e=>{state.settings.proxy=e.target.value.trim();proxiesDown=false;persist();hydrate(false)};
+
+// ---------- cálculo ----------
+async function run(force){
+  const ps=selected();
+  if(!ps.length){setStatus('Selecione pelo menos um jogador.',true);return}
+  $('calc').disabled=true;
+  if(ps.some(p=>activeAcc(p)&&activeAcc(p).accountId==null)) await hydrate(false);
+  let i=0;
+  for(const p of ps){
+    const a=activeAcc(p); i++;
+    if(!a||a.accountId==null){data[p.id]={status:'noid'};continue}
+    setStatus(`Buscando estatísticas ${i}/${ps.length}: ${p.name}…`);
+    try{const raw=await fetchAccount(a,force);data[p.id]={status:'ok',raw,an:analyze(raw),accId:a.accountId}}
+    catch(err){data[p.id]={status:'err',msg:err.message||'Falha de rede'}}
+  }
+  $('calc').disabled=false;
+  const errs=ps.filter(p=>data[p.id]?.status!=='ok').length;
+  setStatus(errs?`${errs} jogador(es) sem dados: usando só preferência para eles.`:'Dados atualizados.',!!errs);
+  renderRoster(); compute();
+}
+$('calc').onclick=()=>run(false);
+$('refresh').onclick=()=>run(true);
+
+function compute(){
+  const ps=selected().map(p=>({...p,lock:state.sel[p.id]?.lock||null}));
+  if(!ps.length) return;
+  const avail=state.settings.avail;
+  if(avail.length<ps.length){setStatus(`Há ${ps.length} jogadores e só ${avail.length} posições disponíveis.`,true);return}
+  const an=ps.map(p=>data[p.id]?.accId===activeAcc(p)?.accountId?data[p.id].an:null);
+  const mm=an.map(x=>x?.mmr??null), known=mm.filter(x=>x!=null);
+  const lo=Math.min(...known),hi=Math.max(...known);
+  const skill=mm.map(x=>x==null||hi===lo?.5:(x-lo)/(hi-lo));
+  const scores=ps.map((p,i)=>{const o={};[1,2,3,4,5].forEach(r=>o[r]=scorePlayer(p,an[i],skill[i],r));return o});
+  const sol=solve(ps,scores);
+  if(!sol.length){setStatus('Nenhuma combinação possível com as posições fixadas.',true);return}
+  last={ps,scores,sol};
+  renderResult();renderMatrix();renderStats();
+}
+
+function renderResult(){
+  const {ps,scores,sol}=last, best=sol[0], byPos={};
+  best.a.forEach((r,i)=>byPos[r]=i);
+  $('resultSec').hidden=false;
+  $('board').innerHTML=[1,2,3,4,5].map(r=>{
+    const i=byPos[r];
+    if(i==null) return `<div class="slot empty" style="--c:var(--p${r})"><span class="pos">Pos ${r} · ${POS[r]}</span><span class="who">${state.settings.avail.includes(r)?'aberta':'fora'}</span></div>`;
+    const p=ps[i], sc=scores[i][r], rk=p.prefs?p.prefs.indexOf(r)+1:null;
+    const why=[rk?`${rk}ª preferência`:'preferência a definir', sc.g>=1?`${Math.round(sc.g)} jogos, ${Math.round(sc.wrs*100)}% WR (ajust.)`:'sem jogos recentes na posição'];
+    return `<div class="slot fresh" style="--c:var(--p${r})"><span class="pos">Pos ${r} · ${POS[r]}</span><span class="who">${esc(p.name)}</span><span class="why">${why.map(esc).join('<br>')}</span><span class="why">Nota ${sc.total.toFixed(0)}${p.lock?' · fixado':''}</span></div>`;
+  }).join('');
+  const txt=best.a.map((r,i)=>({r,n:ps[i].name})).sort((a,b)=>a.r-b.r).map(x=>`Pos ${x.r} ${x.n}`).join(' | ');
+  $('total').innerHTML=`<span>Nota do time <b>${(best.s/ps.length).toFixed(1)}</b> <span class="mute">média por jogador</span></span><button class="small" id="copyRes">Copiar para o Discord</button><span class="mute" id="copyMsg"></span>`;
+  $('copyRes').onclick=async()=>{try{await navigator.clipboard.writeText(txt);$('copyMsg').textContent='Copiado.'}catch(e){$('copyMsg').textContent=txt}};
+  const alts=sol.slice(1,4);
+  $('alts').innerHTML=alts.length?`<p class="mute" style="margin:0">Alternativas próximas</p>`+alts.map(s=>{
+    const diff=s.a.map((r,i)=>({r,i})).filter(x=>best.a[x.i]!==x.r).map(x=>`<span class="tag" style="--c:var(--p${x.r})">${esc(ps[x.i].name)} <i>${x.r}</i></span>`).join('');
+    return `<div class="alt">${diff}<span class="d">−${((best.s-s.s)/ps.length).toFixed(1)}</span></div>`}).join(''):'';
+}
+const heat=v=>`hsl(${Math.round(v*1.2)} 45% ${18+v*0.12}%)`;
+function renderMatrix(){
+  const {ps,scores,sol}=last; $('matrixSec').hidden=false;
+  $('matrix').innerHTML=`<tr><th>Jogador</th>${[1,2,3,4,5].map(r=>`<th style="color:var(--p${r})">${r} ${POS[r]}</th>`).join('')}</tr>`+
+  ps.map((p,i)=>`<tr><td>${esc(p.name)}</td>${[1,2,3,4,5].map(r=>{const s=scores[i][r];
+    const tip=`Preferência ${Math.round(s.pref*100)} · Desempenho ${Math.round(s.perf*100)} · Experiência ${Math.round(s.exp*100)} · Rank×impacto ${Math.round(s.rk*100)}`;
+    return `<td class="${sol[0].a[i]===r?'best':''}" style="background:${heat(s.total)}" title="${tip}">${s.total.toFixed(0)}</td>`}).join('')}</tr>`).join('');
+}
+function renderStats(){
+  const {ps}=last; $('statsSec').hidden=false;
+  $('stats').innerHTML=ps.map(p=>{
+    const d=data[p.id]||{}, a=activeAcc(p);
+    const links=a?[`<a href="${esc(a.url)}" target="_blank" rel="noopener">Steam</a>`,...(a.accountId!=null?[`<a href="https://www.dotabuff.com/players/${a.accountId}" target="_blank" rel="noopener">Dotabuff</a>`,`<a href="https://www.opendota.com/players/${a.accountId}" target="_blank" rel="noopener">OpenDota</a>`]:[])].join(''):'';
+    let body='';
+    if(!a||a.accountId==null){
+      body=`<p class="err">Não consegui obter o ID numérico desta conta pela Steam.</p>
+      <div class="row"><button class="small" data-retry="1">Tentar de novo</button></div>
+      <div class="row"><input id="lnk-${esc(p.id)}" placeholder="ou cole o Friend ID / link do Dotabuff"><button class="small" data-link="${esc(p.id)}">Vincular</button></div>`;
+    }else if(d.status==='err') body=`<p class="err">${esc(d.msg)}</p>`;
+    else if(d.status==='ok'){
+      const an=d.an, raw=d.raw;
+      body=`<p class="meta">${an.tot} partidas em ${state.settings.days} dias · ${Math.round(an.wr*100)}% vitórias${an.unk?` · ${an.unk} sem lane (estimadas)`:''}${raw.source==='recent'?' · só últimas 20':''}</p>
+      ${an.tot?`<table><tr><th>Pos</th><th>Jogos</th><th>Vitórias</th></tr>${[1,2,3,4,5].map(r=>{const s=an.st[r];return `<tr><td style="color:var(--p${r})">${r} ${POS[r]}</td><td>${s.g.toFixed(s.g%1?1:0)}</td><td>${s.g>=1?Math.round(s.w/s.g*100)+'%':'–'}</td></tr>`}).join('')}</table>`:'<p class="mute">Sem partidas no período (perfil privado ou inativo). Usando só preferência.</p>'}`;
+    }
+    return `<div class="card st"><h3>${esc(p.name)} <span class="rank">${d.raw&&d.accId===a?.accountId?esc(rankName(d.raw.rank_tier,d.raw.leaderboard)):''}</span></h3><p class="meta">${esc(a?.persona||'')}</p><div class="links">${links}</div>${body}</div>`;
+  }).join('');
+}
+$('stats').addEventListener('click',async e=>{
+  const t=e.target;
+  if(t.dataset.retry){proxiesDown=false;await hydrate(true);run(false)}
+  if(t.dataset.link){
+    const id=t.dataset.link, p=state.players.find(x=>x.id===id), a=activeAcc(p);
+    const r=parseAccount($('lnk-'+id).value);
+    if(!r||r.id==null){setStatus('ID inválido. Use o Friend ID (número) ou o link do Dotabuff.',true);return}
+    a.accountId=r.id; a.failed=false; a.nameAt=0; persist(); renderEditor(); await hydrate(false); run(false);
+  }
+});
+
+// ---------- editor ----------
+function renderEditor(){
+  $('editor').innerHTML=state.players.map(p=>`<div class="edrow" data-id="${esc(p.id)}">
+    <input data-f="name" value="${esc(p.name)}" aria-label="Nome">
+    <input data-f="prefs" value="${p.prefs?p.prefs.join(''):''}" placeholder="13245" inputmode="numeric" aria-label="Preferência">
+    <textarea data-f="acc" aria-label="Contas">${esc(p.accounts.map(a=>`${a.label} | ${a.url||a.accountId}`).join('\n'))}</textarea>
+    <button class="small" data-del="${esc(p.id)}">Remover</button></div>`).join('');
+  $('json').value=JSON.stringify(state.players.map(p=>({name:p.name,prefs:p.prefs,accounts:p.accounts.map(a=>({label:a.label,url:a.url,accountId:a.accountId}))})),null,1);
+}
+$('editor').addEventListener('click',e=>{const id=e.target.dataset.del;if(!id)return;
+  state.players=state.players.filter(p=>p.id!==id);delete state.sel[id];persist();renderEditor();renderRoster()});
+$('addPl').onclick=()=>{state.players.push({id:uid(),name:'Novo jogador',prefs:null,accounts:[]});renderEditor();
+  const rows=$('editor').querySelectorAll('.edrow');rows[rows.length-1].querySelector('input').select()};
+$('saveEd').onclick=()=>{
+  const out=[],errs=[];
+  for(const row of $('editor').querySelectorAll('.edrow')){
+    const name=row.querySelector('[data-f=name]').value.trim(), pr=row.querySelector('[data-f=prefs]').value.replace(/\D/g,'');
+    if(!name) continue;
+    let prefs=null;
+    if(pr){const a=[...pr].map(Number);if(a.length!==5||new Set(a).size!==5||a.some(x=>x<1||x>5)){errs.push(`${name}: a preferência precisa ter as posições 1 a 5, sem repetir`);continue}prefs=a}
+    const old=state.players.find(p=>p.id===row.dataset.id);
+    const accounts=row.querySelector('[data-f=acc]').value.split('\n').map(l=>l.trim()).filter(Boolean).map((l,i)=>{
+      const [label,url]=l.includes('|')?l.split('|').map(x=>x.trim()):[i?`Conta ${i+1}`:'Main',l];
+      if(!parseAccount(url)) errs.push(`${name}: link de conta não reconhecido (${url})`);
+      return mkAccount({label,url},old?.accounts.find(a=>a.url===url));
+    });
+    out.push({id:row.dataset.id,name,prefs,accounts});
+  }
+  if(errs.length){$('edMsg').innerHTML=`<span class="err">${errs.map(esc).join('<br>')}</span>`;return}
+  state.players=out; for(const id in state.sel) if(!out.find(p=>p.id===id)) delete state.sel[id];
+  persist();renderEditor();renderRoster();$('edMsg').innerHTML='<span class="ok">Salvo.</span>';hydrate(false);
+};
+$('copyJson').onclick=async()=>{try{await navigator.clipboard.writeText($('json').value);$('edMsg').innerHTML='<span class="ok">JSON copiado.</span>'}catch(e){$('json').select()}};
+$('importJson').onclick=()=>{
+  try{const arr=JSON.parse($('json').value);if(!Array.isArray(arr))throw 0;state.players=normPlayers(arr);state.sel={};state.acc={};persist();renderEditor();renderRoster();$('edMsg').innerHTML='<span class="ok">Importado.</span>';hydrate(false)}
+  catch(e){$('edMsg').innerHTML='<span class="err">JSON inválido.</span>'}};
+$('resetAll').onclick=()=>{state={players:normPlayers(DEFAULT_PLAYERS),settings:clone(DEFAULT_SETTINGS),sel:{},acc:{}};persist();renderAll();$('edMsg').innerHTML='<span class="ok">Restaurado.</span>';hydrate(false)};
+$('workerCode').textContent=$('workerSrc').textContent.trim();
+$('copyWorker').onclick=async e=>{try{await navigator.clipboard.writeText($('workerCode').textContent);e.target.textContent='Copiado'}catch(err){}};
+$('reresolve').onclick=()=>hydrate(true);
+
+function renderAll(){renderRoster();renderSettings();renderEditor()}
+renderAll();
+hydrate(false);
+window.__test={parseAccount,parseSteam,classify,analyze,solve};
+}
+</script>
+</body>
+</html>
