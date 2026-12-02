@@ -142,7 +142,8 @@ input[type=range]{padding:0;min-height:28px;accent-color:var(--red);border:0;bac
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips button{border-color:var(--c);color:var(--c);min-height:38px;padding:6px 12px}
 .chips button.off{opacity:.35;border-style:dashed}
-.edrow{display:grid;grid-template-columns:190px auto minmax(0,1fr) auto;grid-template-areas:"name pref . acts" "accs accs accs accs" "add add add add" "msg msg msg msg";gap:10px 12px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}
+.edrow{display:grid;grid-template-columns:190px auto minmax(0,1fr) auto;grid-template-areas:"name pref . acts" "accs accs accs accs" "add add add add" "msg msg msg msg";gap:10px 12px;align-items:center;padding:16px 14px;margin:0 -14px;border-radius:14px;border-bottom:1px solid var(--line);position:relative;transition:background-color .3s ease,box-shadow .3s ease,border-color .3s ease}
+.edrow::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:3px;background:var(--p2);opacity:0;transform:scaleY(.4);transition:opacity .3s ease,transform .3s ease}
 .edrow [data-f=name]{grid-area:name;width:100%}
 .edrow .acts{grid-area:acts;display:flex;gap:6px}
 .accs{grid-area:accs;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -157,7 +158,7 @@ input[type=range]{padding:0;min-height:28px;accent-color:var(--red);border:0;bac
 .pc:hover{background:var(--panel2)}
 .pc.drag{cursor:grabbing;z-index:2;background:var(--panel2);box-shadow:0 10px 24px -8px rgba(0,0,0,.9),0 0 0 2px var(--c)}
 .pref.unset .pcs{opacity:.6}
-.pref.unset small.st{color:var(--warn)}
+.pref.unset small.st{color:var(--warn)}.pref small.st:empty{display:none}
 .acc{display:inline-flex;align-items:center;gap:8px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:4px 4px 4px 4px;max-width:100%}
 .acc .av{width:28px;height:28px;border-radius:50%;font-size:13px}
 .acc a{color:var(--ink);text-decoration:none;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
@@ -169,8 +170,10 @@ input[type=range]{padding:0;min-height:28px;accent-color:var(--red);border:0;bac
 .addacc input{flex:1;min-height:38px;padding:6px 12px;font-size:14px}
 .edrow .btn.go:disabled{opacity:.3;filter:grayscale(.7);box-shadow:none;cursor:default}
 .edrow .rmsg{grid-area:msg;font-size:13px;min-height:0}.edrow .rmsg:empty{display:none}
-.edrow.dirty{background:linear-gradient(90deg,rgba(224,166,58,.07),transparent 60%)}
-.edrow.flash{animation:flash 1.2s ease-out}@keyframes flash{from{background:rgba(79,143,230,.18)}}
+.edrow.dirty{background-color:rgba(79,143,230,.07);border-color:transparent;box-shadow:0 0 0 1px rgba(79,143,230,.28),0 12px 28px -18px rgba(79,143,230,.55)}
+.edrow.dirty::before{opacity:1;transform:scaleY(1)}
+.edrow:has(+ .edrow.dirty){border-color:transparent}
+.edrow.flash{animation:flash 1.4s ease-out}@keyframes flash{from{background-color:rgba(63,181,142,.16)}to{background-color:transparent}}
 .btn.danger{color:#ff8a78;border-color:rgba(255,138,120,.5)}
 .vh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
 .sync{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--mute);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 12px}
@@ -758,7 +761,7 @@ function accChip(url,pending){
 const PSHORT={1:'Carry',2:'Mid',3:'Off',4:'Sup 4',5:'Sup 5'};
 function prefHTML(prefs){
   const order=prefs||[1,2,3,4,5];
-  return `<div class="pref${prefs?'':' unset'}" data-set="${prefs?1:0}"><div class="pcs" role="list" aria-label="Ordem de preferência">${order.map((r,i)=>`<div class="pc" role="listitem" tabindex="0" data-r="${r}" style="--c:var(--p${r})" title="Pos ${r} · ${POS[r]} (arraste ou use ← →)"><i>${i+1}º</i><b>${r}</b><span>${PSHORT[r]}</span></div>`).join('')}</div><small class="st">${prefs?'mais → menos':'a definir'}</small></div>`;
+  return `<div class="pref${prefs?'':' unset'}" data-set="${prefs?1:0}"><div class="pcs" role="list" aria-label="Ordem de preferência">${order.map((r,i)=>`<div class="pc" role="listitem" tabindex="0" data-r="${r}" style="--c:var(--p${r})" title="Pos ${r} · ${POS[r]} (arraste ou use ← →)"><i>${i+1}º</i><b>${r}</b><span>${PSHORT[r]}</span></div>`).join('')}</div><small class="st">${prefs?'':'a definir'}</small></div>`;
 }
 function rowHTML(p,isNew){
   return `<div class="edrow${isNew?' new dirty':''}" data-id="${esc(p.id)}">
@@ -794,7 +797,7 @@ function readRow(row){
   const accounts=[...row.querySelectorAll('.acc')].map(c=>({url:c.dataset.url}));
   return {errs,data:{name,prefs,accounts}};
 }
-function markDirty(row){row.classList.add('dirty');row.querySelector('[data-save]').disabled=false}
+function markDirty(row){row.classList.add('dirty');row.querySelector('[data-save]').disabled=false;const d=row.querySelector('[data-del]');d.classList.remove('danger');d.textContent='Descartar'}
 function addAcc(row){
   const inp=row.querySelector('[data-f=newacc]'), msg=row.querySelector('.rmsg'), url=steamUrl(inp.value);
   if(!url){msg.innerHTML='<span class="err">Cole o link de um perfil da Steam, como https://steamcommunity.com/id/nome/ ou /profiles/7656119…</span>';inp.focus();return}
@@ -806,7 +809,7 @@ function addAcc(row){
 }
 // Ordenação das preferências: arrastar (mouse ou toque) ou setas do teclado.
 function prefChanged(pcs){
-  const pf=pcs.closest('.pref'); pf.dataset.set='1'; pf.classList.remove('unset'); pf.querySelector('.st').textContent='mais → menos';
+  const pf=pcs.closest('.pref'); pf.dataset.set='1'; pf.classList.remove('unset'); pf.querySelector('.st').textContent='';
   [...pcs.children].forEach((c,i)=>c.querySelector('i').textContent=`${i+1}º`);
   markDirty(pcs.closest('.edrow'));
 }
@@ -871,6 +874,11 @@ $('editor').addEventListener('click',async e=>{
   const del=e.target.closest('[data-del]');
   if(del){
     if(row.classList.contains('new')){row.remove();return}
+    if(row.classList.contains('dirty')){ // descarta as mudanças e volta à versão salva
+      const p=state.players.find(x=>x.id===id);
+      if(!p){row.remove();return}
+      row.insertAdjacentHTML('afterend',rowHTML(p,false)); row.remove(); return;
+    }
     if(!del.classList.contains('danger')){del.classList.add('danger');del.textContent='Confirmar remoção';setTimeout(()=>{if(del.isConnected){del.classList.remove('danger');del.textContent='Remover'}},4000);return}
     del.disabled=true; del.textContent='Removendo…';
     try{const r=await req('DELETE','/'+encodeURIComponent(id));row.remove();applyRows([r],false)}
