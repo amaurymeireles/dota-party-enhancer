@@ -53,7 +53,7 @@ O código está em [`worker/steam-proxy.js`](worker/steam-proxy.js). A chave da 
 
 ### Jogadores (compartilhados)
 
-A lista de jogadores fica num banco D1 ligado ao Worker. Cada jogador tem nome, ordem de preferência e uma ou mais contas, informadas só pelo link do perfil da Steam (`steamcommunity.com/id/…` ou `/profiles/…`). O nome exibido é sempre o nome atual na Steam. Qualquer pessoa com o link pode adicionar, editar ou remover jogadores em **Gerenciar jogadores**, e as mudanças aparecem para todos em poucos segundos (o app verifica a cada 4 s enquanto a aba está aberta).
+A lista de jogadores fica num banco D1 ligado ao Worker. Cada jogador tem nome, ordem de preferência e uma ou mais contas, informadas só pelo link do perfil da Steam (`steamcommunity.com/id/…` ou `/profiles/…`). O nome exibido é sempre o nome atual na Steam. A preferência é definida arrastando os cards das posições (ou com as setas ← → do teclado), da mais para a menos preferida. Qualquer pessoa com o link pode adicionar, editar ou remover jogadores em **Gerenciar jogadores**, e as mudanças aparecem para todos em poucos segundos (o app verifica a cada 4 s enquanto a aba está aberta).
 
 `DEFAULT_PLAYERS` em `index.html` é a lista padrão de segurança. Se o banco estiver vazio, o app recria a lista a partir dela. Para voltar a essa lista um dia, rode no console do D1 (Cloudflare → Storage & Databases → D1 → seu banco → Console):
 
