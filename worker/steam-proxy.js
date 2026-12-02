@@ -3,7 +3,7 @@
 // Rotas:
 //   GET    /?path=id/<nome> | profiles/<id64>   perfil da Steam (API oficial)
 //   GET    /players?since=<ms>                  jogadores alterados desde <ms> (0 = todos)
-//   PUT    /players/<id>                        cria ou atualiza um jogador {name, prefs, accounts: [{url}]}
+//   PUT    /players/<id>                        cria ou atualiza um jogador {name, prefs, vetos, accounts: [{url}]}
 //   DELETE /players/<id>                        remove um jogador
 //   GET    /usage                              uso do dia (UTC) e dos últimos 7 dias
 //   GET    /stratz/player/<id>?days=&limit=    rank e posição/resultado das partidas (STRATZ)
@@ -83,7 +83,8 @@ function clean(b) {
     .map(a => String((a && a.url) || '').trim().slice(0, 200))
     .filter(u => /^https:\/\/steamcommunity\.com\/(id|profiles)\/[^\/?#\s]+\/$/.test(u))
     .map(url => ({ url }));
-  return { name, prefs, accounts };
+  const vetos = Array.isArray(b.vetos) ? [...new Set(b.vetos.map(Number).filter(x => x >= 1 && x <= 5))].slice(0, 2) : [];
+  return { name, prefs, vetos, accounts };
 }
 
 async function players(req, env, url, id, u) {

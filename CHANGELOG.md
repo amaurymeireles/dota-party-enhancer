@@ -7,6 +7,13 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [1.2.0] - 2026-12-02
+
+### Jogadores
+- **Veto de posição:** em Gerenciar jogadores, um toque (ou Enter) num card de posição veta aquela posição; outro toque desfaz. Arrastar continua reordenando. Até 2 vetos por jogador.
+- O cálculo nunca sugere uma posição vetada, e o Draft não deixa fixar um jogador numa posição que ele vetou. Se vetos e fixações tornarem impossível montar o time, o app avisa.
+- Cards do Draft e a tabela de pontuação mostram as posições vetadas.
+
 ## [1.1.0] - 2026-12-02
 
 ### Cálculo
