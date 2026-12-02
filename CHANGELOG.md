@@ -7,6 +7,11 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.3.1] - 2026-12-02
+
+### Interface
+- Radar do perfil: o valor de cada atributo aparece em fonte maior, centralizado sobre o nome, com o rótulo afastado do gráfico para não encostar em nenhuma linha.
+
 ## [2.3.0] - 2026-12-02
 
 ### Interface

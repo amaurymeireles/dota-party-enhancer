@@ -206,10 +206,11 @@ main{min-width:0}
 .conf{display:inline-flex;gap:2px;vertical-align:middle}.conf i{width:6px;height:10px;border-radius:2px;background:var(--line2)}.conf i.on{background:var(--ink)}
 .stbody{display:grid;gap:10px}
 .radar{border-top:1px solid var(--line);padding-top:10px;text-align:center}
-.radar svg{max-width:260px;margin:0 auto}
+.radar svg{max-width:300px;margin:0 auto}
 .radar svg{width:100%;height:auto;display:block}
-.radar text{font:600 11px Barlow,system-ui,sans-serif;fill:var(--mute)}
-.radar .na{fill:#5b6573}
+.radar text.rv{font:700 20px Barlow,system-ui,sans-serif;fill:var(--ink);font-variant-numeric:tabular-nums}
+.radar text.rn{font:600 12px Barlow,system-ui,sans-serif;fill:var(--mute)}
+.radar .na text{fill:#5b6573}
 .radar small{display:block;font-size:11px;color:var(--mute);line-height:1.35;margin-top:4px}
 #matrix td .gr{margin-left:6px}
 .val{display:grid;gap:10px;margin-top:12px}
@@ -588,7 +589,7 @@ const DEFAULT_PLAYERS=[
  {name:'Zanadreis',prefs:[2,4,5,3,1],accounts:[{url:'https://steamcommunity.com/id/zanadreis/'}]}
 ];
 // Versão do app: atualizada a cada mudança publicada (MAJOR.MINOR.PATCH) e mostrada no rodapé.
-const APP_VERSION='2.3.0', APP_DATE='2026-12-02';
+const APP_VERSION='2.3.1', APP_DATE='2026-12-02';
 // Configuração (só pelo código-fonte)
 const STEAM_PROXY='https://steam-proxy.alefhmartins.workers.dev'; // Cloudflare Worker em worker/steam-proxy.js
 const OPENDOTA_KEY=''; // opcional; a página é pública, então qualquer chave aqui fica visível
@@ -1253,17 +1254,25 @@ function renderMatrix(){
 }
 // Radar com as 5 dimensões; dimensões sem dados aparecem como "sem dados", nunca preenchidas.
 function radarSVG(rd){
-  const keys=['Fighting','Farming','Supporting','Pushing','Versatility'], R=56, cx=120, cy=92;
-  const pt=(k,v)=>{const a=-Math.PI/2+k*2*Math.PI/5;return [cx+R*v*Math.cos(a),cy+R*v*Math.sin(a)]};
+  const keys=['Fighting','Farming','Supporting','Pushing','Versatility'], R=58, cx=160, cy=128, W=320, H=262;
+  const dir=k=>{const a=-Math.PI/2+k*2*Math.PI/5;return [Math.cos(a),Math.sin(a)]};
+  const pt=(k,v)=>{const [dx,dy]=dir(k);return [cx+R*v*dx,cy+R*v*dy]};
   const ring=f=>keys.map((_,k)=>pt(k,f).map(x=>x.toFixed(1)).join(',')).join(' ');
   const vals=keys.map(k=>rd[k]);
   const poly=vals.map((v,k)=>pt(k,(v??0)/100).map(x=>x.toFixed(1)).join(',')).join(' ');
-  const labels=keys.map((k,i)=>{const [x,y]=pt(i,1.22);const v=vals[i];return `<text x="${x.toFixed(1)}" y="${(y+3).toFixed(1)}" text-anchor="middle" class="${v==null?'na':''}">${k}${v==null?'':' '+v}</text>`}).join('');
-  return `<svg viewBox="0 0 240 180" role="img" aria-label="Perfil: ${keys.map((k,i)=>`${k} ${vals[i]??'sem dados'}`).join(', ')}">
+  // Rótulo = valor (grande) centralizado sobre o nome. O bloco é afastado do vértice na direção do eixo,
+  // o bastante para a caixa inteira (meia largura × |dx| + meia altura × |dy|) ficar fora do gráfico.
+  const labels=keys.map((k,i)=>{
+    const [dx,dy]=dir(i), v=vals[i], halfW=Math.max(k.length*3.6,18), halfH=19;
+    const off=12+halfW*Math.abs(dx)+halfH*Math.abs(dy);
+    const x=cx+(R+off)*dx, y=cy+(R+off)*dy;
+    return `<g class="${v==null?'na':''}"><text x="${x.toFixed(1)}" y="${(y-2).toFixed(1)}" text-anchor="middle" class="rv">${v==null?'—':v}</text><text x="${x.toFixed(1)}" y="${(y+13).toFixed(1)}" text-anchor="middle" class="rn">${k}</text></g>`;
+  }).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Perfil: ${keys.map((k,i)=>`${k} ${vals[i]??'sem dados'}`).join(', ')}">
     ${[.25,.5,.75,1].map(f=>`<polygon points="${ring(f)}" fill="none" stroke="var(--line)" stroke-width="1"/>`).join('')}
     ${keys.map((_,k)=>{const [x,y]=pt(k,1);return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--line)" stroke-width="1" ${vals[k]==null?'stroke-dasharray="3 3"':''}/>`}).join('')}
     <polygon points="${poly}" fill="rgba(79,143,230,.22)" stroke="var(--p2)" stroke-width="2" stroke-linejoin="round"/>
-    ${vals.map((v,k)=>v==null?'':`<circle cx="${pt(k,v/100)[0].toFixed(1)}" cy="${pt(k,v/100)[1].toFixed(1)}" r="2.6" fill="var(--p2)"/>`).join('')}
+    ${vals.map((v,k)=>v==null?'':`<circle cx="${pt(k,v/100)[0].toFixed(1)}" cy="${pt(k,v/100)[1].toFixed(1)}" r="3" fill="var(--p2)"/>`).join('')}
     ${labels}</svg>`;
 }
 function renderStats(){
