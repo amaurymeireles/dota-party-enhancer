@@ -1087,6 +1087,8 @@ function route(){
   window.scrollTo(0,0);
 }
 window.addEventListener('hashchange',route);
+// Clicar em Draft no menu começa um draft novo: limpa a seleção, as fixações e o resultado.
+document.querySelector('#nav a[data-v=draft]').addEventListener('click',()=>{if(running)return;state.sel={};persist();renderRoster();clearResults()});
 $('calc').dataset.ic=$('calc').querySelector('.ic').innerHTML;
 function renderAll(){renderRoster();renderSettings();renderEditor()}
 route();
