@@ -790,7 +790,7 @@ function renderStats(){
   const {ps}=last; $('statsSec').hidden=false;
   $('stats').innerHTML=ps.map(p=>{
     const d=data[p.id]||{}, a=activeAcc(p);
-    const links=a?[`<a href="${esc(a.url)}" target="_blank" rel="noopener">Steam</a>`,...(a.accountId!=null?[`<a href="https://www.dotabuff.com/players/${a.accountId}" target="_blank" rel="noopener">Dotabuff</a>`,`<a href="https://www.opendota.com/players/${a.accountId}" target="_blank" rel="noopener">OpenDota</a>`]:[])].join(''):'';
+    const links=a?[`<a href="${esc(a.url)}" target="_blank" rel="noopener">Steam</a>`,...(a.accountId!=null?[`<a href="https://www.dotabuff.com/players/${a.accountId}" target="_blank" rel="noopener">Dotabuff</a>`,`<a href="https://www.opendota.com/players/${a.accountId}" target="_blank" rel="noopener">OpenDota</a>`,`<a href="https://stratz.com/players/${a.accountId}" target="_blank" rel="noopener">STRATZ</a>`]:[])].join(''):'';
     let body='';
     if(!a||a.accountId==null){
       body=`<p class="err">Não consegui obter o ID numérico desta conta pela Steam.</p>
