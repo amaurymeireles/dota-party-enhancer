@@ -107,6 +107,8 @@ main{min-width:0}
 .ph{display:block;height:12px;border-radius:6px;background:rgba(255,255,255,.06)}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:14px}
 .panel h3{margin-bottom:6px}
+.phead{display:flex;justify-content:space-between;align-items:center;gap:10px}.phead h3{margin:0}
+.btn.sm{min-height:38px;padding:0 12px;font-size:14px}.weights small.def{color:var(--mute)}
 .board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
 .slot{border-radius:14px;padding:14px;background:var(--panel);border:1px solid var(--line);border-top:5px solid var(--c);min-height:160px;display:flex;flex-direction:column;gap:4px}
 .slot .pos{font-family:var(--cond);font-size:18px;color:var(--c);font-weight:700}
@@ -206,7 +208,7 @@ a{color:var(--p2)}
 <div class="wrap view" id="view-ajustes" hidden>
   <h1>Ajustes do cálculo</h1>
   <p class="sub">As mudanças valem na hora para o resultado atual e ficam salvas neste navegador.</p>
-  <div class="panel"><h3>Pesos</h3><p class="mute" style="margin:0">Quanto cada fator pesa na nota de cada jogador por posição.</p><div class="weights" id="weights"></div></div>
+  <div class="panel"><div class="phead"><h3>Pesos</h3><button class="btn ghost sm" id="resetW"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a8 8 0 1 1 2.3 5.7"/><path d="M4 4v7h7"/></svg>Restaurar padrão</button></div><p class="mute" style="margin:0">Quanto cada fator pesa na nota de cada jogador por posição. Alterações ficam salvas só neste navegador.</p><div class="weights" id="weights"></div></div>
   <div class="panel"><h3>Dados analisados</h3>
     <div class="row" style="gap:16px">
       <label class="field"><span>Período analisado</span><div class="sel"><select id="days"><option value="30">30 dias</option><option value="60">60 dias</option><option value="90">90 dias</option><option value="180">180 dias</option><option value="365">1 ano</option></select></div></label>
@@ -533,10 +535,13 @@ function setStatus(t,bad){const s=$('status');s.textContent=t;s.className=bad?'e
 // ---------- ajustes ----------
 const WDESC={pref:['Preferência','Quanto vale jogar onde gosta'],perf:['Desempenho','Win rate recente na posição'],exp:['Experiência','Partidas recentes na posição'],rank:['Rank','Mais habilidosos nas posições de maior impacto']};
 function renderSettings(){
-  $('weights').innerHTML=Object.entries(WDESC).map(([k,[t,d]])=>`<label><span class="wt">${t}<b id="wv-${k}">${state.settings.w[k]}</b></span><input type="range" min="0" max="100" step="5" value="${state.settings.w[k]}" data-w="${k}"><small>${d}</small></label>`).join('');
+  $('weights').innerHTML=Object.entries(WDESC).map(([k,[t,d]])=>`<label><span class="wt">${t}<b id="wv-${k}">${state.settings.w[k]}</b></span><input type="range" min="0" max="100" step="5" value="${state.settings.w[k]}" data-w="${k}"><small>${d} · padrão ${DEFAULT_SETTINGS.w[k]}</small></label>`).join('');
+  syncResetW();
   $('days').value=state.settings.days;$('limit').value=state.settings.limit;
 }
-$('weights').addEventListener('input',e=>{const k=e.target.dataset.w;if(!k)return;state.settings.w[k]=Number(e.target.value);$('wv-'+k).textContent=e.target.value;persist();if(last)compute()});
+$('weights').addEventListener('input',e=>{const k=e.target.dataset.w;if(!k)return;state.settings.w[k]=Number(e.target.value);$('wv-'+k).textContent=e.target.value;persist();syncResetW();if(last)compute()});
+function syncResetW(){$('resetW').disabled=Object.keys(DEFAULT_SETTINGS.w).every(k=>state.settings.w[k]===DEFAULT_SETTINGS.w[k])}
+$('resetW').onclick=()=>{state.settings.w=clone(DEFAULT_SETTINGS.w);persist();renderSettings();if(last)compute()};
 $('days').onchange=e=>{state.settings.days=Number(e.target.value);persist()};
 $('limit').onchange=e=>{state.settings.limit=Number(e.target.value);persist()};
 
