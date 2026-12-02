@@ -30,6 +30,19 @@ A posição de cada partida é estimada com os dados do OpenDota:
 
 Partidas sem lane identificada são distribuídas conforme o histórico do próprio jogador.
 
+## Usage
+
+A tela **Usage** mostra o consumo do dia em relação aos limites gratuitos, com histórico de 7 dias e contagem regressiva até o reset diário (00:00 UTC):
+
+| Serviço | Limite diário | Quem conta |
+|---|---|---|
+| Steam Web API | 100.000 chamadas por chave | O Worker, a cada chamada que faz à Steam |
+| Cloudflare Workers | 100.000 requisições | O Worker, a cada requisição recebida |
+| Cloudflare D1 | 100.000 linhas gravadas e 5 milhões lidas | O Worker, somando o `meta` de cada consulta |
+| OpenDota | 2.000 chamadas por IP (60/min) | Cada navegador, para as próprias chamadas |
+
+Os números do Worker ficam na tabela `usage` do D1 (uma linha por dia UTC). São contagens do próprio app e podem diferir um pouco do painel da Cloudflare.
+
 ## Dados
 
 - **OpenDota:** rank e partidas. Funciona sem chave: 60 chamadas/min e 2.000/dia, com cache de 6 h no navegador.
