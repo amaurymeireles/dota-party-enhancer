@@ -36,17 +36,20 @@ Partidas sem lane identificada são distribuídas conforme o histórico do próp
 - **Steam:** IDs numéricos de perfis `/id/nome`, nomes e avatares atuais.
 - **Dotabuff:** só como link em cada jogador.
 
-## Proxy da Steam
+## Configuração (só pelo código-fonte)
 
-A Steam não aceita consultas direto do navegador, então o app consulta a API oficial por um Cloudflare Worker. O Worker do grupo (`https://steam-proxy.alefhmartins.workers.dev`) já é o padrão; se ele falhar, o app recorre a proxies públicos. Para hospedar outro Worker:
+Tudo fica no começo do `<script>` em `index.html`:
 
-1. Pegue uma chave em https://steamcommunity.com/dev/apikey. O campo "Domain" pode ser `henriquemsa.github.io`.
-2. No Cloudflare (dash.cloudflare.com), crie um Worker com o código de [`worker/steam-proxy.js`](worker/steam-proxy.js).
-3. Em **Settings → Variables and Secrets** do Worker, adicione o secret `STEAM_KEY` com a chave.
-4. No app, em **Gerenciar grupo → Conexões**, cole a URL do Worker em **Proxy Steam próprio**.
+| Constante | Para que serve |
+|---|---|
+| `STEAM_PROXY` | URL do Cloudflare Worker que consulta a API oficial da Steam. Hoje: `https://steam-proxy.alefhmartins.workers.dev`. Se ele falhar, o app recorre a proxies públicos. |
+| `OPENDOTA_KEY` | Chave opcional do OpenDota. Vazia por padrão: sem chave, o limite é de 60 chamadas/min e 2.000/dia. Como a página é pública, qualquer chave colocada aqui fica visível. |
+| `DEFAULT_PLAYERS` | Grupo padrão: nome, preferência e contas de cada jogador. |
 
-Nunca coloque a chave da Steam neste repositório.
+### Worker da Steam
 
-## Grupo e configurações
+O código está em [`worker/steam-proxy.js`](worker/steam-proxy.js). A chave da Steam fica só no secret `STEAM_KEY` do Worker, no painel da Cloudflare, e nunca neste repositório. Para trocar o Worker, publique o código em outro e atualize `STEAM_PROXY`.
 
-O grupo padrão está em `DEFAULT_PLAYERS`, dentro de `index.html`. Alterações feitas pela interface (novo jogador, preferências, contas) ficam salvas só no navegador de quem fez. Para compartilhar, use **Gerenciar grupo → Copiar JSON**. Para mudar o padrão de todo mundo, edite `DEFAULT_PLAYERS`.
+### Grupo
+
+Mudanças feitas pela tela **Gerenciar grupo** ficam salvas só no navegador de quem fez. Para mudar o grupo de todo mundo, edite `DEFAULT_PLAYERS`. Quem já tinha usado o app vê a versão nova clicando em **Restaurar grupo padrão**.

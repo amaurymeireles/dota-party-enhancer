@@ -159,50 +159,14 @@ a{color:var(--p2)}
       <summary>Gerenciar grupo</summary>
       <p class="mute">Preferência: posições da mais para a menos preferida (ex.: <b>13245</b>); deixe vazio se ainda não definida. Contas: uma por linha, <b>rótulo | link</b> (o rótulo é só para você; o dropdown mostra o nome atual da Steam). Aceita links da Steam (/id/… ou /profiles/…), Dotabuff, OpenDota ou o Friend ID do Dota.</p>
       <div id="editor"></div>
-      <div class="row"><button id="addPl">+ Adicionar jogador</button><button class="primary" id="saveEd">Salvar alterações</button></div>
+      <div class="row"><button id="addPl">+ Adicionar jogador</button><button class="primary" id="saveEd">Salvar alterações</button><button id="resetAll">Restaurar grupo padrão</button></div>
       <div class="msg" id="edMsg"></div>
 
-      <h3 style="margin-top:18px">Compartilhar configuração</h3>
-      <p class="mute">Copie o JSON e mande para os amigos; eles colam e importam.</p>
-      <textarea id="json" spellcheck="false"></textarea>
-      <div class="row"><button id="copyJson">Copiar JSON</button><button id="importJson">Importar JSON colado</button><button id="resetAll">Restaurar padrão</button></div>
-
-      <h3 style="margin-top:18px">Conexões</h3>
-      <div class="row" style="gap:16px">
-        <label class="field" style="flex:1"><span>Chave da API OpenDota (opcional)</span><input id="apiKey" placeholder="Sem chave: 60 chamadas/min, 2.000/dia"></label>
-        <label class="field" style="flex:1"><span>Proxy Steam próprio (opcional)</span><input id="proxy" placeholder="Padrão: steam-proxy.alefhmartins.workers.dev"></label>
-      </div>
-      <p class="mute">A Steam não aceita consultas direto do navegador. O app já usa o Worker do grupo (API oficial da Steam) e, se ele falhar, recorre a proxies públicos. Deixe o campo vazio para usar o padrão. Para hospedar outro, crie um Cloudflare Worker grátis com o código abaixo e uma variável <b>STEAM_KEY</b> (chave em steamcommunity.com/dev/apikey), e cole a URL dele acima.</p>
-      <pre id="workerCode"></pre>
-      <div class="row"><button class="small" id="copyWorker">Copiar código do Worker</button><button class="small" id="reresolve">Reconsultar todos os perfis da Steam</button></div>
     </details>
   </section>
   <p class="mute" style="margin-top:28px">Estatísticas: OpenDota. Nomes e IDs: Steam. Dotabuff aparece só como link de acesso rápido.</p>
 </div>
 
-<script type="text/plain" id="workerSrc">// Cloudflare Worker: resolve perfis da Steam com a API oficial.
-// Configure a variável secreta STEAM_KEY no painel do Worker.
-export default {
-  async fetch(req, env) {
-    const path = new URL(req.url).searchParams.get('path') || '';
-    const key = env.STEAM_KEY;
-    let id64 = null, m;
-    if ((m = path.match(/^id\/([^\/]+)$/))) {
-      const r = await fetch(`https://api.steampowered.com/ISteamUser/ResolveVanityURL/v1/?key=${key}&vanityurl=${encodeURIComponent(m[1])}`).then(r => r.json());
-      if (r.response && r.response.success === 1) id64 = r.response.steamid;
-    } else if ((m = path.match(/^profiles\/(\d{17})$/))) id64 = m[1];
-    let name = null, avatar = null;
-    if (id64) {
-      const s = await fetch(`https://api.steampowered.com/ISteamUser/GetPlayerSummaries/v2/?key=${key}&steamids=${id64}`).then(r => r.json());
-      const p = s.response && s.response.players && s.response.players[0];
-      if (p) { name = p.personaname; avatar = p.avatarmedium; }
-    }
-    return new Response(JSON.stringify({ steamid: id64, name, avatar }), {
-      headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' }
-    });
-  }
-};
-</script>
 <script>
 {
 const POS={1:'Carry',2:'Mid',3:'Offlane',4:'Suporte 4',5:'Suporte 5'};
@@ -230,8 +194,10 @@ const DEFAULT_PLAYERS=[
  {name:'Thales',prefs:[4,1,2,3,5],accounts:[{label:'Main',url:'https://steamcommunity.com/id/SpaceAndroid2/'}]},
  {name:'Zanadreis',prefs:[2,4,5,3,1],accounts:[{label:'Main',url:'https://steamcommunity.com/id/zanadreis/'}]}
 ];
-const DEFAULT_PROXY='https://steam-proxy.alefhmartins.workers.dev';
-const DEFAULT_SETTINGS={w:{pref:40,perf:25,exp:20,rank:15},days:90,limit:100,avail:[1,2,3,4,5],apiKey:'',proxy:''};
+// Configuração (só pelo código-fonte)
+const STEAM_PROXY='https://steam-proxy.alefhmartins.workers.dev'; // Cloudflare Worker em worker/steam-proxy.js
+const OPENDOTA_KEY=''; // opcional; a página é pública, então qualquer chave aqui fica visível
+const DEFAULT_SETTINGS={w:{pref:40,perf:25,exp:20,rank:15},days:90,limit:100,avail:[1,2,3,4,5]};
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
@@ -285,7 +251,7 @@ function parseSteam(t){
   return id?{id64:id,name:name||'',avatar:avatar||''}:null;
 }
 async function steamProfile(path){
-  const own=(state.settings.proxy||DEFAULT_PROXY).replace(/\/+$/,'');
+  const own=STEAM_PROXY.replace(/\/+$/,'');
   if(own){
     try{const j=JSON.parse(await getText(`${own}?path=${encodeURIComponent(path)}`));if(j.steamid)return {id64:j.steamid,name:j.name||'',avatar:j.avatar||''};return null}
     catch(e){/* cai para os proxies públicos */}
@@ -303,7 +269,7 @@ async function steamProfile(path){
 async function api(path,params={}){
   const q=new URLSearchParams();
   for(const [k,v] of Object.entries(params)) (Array.isArray(v)?v:[v]).forEach(x=>q.append(k,x));
-  if(state.settings.apiKey) q.append('api_key',state.settings.apiKey);
+  if(OPENDOTA_KEY) q.append('api_key',OPENDOTA_KEY);
   const r=await fetch(`${API}${path}?${q}`);
   if(r.status===429) throw new Error('Limite de chamadas do OpenDota atingido. Espere um minuto.');
   if(!r.ok) throw new Error(`OpenDota respondeu ${r.status}`);
@@ -337,7 +303,7 @@ function hydrate(force){
       persist();renderRoster();
     }
     const fails=all.filter(([p,a])=>a.accountId==null).map(([p])=>p.name);
-    setStatus(fails.length?`Não consegui resolver: ${fails.join(', ')}. Tente de novo em "Gerenciar grupo" ou vincule manualmente.`:'',!!fails.length);
+    setStatus(fails.length?`Não consegui resolver: ${fails.join(', ')}. Calcule com eles selecionados para tentar de novo ou vincular manualmente.`:'',!!fails.length);
   })().finally(()=>{hydrating=null});
   return hydrating;
 }
@@ -443,7 +409,7 @@ function renderRoster(){
       <div class="body">
         <div class="prefs" title="Preferência, da maior para a menor">${prefs}</div>
         <label class="field"><span>Conta Steam</span><div class="sel"><select data-act="acc" ${p.accounts.length?'':'disabled'}>${opts}</select></div></label>
-        ${a&&a.accountId==null&&a.failed?'<div class="warnline">Não consegui obter o ID desta conta. Veja "Gerenciar grupo".</div>':''}
+        ${a&&a.accountId==null&&a.failed?'<div class="warnline">Não consegui obter o ID desta conta. Calcule para tentar de novo ou vincular manualmente.</div>':''}
         ${on?`<div class="field"><span>Fixar posição</span><div class="seg">
           <button data-lock="" class="${lock?'':'act'}">Livre</button>
           ${[1,2,3,4,5].map(r=>`<button data-lock="${r}" class="${lock===r?'act':''}" style="--c:var(--p${r})" title="${POS[r]}">${r}</button>`).join('')}
@@ -474,15 +440,13 @@ const WDESC={pref:['Preferência','Quanto vale jogar onde gosta'],perf:['Desempe
 function renderSettings(){
   $('weights').innerHTML=Object.entries(WDESC).map(([k,[t,d]])=>`<label>${t}: <b id="wv-${k}">${state.settings.w[k]}</b><input type="range" min="0" max="100" step="5" value="${state.settings.w[k]}" data-w="${k}"><small>${d}</small></label>`).join('');
   $('posAvail').innerHTML=[1,2,3,4,5].map(r=>`<button style="--c:var(--p${r})" class="${state.settings.avail.includes(r)?'':'off'}" data-r="${r}">Pos ${r} · ${POS[r]}</button>`).join('');
-  $('days').value=state.settings.days;$('limit').value=state.settings.limit;$('apiKey').value=state.settings.apiKey||'';$('proxy').value=state.settings.proxy||'';
+  $('days').value=state.settings.days;$('limit').value=state.settings.limit;
 }
 $('weights').addEventListener('input',e=>{const k=e.target.dataset.w;if(!k)return;state.settings.w[k]=Number(e.target.value);$('wv-'+k).textContent=e.target.value;persist();if(last)compute()});
 $('posAvail').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;const r=Number(b.dataset.r),a=state.settings.avail;
   state.settings.avail=a.includes(r)?a.filter(x=>x!==r):[...a,r];persist();renderSettings();if(last)compute()});
 $('days').onchange=e=>{state.settings.days=Number(e.target.value);persist()};
 $('limit').onchange=e=>{state.settings.limit=Number(e.target.value);persist()};
-$('apiKey').onchange=e=>{state.settings.apiKey=e.target.value.trim();persist()};
-$('proxy').onchange=e=>{state.settings.proxy=e.target.value.trim();proxiesDown=false;persist();hydrate(false)};
 
 // ---------- cálculo ----------
 async function run(force){
@@ -586,7 +550,6 @@ function renderEditor(){
     <input data-f="prefs" value="${p.prefs?p.prefs.join(''):''}" placeholder="13245" inputmode="numeric" aria-label="Preferência">
     <textarea data-f="acc" aria-label="Contas">${esc(p.accounts.map(a=>`${a.label} | ${a.url||a.accountId}`).join('\n'))}</textarea>
     <button class="small" data-del="${esc(p.id)}">Remover</button></div>`).join('');
-  $('json').value=JSON.stringify(state.players.map(p=>({name:p.name,prefs:p.prefs,accounts:p.accounts.map(a=>({label:a.label,url:a.url,accountId:a.accountId}))})),null,1);
 }
 $('editor').addEventListener('click',e=>{const id=e.target.dataset.del;if(!id)return;
   state.players=state.players.filter(p=>p.id!==id);delete state.sel[id];persist();renderEditor();renderRoster()});
@@ -611,14 +574,7 @@ $('saveEd').onclick=()=>{
   state.players=out; for(const id in state.sel) if(!out.find(p=>p.id===id)) delete state.sel[id];
   persist();renderEditor();renderRoster();$('edMsg').innerHTML='<span class="ok">Salvo.</span>';hydrate(false);
 };
-$('copyJson').onclick=async()=>{try{await navigator.clipboard.writeText($('json').value);$('edMsg').innerHTML='<span class="ok">JSON copiado.</span>'}catch(e){$('json').select()}};
-$('importJson').onclick=()=>{
-  try{const arr=JSON.parse($('json').value);if(!Array.isArray(arr))throw 0;state.players=normPlayers(arr);state.sel={};state.acc={};persist();renderEditor();renderRoster();$('edMsg').innerHTML='<span class="ok">Importado.</span>';hydrate(false)}
-  catch(e){$('edMsg').innerHTML='<span class="err">JSON inválido.</span>'}};
 $('resetAll').onclick=()=>{state={players:normPlayers(DEFAULT_PLAYERS),settings:clone(DEFAULT_SETTINGS),sel:{},acc:{}};persist();renderAll();$('edMsg').innerHTML='<span class="ok">Restaurado.</span>';hydrate(false)};
-$('workerCode').textContent=$('workerSrc').textContent.trim();
-$('copyWorker').onclick=async e=>{try{await navigator.clipboard.writeText($('workerCode').textContent);e.target.textContent='Copiado'}catch(err){}};
-$('reresolve').onclick=()=>hydrate(true);
 
 function renderAll(){renderRoster();renderSettings();renderEditor()}
 renderAll();
