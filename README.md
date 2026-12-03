@@ -44,7 +44,7 @@ Para diagnosticar a integração com o STRATZ, abra `https://steam-proxy.alefhma
 
 A tela **Match Review** lista as partidas ranqueadas dos últimos 14 dias de todas as contas do grupo, sem duplicar partidas com mais de um jogador do grupo. O botão **Atualizar** busca no OpenDota, pelo navegador, as partidas de cada conta (`/players/<id>/matches`, 1 chamada por conta) e envia ao Worker (`POST /reviews`). Quando o OpenDota não traz o nível médio (`average_rank`), o app consulta a partida (`/matches/<id>`, no máximo 10 por atualização) e calcula a média dos ranks visíveis.
 
-O Worker guarda tudo no D1 em duas tabelas criadas automaticamente: `review_matches` (Match Id, início, time vencedor, nível médio) e `review_players` (Match Id, ID da conta, lado). Partidas com mais de 14 dias são apagadas a cada envio (a Valve guarda os replays por cerca de 2 semanas, e sem replay não há relatório completo). Nome e avatar não são guardados: vêm dos perfis já cadastrados no app. `GET /reviews` devolve a lista. Os Match Ids ficam como número puro para serem reaproveitados em ferramentas de análise de partidas.
+O Worker guarda tudo no D1 em duas tabelas criadas automaticamente: `review_matches` (Match Id, início, time vencedor, nível médio) e `review_players` (Match Id, ID da conta, lado e herói usado, pelo id do OpenDota; a coluna é adicionada sozinha em bancos antigos). Partidas com mais de 14 dias são apagadas a cada envio (a Valve guarda os replays por cerca de 2 semanas, e sem replay não há relatório completo). Nome e avatar não são guardados: vêm dos perfis já cadastrados no app. `GET /reviews` devolve a lista. Os Match Ids ficam como número puro para serem reaproveitados em ferramentas de análise de partidas.
 
 ### Relatório por jogador (dota2.ai)
 

@@ -7,6 +7,16 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.9.0] - 2026-12-03
+
+### Novo
+- **Filtro de jogadores no Match Review:** acima do resumo aparece um seletor com todos os jogadores do grupo e o número de partidas de cada um nos últimos 14 dias. Clique em um ou mais jogadores para ver só as partidas deles; **Todos** limpa o filtro.
+- Com dois ou mais jogadores escolhidos, dá para alternar entre **Qualquer um** (partidas com pelo menos um deles, o padrão) e **Todos juntos** (só as partidas em que todos jogaram juntos).
+- Os cards do topo (partidas, vitórias, derrotas e aproveitamento) passam a contar só as partidas filtradas, e o resultado de cada partida considera só os jogadores escolhidos. Assim, uma partida com jogadores do grupo em times opostos conta como vitória ou derrota de quem você filtrou.
+- O filtro escolhido fica salvo neste navegador.
+- **Herói de cada jogador na lista:** em cada partida, abaixo do avatar de cada jogador do grupo, aparece o ícone do herói que ele usou (o nome do herói aparece ao passar o mouse). Os nomes e a contagem de jogadores saíram do card para dar espaço aos ícones. Com o filtro ativo, os jogadores que não foram escolhidos ficam esmaecidos.
+- Partidas que já estavam salvas ganham o herói na próxima vez que alguém clicar em **Atualizar**; até lá, o lugar do ícone mostra "?". Requer o Worker atualizado (publicado automaticamente no merge); com o Worker anterior, os heróis aparecem só neste navegador.
+
 ## [2.8.0] - 2026-12-03
 
 ### Mudanças
