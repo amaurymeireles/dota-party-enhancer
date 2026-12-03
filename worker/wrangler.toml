@@ -1,0 +1,19 @@
+# Configuração usada pela publicação automática (.github/workflows/deploy-worker.yml).
+# A cada push na main que altere worker/, o GitHub Actions roda `wrangler deploy` com este arquivo.
+#
+# Os bindings daqui substituem os do painel da Cloudflare. Por isso o D1 precisa estar aqui.
+# Os secrets (STEAM_KEY, TOKEN_KEY, STRATZ_TOKEN) não ficam neste arquivo: continuam no painel
+# e não são apagados pela publicação.
+
+name = "steam-proxy"
+main = "steam-proxy.js"
+compatibility_date = "2025-06-01"
+workers_dev = true
+
+# Mantém as variáveis de texto criadas no painel (se houver).
+keep_vars = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "PREENCHER_NOME_DO_D1"
+database_id = "PREENCHER_ID_DO_D1"

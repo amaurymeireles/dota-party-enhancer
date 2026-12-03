@@ -100,4 +100,16 @@ Pesos e a conta escolhida para cada jogador continuam salvos por navegador.
 
 1. Na Cloudflare, vá em **Storage & Databases → D1 → Create database** e crie um banco (por exemplo, `dota-roles`).
 2. No Worker, vá em **Settings → Bindings → Add → D1 database**, com o nome de variável `DB`, e selecione o banco.
-3. Publique o código atual de [`worker/steam-proxy.js`](worker/steam-proxy.js) no Worker (**Edit code → Deploy**). A tabela é criada sozinha na primeira chamada.
+3. Coloque o nome e o ID do banco (aparecem na página do banco no D1) em `database_name` e `database_id` de [`worker/wrangler.toml`](worker/wrangler.toml). A tabela é criada sozinha na primeira chamada.
+
+### Publicação automática do Worker
+
+A cada push na `main` que altere `worker/`, o GitHub Actions publica o Worker com o `wrangler` ([`.github/workflows/deploy-worker.yml`](.github/workflows/deploy-worker.yml)). Não é preciso colar o código no painel da Cloudflare. Para publicar de novo sem mudar nada, abra **Actions → Publicar Worker → Run workflow**.
+
+Configuração (uma vez):
+
+1. **Token da Cloudflare:** em Cloudflare → **My Profile → API Tokens → Create Token**, use o modelo **Edit Cloudflare Workers**. Em **Account Resources** escolha a sua conta e, em **Permissions**, adicione também **Account → D1 → Edit**. Copie o token gerado.
+2. **ID da conta:** aparece em Cloudflare → **Workers & Pages**, na coluna da direita (**Account ID**).
+3. No GitHub, em **Settings → Secrets and variables → Actions → New repository secret**, crie `CLOUDFLARE_API_TOKEN` (o token) e `CLOUDFLARE_ACCOUNT_ID` (o ID da conta).
+
+A publicação usa os bindings de [`worker/wrangler.toml`](worker/wrangler.toml), que substituem os do painel. Os secrets `STEAM_KEY`, `TOKEN_KEY` e `STRATZ_TOKEN` continuam no painel e não são apagados. Edições feitas direto no editor do painel são sobrescritas na próxima publicação.
