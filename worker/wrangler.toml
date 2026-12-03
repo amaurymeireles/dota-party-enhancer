@@ -15,5 +15,5 @@ keep_vars = true
 
 [[d1_databases]]
 binding = "DB"
-database_name = "PREENCHER_NOME_DO_D1"
-database_id = "PREENCHER_ID_DO_D1"
+database_name = "dota-roles"
+database_id = "8062a97f-243a-4800-abd0-b3f65e98403d"
