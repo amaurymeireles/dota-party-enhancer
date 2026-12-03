@@ -16,7 +16,10 @@
 //   PUT    /tokens                             salva o token de uma conta {url, token} (criptografado)
 //   DELETE /tokens?url=                        remove o token de uma conta
 //
-// Configuração no painel da Cloudflare (Settings → Bindings / Variables and Secrets):
+// Publicação: automática pelo GitHub Actions a cada push na main que altere worker/
+// (.github/workflows/deploy-worker.yml, configuração em worker/wrangler.toml).
+//
+// Secrets no painel da Cloudflare (Settings → Variables and Secrets); o D1 fica em wrangler.toml:
 //   STEAM_KEY  secret com a chave da Steam Web API
 //   DB         banco D1 (a tabela é criada automaticamente)
 //   STRATZ_TOKEN  secret opcional com um token do STRATZ usado quando a conta não tem token próprio
