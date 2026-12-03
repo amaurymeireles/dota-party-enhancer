@@ -7,6 +7,11 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.7.1] - 2026-12-03
+
+### Mudanças
+- **Seleção mais rápida no Draft:** clicar num card só marca o jogador, sem abrir nada, então dá para escolher os 5 em sequência. Para fixar a posição, clique de novo no card já marcado; outro clique fecha. O card marcado mostra a dica **Fixar ⌄** (ou a posição fixada, como **Pos 3**). Para desmarcar, clique no círculo ✓.
+
 ## [2.7.0] - 2026-12-03
 
 ### Mudanças
