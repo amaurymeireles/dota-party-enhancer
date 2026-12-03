@@ -7,6 +7,12 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.4.0] - 2026-12-03
+
+### Novo
+- **Status dos serviços no rodapé:** OpenDota, STRATZ, Steam e Worker aparecem com um ponto colorido e o estado por escrito ("Funcionando", "Lento", "Limite atingido", "Com erro", "Fora do ar" ou "Não usado"). Passando o mouse, aparece o motivo e o horário da última resposta. No computador fica na barra lateral; no celular, no rodapé da página.
+- O status vem das chamadas que o app já faz. Ao abrir a página, o Worker é testado pela sincronização de jogadores e o OpenDota por uma chamada leve (1 por visita). STRATZ e Steam só mostram status depois do primeiro uso.
+
 ## [2.3.2] - 2026-12-02
 
 ### Interface
