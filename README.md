@@ -71,6 +71,7 @@ A tela **Usage** mostra o consumo do dia em relação aos limites gratuitos, com
 | Cloudflare D1 | 100.000 linhas gravadas e 5 milhões lidas | O Worker, somando o `meta` de cada consulta |
 | STRATZ | 10.000 chamadas por token (2.000/hora) | O Worker, a cada consulta ao STRATZ |
 | OpenDota | 2.000 chamadas por IP (60/min) | Cada navegador, para as próprias chamadas |
+| dota2.ai | Sem limite diário publicado; limite por IP em intervalos curtos | O Worker: chamadas ao site, relatórios pedidos e respostas 429 (colunas `d2ai`, `d2rv`, `d2lim`), mais o total de relatórios guardados |
 
 Os números do Worker ficam na tabela `usage` do D1 (uma linha por dia UTC). São contagens do próprio app e podem diferir um pouco do painel da Cloudflare.
 

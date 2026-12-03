@@ -5,7 +5,7 @@
 //   GET    /players?since=<ms>                  jogadores alterados desde <ms> (0 = todos)
 //   PUT    /players/<id>                        cria ou atualiza um jogador {name, prefs, vetos, accounts: [{url}]}
 //   DELETE /players/<id>                        remove um jogador
-//   GET    /usage                              uso do dia (UTC) e dos últimos 7 dias
+//   GET    /usage                              uso do dia (UTC) e dos últimos 7 dias (inclui chamadas e relatórios do dota2.ai)
 //   GET    /stratz/player/<id>?days=&limit=    rank e posição/resultado das partidas (STRATZ)
 //   GET    /stratz/raw/<id>                    resposta bruta do STRATZ (para diagnóstico)
 //   GET    /bench?heroes=1,2,3                 referências de desempenho por herói guardadas (30 dias; vencidas também são devolvidas)
@@ -48,7 +48,7 @@ const json = (obj, status = 200) => new Response(JSON.stringify(obj), {
 });
 
 // Contadores de uso da requisição atual; gravados de uma vez no fim (tabela usage, 1 linha por dia UTC).
-function newUsage() { return { req: 1, steam: 0, d1r: 0, d1w: 0, stratz: 0 }; }
+function newUsage() { return { req: 1, steam: 0, d1r: 0, d1w: 0, stratz: 0, d2ai: 0, d2rv: 0, d2lim: 0 }; }
 async function q(env, u, sql, ...binds) {
   const r = await env.DB.prepare(sql).bind(...binds).all();
   u.d1r += r.meta?.rows_read || 0; u.d1w += r.meta?.rows_written || 0;
@@ -61,6 +61,8 @@ async function init(env, u) {
   await q(env, u, 'CREATE TABLE IF NOT EXISTS players (id TEXT PRIMARY KEY, data TEXT NOT NULL, updated INTEGER NOT NULL, deleted INTEGER NOT NULL DEFAULT 0)');
   await q(env, u, 'CREATE TABLE IF NOT EXISTS usage (day TEXT PRIMARY KEY, req INTEGER NOT NULL DEFAULT 0, steam INTEGER NOT NULL DEFAULT 0, d1r INTEGER NOT NULL DEFAULT 0, d1w INTEGER NOT NULL DEFAULT 0, stratz INTEGER NOT NULL DEFAULT 0)');
   try { await q(env, u, 'ALTER TABLE usage ADD COLUMN stratz INTEGER NOT NULL DEFAULT 0'); } catch (e) { /* coluna já existe */ }
+  // dota2.ai: chamadas ao site, relatórios pedidos (POST review) e vezes em que o limite foi atingido (429)
+  for (const c of ['d2ai', 'd2rv', 'd2lim']) { try { await q(env, u, `ALTER TABLE usage ADD COLUMN ${c} INTEGER NOT NULL DEFAULT 0`); } catch (e) { /* coluna já existe */ } }
   await q(env, u, 'CREATE TABLE IF NOT EXISTS bench (hero INTEGER PRIMARY KEY, data TEXT NOT NULL, at INTEGER NOT NULL)');
   await q(env, u, 'CREATE TABLE IF NOT EXISTS history (id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, data TEXT NOT NULL)');
   await q(env, u, 'CREATE TABLE IF NOT EXISTS review_matches (id INTEGER PRIMARY KEY, start INTEGER NOT NULL, rw INTEGER NOT NULL, avg INTEGER)');
@@ -77,18 +79,19 @@ async function record(env, u) {
   try {
     await init(env, u);
     // a própria gravação do contador conta 1 leitura e 1 escrita
-    await env.DB.prepare('INSERT INTO usage (day, req, steam, d1r, d1w, stratz) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(day) DO UPDATE SET req = req + excluded.req, steam = steam + excluded.steam, d1r = d1r + excluded.d1r, d1w = d1w + excluded.d1w, stratz = stratz + excluded.stratz')
-      .bind(today(), u.req, u.steam, u.d1r + 1, u.d1w + 1, u.stratz).run();
+    await env.DB.prepare('INSERT INTO usage (day, req, steam, d1r, d1w, stratz, d2ai, d2rv, d2lim) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(day) DO UPDATE SET req = req + excluded.req, steam = steam + excluded.steam, d1r = d1r + excluded.d1r, d1w = d1w + excluded.d1w, stratz = stratz + excluded.stratz, d2ai = d2ai + excluded.d2ai, d2rv = d2rv + excluded.d2rv, d2lim = d2lim + excluded.d2lim')
+      .bind(today(), u.req, u.steam, u.d1r + 1, u.d1w + 1, u.stratz, u.d2ai, u.d2rv, u.d2lim).run();
   } catch (e) { /* a contagem nunca derruba a requisição */ }
 }
 
 async function usage(env, u) {
   if (!env.DB) return json({ error: 'Banco D1 não configurado (binding DB).' }, 503);
   await init(env, u);
-  const rows = await q(env, u, 'SELECT day, req, steam, d1r, d1w, stratz FROM usage ORDER BY day DESC LIMIT 7');
-  const d = today(), t = rows.find(r => r.day === d) || { day: d, req: 0, steam: 0, d1r: 0, d1w: 0, stratz: 0 };
+  const rows = await q(env, u, 'SELECT day, req, steam, d1r, d1w, stratz, d2ai, d2rv, d2lim FROM usage ORDER BY day DESC LIMIT 7');
+  const d = today(), t = rows.find(r => r.day === d) || { day: d, req: 0, steam: 0, d1r: 0, d1w: 0, stratz: 0, d2ai: 0, d2rv: 0, d2lim: 0 };
   const reset = new Date(); reset.setUTCHours(24, 0, 0, 0);
-  return json({ day: d, now: Date.now(), resetAt: reset.getTime(), today: t, history: rows.reverse() });
+  const nr = await q(env, u, 'SELECT COUNT(*) AS n FROM review_reports');
+  return json({ day: d, now: Date.now(), resetAt: reset.getTime(), today: t, history: rows.reverse(), d2ai_reports: nr[0] ? nr[0].n : 0 });
 }
 
 function clean(b) {
@@ -309,12 +312,13 @@ async function reviews(req, env, url, u) {
 // Só atende partidas que estão no Match Review, para o Worker não virar um proxy aberto.
 // Relatórios prontos ficam no D1 (review_reports) e são apagados junto com a partida, depois de 14 dias.
 const D2AI = 'https://dota2.ai/api/agent/';
-async function d2aiFetch(path, init) {
-  let r;
+async function d2aiFetch(u, path, init) {
+  let r; u.d2ai++;
   try { r = await fetch(D2AI + path, { ...init, headers: { accept: 'application/json', ...(init && init.body ? { 'content-type': 'application/json' } : {}) } }); }
   catch (e) { return { status: 502, body: { error: 'O dota2.ai não respondeu.' } }; }
   const body = await r.json().catch(() => null);
   const retry = r.headers.get('retry-after');
+  if (r.status === 429) u.d2lim++;
   if (r.status === 429) return { status: 429, body: { error: 'Limite de análises do dota2.ai atingido.', retry_after: retry ? Number(retry) || null : null } };
   if (!body) return { status: 502, body: { error: `O dota2.ai respondeu ${r.status} sem dados.` } };
   return { status: r.status, body };
@@ -327,7 +331,7 @@ async function d2ai(req, env, url, u, id, op) {
   if (!known.length) return json({ error: 'Partida fora do Match Review (só partidas do grupo dos últimos 14 dias).' }, 404);
   const out = ({ status, body }) => json(body, status);
   if (op === 'scoreboard' && req.method === 'GET') {
-    const { status, body } = await d2aiFetch(id + '/scoreboard');
+    const { status, body } = await d2aiFetch(u, id + '/scoreboard');
     if (status !== 200 || !Array.isArray(body.players)) return out({ status: status === 200 ? 502 : status, body: body.error ? body : { error: 'Placar indisponível no dota2.ai.' } });
     // só o que a tela usa
     const m = body.match || {};
@@ -341,18 +345,18 @@ async function d2ai(req, env, url, u, id, op) {
     });
   }
   if (op === 'status' && req.method === 'GET') {
-    const { status, body } = await d2aiFetch(id);
+    const { status, body } = await d2aiFetch(u, id);
     if (status !== 200) return out({ status, body });
     return json({ trace: !!body.trace, degraded: !!body.degraded_available, parse: body.parse || null });
   }
-  if (op === 'prepare' && req.method === 'POST') return out(await d2aiFetch(id + '/prepare', { method: 'POST', body: '{}' }));
+  if (op === 'prepare' && req.method === 'POST') return out(await d2aiFetch(u, id + '/prepare', { method: 'POST', body: '{}' }));
   if (op === 'review') {
     const hero = req.method === 'POST' ? ((await req.json().catch(() => ({}))) || {}).hero : url.searchParams.get('hero');
     if (!/^[a-z0-9_]{2,40}$/.test(hero || '')) return json({ error: 'Herói inválido.' }, 400);
     if (req.method === 'GET') {
       const saved = await q(env, u, 'SELECT data, at FROM review_reports WHERE match_id = ? AND hero = ?', id, hero);
       if (saved.length) return json({ status: 'ready', saved: saved[0].at, review: JSON.parse(saved[0].data) });
-      const { status, body } = await d2aiFetch(`${id}/review?hero=${hero}&lang=en`);
+      const { status, body } = await d2aiFetch(u, `${id}/review?hero=${hero}&lang=en`);
       if (status === 200 && body.status === 'ready' && body.review) {
         await q(env, u, 'INSERT OR REPLACE INTO review_reports (match_id, hero, data, at) VALUES (?, ?, ?, ?)', id, hero, JSON.stringify(body.review), Date.now());
         return json({ status: 'ready', saved: Date.now(), review: body.review });
@@ -361,7 +365,8 @@ async function d2ai(req, env, url, u, id, op) {
       return json({ status: body.status || 'error', error: body.error || body.message || null, retry_after: body.retry_after ?? null }, status === 404 ? 200 : status);
     }
     if (req.method === 'POST') {
-      const { status, body } = await d2aiFetch(id + '/review', { method: 'POST', body: JSON.stringify({ hero, lang: 'en' }) });
+      const { status, body } = await d2aiFetch(u, id + '/review', { method: 'POST', body: JSON.stringify({ hero, lang: 'en' }) });
+      if (status === 200 || status === 202) u.d2rv++;
       return json({ status: body.status || 'error', error: body.error || body.message || null, retry_after: body.retry_after ?? null }, status === 404 ? 200 : status);
     }
   }

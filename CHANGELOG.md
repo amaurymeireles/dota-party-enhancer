@@ -7,6 +7,12 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.10.0] - 2026-12-03
+
+### Novo
+- **dota2.ai na tela de Usage:** novo card com os relatórios pedidos hoje, as chamadas feitas ao dota2.ai, quantas vezes o limite do site foi atingido e quantos relatórios estão guardados no banco, mais o gráfico de relatórios pedidos nos últimos 7 dias. O status mostra "Limite atingido" quando o dota2.ai recusou algum pedido no dia.
+- O dota2.ai não publica limite diário, então o card não tem barra de limite; a explicação do limite por intervalo fica no rodapé do card.
+- Requer o Worker atualizado (publicado automaticamente no merge). Com o Worker anterior, o card avisa que a contagem ainda não começou.
 ## [2.9.1] - 2026-12-03
 
 ### Mudanças

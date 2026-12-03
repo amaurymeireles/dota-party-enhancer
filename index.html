@@ -154,8 +154,9 @@ main{min-width:0}
 .dayp .track{height:8px}.dayp .track i{background:linear-gradient(90deg,var(--p2),#7fb0f0);transition:width 1s linear}
 .dayp .dl{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:6px;font-variant-numeric:tabular-nums}
 .ugrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px;margin-top:14px}
+.aikv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}.aikv div{background:var(--panel2);border-radius:10px;padding:8px 10px;min-width:0}.aikv dt{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.aikv dd{margin:0;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
 .uc{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px}
-.uc header{display:flex;align-items:center;gap:10px}
+.uc header{display:flex;align-items:center;gap:10px}.uc header>div{min-width:0}
 .uc .lg{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--panel2);flex:none}
 .uc .lg svg{width:18px;height:18px}
 .uc h3{font-size:19px}.uc header small{display:block;font-size:13px;color:var(--mute);font-family:Barlow,system-ui,sans-serif;margin-top:2px}
@@ -748,7 +749,7 @@ const DEFAULT_PLAYERS=[
  {name:'Zanadreis',prefs:[2,4,5,3,1],accounts:[{url:'https://steamcommunity.com/id/zanadreis/'}]}
 ];
 // Versão do app: atualizada a cada mudança publicada (MAJOR.MINOR.PATCH) e mostrada no rodapé.
-const APP_VERSION='2.9.1', APP_DATE='2026-12-03';
+const APP_VERSION='2.10.0', APP_DATE='2026-12-03';
 // Configuração (só pelo código-fonte)
 const STEAM_PROXY='https://steam-proxy.alefhmartins.workers.dev'; // Cloudflare Worker em worker/steam-proxy.js
 const OPENDOTA_KEY=''; // opcional; a página é pública, então qualquer chave aqui fica visível
@@ -2246,7 +2247,8 @@ const ICONS={
   cf:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10.5a3.5 3.5 0 0 0 .4-7A6 6 0 0 0 6.3 10 4 4 0 0 0 7 18z"/></svg>',
   db:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg>',
   sz:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg>',
-  od:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>'};
+  od:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>',
+  ai:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h6M10 17h4"/></svg>'};
 const usage={data:null,err:'',timer:null,tick:null,at:0};
 function status(pct){return pct==null?['st-na','Indisponível']:pct<.5?['st-ok','Tranquilo']:pct<.8?['st-warn','Atenção']:['st-bad','Crítico']}
 function meter(v,lim,unit,small){
@@ -2261,13 +2263,25 @@ function hist(series,unit){ // series: [{day,v}] últimos 7 dias UTC, o último 
   return `<div class="hist"><span class="cap">Últimos 7 dias</span><div class="bars">${series.map((x,i)=>`<span class="${i===series.length-1?'today':''}" style="height:${Math.max(4,x.v/max*100)}%" data-tip="${x.day.slice(8,10)}/${x.day.slice(5,7)}: ${nf(x.v)} ${unit}"></span>`).join('')}</div><div class="days">${series.map((x,i)=>`<span>${i===series.length-1?'hoje':WD[new Date(x.day+'T12:00:00Z').getUTCDay()]}</span>`).join('')}</div></div>`;
 }
 function last7(get){const out=[];for(let k=6;k>=0;k--){const d=utcDay(Date.now()-k*864e5);out.push({day:d,v:get(d)||0})}return out}
-function card(key,icon,title,sub,pct,body,src){
-  const [cls,lab]=status(pct);
+function card(key,icon,title,sub,pct,body,src,st){
+  const [cls,lab]=st||status(pct);
   return `<article class="uc"><header><span class="lg">${icon}</span><div><h3>${title}</h3><small>${sub}</small></div><span class="st-pill ${cls}"><i></i>${lab}</span></header>${body}<p class="src">${src}</p></article>`;
 }
 function usageSkeleton(){
-  return Array.from({length:5},()=>`<article class="uc loading" aria-hidden="true"><header><span class="lg">${SK('100%',34,10,1)}</span><div style="flex:1;display:grid;gap:6px">${SK('60%',18)}${SK('40%',12)}</div>${SK('86px',24,999)}</header>
+  return Array.from({length:6},()=>`<article class="uc loading" aria-hidden="true"><header><span class="lg">${SK('100%',34,10,1)}</span><div style="flex:1;display:grid;gap:6px">${SK('60%',18)}${SK('40%',12)}</div>${SK('86px',24,999)}</header>
     <div style="display:grid;gap:8px">${SK('55%',32,8)}${SK('100%',8,8)}</div><div class="bars">${[40,55,30,65,45,70,90].map(h=>SK('100%',Math.round(h*.54),4)).join('')}</div>${SK('80%',12)}</article>`).join('');
+}
+// dota2.ai: não há limite diário publicado; o que importa é o limite por intervalo (o site responde 429).
+// O status mostra "Limite atingido" se o Worker recebeu algum 429 hoje.
+function aiCard(t,H,d,na){
+  const sub='Relatórios do Match Review';
+  const src='API pública e gratuita, sem chave. O site limita os pedidos por IP em intervalos curtos (cerca de 5 relatórios a cada 10 minutos, segundo terceiros) e não publica limite diário. Relatórios guardados não chamam o dota2.ai de novo.';
+  if(na) return card('ai',ICONS.ai,'dota2.ai',sub,null,na,src);
+  if(t.d2rv===undefined) return card('ai',ICONS.ai,'dota2.ai',sub,null,'<p class="warn" style="margin:0">O Worker publicado ainda não conta o uso do dota2.ai. A contagem começa quando a nova versão do Worker for publicada.</p>',src);
+  const st=t.d2lim?['st-warn','Limite atingido']:['st-ok','Tranquilo'];
+  const kv=[['Relatórios pedidos',t.d2rv],['Chamadas ao site',t.d2ai],['Vezes no limite',t.d2lim],['Guardados no banco',d.d2ai_reports??null]];
+  return card('ai',ICONS.ai,'dota2.ai',sub,null,
+    `<span class="mute" style="font-size:13px">Hoje (UTC), pelo Worker do grupo</span><dl class="aikv">${kv.map(([k,v])=>`<div><dt>${k}</dt><dd>${v==null?'—':nf(v)}</dd></div>`).join('')}</dl>`+hist(last7(x=>H[x]?.d2rv),'relatórios pedidos'),src,st);
 }
 function renderUsage(){
   if(!usage.at&&!usage.err){$('ugrid').innerHTML=usageSkeleton();$('uNote').textContent='';return}
@@ -2285,7 +2299,8 @@ function renderUsage(){
       (na||meter(t?.stratz||0,LIMITS.stratz,'chamadas'))+(t?hist(last7(x=>H[x]?.stratz),'chamadas'):''),'Token padrão: 10.000 chamadas por dia, 2.000 por hora e 250 por minuto, compartilhadas pelo grupo. Cada jogador consome 1 chamada a cada 100 partidas.'),
     card('od',ICONS.od,'OpenDota','Chamadas deste navegador',odToday/LIMITS.od,
       meter(odToday,LIMITS.od,'chamadas')+(od.remDay!=null&&utcDay(od.remAt)===utcDay()?`<span class="mute" style="font-size:13px">O OpenDota informa ${nf(od.remDay)} chamadas restantes hoje.</span>`:'')+hist(last7(x=>od.days?.[x]),'chamadas'),
-      'Sem chave, o limite é de 2.000 chamadas por dia e 60 por minuto, contados por IP. Cada pessoa tem o próprio limite, então o número é deste navegador.')
+      'Sem chave, o limite é de 2.000 chamadas por dia e 60 por minuto, contados por IP. Cada pessoa tem o próprio limite, então o número é deste navegador.'),
+    aiCard(t,H,d,na)
   ].join('');
   $('uNote').textContent=usage.at?`Dados do Worker atualizados às ${new Date(usage.at).toLocaleTimeString('pt-BR')}. Atualiza sozinho a cada 30 s.`:'';
 }
