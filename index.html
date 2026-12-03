@@ -420,6 +420,7 @@ h4+.rdi{border-top:0;padding-top:0}
 .rdwait .msg{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute);margin-bottom:4px}
 .rdwait .msg .spin{width:16px;height:16px;border-color:rgba(255,255,255,.2);border-top-color:var(--mute)}
 .rderr{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.rdnote .rdall{color:var(--ink);min-height:32px;margin-left:6px;vertical-align:middle}
 @media(max-width:700px){.rdst{grid-template-columns:repeat(2,minmax(0,1fr))}.rdp{padding:14px}.rdi{grid-template-columns:minmax(0,1fr)}.rdi .hl{grid-row:auto;max-width:none;display:flex;align-items:baseline;gap:8px;text-align:left;padding:6px 10px}.rdi .hl b{white-space:nowrap;overflow-wrap:normal}.rdi .hl small{margin:0}}
 .vh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
 .sync{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--mute);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 12px}
@@ -700,7 +701,7 @@ const DEFAULT_PLAYERS=[
  {name:'Zanadreis',prefs:[2,4,5,3,1],accounts:[{url:'https://steamcommunity.com/id/zanadreis/'}]}
 ];
 // Versão do app: atualizada a cada mudança publicada (MAJOR.MINOR.PATCH) e mostrada no rodapé.
-const APP_VERSION='2.6.0', APP_DATE='2026-12-03';
+const APP_VERSION='2.7.0', APP_DATE='2026-12-03';
 // Configuração (só pelo código-fonte)
 const STEAM_PROXY='https://steam-proxy.alefhmartins.workers.dev'; // Cloudflare Worker em worker/steam-proxy.js
 const OPENDOTA_KEY=''; // opcional; a página é pública, então qualquer chave aqui fica visível
@@ -1950,19 +1951,19 @@ async function rdStep(gen){
     // 1) relatórios já guardados ou em andamento
     for(const p of pl){
       const h=rd.h[p.hero]||(rd.h[p.hero]={st:'check'});
-      if(h.st==='ready'||h.st==='error'||(h.st==='limit'&&Date.now()<h.until)) continue;
+      if(/^(ready|error|idle|start)$/.test(h.st)||(h.st==='limit'&&Date.now()<h.until)) continue;
       if(h.st==='check'||h.st==='running'||h.st==='limit'){
         try{const j=await rdCall(`/d2ai/${rd.id}/review?hero=${p.hero}`);
           if(j.status==='ready'&&j.review){h.st='ready';h.review=j.review;h.saved=j.saved}
           else if(/^(running|queued|pending|reviewing|parsing|started)$/.test(j.status)) h.st='running';
-          else if(/^(no_trace|none|not_started|missing|idle)$/.test(j.status)) h.st=j.status==='no_trace'?'needtrace':'start';
+          else if(/^(no_trace|none|not_started|missing|idle)$/.test(j.status)) h.st='idle'; // só gera quando alguém pedir
           else{h.st='error';h.err=rdErr(j)}
         }catch(e){if(e.limit){h.st='limit';h.until=Date.now()+e.limit*1e3}else{h.st='error';h.err=e.message}}
         if(!live()) return; renderReport();
       }
     }
     // 2) replay: analisar antes de pedir relatórios novos
-    const need=pl.filter(p=>/^(needtrace|start)$/.test(rd.h[p.hero].st));
+    const need=pl.filter(p=>rd.h[p.hero].st==='start');
     if(need.length&&!rd.trace){
       const s=await rdCall(`/d2ai/${rd.id}/status`); if(!live()) return;
       rd.trace=s.trace||s.degraded; rd.parse=s.parse;
@@ -1975,7 +1976,6 @@ async function rdStep(gen){
         }
         renderReport(); rd.timer=setTimeout(()=>{rd.timer=null;rdRun(gen)},RD_PREP_POLL); return;
       }
-      for(const p of need) rd.h[p.hero].st='start';
     }
     // 3) pede os relatórios que faltam
     for(const p of pl){
@@ -1998,6 +1998,12 @@ async function rdStep(gen){
     else if(!rd.old) rd.prepErr=e.message;
   }
   renderReport();
+}
+// Gera o relatório só dos jogadores escolhidos (hero = slug) ou de todos que ainda não têm.
+function rdGen(hero){
+  rdStop();
+  for(const p of rdPlayers()) if(p.hero&&(hero?p.hero===hero:true)&&(rd.h[p.hero]||{}).st==='idle') rd.h[p.hero]={st:'start'};
+  renderReport(); rdRun(rd.gen);
 }
 function rdRetry(hero){
   rdStop();
@@ -2029,6 +2035,7 @@ function rdBody(p){
   if(rd.prepErr) return `<p class="mute">O relatório depende da análise do replay.</p>`;
   if(h.st==='limit') return rdWait(`Na fila: o dota2.ai permite cerca de 5 análises a cada 10 minutos. Tentando de novo às ${new Date(h.until).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}.`);
   if(h.st==='check') return rdWait('Procurando um relatório já gerado…');
+  if(h.st==='idle') return `<div class="rderr"><span class="mute">O relatório deste jogador ainda não foi gerado. Leva cerca de 3 minutos e conta no limite de análises do dota2.ai.</span><button class="btn sm" data-rd-gen="${esc(p.hero)}">Gerar relatório</button></div>`;
   if(!rd.trace) return rdWait(rd.parse&&rd.parse.status==='limit'?'Na fila: limite de análises do dota2.ai. Tentando de novo em 2 minutos.':'Baixando e analisando o replay da partida no dota2.ai (cerca de 1 minuto)…');
   return rdWait('Gerando o relatório (cerca de 3 minutos)…');
 }
@@ -2047,7 +2054,9 @@ function renderReport(){
   if(rd.old) notes.push('<span class="warn">O Worker publicado ainda não tem o relatório do dota2.ai. Ele fica disponível assim que a nova versão do Worker for publicada (automático no merge).</span>');
   else if(rd.sbErr) notes.push(`<span class="err">Não foi possível buscar a partida no dota2.ai: ${esc(rd.sbErr)}</span> <button class="btn sm" data-rd-retry="">Tentar de novo</button>`);
   else if(rd.prepErr) notes.push(`<span class="err">Não foi possível analisar o replay: ${esc(rd.prepErr)}</span> <button class="btn sm" data-rd-retry="">Tentar de novo</button>`);
-  notes.push('Relatórios gerados pelo <a href="https://dota2.ai/" target="_blank" rel="noopener">dota2.ai</a> a partir do replay da partida, em inglês. Os relatórios prontos ficam salvos para o grupo; você pode sair desta tela enquanto eles são gerados.');
+  const idle=pl.filter(p=>p.hero&&(rd.h[p.hero]||{}).st==='idle').length;
+  if(!rd.old&&idle>1) notes.push(`<span>${idle} jogadores ainda sem relatório. Escolha em cada um ou <button class="btn sm rdall" data-rd-gen="">Gerar para todos</button></span>`);
+  notes.push('Relatórios gerados pelo <a href="https://dota2.ai/" target="_blank" rel="noopener">dota2.ai</a> a partir do replay da partida, em inglês. Escolha para quem gerar; os relatórios prontos ficam salvos para o grupo e você pode sair desta tela enquanto eles são gerados.');
   const cards=!m?(accsLoading?[0,1].map(()=>`<div class="rdp" aria-hidden="true"><div class="rdh">${SK('44px',44,10)}<div class="nm">${SK('140px',18)}<br>${SK('110px',14)}</div>${SK('64px',24,999)}</div>${rdWait('Carregando a partida…')}</div>`):[]):pl.map(p=>{
     const nm=p.a.persona||p.p.name, sp=p.sp;
     const hero=sp&&sp.hero?`${sp.hero.icon?`<img src="${esc(sp.hero.icon)}" alt="">`:''}${esc(sp.hero.name)}`:rd.sb?'Herói desconhecido':rd.old||rd.sbErr?'Herói indisponível':SK('110px',14);
@@ -2061,7 +2070,7 @@ function renderReport(){
     <p class="rdnote" aria-live="polite">${notes.join('<br>')}</p>
     <div class="rdlist">${cards.join('')}</div>`;
 }
-$('rdView').addEventListener('click',e=>{const b=e.target.closest('[data-rd-retry]');if(b)rdRetry(b.dataset.rdRetry||null)});
+$('rdView').addEventListener('click',e=>{const b=e.target.closest('[data-rd-retry]');if(b)rdRetry(b.dataset.rdRetry||null);const g=e.target.closest('[data-rd-gen]');if(g)rdGen(g.dataset.rdGen||null)});
 
 // ---------- Usage ----------
 const LIMITS={steam:100000,req:100000,d1r:5000000,d1w:100000,od:2000,stratz:10000};
