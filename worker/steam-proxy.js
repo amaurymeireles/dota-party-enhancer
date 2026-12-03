@@ -15,6 +15,8 @@
 //   GET    /tokens                             contas com token do STRATZ salvo [{url, last4}] (nunca o token)
 //   PUT    /tokens                             salva o token de uma conta {url, token} (criptografado)
 //   DELETE /tokens?url=                        remove o token de uma conta
+//   GET    /reviews                            partidas ranqueadas dos últimos 30 dias (Match Review), sem duplicar
+//   POST   /reviews                            guarda partidas buscadas pelo navegador {matches: [[match_id, início (s), radiant venceu 0/1, nível médio | null, [[account_id, radiant 0/1], ...]], ...]}
 //
 // Publicação: automática pelo GitHub Actions a cada push na main que altere worker/
 // (.github/workflows/deploy-worker.yml, configuração em worker/wrangler.toml).
@@ -56,6 +58,9 @@ async function init(env, u) {
   try { await q(env, u, 'ALTER TABLE usage ADD COLUMN stratz INTEGER NOT NULL DEFAULT 0'); } catch (e) { /* coluna já existe */ }
   await q(env, u, 'CREATE TABLE IF NOT EXISTS bench (hero INTEGER PRIMARY KEY, data TEXT NOT NULL, at INTEGER NOT NULL)');
   await q(env, u, 'CREATE TABLE IF NOT EXISTS history (id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, data TEXT NOT NULL)');
+  await q(env, u, 'CREATE TABLE IF NOT EXISTS review_matches (id INTEGER PRIMARY KEY, start INTEGER NOT NULL, rw INTEGER NOT NULL, avg INTEGER)');
+  await q(env, u, 'CREATE TABLE IF NOT EXISTS review_players (match_id INTEGER NOT NULL, account_id INTEGER NOT NULL, radiant INTEGER NOT NULL, PRIMARY KEY (match_id, account_id))');
+  await q(env, u, 'CREATE INDEX IF NOT EXISTS review_matches_start ON review_matches (start)');
   await q(env, u, 'CREATE TABLE IF NOT EXISTS stratz_tokens (url TEXT PRIMARY KEY, enc TEXT NOT NULL, iv TEXT NOT NULL, last4 TEXT NOT NULL, updated INTEGER NOT NULL)');
   tableReady = true;
 }
@@ -240,6 +245,55 @@ async function history(req, env, url, u) {
   return json({ error: 'Método não suportado.' }, 405);
 }
 
+// ---------- Match Review: partidas ranqueadas recentes do grupo ----------
+// O navegador busca as partidas no OpenDota e envia para cá. Cada partida é guardada uma vez só (por Match Id),
+// com os jogadores do grupo que estavam nela. Guarda só o necessário: início, vencedor, nível médio e,
+// por jogador do grupo, o ID da conta e o lado. Nome e avatar vêm dos perfis no próprio app.
+const REVIEW_DAYS = 30, REVIEW_MAX = 1000;
+const isInt = (x, min, max) => Number.isInteger(x) && x >= min && x <= max;
+async function reviews(req, env, url, u) {
+  if (!env.DB) return json({ error: 'Banco D1 não configurado (binding DB).' }, 503);
+  await init(env, u);
+  const cut = Math.floor(Date.now() / 1000) - REVIEW_DAYS * 86400;
+  if (req.method === 'POST') {
+    const b = await req.json().catch(() => null), now = Math.floor(Date.now() / 1000);
+    const ms = [], ps = [];
+    for (const m of (b && Array.isArray(b.matches) ? b.matches : []).slice(0, REVIEW_MAX)) {
+      if (!Array.isArray(m)) continue;
+      const [id, start, rw, avg, pl] = m;
+      if (!isInt(id, 1, 1e13) || !isInt(start, cut, now + 3600) || !(rw === 0 || rw === 1) || !Array.isArray(pl)) continue;
+      const players = pl.slice(0, 10).filter(p => Array.isArray(p) && isInt(p[0], 1, 4294967295) && (p[1] === 0 || p[1] === 1));
+      if (!players.length) continue;
+      ms.push([id, start, rw, isInt(avg, 10, 99) ? avg : null]);
+      for (const p of players) ps.push([id, p[0], p[1]]);
+    }
+    // Duas instruções no total, qualquer que seja a quantidade (json_each), para ficar longe do limite de consultas do D1.
+    if (ms.length) {
+      await q(env, u, `INSERT INTO review_matches (id, start, rw, avg)
+        SELECT json_extract(value, '$[0]'), json_extract(value, '$[1]'), json_extract(value, '$[2]'), json_extract(value, '$[3]') FROM json_each(?) WHERE true
+        ON CONFLICT(id) DO UPDATE SET avg = excluded.avg WHERE excluded.avg IS NOT NULL AND review_matches.avg IS NOT excluded.avg`, JSON.stringify(ms));
+      await q(env, u, `INSERT OR IGNORE INTO review_players (match_id, account_id, radiant)
+        SELECT json_extract(value, '$[0]'), json_extract(value, '$[1]'), json_extract(value, '$[2]') FROM json_each(?)`, JSON.stringify(ps));
+    }
+    // limpeza: nada além de 30 dias
+    await q(env, u, 'DELETE FROM review_players WHERE match_id IN (SELECT id FROM review_matches WHERE start < ?)', cut);
+    await q(env, u, 'DELETE FROM review_matches WHERE start < ?', cut);
+    return json({ saved: ms.length });
+  }
+  if (req.method === 'GET') {
+    const rows = await q(env, u, `SELECT m.id, m.start, m.rw, m.avg, p.account_id, p.radiant FROM review_matches m
+      JOIN review_players p ON p.match_id = m.id WHERE m.start >= ? ORDER BY m.start DESC, m.id`, cut);
+    const out = [], at = new Map();
+    for (const r of rows) {
+      let m = at.get(r.id);
+      if (!m) { m = [r.id, r.start, r.rw, r.avg, []]; at.set(r.id, m); out.push(m); }
+      m[4].push([r.account_id, r.radiant]);
+    }
+    return json({ now: Date.now(), days: REVIEW_DAYS, rows: out });
+  }
+  return json({ error: 'Método não suportado.' }, 405);
+}
+
 // ---------- STRATZ ----------
 const STRATZ_PAGE = 100;     // máximo por consulta no STRATZ
 const STRATZ_MAX_PAGES = 30; // o plano gratuito do Worker permite 50 subrequisições por requisição
@@ -347,6 +401,7 @@ export default {
       if (/^\/bench\/?$/.test(url.pathname)) return done(await bench(req, env, url, u));
       if (/^\/history\/?$/.test(url.pathname)) return done(await history(req, env, url, u));
       if (/^\/tokens\/?$/.test(url.pathname)) return done(await tokens(req, env, url, u));
+      if (/^\/reviews\/?$/.test(url.pathname)) return done(await reviews(req, env, url, u));
       const sm = url.pathname.match(/^\/stratz\/(player|raw)\/(\d{1,12})\/?$/);
       if (sm) return done(await stratz(url, env, u, sm[1], sm[2]));
       return done(await steam(url, env, u));

@@ -342,6 +342,38 @@ input[type=range]{padding:0;min-height:28px;accent-color:var(--red);border:0;bac
 .edrow:has(+ .edrow.dirty){border-color:transparent}
 .edrow.flash{animation:flash 1.4s ease-out}@keyframes flash{from{background-color:rgba(63,181,142,.16)}to{background-color:transparent}}
 .btn.danger{color:#ff8a78;border-color:rgba(255,138,120,.5)}
+/* Match Review */
+.rvmsg{margin:14px 0 0;font-size:14px;color:var(--mute)}.rvmsg:empty{display:none}
+.rvmsg .err,.rvmsg .warn{font-size:14px}
+.rvwrap{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow-x:auto}
+.rv{font-size:15px}
+.rv th,.rv td{text-align:left;padding:12px 14px;vertical-align:middle}
+.rv th{background:var(--panel2);font-size:13px}
+.rv tbody tr:last-child td{border-bottom:0}
+.rv td.rvpl{white-space:normal;min-width:220px}
+.rv .mid a{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;color:var(--ink);text-decoration:none;border-bottom:1px dashed var(--line2)}
+.rv .mid a:hover{border-bottom-color:var(--ink)}
+.rv .who{display:flex;flex-wrap:wrap;gap:6px}
+.rv .who span{display:inline-flex;align-items:center;gap:7px;max-width:100%;background:var(--panel2);border-radius:999px;padding:3px 10px 3px 3px;font-size:14px;font-weight:600}
+.rv .who img,.rv .who i{width:24px;height:24px;border-radius:50%;flex:none;object-fit:cover;background:var(--field);display:grid;place-items:center;font-style:normal;font-size:12px;color:var(--mute)}
+.rv .who b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rv .res{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:14px;padding:3px 10px;border-radius:999px;border:1px solid}
+.rv .res::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.rv .res.w{color:var(--good);border-color:rgba(79,191,122,.45)}.rv .res.l{color:#ff8a78;border-color:rgba(255,138,120,.45)}.rv .res.x{color:var(--warn);border-color:rgba(224,166,58,.45)}
+.rv .dt{font-variant-numeric:tabular-nums}
+.rv .medal{flex-direction:row-reverse;gap:8px}.rv .medal svg{width:32px;height:32px}.rv .medal .mt{text-align:left}.rv .medal .stars{justify-content:flex-start}
+.rv .nod{color:var(--mute);font-size:14px}
+.rv .empty td{white-space:normal;color:var(--mute);text-align:center;padding:28px 16px}
+@media(max-width:700px){
+  .rv thead{display:none}
+  .rv,.rv tbody{display:block}
+  .rv tr{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"mid res" "pl pl" "dt avg";gap:10px 12px;padding:14px;border-bottom:1px solid var(--line)}
+  .rv tbody tr:last-child{border-bottom:0}
+  .rv td{padding:0;border:0;display:block}
+  .rv td.mid{grid-area:mid;align-self:center}.rv td.rs{grid-area:res;justify-self:end}.rv td.rvpl{grid-area:pl}
+  .rv td.dt{grid-area:dt;align-self:center;font-size:14px;color:var(--mute)}.rv td.avg{grid-area:avg;justify-self:end}
+  .rv .empty{display:block;padding:0}.rv .empty td{display:block}
+}
 .vh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
 .sync{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--mute);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 12px}
 .sync i{width:8px;height:8px;border-radius:50%;background:var(--warn)}
@@ -353,6 +385,8 @@ pre{background:var(--field);border:1px solid var(--line);border-radius:10px;padd
 a{color:var(--p2)}
 @media(max-width:900px){.app{grid-template-columns:1fr}.side{position:sticky;top:0;z-index:10;height:auto;flex-direction:row;align-items:center;gap:10px;padding:10px 12px;border-right:0;border-bottom:1px solid var(--line)}.brand span,.side .foot,.side .svc{display:none}.nav{display:flex;flex:1;overflow-x:auto}.nav a{flex:none;padding:0 10px;font-size:14px}.nav a.act{box-shadow:inset 0 -3px 0 var(--red)}.nav .lg{display:none}.nav .sm{display:inline}.nav{gap:2px}.nav a{gap:6px;padding:0 8px;font-size:13px}.nav a svg{width:17px;height:17px}}
 @media(max-width:440px){.nav a svg{display:none}.nav a{padding:0 5px;font-size:13px}.side{gap:6px}}
+@media(max-width:440px){.nav a{padding:0 4px;font-size:12.5px}.nav{gap:0}.side{gap:4px;padding:10px 8px}.brand svg{width:26px;height:26px}}
+@media(max-width:380px){.nav a{padding:0 3px;font-size:12px}}
 @media(max-width:900px){.mfoot{display:block}}
 @media(max-width:600px){.optx{margin-left:0}}
 @media(max-width:600px){.bar{bottom:8px;gap:8px;padding:10px}.btn.go{flex:1 1 100%;margin-left:0;order:-1}.btn.sec{flex:1;min-height:44px;padding:0 10px;font-size:14px;white-space:nowrap}.btn .lg,.count .lg{display:none}.count{padding:0 2px}}
@@ -367,6 +401,7 @@ a{color:var(--p2)}
   <div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg-sh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#262d38"/><stop offset="1" stop-color="#141820"/></linearGradient></defs><path d="M16 2.2 27.4 6.4v8.4c0 7.2-4.8 12.6-11.4 15-6.6-2.4-11.4-7.8-11.4-15V6.4Z" fill="url(#lg-sh)" stroke="#d9472b" stroke-width="1.8" stroke-linejoin="round"/><g stroke-linecap="round" stroke-width="2.4"><path d="M9.6 11v7.2" stroke="#e2564a"/><path d="M12.8 9.6v11.2" stroke="#4f8fe6"/><path d="M16 8.6v13.6" stroke="#e39a3b"/><path d="M19.2 9.6v11.2" stroke="#3fb58e"/><path d="M22.4 11v7.2" stroke="#a77be0"/></g></svg><span>Roles Assistant</span></div>
   <nav class="nav" id="nav">
     <a href="#draft" data-v="draft"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 4v16M13 4v16M18 4v16" opacity=".6"/></svg>Draft</a>
+    <a href="#review" data-v="review"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16M4 10h16M4 15h9M4 20h6"/><circle cx="18" cy="17.5" r="3"/><path d="M20.2 19.7 22 21.5"/></svg><span><span class="lg">Match </span>Review</span></a>
     <a href="#ajustes" data-v="ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>Ajustes</span></a>
     <a href="#jogadores" data-v="jogadores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14.5c2.3 0 4 1.5 4.5 4"/></svg><span><span class="lg">Gerenciar </span><span class="sm">J</span><span class="lg">j</span>ogadores</span></a>
     <a href="#usage" data-v="usage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-6"/><path d="M4 18h16" opacity=".5"/></svg><span>Usage</span></a>
@@ -412,6 +447,13 @@ a{color:var(--p2)}
     <h2>Dados recentes</h2>
     <div class="stats" id="stats"></div>
   </section>
+</div>
+
+<div class="wrap view" id="view-review" hidden>
+  <div class="vh"><h1>Match Review</h1><button class="btn sm" id="rvRefresh"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></span><span class="lb">Atualizar</span></button></div>
+  <p class="sub">Partidas ranqueadas dos últimos 30 dias de todos os jogadores do grupo. Uma partida com vários jogadores do grupo aparece uma vez só. Clique em <b>Atualizar</b> para buscar as partidas mais recentes no OpenDota.</p>
+  <p class="rvmsg" id="rvMsg" aria-live="polite"></p>
+  <div class="rvwrap"><table class="rv" id="rvTable"></table></div>
 </div>
 
 <div class="wrap view" id="view-ajustes" hidden>
@@ -608,7 +650,7 @@ const DEFAULT_PLAYERS=[
  {name:'Zanadreis',prefs:[2,4,5,3,1],accounts:[{url:'https://steamcommunity.com/id/zanadreis/'}]}
 ];
 // Versão do app: atualizada a cada mudança publicada (MAJOR.MINOR.PATCH) e mostrada no rodapé.
-const APP_VERSION='2.4.0', APP_DATE='2026-12-03';
+const APP_VERSION='2.5.0', APP_DATE='2026-12-03';
 // Configuração (só pelo código-fonte)
 const STEAM_PROXY='https://steam-proxy.alefhmartins.workers.dev'; // Cloudflare Worker em worker/steam-proxy.js
 const OPENDOTA_KEY=''; // opcional; a página é pública, então qualquer chave aqui fica visível
@@ -1158,6 +1200,7 @@ function renderRoster(){
         </div></div>`:''}
       </div></div>`}).join('');
   const n=selected().length; $('count').innerHTML=`${n}/5<span class="lg"> jogando</span>`; $('dots').innerHTML=[0,1,2,3,4].map(k=>`<i class="${k<n?'on':''}"></i>`).join('');
+  renderReview(); // nomes e avatares do Match Review acompanham os perfis
 }
 $('roster').addEventListener('click',e=>{
   const card=e.target.closest('.pl'); if(!card) return; const id=card.dataset.id;
@@ -1681,6 +1724,126 @@ $('addPl').onclick=()=>{
   $('editor').lastElementChild.querySelector('input').focus();
 };
 
+// ---------- Match Review ----------
+// Partidas ranqueadas dos últimos 30 dias de todas as contas do grupo, sem duplicar (chave: Match Id).
+// O navegador busca no OpenDota (1 chamada por conta) e envia ao Worker, que guarda o histórico do grupo no D1.
+// Formato de cada partida (igual ao do Worker): [match_id, início (s), radiant venceu 0/1, nível médio (rank_tier) | null, [[account_id, radiant 0/1], ...]]
+const RV_DAYS=30, RV_KEY='dota-roles-review', RV_AVG_PER_RUN=10;
+var rv={remote:null,local:[],err:'',old:false,busy:false,msg:'',at:0,avgTried:new Set()};
+const rvCut=()=>Math.floor(Date.now()/1e3)-RV_DAYS*86400;
+const rvFresh=list=>(list||[]).filter(m=>Array.isArray(m)&&m[1]>=rvCut());
+rv.local=rvFresh(load(RV_KEY,[]));
+function rvMerge(...lists){
+  const by=new Map();
+  for(const list of lists) for(const m of list||[]){
+    const o=by.get(m[0]);
+    if(!o){by.set(m[0],[m[0],m[1],m[2],m[3]??null,m[4].map(p=>p.slice())]);continue}
+    if(o[3]==null&&m[3]!=null) o[3]=m[3];
+    for(const p of m[4]) if(!o[4].some(x=>x[0]===p[0])) o[4].push(p.slice());
+  }
+  return [...by.values()].sort((a,b)=>b[1]-a[1]||a[0]-b[0]);
+}
+// Média de rank pelos jogadores da partida (fallback quando o OpenDota não traz average_rank): média em MMR estimado, de volta para medalha.
+function tierFromMmr(m){
+  if(m==null) return null; const medal=Math.min(8,Math.floor(m/770)+1);
+  return medal>=8?80:medal*10+Math.min(5,Math.floor((m%770)/154)+1);
+}
+const rvAccounts=()=>{ // account_id → {p, a}
+  const map=new Map();
+  for(const p of state.players) for(const a of p.accounts) if(a.accountId!=null&&!map.has(a.accountId)) map.set(a.accountId,{p,a});
+  return map;
+};
+const rvDate=s=>new Date(s*1e3).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}).replace(',','');
+function rvSkeleton(){
+  return Array.from({length:6},()=>`<tr aria-hidden="true"><td class="mid">${SK('92px',14)}</td><td class="rvpl"><div class="who">${SK('120px',30,999)}${SK('96px',30,999)}</div></td><td class="rs">${SK('78px',26,999)}</td><td class="dt">${SK('120px',14)}</td><td class="avg">${SK('104px',32,8)}</td></tr>`).join('');
+}
+function renderReview(){
+  if($('view-review').hidden) return;
+  const b=$('rvRefresh');
+  b.disabled=rv.busy; b.querySelector('.ic').innerHTML=rv.busy?'<span class="spin"></span>':b.dataset.ic; b.querySelector('.lb').textContent=rv.busy?'Atualizando…':'Atualizar';
+  const head='<thead><tr><th>Match Id</th><th>Jogadores</th><th>Resultado</th><th>Data e hora (Brasília)</th><th>Nível médio</th></tr></thead>';
+  const loading=rv.remote==null&&!rv.err&&!rv.old;
+  const notes=[];
+  if(rv.old) notes.push('<span class="warn">O Worker publicado ainda não tem o Match Review. A lista mostra só as partidas que este navegador buscou e ainda não é compartilhada com o grupo.</span>');
+  else if(rv.err&&rv.remote==null) notes.push(`<span class="err">Não foi possível carregar o histórico do grupo: ${esc(rv.err)}${rv.local.length?' A lista mostra só as partidas que este navegador já buscou.':''}</span>`);
+  if(rv.msg) notes.push(rv.msg);
+  const accs=rvAccounts();
+  const rows=loading?[]:rvMerge(rv.remote||[],rv.local).filter(m=>m[1]>=rvCut()).map(m=>({m,who:m[4].filter(p=>accs.has(p[0]))})).filter(x=>x.who.length);
+  if(!loading&&!rv.busy&&!rv.msg) notes.push(`${rows.length} partida${rows.length===1?'':'s'} ranqueada${rows.length===1?'':'s'} nos últimos ${RV_DAYS} dias.${rv.at?` Atualizado às ${new Date(rv.at).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}.`:''}`);
+  $('rvMsg').innerHTML=notes.join('<br>');
+  if(loading){$('rvTable').innerHTML=head+`<tbody>${rvSkeleton()}</tbody>`;return}
+  if(!rows.length){$('rvTable').innerHTML=head+`<tbody><tr class="empty"><td colspan="5">${rv.err&&!rv.local.length?'Sem dados para mostrar.':'Nenhuma partida ranqueada nos últimos 30 dias. Clique em <b>Atualizar</b> para buscar no OpenDota.'}</td></tr></tbody>`;return}
+  $('rvTable').innerHTML=head+'<tbody>'+rows.map(({m,who})=>{
+    const [id,start,rw,avg]=m;
+    const ppl=who.map(([acc])=>{const {p,a}=accs.get(acc), nm=a.persona||p.name;
+      return `<span title="${esc(p.name+(a.persona&&a.persona!==p.name?' ('+a.persona+')':''))}">${a.avatar?`<img src="${esc(a.avatar)}" alt="" loading="lazy">`:`<i>${esc(nm.slice(0,1).toUpperCase())}</i>`}<b>${esc(nm)}</b></span>`}).join('');
+    const wins=new Set(who.map(([,rad])=>rad===rw));
+    const res=wins.size>1?'<span class="res x" title="Jogadores do grupo em times opostos">Vitória e derrota</span>':wins.has(true)?'<span class="res w">Vitória</span>':'<span class="res l">Derrota</span>';
+    const lvl=avg?medal(avg):'<span class="nod" title="O OpenDota não informou o rank dos jogadores desta partida.">Sem dados</span>';
+    return `<tr><td class="mid"><a href="https://www.opendota.com/matches/${id}" target="_blank" rel="noopener" title="Abrir no OpenDota">${id}</a></td><td class="rvpl"><div class="who">${ppl}</div></td><td class="rs">${res}</td><td class="dt">${rvDate(start)}</td><td class="avg">${lvl}</td></tr>`;
+  }).join('')+'</tbody>';
+}
+async function loadReviews(){
+  try{const j=await workerGet('/reviews');
+    if(!Array.isArray(j.rows)){rv.old=true;rv.remote=null}else{rv.old=false;rv.remote=rvFresh(j.rows);rv.at=rv.at||Date.now()}
+    rv.err='';
+  }catch(e){rv.err=e.message}
+  renderReview();
+}
+async function refreshReviews(){
+  if(rv.busy) return; rv.busy=true; rv.msg=''; renderReview();
+  const say=t=>{rv.msg=t;renderReview()};
+  try{
+    if(state.players.some(p=>p.accounts.some(a=>a.accountId==null))){say('Conferindo as contas da Steam…');await hydrate(false)}
+    const accs=[...rvAccounts().keys()];
+    if(!accs.length) throw new Error('Nenhuma conta do grupo tem ID da Steam resolvido. Confira os links em Gerenciar jogadores.');
+    const got=[], fails=[]; let k=0;
+    for(const acc of accs){
+      say(`Buscando partidas no OpenDota: conta ${++k} de ${accs.length}…`);
+      try{
+        const list=await api(`/players/${acc}/matches`,{date:RV_DAYS,lobby_type:7,project:['match_id','start_time','radiant_win','player_slot','average_rank']});
+        for(const m of list||[]){
+          if(!m.match_id||!(m.start_time>=rvCut())||m.radiant_win==null) continue;
+          const avg=Number.isInteger(m.average_rank)&&m.average_rank>=10?m.average_rank:null;
+          got.push([m.match_id,m.start_time,m.radiant_win?1:0,avg,[[acc,m.player_slot<128?1:0]]]);
+        }
+      }catch(e){fails.push(rvAccounts().get(acc).p.name);if(/Limite/.test(e.message)){fails.push(...accs.slice(k).map(x=>rvAccounts().get(x).p.name));break}}
+    }
+    let all=rvMerge(rv.remote||[],rv.local,got).filter(m=>m[1]>=rvCut());
+    // Nível médio que o OpenDota não trouxe na lista: calcula pelos ranks dos jogadores da partida (poucas por vez).
+    const noAvg=all.filter(m=>m[3]==null&&!rv.avgTried.has(m[0])).slice(0,RV_AVG_PER_RUN);
+    let n=0;
+    for(const m of noAvg){
+      say(`Calculando o nível médio: partida ${++n} de ${noAvg.length}…`); rv.avgTried.add(m[0]);
+      try{const d=await api(`/matches/${m[0]}`);
+        const t=Number.isInteger(d.average_rank)&&d.average_rank>=10?d.average_rank:tierFromMmr(avgN((d.players||[]).map(p=>mmr(p.rank_tier))));
+        if(t){m[3]=t;const g=got.find(x=>x[0]===m[0]);if(g)g[3]=t;else got.push([m[0],m[1],m[2],t,m[4].slice(0,1)])}
+      }catch(e){if(/Limite/.test(e.message))break}
+    }
+    // envia ao Worker só o que é novo ou mudou
+    const known=new Map((rv.remote||[]).map(m=>[m[0],m]));
+    const send=rvMerge(got).filter(m=>{const o=known.get(m[0]);return !o||(m[3]!=null&&o[3]==null)||m[4].some(p=>!o[4].some(x=>x[0]===p[0]))});
+    rv.local=rvMerge(rv.local,got).filter(m=>m[1]>=rvCut()); save(RV_KEY,rv.local);
+    let saveErr='';
+    if(send.length&&!rv.old){
+      try{const t0=performance.now(); let r,j;
+        try{r=await fetch(WORKER+'/reviews',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({matches:send})});j=await r.json().catch(()=>({}))}finally{callDone(performance.now()-t0)}
+        if(!r.ok) throw new Error(j.error||`Worker respondeu ${r.status}`);
+        if(j.saved==null) rv.old=true;
+      }catch(e){saveErr=e.message}
+    }
+    rv.msg=''; rv.at=Date.now();
+    if(!rv.old) await loadReviews();
+    const notes=[];
+    if(fails.length) notes.push(`<span class="warn">Não consegui buscar as partidas de: ${esc([...new Set(fails)].join(', '))}. Tente de novo em um minuto.</span>`);
+    if(saveErr) notes.push(`<span class="err">As partidas novas não foram salvas no histórico do grupo: ${esc(saveErr)}</span>`);
+    rv.msg=notes.join('<br>');
+  }catch(e){rv.msg=`<span class="err">${esc(e.message)}</span>`}
+  finally{rv.busy=false;renderReview()}
+}
+$('rvRefresh').dataset.ic=$('rvRefresh').querySelector('.ic').innerHTML;
+$('rvRefresh').onclick=refreshReviews;
+
 // ---------- Usage ----------
 const LIMITS={steam:100000,req:100000,d1r:5000000,d1w:100000,od:2000,stratz:10000};
 const nf=n=>Number(n||0).toLocaleString('pt-BR');
@@ -1777,13 +1940,14 @@ function renderAbout(){
 }
 renderAbout();
 
-const VIEWS=['draft','ajustes','jogadores','usage','sobre'];
+const VIEWS=['draft','review','ajustes','jogadores','usage','sobre'];
 function route(){
   const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'draft';
   VIEWS.forEach(x=>{$('view-'+x).hidden=x!==v});
   document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('act',a.dataset.v===v));
   usageOn(v==='usage');
   if(v==='jogadores') loadTokens();
+  if(v==='review'){renderReview();loadReviews()}
   window.scrollTo(0,0);
 }
 window.addEventListener('hashchange',route);
