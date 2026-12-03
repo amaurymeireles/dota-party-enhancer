@@ -7,6 +7,18 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.6.0] - 2026-12-03
+
+### Novo
+- **Relatório por jogador no Match Review:** cada partida da lista ganhou o botão **Relatório**. Ele abre uma tela com cada jogador do grupo naquela partida (herói, K/D/A, GPM, XPM e patrimônio) e a análise do [dota2.ai](https://dota2.ai/), feita a partir do replay: resumo, o que foi bem, o que mudar e como corrigir, foco para a próxima partida e análise por fase do jogo. Os textos do dota2.ai vêm em inglês.
+- O primeiro relatório de uma partida leva alguns minutos (cerca de 1 minuto para analisar o replay e 3 minutos por jogador). Dá para sair da tela enquanto isso. Relatórios prontos ficam salvos para o grupo e abrem na hora nas próximas vezes.
+- O dota2.ai permite cerca de 5 análises a cada 10 minutos. Quando o limite é atingido, o jogador aparece "Na fila" com o horário da nova tentativa, feita automaticamente.
+- Jogador com dados privados no Dota não aparece no placar, então o relatório dele não pode ser gerado; a tela avisa.
+
+### Mudanças
+- O Match Review passa a mostrar e guardar só as partidas dos últimos **14 dias** (antes 30), porque a Valve guarda os replays por cerca de 2 semanas e, sem replay, não há relatório completo.
+- Requer o Worker atualizado (publicado automaticamente no merge). Com o Worker anterior, a lista continua funcionando e a tela do relatório avisa que ele ainda não está disponível.
+
 ## [2.5.0] - 2026-12-03
 
 ### Novo

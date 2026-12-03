@@ -42,9 +42,21 @@ Para diagnosticar a integração com o STRATZ, abra `https://steam-proxy.alefhma
 
 ## Match Review
 
-A tela **Match Review** lista as partidas ranqueadas dos últimos 30 dias de todas as contas do grupo, sem duplicar partidas com mais de um jogador do grupo. O botão **Atualizar** busca no OpenDota, pelo navegador, as partidas de cada conta (`/players/<id>/matches`, 1 chamada por conta) e envia ao Worker (`POST /reviews`). Quando o OpenDota não traz o nível médio (`average_rank`), o app consulta a partida (`/matches/<id>`, no máximo 10 por atualização) e calcula a média dos ranks visíveis.
+A tela **Match Review** lista as partidas ranqueadas dos últimos 14 dias de todas as contas do grupo, sem duplicar partidas com mais de um jogador do grupo. O botão **Atualizar** busca no OpenDota, pelo navegador, as partidas de cada conta (`/players/<id>/matches`, 1 chamada por conta) e envia ao Worker (`POST /reviews`). Quando o OpenDota não traz o nível médio (`average_rank`), o app consulta a partida (`/matches/<id>`, no máximo 10 por atualização) e calcula a média dos ranks visíveis.
 
-O Worker guarda tudo no D1 em duas tabelas criadas automaticamente: `review_matches` (Match Id, início, time vencedor, nível médio) e `review_players` (Match Id, ID da conta, lado). Partidas com mais de 30 dias são apagadas a cada envio. Nome e avatar não são guardados: vêm dos perfis já cadastrados no app. `GET /reviews` devolve a lista. Os Match Ids ficam como número puro para serem reaproveitados em ferramentas de análise de partidas.
+O Worker guarda tudo no D1 em duas tabelas criadas automaticamente: `review_matches` (Match Id, início, time vencedor, nível médio) e `review_players` (Match Id, ID da conta, lado). Partidas com mais de 14 dias são apagadas a cada envio (a Valve guarda os replays por cerca de 2 semanas, e sem replay não há relatório completo). Nome e avatar não são guardados: vêm dos perfis já cadastrados no app. `GET /reviews` devolve a lista. Os Match Ids ficam como número puro para serem reaproveitados em ferramentas de análise de partidas.
+
+### Relatório por jogador (dota2.ai)
+
+O botão **Relatório** de cada partida abre a análise de cada jogador do grupo feita pelo [dota2.ai](https://dota2.ai/) ([código aberto](https://github.com/qianhaoq/dota2.ai), licença PolyForm Noncommercial: uso pessoal e sem fins comerciais). O dota2.ai baixa o replay da partida, analisa e escreve, por herói, um resumo, o que foi bem, o que mudar (com tempos e números do replay) e um foco para a próxima partida. Os textos vêm em inglês.
+
+O app usa a API pública e gratuita do site, sem chave. Como o site não libera CORS, o navegador chama o Worker, que repassa ao dota2.ai e só atende partidas que estão no Match Review:
+
+- `GET /d2ai/<match>/scoreboard`: placar enxuto (herói, K/D/A, GPM, XPM, patrimônio) para ligar cada conta do grupo ao seu herói.
+- `GET /d2ai/<match>/status` e `POST /d2ai/<match>/prepare`: andamento e pedido da análise do replay (cerca de 1 minuto).
+- `POST /d2ai/<match>/review` `{hero}` e `GET /d2ai/<match>/review?hero=<slug>`: pede e acompanha o relatório de um herói (cerca de 3 minutos). O app consulta a cada 15 segundos enquanto a tela está aberta.
+
+Relatórios prontos ficam na tabela `review_reports` do D1 (Match Id, herói, relatório) e são apagados junto com a partida, depois de 14 dias. Quem abrir a mesma partida depois vê o relatório guardado, sem nova análise. O dota2.ai limita cerca de 5 análises a cada 10 minutos; quando o limite é atingido, o app mostra a fila e tenta de novo sozinho.
 
 ## Usage
 
