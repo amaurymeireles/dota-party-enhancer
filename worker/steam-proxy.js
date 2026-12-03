@@ -15,8 +15,13 @@
 //   GET    /tokens                             contas com token do STRATZ salvo [{url, last4}] (nunca o token)
 //   PUT    /tokens                             salva o token de uma conta {url, token} (criptografado)
 //   DELETE /tokens?url=                        remove o token de uma conta
-//   GET    /reviews                            partidas ranqueadas dos últimos 30 dias (Match Review), sem duplicar
+//   GET    /reviews                            partidas ranqueadas dos últimos 14 dias (Match Review), sem duplicar
 //   POST   /reviews                            guarda partidas buscadas pelo navegador {matches: [[match_id, início (s), radiant venceu 0/1, nível médio | null, [[account_id, radiant 0/1], ...]], ...]}
+//   GET    /d2ai/<match>/scoreboard            placar da partida pelo dota2.ai (herói, K/D/A, GPM...) — só partidas do Match Review
+//   GET    /d2ai/<match>/status                se o replay já foi analisado pelo dota2.ai (trace) e o andamento da análise
+//   POST   /d2ai/<match>/prepare               pede ao dota2.ai para baixar e analisar o replay
+//   GET    /d2ai/<match>/review?hero=<slug>    relatório de um herói: primeiro o guardado no D1, senão o andamento no dota2.ai
+//   POST   /d2ai/<match>/review {hero}         pede ao dota2.ai o relatório de um herói (em inglês)
 //
 // Publicação: automática pelo GitHub Actions a cada push na main que altere worker/
 // (.github/workflows/deploy-worker.yml, configuração em worker/wrangler.toml).
@@ -61,6 +66,7 @@ async function init(env, u) {
   await q(env, u, 'CREATE TABLE IF NOT EXISTS review_matches (id INTEGER PRIMARY KEY, start INTEGER NOT NULL, rw INTEGER NOT NULL, avg INTEGER)');
   await q(env, u, 'CREATE TABLE IF NOT EXISTS review_players (match_id INTEGER NOT NULL, account_id INTEGER NOT NULL, radiant INTEGER NOT NULL, PRIMARY KEY (match_id, account_id))');
   await q(env, u, 'CREATE INDEX IF NOT EXISTS review_matches_start ON review_matches (start)');
+  await q(env, u, 'CREATE TABLE IF NOT EXISTS review_reports (match_id INTEGER NOT NULL, hero TEXT NOT NULL, data TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (match_id, hero))');
   await q(env, u, 'CREATE TABLE IF NOT EXISTS stratz_tokens (url TEXT PRIMARY KEY, enc TEXT NOT NULL, iv TEXT NOT NULL, last4 TEXT NOT NULL, updated INTEGER NOT NULL)');
   tableReady = true;
 }
@@ -249,7 +255,7 @@ async function history(req, env, url, u) {
 // O navegador busca as partidas no OpenDota e envia para cá. Cada partida é guardada uma vez só (por Match Id),
 // com os jogadores do grupo que estavam nela. Guarda só o necessário: início, vencedor, nível médio e,
 // por jogador do grupo, o ID da conta e o lado. Nome e avatar vêm dos perfis no próprio app.
-const REVIEW_DAYS = 30, REVIEW_MAX = 1000;
+const REVIEW_DAYS = 14, REVIEW_MAX = 1000; // a Valve guarda os replays por cerca de 2 semanas
 const isInt = (x, min, max) => Number.isInteger(x) && x >= min && x <= max;
 async function reviews(req, env, url, u) {
   if (!env.DB) return json({ error: 'Banco D1 não configurado (binding DB).' }, 503);
@@ -275,7 +281,8 @@ async function reviews(req, env, url, u) {
       await q(env, u, `INSERT OR IGNORE INTO review_players (match_id, account_id, radiant)
         SELECT json_extract(value, '$[0]'), json_extract(value, '$[1]'), json_extract(value, '$[2]') FROM json_each(?)`, JSON.stringify(ps));
     }
-    // limpeza: nada além de 30 dias
+    // limpeza: nada além de 14 dias
+    await q(env, u, 'DELETE FROM review_reports WHERE match_id IN (SELECT id FROM review_matches WHERE start < ?)', cut);
     await q(env, u, 'DELETE FROM review_players WHERE match_id IN (SELECT id FROM review_matches WHERE start < ?)', cut);
     await q(env, u, 'DELETE FROM review_matches WHERE start < ?', cut);
     return json({ saved: ms.length });
@@ -290,6 +297,71 @@ async function reviews(req, env, url, u) {
       m[4].push([r.account_id, r.radiant]);
     }
     return json({ now: Date.now(), days: REVIEW_DAYS, rows: out });
+  }
+  return json({ error: 'Método não suportado.' }, 405);
+}
+
+// ---------- dota2.ai ----------
+// Relatórios por jogador do dota2.ai (github.com/qianhaoq/dota2.ai, licença PolyForm Noncommercial), pela API pública
+// e gratuita do site, sem chave. O navegador não chama o dota2.ai direto porque o site não libera CORS.
+// Só atende partidas que estão no Match Review, para o Worker não virar um proxy aberto.
+// Relatórios prontos ficam no D1 (review_reports) e são apagados junto com a partida, depois de 14 dias.
+const D2AI = 'https://dota2.ai/api/agent/';
+async function d2aiFetch(path, init) {
+  let r;
+  try { r = await fetch(D2AI + path, { ...init, headers: { accept: 'application/json', ...(init && init.body ? { 'content-type': 'application/json' } : {}) } }); }
+  catch (e) { return { status: 502, body: { error: 'O dota2.ai não respondeu.' } }; }
+  const body = await r.json().catch(() => null);
+  const retry = r.headers.get('retry-after');
+  if (r.status === 429) return { status: 429, body: { error: 'Limite de análises do dota2.ai atingido.', retry_after: retry ? Number(retry) || null : null } };
+  if (!body) return { status: 502, body: { error: `O dota2.ai respondeu ${r.status} sem dados.` } };
+  return { status: r.status, body };
+}
+async function d2ai(req, env, url, u, id, op) {
+  if (!env.DB) return json({ error: 'Banco D1 não configurado (binding DB).' }, 503);
+  await init(env, u);
+  const cut = Math.floor(Date.now() / 1000) - REVIEW_DAYS * 86400;
+  const known = await q(env, u, 'SELECT id FROM review_matches WHERE id = ? AND start >= ?', id, cut);
+  if (!known.length) return json({ error: 'Partida fora do Match Review (só partidas do grupo dos últimos 14 dias).' }, 404);
+  const out = ({ status, body }) => json(body, status);
+  if (op === 'scoreboard' && req.method === 'GET') {
+    const { status, body } = await d2aiFetch(id + '/scoreboard');
+    if (status !== 200 || !Array.isArray(body.players)) return out({ status: status === 200 ? 502 : status, body: body.error ? body : { error: 'Placar indisponível no dota2.ai.' } });
+    // só o que a tela usa
+    const m = body.match || {};
+    return json({
+      match: { duration: m.duration ?? null, radiant_win: m.radiant_win ?? null, replay_available: m.replay_available ?? null },
+      players: body.players.map(p => ({
+        account_id: p.account_id ?? null, radiant: !!p.radiant,
+        hero: p.hero ? { slug: p.hero.slug, name: p.hero.en, icon: p.hero.icon || p.hero.img || null } : null,
+        kda: p.kda || null, gpm: p.gpm ?? null, xpm: p.xpm ?? null, net_worth: p.net_worth ?? null, last_hits: p.last_hits ?? null, level: p.level ?? null
+      }))
+    });
+  }
+  if (op === 'status' && req.method === 'GET') {
+    const { status, body } = await d2aiFetch(id);
+    if (status !== 200) return out({ status, body });
+    return json({ trace: !!body.trace, degraded: !!body.degraded_available, parse: body.parse || null });
+  }
+  if (op === 'prepare' && req.method === 'POST') return out(await d2aiFetch(id + '/prepare', { method: 'POST', body: '{}' }));
+  if (op === 'review') {
+    const hero = req.method === 'POST' ? ((await req.json().catch(() => ({}))) || {}).hero : url.searchParams.get('hero');
+    if (!/^[a-z0-9_]{2,40}$/.test(hero || '')) return json({ error: 'Herói inválido.' }, 400);
+    if (req.method === 'GET') {
+      const saved = await q(env, u, 'SELECT data, at FROM review_reports WHERE match_id = ? AND hero = ?', id, hero);
+      if (saved.length) return json({ status: 'ready', saved: saved[0].at, review: JSON.parse(saved[0].data) });
+      const { status, body } = await d2aiFetch(`${id}/review?hero=${hero}&lang=en`);
+      if (status === 200 && body.status === 'ready' && body.review) {
+        await q(env, u, 'INSERT OR REPLACE INTO review_reports (match_id, hero, data, at) VALUES (?, ?, ?, ?)', id, hero, JSON.stringify(body.review), Date.now());
+        return json({ status: 'ready', saved: Date.now(), review: body.review });
+      }
+      // andamento: não repassa os passos internos da análise
+      return json({ status: body.status || 'error', error: body.error || body.message || null, retry_after: body.retry_after ?? null }, status === 404 ? 200 : status);
+    }
+    if (req.method === 'POST') {
+      const { status, body } = await d2aiFetch(id + '/review', { method: 'POST', body: JSON.stringify({ hero, lang: 'en' }) });
+      return json({ status: body.status || 'error', error: body.error || body.message || null, retry_after: body.retry_after ?? null }, status === 404 ? 200 : status);
+    }
   }
   return json({ error: 'Método não suportado.' }, 405);
 }
@@ -402,6 +474,8 @@ export default {
       if (/^\/history\/?$/.test(url.pathname)) return done(await history(req, env, url, u));
       if (/^\/tokens\/?$/.test(url.pathname)) return done(await tokens(req, env, url, u));
       if (/^\/reviews\/?$/.test(url.pathname)) return done(await reviews(req, env, url, u));
+      const dm = url.pathname.match(/^\/d2ai\/(\d{1,13})\/(scoreboard|status|prepare|review)\/?$/);
+      if (dm) return done(await d2ai(req, env, url, u, Number(dm[1]), dm[2]));
       const sm = url.pathname.match(/^\/stratz\/(player|raw)\/(\d{1,12})\/?$/);
       if (sm) return done(await stratz(url, env, u, sm[1], sm[2]));
       return done(await steam(url, env, u));

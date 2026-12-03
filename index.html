@@ -367,13 +367,60 @@ input[type=range]{padding:0;min-height:28px;accent-color:var(--red);border:0;bac
 @media(max-width:700px){
   .rv thead{display:none}
   .rv,.rv tbody{display:block}
-  .rv tr{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"mid res" "pl pl" "dt avg";gap:10px 12px;padding:14px;border-bottom:1px solid var(--line)}
+  .rv tr{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"mid res" "pl pl" "dt avg" "rp rp";gap:10px 12px;padding:14px;border-bottom:1px solid var(--line)}
   .rv tbody tr:last-child{border-bottom:0}
   .rv td{padding:0;border:0;display:block}
   .rv td.mid{grid-area:mid;align-self:center}.rv td.rs{grid-area:res;justify-self:end}.rv td.rvpl{grid-area:pl}
   .rv td.dt{grid-area:dt;align-self:center;font-size:14px;color:var(--mute)}.rv td.avg{grid-area:avg;justify-self:end}
+  .rv td.rpt{grid-area:rp;text-align:left}.rv td.rpt .btn{width:100%}
   .rv .empty{display:block;padding:0}.rv .empty td{display:block}
 }
+.rv .rpt{text-align:right}.rv td.rpt .btn{white-space:nowrap;color:var(--ink);text-decoration:none}
+/* Relatório da partida (dota2.ai) */
+.rdtop{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:14px}
+.rdtop .btn{color:var(--ink);text-decoration:none}
+.rdtop h2{margin:0;font-size:22px;font-family:var(--cond);letter-spacing:.3px}
+.rdmeta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:10px;font-size:14px;color:var(--mute)}
+.rdmeta a{color:var(--ink)}
+.rdmeta .res{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:13px;padding:3px 10px;border-radius:999px;border:1px solid}
+.rdmeta .res::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.rdmeta .res.w{color:var(--good);border-color:rgba(79,191,122,.45)}.rdmeta .res.l{color:#ff8a78;border-color:rgba(255,138,120,.45)}.rdmeta .res.x{color:var(--warn);border-color:rgba(224,166,58,.45)}
+.rdnote{margin:12px 0 0;font-size:14px;color:var(--mute)}
+.rdlist{display:grid;gap:14px;margin-top:16px}
+.rdp{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
+.rdh{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px}
+.rdh .pav{width:44px;height:44px;border-radius:10px;object-fit:cover;background:var(--panel2);display:grid;place-items:center;font-family:var(--cond);font-size:20px;color:var(--mute)}
+.rdh .nm{min-width:0}.rdh .nm b,.rdh .nm span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rdh .nm b{font-size:17px}.rdh .nm span{font-size:14px;color:var(--mute);display:flex;align-items:center;gap:6px;min-height:22px}
+.rdh .nm span img{width:22px;height:22px;flex:none}
+.rdh .rdside{font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;border:1px solid var(--line2);white-space:nowrap}
+.rdst{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.rdst div{background:var(--panel2);border-radius:10px;padding:8px 10px;min-width:0}
+.rdst dt{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rdst dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:24px}
+.rdb{margin-top:14px;border-top:1px solid var(--line);padding-top:14px;font-size:15px;line-height:1.55}
+.rdb h4{margin:16px 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--mute)}
+.rdb h4:first-child{margin-top:0}
+.rdb p{margin:0}
+.rdb code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;background:var(--panel2);padding:1px 5px;border-radius:5px}
+.rdv{font-size:16px}
+.rdi{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;padding:10px 0;border-top:1px solid var(--line)}
+h4+.rdi{border-top:0;padding-top:0}
+.rdi .hl{grid-row:span 3;min-width:72px;max-width:110px;text-align:center;background:var(--panel2);border-radius:10px;padding:8px 6px;align-self:start}
+.rdi .hl b{display:block;font-family:var(--cond);font-size:22px;line-height:1.1;overflow-wrap:anywhere}.rdi .hl small{display:block;font-size:11.5px;color:var(--mute);line-height:1.3;margin-top:3px}
+.rdi .t{font-weight:700}
+.rdi .fx{color:var(--ink)}.rdi .fx em{font-style:normal;font-weight:700;color:var(--good)}
+.rdi.good .hl b{color:var(--good)}.rdi.bad .hl b{color:var(--warn)}
+.rdf{background:rgba(79,143,230,.08);border:1px solid rgba(79,143,230,.3);border-radius:12px;padding:12px 14px}
+.rdf .t{font-weight:700;font-size:16px}.rdf p{margin-top:6px}.rdf p span{color:var(--mute);font-weight:600}
+.rdb details{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.rdb summary{cursor:pointer;font-weight:700;color:var(--mute)}.rdb summary:hover{color:var(--ink)}
+.rdb details p{margin-top:8px}.rdb details ul{margin:8px 0 0;padding-left:20px;color:var(--mute)}
+.rdlink{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 14px;margin-top:14px;font-size:13px;color:var(--mute)}.rdlink a{color:var(--ink)}
+.rdwait{display:grid;gap:8px}
+.rdwait .msg{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute);margin-bottom:4px}
+.rdwait .msg .spin{width:16px;height:16px;border-color:rgba(255,255,255,.2);border-top-color:var(--mute)}
+.rderr{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+@media(max-width:700px){.rdst{grid-template-columns:repeat(2,minmax(0,1fr))}.rdp{padding:14px}.rdi{grid-template-columns:minmax(0,1fr)}.rdi .hl{grid-row:auto;max-width:none;display:flex;align-items:baseline;gap:8px;text-align:left;padding:6px 10px}.rdi .hl b{white-space:nowrap;overflow-wrap:normal}.rdi .hl small{margin:0}}
 .vh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
 .sync{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--mute);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 12px}
 .sync i{width:8px;height:8px;border-radius:50%;background:var(--warn)}
@@ -451,9 +498,12 @@ a{color:var(--p2)}
 
 <div class="wrap view" id="view-review" hidden>
   <div class="vh"><h1>Match Review</h1><button class="btn sm" id="rvRefresh"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></span><span class="lb">Atualizar</span></button></div>
-  <p class="sub">Partidas ranqueadas dos últimos 30 dias de todos os jogadores do grupo. Uma partida com vários jogadores do grupo aparece uma vez só. Clique em <b>Atualizar</b> para buscar as partidas mais recentes no OpenDota.</p>
+  <div id="rvList">
+  <p class="sub">Partidas ranqueadas dos últimos 14 dias de todos os jogadores do grupo. Uma partida com vários jogadores do grupo aparece uma vez só. Clique em <b>Atualizar</b> para buscar as partidas mais recentes no OpenDota e em <b>Relatório</b> para ver a análise de cada jogador.</p>
   <p class="rvmsg" id="rvMsg" aria-live="polite"></p>
   <div class="rvwrap"><table class="rv" id="rvTable"></table></div>
+  </div>
+  <div id="rdView" hidden></div>
 </div>
 
 <div class="wrap view" id="view-ajustes" hidden>
@@ -650,7 +700,7 @@ const DEFAULT_PLAYERS=[
  {name:'Zanadreis',prefs:[2,4,5,3,1],accounts:[{url:'https://steamcommunity.com/id/zanadreis/'}]}
 ];
 // Versão do app: atualizada a cada mudança publicada (MAJOR.MINOR.PATCH) e mostrada no rodapé.
-const APP_VERSION='2.5.0', APP_DATE='2026-12-03';
+const APP_VERSION='2.6.0', APP_DATE='2026-12-03';
 // Configuração (só pelo código-fonte)
 const STEAM_PROXY='https://steam-proxy.alefhmartins.workers.dev'; // Cloudflare Worker em worker/steam-proxy.js
 const OPENDOTA_KEY=''; // opcional; a página é pública, então qualquer chave aqui fica visível
@@ -1725,10 +1775,10 @@ $('addPl').onclick=()=>{
 };
 
 // ---------- Match Review ----------
-// Partidas ranqueadas dos últimos 30 dias de todas as contas do grupo, sem duplicar (chave: Match Id).
+// Partidas ranqueadas dos últimos 14 dias de todas as contas do grupo (a Valve guarda os replays por cerca de 2 semanas), sem duplicar (chave: Match Id).
 // O navegador busca no OpenDota (1 chamada por conta) e envia ao Worker, que guarda o histórico do grupo no D1.
 // Formato de cada partida (igual ao do Worker): [match_id, início (s), radiant venceu 0/1, nível médio (rank_tier) | null, [[account_id, radiant 0/1], ...]]
-const RV_DAYS=30, RV_KEY='dota-roles-review', RV_AVG_PER_RUN=10;
+const RV_DAYS=14, RV_KEY='dota-roles-review', RV_AVG_PER_RUN=10;
 var rv={remote:null,local:[],err:'',old:false,busy:false,msg:'',at:0,avgTried:new Set()};
 const rvCut=()=>Math.floor(Date.now()/1e3)-RV_DAYS*86400;
 const rvFresh=list=>(list||[]).filter(m=>Array.isArray(m)&&m[1]>=rvCut());
@@ -1755,13 +1805,14 @@ const rvAccounts=()=>{ // account_id → {p, a}
 };
 const rvDate=s=>new Date(s*1e3).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}).replace(',','');
 function rvSkeleton(){
-  return Array.from({length:6},()=>`<tr aria-hidden="true"><td class="mid">${SK('92px',14)}</td><td class="rvpl"><div class="who">${SK('120px',30,999)}${SK('96px',30,999)}</div></td><td class="rs">${SK('78px',26,999)}</td><td class="dt">${SK('120px',14)}</td><td class="avg">${SK('104px',32,8)}</td></tr>`).join('');
+  return Array.from({length:6},()=>`<tr aria-hidden="true"><td class="mid">${SK('92px',14)}</td><td class="rvpl"><div class="who">${SK('120px',30,999)}${SK('96px',30,999)}</div></td><td class="rs">${SK('78px',26,999)}</td><td class="dt">${SK('120px',14)}</td><td class="avg">${SK('104px',32,8)}</td><td class="rpt">${SK('96px',38,12)}</td></tr>`).join('');
 }
 function renderReview(){
   if($('view-review').hidden) return;
+  if(rd&&rd.id){renderReport();return}
   const b=$('rvRefresh');
   b.disabled=rv.busy; b.querySelector('.ic').innerHTML=rv.busy?'<span class="spin"></span>':b.dataset.ic; b.querySelector('.lb').textContent=rv.busy?'Atualizando…':'Atualizar';
-  const head='<thead><tr><th>Match Id</th><th>Jogadores</th><th>Resultado</th><th>Data e hora (Brasília)</th><th>Nível médio</th></tr></thead>';
+  const head='<thead><tr><th>Match Id</th><th>Jogadores</th><th>Resultado</th><th>Data e hora (Brasília)</th><th>Nível médio</th><th class="rpt">Relatório</th></tr></thead>';
   const loading=rv.remote==null&&!rv.err&&!rv.old;
   const notes=[];
   if(rv.old) notes.push('<span class="warn">O Worker publicado ainda não tem o Match Review. A lista mostra só as partidas que este navegador buscou e ainda não é compartilhada com o grupo.</span>');
@@ -1772,7 +1823,7 @@ function renderReview(){
   if(!loading&&!rv.busy&&!rv.msg) notes.push(`${rows.length} partida${rows.length===1?'':'s'} ranqueada${rows.length===1?'':'s'} nos últimos ${RV_DAYS} dias.${rv.at?` Atualizado às ${new Date(rv.at).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}.`:''}`);
   $('rvMsg').innerHTML=notes.join('<br>');
   if(loading){$('rvTable').innerHTML=head+`<tbody>${rvSkeleton()}</tbody>`;return}
-  if(!rows.length){$('rvTable').innerHTML=head+`<tbody><tr class="empty"><td colspan="5">${rv.err&&!rv.local.length?'Sem dados para mostrar.':'Nenhuma partida ranqueada nos últimos 30 dias. Clique em <b>Atualizar</b> para buscar no OpenDota.'}</td></tr></tbody>`;return}
+  if(!rows.length){$('rvTable').innerHTML=head+`<tbody><tr class="empty"><td colspan="6">${rv.err&&!rv.local.length?'Sem dados para mostrar.':`Nenhuma partida ranqueada nos últimos ${RV_DAYS} dias.`+' Clique em <b>Atualizar</b> para buscar no OpenDota.'}</td></tr></tbody>`;return}
   $('rvTable').innerHTML=head+'<tbody>'+rows.map(({m,who})=>{
     const [id,start,rw,avg]=m;
     const ppl=who.map(([acc])=>{const {p,a}=accs.get(acc), nm=a.persona||p.name;
@@ -1780,7 +1831,7 @@ function renderReview(){
     const wins=new Set(who.map(([,rad])=>rad===rw));
     const res=wins.size>1?'<span class="res x" title="Jogadores do grupo em times opostos">Vitória e derrota</span>':wins.has(true)?'<span class="res w">Vitória</span>':'<span class="res l">Derrota</span>';
     const lvl=avg?medal(avg):'<span class="nod" title="O OpenDota não informou o rank dos jogadores desta partida.">Sem dados</span>';
-    return `<tr><td class="mid"><a href="https://www.opendota.com/matches/${id}" target="_blank" rel="noopener" title="Abrir no OpenDota">${id}</a></td><td class="rvpl"><div class="who">${ppl}</div></td><td class="rs">${res}</td><td class="dt">${rvDate(start)}</td><td class="avg">${lvl}</td></tr>`;
+    return `<tr><td class="mid"><a href="https://www.opendota.com/matches/${id}" target="_blank" rel="noopener" title="Abrir no OpenDota">${id}</a></td><td class="rvpl"><div class="who">${ppl}</div></td><td class="rs">${res}</td><td class="dt">${rvDate(start)}</td><td class="avg">${lvl}</td><td class="rpt"><a class="btn sm" href="#review/${id}" title="Relatório de cada jogador do grupo nesta partida, pelo dota2.ai">Relatório</a></td></tr>`;
   }).join('')+'</tbody>';
 }
 async function loadReviews(){
@@ -1843,6 +1894,174 @@ async function refreshReviews(){
 }
 $('rvRefresh').dataset.ic=$('rvRefresh').querySelector('.ic').innerHTML;
 $('rvRefresh').onclick=refreshReviews;
+
+// ---------- Relatório da partida (dota2.ai) ----------
+// Ao abrir #review/<match>, o app pede ao Worker o placar (herói de cada jogador) e, para cada jogador do grupo,
+// o relatório do dota2.ai (github.com/qianhaoq/dota2.ai). O Worker repassa à API pública do site (sem chave; o site
+// não libera CORS para o navegador) e guarda no D1 os relatórios prontos, para o grupo não gerar de novo.
+// Fluxo no dota2.ai: baixar e analisar o replay (prepare, ~1 min) → um relatório por herói (~2 a 3 min cada).
+const RD_POLL=15e3, RD_PREP_POLL=10e3, RD_LIMIT_WAIT=120;
+var rd={id:null};
+const rdNew=id=>({id,sb:null,sbErr:'',old:false,trace:null,parse:null,prepErr:'',prepAsked:false,h:{},timer:null,gen:(rd.gen||0)+1});
+const rdMatch=id=>rvMerge(rv.remote||[],rv.local).find(m=>m[0]===id)||null;
+const rdFmt=t=>esc(t).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>');
+const RD_TOPIC={laning:'Fase de rotas',skills_and_items:'Habilidades e itens',vision_and_macro:'Visão e macro',midgame:'Meio de jogo',lategame:'Fim de jogo',game_plan:'Plano de jogo',teamfights:'Lutas',farming:'Farm'};
+async function rdCall(path,body){
+  const t0=performance.now(); let r,j;
+  try{r=await fetch(WORKER+path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'});j=await r.json().catch(()=>({}))}
+  catch(e){svcMark('worker','down',0,'sem resposta');throw new Error('O Worker não respondeu.')}
+  finally{callDone(performance.now()-t0)}
+  if('steamid' in j){rd.old=true;throw new Error('old')} // Worker anterior: a rota cai no perfil da Steam
+  svcMark('worker',r.ok||r.status===429?'ok':'err',performance.now()-t0,r.ok?'':j.error||`respondeu ${r.status}`);
+  if(r.status===429){const e=new Error(j.error||'Limite do dota2.ai atingido.');e.limit=j.retry_after||RD_LIMIT_WAIT;throw e}
+  if(!r.ok&&r.status!==202) throw new Error(j.error||`Worker respondeu ${r.status}`);
+  return j;
+}
+const rdErr=j=>j.error||({unknown_hero:'o dota2.ai não encontrou este herói na partida.',no_trace:'o replay da partida ainda não foi analisado.',failed:'a análise falhou no dota2.ai.'}[j.status])||`o dota2.ai respondeu "${j.status||'sem status'}".`;
+function rdStop(){if(rd.timer){clearTimeout(rd.timer);rd.timer=null}}
+function openReport(id){
+  if(rd.id===id){renderReport();if(!rd.timer&&!rd.busy)rdRun(rd.gen);return}
+  rdStop(); rd=rdNew(id); renderReport(); rdRun(rd.gen);
+}
+function closeReport(){rdStop();rd={id:null,gen:rd.gen}}
+// Jogadores do grupo na partida, com o herói vindo do placar (conta privada no Dota → sem herói).
+function rdPlayers(){
+  const m=rdMatch(rd.id), accs=rvAccounts();
+  const ours=m?m[4].filter(p=>accs.has(p[0])):[];
+  return ours.map(([acc,rad])=>{
+    const sp=rd.sb&&rd.sb.players.find(x=>x.account_id===acc);
+    return {acc,rad,...accs.get(acc),sp,hero:sp&&sp.hero&&sp.hero.slug||null};
+  });
+}
+async function rdRun(gen){
+  if(rd.busy) return; rd.busy=true;
+  try{await rdStep(gen)}finally{if(rd.gen===gen)rd.busy=false}
+}
+async function rdStep(gen){
+  const live=()=>rd.gen===gen&&!$('view-review').hidden;
+  rd.timer=null;
+  try{
+    if(!rd.sb){
+      try{rd.sb=await rdCall(`/d2ai/${rd.id}/scoreboard`)}catch(e){if(!live())return;if(!rd.old)rd.sbErr=e.message;renderReport();return}
+      if(!live()) return;
+      if(!rdMatch(rd.id)&&rv.remote==null) await loadReviews();
+    }
+    const pl=rdPlayers().filter(p=>p.hero);
+    // 1) relatórios já guardados ou em andamento
+    for(const p of pl){
+      const h=rd.h[p.hero]||(rd.h[p.hero]={st:'check'});
+      if(h.st==='ready'||h.st==='error'||(h.st==='limit'&&Date.now()<h.until)) continue;
+      if(h.st==='check'||h.st==='running'||h.st==='limit'){
+        try{const j=await rdCall(`/d2ai/${rd.id}/review?hero=${p.hero}`);
+          if(j.status==='ready'&&j.review){h.st='ready';h.review=j.review;h.saved=j.saved}
+          else if(/^(running|queued|pending|reviewing|parsing|started)$/.test(j.status)) h.st='running';
+          else if(/^(no_trace|none|not_started|missing|idle)$/.test(j.status)) h.st=j.status==='no_trace'?'needtrace':'start';
+          else{h.st='error';h.err=rdErr(j)}
+        }catch(e){if(e.limit){h.st='limit';h.until=Date.now()+e.limit*1e3}else{h.st='error';h.err=e.message}}
+        if(!live()) return; renderReport();
+      }
+    }
+    // 2) replay: analisar antes de pedir relatórios novos
+    const need=pl.filter(p=>/^(needtrace|start)$/.test(rd.h[p.hero].st));
+    if(need.length&&!rd.trace){
+      const s=await rdCall(`/d2ai/${rd.id}/status`); if(!live()) return;
+      rd.trace=s.trace||s.degraded; rd.parse=s.parse;
+      if(!rd.trace){
+        const ps=s.parse&&s.parse.status;
+        if(ps&&!/^(none|running|queued|pending)$/.test(ps)&&rd.prepAsked){rd.prepErr=(s.parse.error||s.parse.message||'O dota2.ai não conseguiu analisar o replay desta partida.');renderReport();return}
+        if(!ps||ps==='none'||!/^(running|queued|pending)$/.test(ps)){
+          try{const r=await rdCall(`/d2ai/${rd.id}/prepare`,{});rd.parse=r;rd.prepAsked=true}
+          catch(e){if(e.limit){rd.parse={status:'limit'};renderReport();rd.timer=setTimeout(()=>{rd.timer=null;rdRun(gen)},e.limit*1e3);return}throw e}
+        }
+        renderReport(); rd.timer=setTimeout(()=>{rd.timer=null;rdRun(gen)},RD_PREP_POLL); return;
+      }
+      for(const p of need) rd.h[p.hero].st='start';
+    }
+    // 3) pede os relatórios que faltam
+    for(const p of pl){
+      const h=rd.h[p.hero]; if(h.st!=='start') continue;
+      try{const j=await rdCall(`/d2ai/${rd.id}/review`,{hero:p.hero});
+        if(j.status==='ready') h.st='check';
+        else if(/^(running|queued|pending|reviewing|started)$/.test(j.status)) h.st='running';
+        else{h.st='error';h.err=rdErr(j)}
+      }catch(e){if(e.limit){h.st='limit';h.until=Date.now()+e.limit*1e3}else{h.st='error';h.err=e.message}}
+      if(!live()) return; renderReport();
+    }
+    const wait=pl.map(p=>rd.h[p.hero]).filter(h=>/^(running|check|limit)$/.test(h.st));
+    if(wait.length){
+      const next=Math.max(RD_POLL,...wait.filter(h=>h.st==='limit').map(h=>h.until-Date.now()));
+      rd.timer=setTimeout(()=>{rd.timer=null;rdRun(gen)},wait.some(h=>h.st!=='limit')?RD_POLL:next);
+    }
+  }catch(e){
+    if(!live()) return;
+    if(e.limit){rd.parse={status:'limit'};rd.timer=setTimeout(()=>{rd.timer=null;rdRun(gen)},e.limit*1e3)}
+    else if(!rd.old) rd.prepErr=e.message;
+  }
+  renderReport();
+}
+function rdRetry(hero){
+  rdStop();
+  if(hero){rd.h[hero]={st:'start'}}else{rd.prepErr='';rd.sbErr='';rd.prepAsked=false;rd.trace=null;for(const k in rd.h)if(rd.h[k].st==='error')rd.h[k]={st:'check'}}
+  renderReport(); rdRun(rd.gen);
+}
+function rdWait(text){
+  return `<div class="rdwait"><div class="msg"><span class="spin" aria-hidden="true"></span><span>${text}</span></div>${SK('100%',14,6,1)}${SK('92%',14,6,1)}${SK('70%',14,6,1)}${SK('100%',64,10,1)}${SK('100%',64,10,1)}</div>`;
+}
+function rdReportHTML(r,hero){
+  const item=(x,cls)=>{const hl=x.headline&&x.headline.value?`<div class="hl"><b>${esc(x.headline.value)}</b>${x.headline.label?`<small>${esc(x.headline.label)}</small>`:''}</div>`:'<div class="hl" aria-hidden="true" style="visibility:hidden"></div>';
+    return `<div class="rdi ${cls}">${hl}<p class="t">${rdFmt(x.title)}</p>${x.detail||x.claim?`<p>${rdFmt(x.detail||x.claim)}</p>`:''}${x.fix?`<p class="fx"><em>Como corrigir:</em> ${rdFmt(x.fix)}</p>`:''}</div>`};
+  const hi=(r.highlights||[]).filter(x=>x&&x.title), fi=(r.findings||[]).filter(x=>x&&x.title), f=r.next_game_focus, ch=(r.chapters||[]).filter(x=>x&&x.title);
+  const bs=(r.blind_spots||[]).filter(x=>typeof x==='string');
+  return `${r.verdict?`<h4>Resumo</h4><p class="rdv">${rdFmt(r.verdict)}</p>`:''}
+    ${hi.length?`<h4>O que foi bem</h4>${hi.map(x=>item(x,'good')).join('')}`:''}
+    ${fi.length?`<h4>O que mudar</h4>${fi.map(x=>item(x,'bad')).join('')}`:''}
+    ${f&&f.title?`<h4>Foco para a próxima partida</h4><div class="rdf"><p class="t">${rdFmt(f.title)}</p>${f.cue?`<p><span>Quando:</span> ${rdFmt(f.cue)}</p>`:''}${f.action?`<p><span>O que fazer:</span> ${rdFmt(f.action)}</p>`:''}${f.why?`<p><span>Por quê:</span> ${rdFmt(f.why)}</p>`:''}</div>`:''}
+    ${ch.length||bs.length?`<details><summary>Análise por fase do jogo</summary>${ch.map(c=>`<p><b>${esc(RD_TOPIC[c.topic]||'')}${RD_TOPIC[c.topic]?' · ':''}${rdFmt(c.title)}</b><br>${rdFmt(c.analysis||'')}</p>`).join('')}${bs.length?`<p><b>O que o replay não mostra</b></p><ul>${bs.map(x=>`<li>${rdFmt(x)}</li>`).join('')}</ul>`:''}</details>`:''}
+    <div class="rdlink"><a href="https://dota2.ai/r/${rd.id}?hero=${encodeURIComponent(hero)}&lang=en" target="_blank" rel="noopener">Abrir o relatório completo no dota2.ai</a></div>`;
+}
+function rdBody(p){
+  if(rd.old) return '';
+  if(!rd.sb) return rd.sbErr?'':rdWait('Buscando o placar da partida…');
+  if(!p.hero) return `<p class="mute">O placar não mostra o herói deste jogador (perfil do Dota com dados privados). Sem o herói não dá para gerar o relatório.</p>`;
+  const h=rd.h[p.hero]||{st:'check'};
+  if(h.st==='ready') return rdReportHTML(h.review,p.hero);
+  if(h.st==='error') return `<div class="rderr"><span class="err">Não foi possível gerar o relatório: ${esc(h.err)}</span><button class="btn sm" data-rd-retry="${esc(p.hero)}">Tentar de novo</button></div>`;
+  if(rd.prepErr) return `<p class="mute">O relatório depende da análise do replay.</p>`;
+  if(h.st==='limit') return rdWait(`Na fila: o dota2.ai permite cerca de 5 análises a cada 10 minutos. Tentando de novo às ${new Date(h.until).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}.`);
+  if(h.st==='check') return rdWait('Procurando um relatório já gerado…');
+  if(!rd.trace) return rdWait(rd.parse&&rd.parse.status==='limit'?'Na fila: limite de análises do dota2.ai. Tentando de novo em 2 minutos.':'Baixando e analisando o replay da partida no dota2.ai (cerca de 1 minuto)…');
+  return rdWait('Gerando o relatório (cerca de 3 minutos)…');
+}
+function renderReport(){
+  const v=$('rdView'); if(!rd.id||$('view-review').hidden) return;
+  $('rvList').hidden=true; v.hidden=false; $('rvRefresh').style.display='none';
+  const m=rdMatch(rd.id), pl=m?rdPlayers():[], accsLoading=rv.remote==null&&!rv.err&&!rv.old;
+  let meta;
+  if(m){
+    const who=m[4].filter(p=>rvAccounts().has(p[0])), wins=new Set(who.map(([,rad])=>rad===m[2]));
+    const res=wins.size>1?'<span class="res x">Vitória e derrota</span>':wins.has(true)?'<span class="res w">Vitória</span>':'<span class="res l">Derrota</span>';
+    const dur=rd.sb&&rd.sb.match.duration?` · ${Math.floor(rd.sb.match.duration/60)}:${String(rd.sb.match.duration%60).padStart(2,'0')} de jogo`:'';
+    meta=`${res}<span>${rvDate(m[1])} (Brasília)${dur}</span><a href="https://www.opendota.com/matches/${rd.id}" target="_blank" rel="noopener">Abrir no OpenDota</a>`;
+  }else meta=accsLoading?`${SK('80px',24,999)}${SK('180px',14)}`:'<span class="warn">Esta partida não está no Match Review dos últimos 14 dias.</span>';
+  const notes=[];
+  if(rd.old) notes.push('<span class="warn">O Worker publicado ainda não tem o relatório do dota2.ai. Ele fica disponível assim que a nova versão do Worker for publicada (automático no merge).</span>');
+  else if(rd.sbErr) notes.push(`<span class="err">Não foi possível buscar a partida no dota2.ai: ${esc(rd.sbErr)}</span> <button class="btn sm" data-rd-retry="">Tentar de novo</button>`);
+  else if(rd.prepErr) notes.push(`<span class="err">Não foi possível analisar o replay: ${esc(rd.prepErr)}</span> <button class="btn sm" data-rd-retry="">Tentar de novo</button>`);
+  notes.push('Relatórios gerados pelo <a href="https://dota2.ai/" target="_blank" rel="noopener">dota2.ai</a> a partir do replay da partida, em inglês. Os relatórios prontos ficam salvos para o grupo; você pode sair desta tela enquanto eles são gerados.');
+  const cards=!m?(accsLoading?[0,1].map(()=>`<div class="rdp" aria-hidden="true"><div class="rdh">${SK('44px',44,10)}<div class="nm">${SK('140px',18)}<br>${SK('110px',14)}</div>${SK('64px',24,999)}</div>${rdWait('Carregando a partida…')}</div>`):[]):pl.map(p=>{
+    const nm=p.a.persona||p.p.name, sp=p.sp;
+    const hero=sp&&sp.hero?`${sp.hero.icon?`<img src="${esc(sp.hero.icon)}" alt="">`:''}${esc(sp.hero.name)}`:rd.sb?'Herói desconhecido':rd.old||rd.sbErr?'Herói indisponível':SK('110px',14);
+    const st=[['K/D/A',sp&&sp.kda?sp.kda.join('/'):null],['GPM',sp&&sp.gpm],['XPM',sp&&sp.xpm],['Patrimônio',sp&&sp.net_worth!=null?nf(sp.net_worth):null]];
+    return `<article class="rdp"><div class="rdh">${p.a.avatar?`<img class="pav" src="${esc(p.a.avatar)}" alt="">`:`<i class="pav" style="font-style:normal">${esc(nm.slice(0,1).toUpperCase())}</i>`}<div class="nm"><b title="${esc(p.p.name)}">${esc(nm)}</b><span>${hero}</span></div><span class="rdside">${p.rad?'Radiant':'Dire'}</span></div>
+      <dl class="rdst">${st.map(([k,v])=>`<div><dt>${k}</dt><dd>${v!=null?esc(v):rd.sb||rd.old||rd.sbErr?'—':SK('48px',16)}</dd></div>`).join('')}</dl>
+      ${rd.old||rd.sbErr&&!rd.sb?'':`<div class="rdb">${rdBody(p)}</div>`}</article>`;
+  });
+  v.innerHTML=`<div class="rdtop"><a class="btn sm" href="#review">← Voltar à lista</a><h2>Partida ${rd.id}</h2></div>
+    <div class="rdmeta">${meta}</div>
+    <p class="rdnote" aria-live="polite">${notes.join('<br>')}</p>
+    <div class="rdlist">${cards.join('')}</div>`;
+}
+$('rdView').addEventListener('click',e=>{const b=e.target.closest('[data-rd-retry]');if(b)rdRetry(b.dataset.rdRetry||null)});
 
 // ---------- Usage ----------
 const LIMITS={steam:100000,req:100000,d1r:5000000,d1w:100000,od:2000,stratz:10000};
@@ -1942,12 +2161,14 @@ renderAbout();
 
 const VIEWS=['draft','review','ajustes','jogadores','usage','sobre'];
 function route(){
-  const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'draft';
+  const h=location.hash.slice(1), rm=h.match(/^review\/(\d{1,13})$/);
+  const v=rm?'review':VIEWS.includes(h)?h:'draft';
   VIEWS.forEach(x=>{$('view-'+x).hidden=x!==v});
   document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('act',a.dataset.v===v));
   usageOn(v==='usage');
   if(v==='jogadores') loadTokens();
-  if(v==='review'){renderReview();loadReviews()}
+  if(v==='review'&&rm){openReport(Number(rm[1]));if(rv.remote==null)loadReviews()}
+  else{closeReport();$('rvList').hidden=false;$('rdView').hidden=true;$('rvRefresh').style.display='';if(v==='review'){renderReview();loadReviews()}}
   window.scrollTo(0,0);
 }
 window.addEventListener('hashchange',route);
