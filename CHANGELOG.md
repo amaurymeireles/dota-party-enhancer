@@ -7,6 +7,14 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.14.0] - 2026-12-03
+
+### Mudanças
+- **Cards de jogador com visual novo:** fundo com um gradiente suave, cantos mais arredondados e avatar com contorno discreto e sombra. O card selecionado ganha um tom avermelhado no topo e um halo no círculo de marcação.
+- **Hover sem a faixa quadrada:** passar o mouse sobre o nome não acende mais um retângulo no cabeçalho. Agora o card inteiro recebe um brilho suave a partir do canto, o avatar cresce um pouco e o nome fica mais claro. O contorno de foco do teclado também acompanha os cantos arredondados.
+- Rótulo "Conta Steam" mais discreto, seletor de conta mais baixo e chips de posição com leve relevo.
+- O foguinho e o contorno pegando fogo continuam iguais. Com "reduzir movimento" ativado, o avatar não cresce.
+
 ## [2.13.0] - 2026-12-03
 
 ### Mudanças

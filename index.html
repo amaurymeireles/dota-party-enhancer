@@ -79,7 +79,7 @@ textarea{width:100%;min-height:140px;font-family:ui-monospace,monospace;font-siz
 /* cards: leve elevação no mouse over; com sequência de vitórias, o contorno "pega fogo" no hover e enquanto o card está selecionado */
 @property --fa{syntax:'<angle>';inherits:false;initial-value:0deg}
 .pl{position:relative}
-.pl::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;pointer-events:none;z-index:1;opacity:0;transition:opacity .25s;
+.pl::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;pointer-events:none;z-index:2;opacity:0;transition:opacity .25s;
   background:conic-gradient(from var(--fa),var(--fc),var(--fi) 10%,var(--fc) 22%,transparent 36%,var(--fc) 50%,var(--fi) 60%,var(--fc) 72%,transparent 86%,var(--fc));
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 .pl:not([data-fire])::before{display:none}
@@ -107,6 +107,24 @@ textarea{width:100%;min-height:140px;font-family:ui-monospace,monospace;font-siz
 .chk{width:26px;height:26px;border-radius:50%;border:2px solid var(--line2);flex:none;display:grid;place-items:center;color:#fff;font-size:14px;font-weight:700}
 .pl.on .chk{background:var(--red);border-color:var(--red)}
 .pl .body{display:grid;gap:12px;padding:0 14px 14px}
+/* visual dos cards (v2.14): superfície com leve gradiente, brilho suave no hover do card inteiro (sem faixa no cabeçalho) */
+.pl{border-radius:16px;background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0) 46%),var(--panel);box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+.pl.on{background:linear-gradient(180deg,rgba(217,71,43,.13),rgba(217,71,43,0) 52%),var(--panel)}
+.pl::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:0;opacity:0;transition:opacity .3s;background:radial-gradient(130% 85% at 0% 0%,rgba(255,255,255,.07),transparent 58%)}
+.pl .head,.pl .body{position:relative;z-index:1}
+.pl .head:hover{background:none}
+@media(hover:hover){.pl:hover::after{opacity:1}.pl .hb:hover .nm b{color:#fff}.pl .tg:hover .chk{border-color:var(--mute)}}
+.pl .hb:focus-visible,.pl .tg:focus-visible{outline-offset:-4px;border-radius:14px}
+.pl .av{border-radius:12px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),0 4px 12px -6px rgba(0,0,0,.8)}
+.pl .chk{transition:background .2s,border-color .2s,box-shadow .2s}
+.pl.on .chk{box-shadow:0 0 0 4px rgba(217,71,43,.18)}
+.pl .body{gap:10px}
+.pl .field{gap:5px}
+.pl .field>span{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:color-mix(in srgb,var(--mute) 85%,transparent)}
+.pl .sel select{height:40px;background:rgba(13,16,21,.65);border-color:rgba(255,255,255,.07);font-size:14px;transition:border-color .15s,background .15s}
+.pl .sel select:hover{border-color:var(--line2);background:var(--field)}
+.pl .prefs i{border-radius:7px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.2)}
+@media(prefers-reduced-motion:no-preference){.pl .av{transition:transform .25s ease-out}@media(hover:hover){.pl:hover .av{transform:scale(1.05)}}}
 .prefs{display:flex;gap:8px;align-items:center;min-height:24px}
 .prefl{display:flex;gap:5px;align-items:center;min-width:0}
 .prefs i{font-style:normal;font-size:13px;font-weight:700;color:#fff;width:26px;height:24px;border-radius:6px;display:grid;place-items:center;background:var(--c)}
@@ -803,7 +821,7 @@ const DEFAULT_PLAYERS=[
  {name:'Zanadreis',prefs:[2,4,5,3,1],accounts:[{url:'https://steamcommunity.com/id/zanadreis/'}]}
 ];
 // Versão do app: atualizada a cada mudança publicada (MAJOR.MINOR.PATCH) e mostrada no rodapé.
-const APP_VERSION='2.13.0', APP_DATE='2026-12-03';
+const APP_VERSION='2.14.0', APP_DATE='2026-12-03';
 // Configuração (só pelo código-fonte)
 const STEAM_PROXY='https://steam-proxy.alefhmartins.workers.dev'; // Cloudflare Worker em worker/steam-proxy.js
 const OPENDOTA_KEY=''; // opcional; a página é pública, então qualquer chave aqui fica visível
