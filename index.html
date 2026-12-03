@@ -255,12 +255,24 @@ main{min-width:0}
 .slot{border-radius:14px;padding:14px 14px 12px;background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--c);display:grid;grid-template-rows:auto auto auto auto 1fr auto;gap:8px;min-width:0}
 .slot .pos{font-family:var(--cond);font-size:16px;color:var(--c);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .slot .who{font-family:var(--cond);font-size:clamp(22px,2.2vw,30px);font-weight:700;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.slot .sk{display:flex;align-items:center;gap:8px;height:34px}
-.slot .sk b{font-family:var(--cond);font-size:32px;line-height:1;font-variant-numeric:tabular-nums}
-.slot .sk .gr{height:22px;min-width:24px;font-size:13px}
-.slot .sk small{margin-left:auto;font-size:12px;color:var(--mute);font-weight:600}
-.slot .skbar{height:6px;border-radius:6px;background:var(--field);overflow:hidden}
-.slot .skbar i{display:block;height:100%;border-radius:6px;background:var(--gc,var(--c))}
+/* Rating da composição: número com contagem, barra com divisores de patamar (50/60/70/80/90) e brilho suave. */
+.slot .rt{display:flex;align-items:center;gap:8px;height:34px}
+.slot .rt b{font-family:var(--cond);font-size:32px;line-height:1;font-variant-numeric:tabular-nums;min-width:2ch;text-shadow:0 0 18px color-mix(in srgb,var(--gc,var(--c)) 45%,transparent)}
+.slot .rt .gr{height:22px;min-width:24px;font-size:13px;box-shadow:0 0 12px color-mix(in srgb,var(--gc) 55%,transparent)}
+.slot .skbar{position:relative;height:8px;border-radius:8px;background:var(--field);overflow:hidden}
+.slot .skbar i{position:absolute;inset:0 auto 0 0;width:var(--v,0%);border-radius:8px;overflow:hidden;background:linear-gradient(90deg,color-mix(in srgb,var(--gc,var(--c)) 35%,transparent),var(--gc,var(--c)));box-shadow:0 0 10px color-mix(in srgb,var(--gc,var(--c)) 60%,transparent)}
+.slot .skbar i::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 20%,rgba(255,255,255,.45) 50%,transparent 80%);transform:translateX(-110%)}
+.slot .skbar s{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--panel);z-index:1}
+@media(prefers-reduced-motion:no-preference){
+  .slot.fresh .skbar i{animation:skFill .9s cubic-bezier(.22,1,.36,1) var(--d,0s) both}
+  .slot.fresh .skbar i::after{animation:skSheen 5s ease-in-out calc(var(--d,0s) + .8s) infinite}
+  .slot.fresh .rt .gr{animation:grIn .45s cubic-bezier(.34,1.56,.64,1) calc(var(--d,0s) + .6s) both}
+  .slot.fresh.tS .rt .gr{animation:grIn .45s cubic-bezier(.34,1.56,.64,1) calc(var(--d,0s) + .6s) both,grGlow 2.4s ease-in-out calc(var(--d,0s) + 1.1s) infinite}
+  @keyframes skFill{from{width:0}}
+  @keyframes skSheen{0%{transform:translateX(-110%)}30%,100%{transform:translateX(110%)}}
+  @keyframes grIn{from{transform:scale(.4);opacity:0}}
+  @keyframes grGlow{50%{box-shadow:0 0 20px color-mix(in srgb,var(--gc) 85%,transparent)}}
+}
 .slot .kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 8px;margin:0;font-size:13px;align-content:start}
 .slot .kv dt{color:var(--mute);white-space:nowrap}
 .slot .kv dd{margin:0;text-align:right;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
@@ -269,7 +281,7 @@ main{min-width:0}
 .slot .tags{display:flex;flex-wrap:wrap;gap:4px;min-height:22px;align-items:center}
 .slot .tags span{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--panel2);color:var(--mute);white-space:nowrap}
 .slot .tags span.rot{color:var(--p4)}
-.slot.empty{border-top-color:var(--line2)}.slot.empty .who,.slot.empty .sk b{color:var(--mute)}.slot.empty .pos{color:var(--c);opacity:.6}
+.slot.empty{border-top-color:var(--line2)}.slot.empty .who,.slot.empty .rt b{color:var(--mute);text-shadow:none}.slot.empty .pos{color:var(--c);opacity:.6}
 .total{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;margin:14px 0 0}
 .total b{font-family:var(--cond);font-size:32px;line-height:1;vertical-align:middle;margin:0 4px}
 .alts{display:grid;gap:8px;margin-top:14px}
@@ -749,7 +761,7 @@ const DEFAULT_PLAYERS=[
  {name:'Zanadreis',prefs:[2,4,5,3,1],accounts:[{url:'https://steamcommunity.com/id/zanadreis/'}]}
 ];
 // Versão do app: atualizada a cada mudança publicada (MAJOR.MINOR.PATCH) e mostrada no rodapé.
-const APP_VERSION='2.10.0', APP_DATE='2026-12-03';
+const APP_VERSION='2.11.0', APP_DATE='2026-12-03';
 // Configuração (só pelo código-fonte)
 const STEAM_PROXY='https://steam-proxy.alefhmartins.workers.dev'; // Cloudflare Worker em worker/steam-proxy.js
 const OPENDOTA_KEY=''; // opcional; a página é pública, então qualquer chave aqui fica visível
@@ -1416,6 +1428,19 @@ function compute(){
 }
 const gradeChip=n=>{const g=grade(n);return `<span class="gr" style="--gc:${GRADE_C[g]}">${g}</span>`};
 const confBars=c=>`<span class="conf" title="Confiança ${Math.round(c*100)}%">${[.25,.5,.75].map(t=>`<i class="${c>=t?'on':''}"></i>`).join('')}</span>`;
+// Barra do rating com divisores nos limites de cada classe (F|D|C|B|A|S).
+const GRADE_CUTS=[50,60,70,80,90];
+const skBar=v=>`<div class="skbar"${v==null?'':` style="--v:${Math.round(v)}%"`} role="img" aria-label="${v==null?'Sem nota':`Skill Rating ${Math.round(v)} de 100`}">${v==null?'':'<i></i>'}${GRADE_CUTS.map(t=>`<s style="left:${t}%"></s>`).join('')}</div>`;
+// Contagem do número do rating até o valor final (sem animação com movimento reduzido).
+function countUp(root){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  root.querySelectorAll('.rt b[data-v]').forEach(el=>{
+    const v=+el.dataset.v, delay=parseFloat(getComputedStyle(el.closest('.slot')).getPropertyValue('--d'))*1000||0, dur=900;
+    el.textContent='0';let t0=null;
+    const step=t=>{if(t0==null)t0=t+delay;const k=Math.min(1,Math.max(0,(t-t0)/dur));el.textContent=Math.round(v*(1-Math.pow(1-k,4)));if(k<1)requestAnimationFrame(step)};
+    requestAnimationFrame(step);
+  });
+}
 const confTxt=c=>c>=.75?'alta':c>=.5?'média':c>=.25?'baixa':'muito baixa';
 
 function renderResult(){
@@ -1426,18 +1451,19 @@ function renderResult(){
   $('board').innerHTML=[1,2,3,4,5].map(r=>{
     const i=byPos[r];
     if(i==null) return `<div class="slot empty" style="--c:var(--p${r})"><span class="pos">Pos ${r} · ${POS[r]}</span><span class="who">Aleatório</span>
-      <div class="sk"><b>—</b><small>Skill</small></div><div class="skbar"></div>
+      <div class="rt"><b>—</b></div>${skBar(null)}
       <dl class="kv"><dt>Confiança</dt><dd>—</dd><dt>Preferência</dt><dd>—</dd><dt>Jogos</dt><dd>—</dd></dl><div class="tags"><span>completada no matchmaking</span></div></div>`;
     const p=ps[i], sc=scores[i][r], rk=p.prefs?p.prefs.indexOf(r)+1:null, g=grade(sc.skill);
     const tags=[p.lock?'<span>fixado</span>':'', last.def&&last.def[i]>=.2?'<span class="rot">prioridade de rodízio</span>':''].join('');
-    return `<div class="slot fresh" style="--c:var(--p${r});--gc:${GRADE_C[g]}"><span class="pos">Pos ${r} · ${POS[r]}</span><span class="who" title="${esc(p.name)}">${esc(p.name)}</span>
-      <div class="sk"><b>${Math.round(sc.skill)}</b>${gradeChip(sc.skill)}<small>Skill</small></div>
-      <div class="skbar"><i style="width:${Math.round(sc.skill)}%"></i></div>
+    return `<div class="slot fresh t${g}" style="--c:var(--p${r});--gc:${GRADE_C[g]};--d:${(r-1)*.08}s"><span class="pos">Pos ${r} · ${POS[r]}</span><span class="who" title="${esc(p.name)}">${esc(p.name)}</span>
+      <div class="rt" title="Skill Rating ${Math.round(sc.skill)} de 100 · classe ${g}"><b data-v="${Math.round(sc.skill)}">${Math.round(sc.skill)}</b>${gradeChip(sc.skill)}</div>
+      ${skBar(sc.skill)}
       <dl class="kv"><dt>Confiança</dt><dd>${confBars(sc.conf)}${confShort(sc.conf)}</dd>
         <dt>Preferência</dt><dd>${rk?`${rk}ª`:'a definir'}</dd>
         <dt>Jogos</dt><dd>${sc.g?nf(sc.g):'nenhum'}</dd></dl>
       <div class="tags">${tags}</div></div>`;
   }).join('');
+  countUp($('board'));
   const txt=best.a.map((r,i)=>({r,n:ps[i].name})).sort((a,b)=>a.r-b.r).map(x=>`Pos ${x.r} ${x.n}`).join(' | ');
   const teamSkill=best.a.reduce((s,r,i)=>s+scores[i][r].skill,0)/ps.length;
   let synHtml='';

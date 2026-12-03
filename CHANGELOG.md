@@ -7,6 +7,13 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.11.0] - 2026-12-03
+
+### Mudanças
+- **Rating da Composição sugerida com novo efeito:** o bloco piscando atrás do número saiu. Agora o número sobe contando até a nota, a barra se preenche com um gradiente na cor da classe, um brilho suave passa por ela de tempos em tempos e a classe (S a F) aparece com um pequeno salto. Os cards entram um após o outro. Quem prefere menos movimento no sistema vê a nota final direto, sem animação.
+- A barra do rating ganhou divisores em 50, 60, 70, 80 e 90, os pontos onde a nota muda de classe (F, D, C, B, A e S).
+- A legenda "Skill" ao lado da nota foi removida. Passar o mouse sobre a nota mostra "Skill Rating X de 100".
+
 ## [2.10.0] - 2026-12-03
 
 ### Novo
