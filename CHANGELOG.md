@@ -7,6 +7,15 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.5.0] - 2026-12-03
+
+### Novo
+- **Match Review:** novo menu com as partidas ranqueadas dos últimos 30 dias de todos os jogadores do grupo. Uma partida em que vários jogadores do grupo estavam aparece uma vez só.
+- Colunas: Match Id (abre a partida no OpenDota), Jogadores (ícone e nome do perfil da Steam), Resultado (Vitória ou Derrota; "Vitória e derrota" quando jogadores do grupo estavam em times opostos), Data e hora no horário de Brasília e Nível médio da partida (média de rank dos dois times).
+- O botão **Atualizar** busca as partidas mais recentes no OpenDota (1 chamada por conta, mais até 10 chamadas para calcular o nível médio quando o OpenDota não o traz pronto) e salva no histórico do grupo.
+- O histórico fica no banco do Worker por no máximo 30 dias e guarda só o necessário: Match Id, início, time vencedor, nível médio e, por jogador do grupo, o ID da conta e o lado. Partidas mais antigas são apagadas a cada atualização.
+- Requer o Worker atualizado (publicado automaticamente no merge). Com o Worker anterior, a tela funciona só com as partidas buscadas neste navegador e avisa que a lista ainda não é compartilhada.
+
 ## [2.4.0] - 2026-12-03
 
 ### Novo

@@ -40,6 +40,12 @@ Em **Ajustes → Dados analisados**, a **Fonte dos dados** pode ser:
 
 Para diagnosticar a integração com o STRATZ, abra `https://steam-proxy.alefhmartins.workers.dev/stratz/raw/<account_id>`, que devolve a resposta bruta de uma consulta. Se o campo `raw` mostrar uma página HTML ("Just a moment…"), é a proteção anti-bot do STRATZ bloqueando o Worker; o Worker tenta de novo uma vez e, se continuar bloqueado, o app usa o OpenDota.
 
+## Match Review
+
+A tela **Match Review** lista as partidas ranqueadas dos últimos 30 dias de todas as contas do grupo, sem duplicar partidas com mais de um jogador do grupo. O botão **Atualizar** busca no OpenDota, pelo navegador, as partidas de cada conta (`/players/<id>/matches`, 1 chamada por conta) e envia ao Worker (`POST /reviews`). Quando o OpenDota não traz o nível médio (`average_rank`), o app consulta a partida (`/matches/<id>`, no máximo 10 por atualização) e calcula a média dos ranks visíveis.
+
+O Worker guarda tudo no D1 em duas tabelas criadas automaticamente: `review_matches` (Match Id, início, time vencedor, nível médio) e `review_players` (Match Id, ID da conta, lado). Partidas com mais de 30 dias são apagadas a cada envio. Nome e avatar não são guardados: vêm dos perfis já cadastrados no app. `GET /reviews` devolve a lista. Os Match Ids ficam como número puro para serem reaproveitados em ferramentas de análise de partidas.
+
 ## Usage
 
 A tela **Usage** mostra o consumo do dia em relação aos limites gratuitos, com histórico de 7 dias e contagem regressiva até o reset diário (00:00 UTC):
