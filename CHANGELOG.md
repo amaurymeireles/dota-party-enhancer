@@ -13,6 +13,13 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **Status dos serviços no rodapé:** OpenDota, STRATZ, Steam e Worker aparecem com um ponto colorido e o estado por escrito ("Funcionando", "Lento", "Limite atingido", "Com erro", "Fora do ar" ou "Não usado"). Passando o mouse, aparece o motivo e o horário da última resposta. No computador fica na barra lateral; no celular, no rodapé da página.
 - O status vem das chamadas que o app já faz. Ao abrir a página, o Worker é testado pela sincronização de jogadores e o OpenDota por uma chamada leve (1 por visita). STRATZ e Steam só mostram status depois do primeiro uso.
 
+## [2.3.3] - 2026-12-03
+
+### Correções
+- STRATZ: quando a proteção anti-bot do STRATZ bloqueia o acesso, o Worker tenta de novo uma vez antes de desistir. Se o bloqueio continuar, o aviso passa a dizer "O STRATZ bloqueou temporariamente o acesso do servidor (proteção anti-bot)" em vez de "STRATZ respondeu 403 sem JSON".
+- Depois do primeiro bloqueio num cálculo, o app passa direto para o OpenDota nos jogadores seguintes, sem gastar novas chamadas no STRATZ.
+- Requer publicar o `worker/steam-proxy.js` atualizado no Cloudflare. Com o Worker anterior, o app já pula o STRATZ após o primeiro bloqueio, mas o aviso continua com o texto antigo.
+
 ## [2.3.2] - 2026-12-02
 
 ### Interface

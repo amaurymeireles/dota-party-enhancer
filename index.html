@@ -836,7 +836,7 @@ async function fetchStratz(acc,force){
    if(r.ok&&Array.isArray(j.matches)){svcMark('worker','ok',ms);svcMark('stratz','ok',ms)}
    else if(r.ok||r.status===404) svcMark('worker','err',ms,'Worker desatualizado');
    else{svcMark('worker','ok',ms);svcMark('stratz',r.status===429?'limit':'err',ms,j.error||`respondeu ${r.status}`)}}
-  if(!r.ok||!Array.isArray(j.matches)) throw new Error(j.error||(r.ok?'Worker desatualizado: publique o código novo de worker/steam-proxy.js':`Worker respondeu ${r.status}`));
+  if(!r.ok||!Array.isArray(j.matches)) throw Object.assign(new Error(j.error||(r.ok?'Worker desatualizado: publique o código novo de worker/steam-proxy.js':`Worker respondeu ${r.status}`)),{blocked:!!j.blocked||/respondeu 403 sem JSON/.test(j.error||'')});
   const out={at:Date.now(),source:'stratz',rank_tier:j.rank_tier??null,leaderboard:j.leaderboard??null,truncated:!!j.truncated,matches:j.matches};
   cacheSave(key,out); return out;
 }
@@ -1212,13 +1212,16 @@ async function run(force){
   progStart(planned,'Preparando…');
   skeleton();
   if(ps.some(p=>activeAcc(p)&&activeAcc(p).accountId==null)){progLabel('Consultando perfis da Steam…');await hydrate(false)}
-  let i=0;
+  let i=0, szBlocked='';
   for(const p of ps){
     const a=activeAcc(p); i++;
     if(!a||a.accountId==null){data[p.id]={status:'noid'};continue}
     progLabel(`Buscando estatísticas de ${p.name} (${i}/${ps.length})`);
     let raw=null, fallback='';
-    if(src==='stratz'){try{raw=await fetchStratz(a,force)}catch(err){fallback=err.message||'Falha de rede';progLabel(`STRATZ falhou para ${p.name}; usando OpenDota…`)}}
+    // depois do primeiro bloqueio anti-bot na rodada, os outros jogadores vão direto para o OpenDota (só os que precisariam consultar o STRATZ)
+    if(src==='stratz'){const c=load(cacheKey('stratz',a.accountId),null),fresh=c&&!force&&Date.now()-c.at<TTL;
+      if(szBlocked&&!fresh) fallback=szBlocked;
+      else try{raw=await fetchStratz(a,force)}catch(err){fallback=err.message||'Falha de rede';if(err.blocked)szBlocked=fallback;progLabel(`STRATZ falhou para ${p.name}; usando OpenDota…`)}}
     try{raw=raw||await fetchAccount(a,force);data[p.id]={status:'ok',raw,accId:a.accountId,fallback}}
     catch(err){data[p.id]={status:'err',msg:err.message||'Falha de rede'}}
     if(state.settings.syn&&data[p.id].status==='ok'){progLabel(`Buscando parceiros de ${p.name}…`);try{data[p.id].peers=await fetchPeers(a,force)}catch(e){data[p.id].peers=null}}
