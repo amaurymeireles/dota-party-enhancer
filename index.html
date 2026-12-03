@@ -45,11 +45,22 @@ textarea{width:100%;min-height:140px;font-family:ui-monospace,monospace;font-siz
 .roster{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;align-items:start}
 .pl{background:var(--panel);border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;overflow:hidden;transition:border-color .15s}
 .pl.on{border-color:var(--red);box-shadow:0 0 0 1px var(--red),0 8px 24px -12px rgba(217,71,43,.5)}
-.pl .head{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;border-radius:0;padding:14px 14px 10px;text-align:left;min-height:64px}
+.pl .head{display:flex;align-items:stretch;width:100%;min-height:64px}
+.pl .hb{flex:1;min-width:0;display:flex;align-items:center;gap:12px;background:none;border:0;border-radius:0;padding:14px 4px 10px 14px;text-align:left;color:inherit}
 .pl .head:hover{background:rgba(255,255,255,.02)}
+.pl .tg{flex:none;display:grid;place-items:center;width:52px;padding:4px 10px 0 4px;background:none;border:0;border-radius:0}
+/* dica de expansão: só aparece no card selecionado, dentro do cabeçalho (altura fixa, sem empurrar o layout) */
+.xp{display:none;align-items:center;gap:3px;flex:none;font-size:12px;font-weight:700;color:var(--mute);padding:3px 4px 3px 7px;border-radius:999px;border:1px dashed var(--line2);white-space:nowrap}
+.xp svg{width:14px;height:14px;transition:transform .15s}
+.xp .lkb{color:#fff;background:var(--c);border-radius:5px;padding:1px 5px;margin-right:1px}
+.pl.on .xp{display:inline-flex}
+.pl.on .hb:hover .xp{color:var(--ink);border-color:var(--mute)}
+.pl.open .xp{border-style:solid}
+.pl.open .xp svg{transform:rotate(180deg)}
+@media(prefers-reduced-motion:reduce){.xp svg{transition:none}}
 .av{width:44px;height:44px;border-radius:10px;flex:none;background:var(--panel2);display:grid;place-items:center;font-family:var(--cond);font-size:20px;color:var(--mute);overflow:hidden}
 .av img{width:100%;height:100%;object-fit:cover;display:block}
-.nm{flex:1;display:grid;line-height:1.15}
+.nm{flex:1;min-width:0;display:grid;line-height:1.15}
 .nm b{font-family:var(--cond);font-size:23px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nm small{color:var(--mute);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chk{width:26px;height:26px;border-radius:50%;border:2px solid var(--line2);flex:none;display:grid;place-items:center;color:#fff;font-size:14px;font-weight:700}
@@ -1252,6 +1263,7 @@ function accName(a,list){
   if(a.persona&&list.filter(x=>x.persona===a.persona).length>1) n+=` (${shortAcc(a.url)})`;
   return n;
 }
+const expanded=new Set(); // cards abertos para fixar posição (só nesta tela, não é salvo)
 function renderRoster(){
   $('roster').innerHTML=state.players.map(p=>{
     const on=!!state.sel[p.id], a=activeAcc(p), lock=state.sel[p.id]?.lock||null;
@@ -1260,17 +1272,22 @@ function renderRoster(){
     const ld=accLoaded(a);
     const av=!ld?SK('100%',44,10,1):a?.avatar?`<img src="${esc(a.avatar)}" alt="" loading="lazy">`:esc(p.name.slice(0,1).toUpperCase());
     const opts=p.accounts.length?p.accounts.map((x,i)=>`<option value="${i}" ${i===accIdx(p)?'selected':''}>${esc(accName(x,p.accounts))}</option>`).join(''):'<option>Sem conta cadastrada</option>';
-    return `<div class="pl ${on?'on':''}" data-id="${esc(p.id)}">
-      <button class="head" data-act="tog" aria-pressed="${on}">
-        <span class="av">${av}</span>
-        <span class="nm"><b>${esc(p.name)}</b><small>${p.accounts.length?`${p.accounts.length} conta${p.accounts.length>1?'s':''} Steam`:'Sem conta'}</small></span>
-        <span class="chk">${on?'✓':''}</span>
-      </button>
+    const op=on&&expanded.has(p.id);
+    const xp=op?'':lock?`<span class="lkb" style="--c:var(--p${lock})">Pos ${lock}</span>`:'Fixar';
+    return `<div class="pl ${on?'on':''} ${op?'open':''}" data-id="${esc(p.id)}">
+      <div class="head">
+        <button class="hb" data-act="main" aria-pressed="${on}" ${on?`aria-expanded="${op}"`:''} title="${on?(op?'Clique para recolher':'Clique de novo para fixar uma posição'):'Clique para selecionar'}">
+          <span class="av">${av}</span>
+          <span class="nm"><b>${esc(p.name)}</b><small>${p.accounts.length?`${p.accounts.length} conta${p.accounts.length>1?'s':''} Steam`:'Sem conta'}</small></span>
+          <span class="xp" aria-hidden="true">${xp}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
+        </button>
+        <button class="tg" data-act="tog" aria-pressed="${on}" aria-label="${on?'Tirar':'Colocar'} ${esc(p.name)} ${on?'da':'na'} seleção" title="${on?'Tirar da seleção':'Selecionar'}"><span class="chk">${on?'✓':''}</span></button>
+      </div>
       <div class="body">
         <div class="prefs" title="Preferência, da maior para a menor">${prefs}</div>
         <label class="field"><span>Conta Steam</span>${ld?`<div class="sel"><select data-act="acc" ${p.accounts.length?'':'disabled'}>${opts}</select></div>`:SK('100%',44,10,1)}</label>
         ${a&&a.accountId==null&&a.failed?'<div class="warnline">Não consegui obter o ID desta conta. Calcule para tentar de novo ou vincular manualmente.</div>':''}
-        ${on?`<div class="field"><span>Fixar posição</span><div class="seg">
+        ${op?`<div class="field"><span>Fixar posição</span><div class="seg">
           <button data-lock="" class="${lock?'':'act'}">Livre</button>
           ${[1,2,3,4,5].map(r=>`<button data-lock="${r}" ${vt.includes(r)?'disabled':''} class="${lock===r?'act':''}" style="--c:var(--p${r})" title="${POS[r]}${vt.includes(r)?' (vetada)':''}">${r}</button>`).join('')}
         </div></div>`:''}
@@ -1280,8 +1297,12 @@ function renderRoster(){
 }
 $('roster').addEventListener('click',e=>{
   const card=e.target.closest('.pl'); if(!card) return; const id=card.dataset.id;
-  if(e.target.closest('[data-act=tog]')){
-    if(state.sel[id]){delete state.sel[id];if(!selected().length)clearResults()}
+  // 1º clique no card seleciona; com o card já selecionado, o clique abre ou fecha a opção de fixar posição.
+  // O círculo de marcação sempre alterna a seleção.
+  const act=e.target.closest('[data-act]')?.dataset.act;
+  if(act==='main'&&state.sel[id]){expanded.has(id)?expanded.delete(id):expanded.add(id);renderRoster();return}
+  if(act==='main'||act==='tog'){
+    if(state.sel[id]){delete state.sel[id];expanded.delete(id);if(!selected().length)clearResults()}
     else{ if(selected().length>=5){setStatus('Máximo de 5 jogadores.',true);return} state.sel[id]={lock:null}}
     persist();renderRoster();return;
   }
@@ -1294,7 +1315,7 @@ $('roster').addEventListener('change',e=>{
   if(last&&state.sel[id]) run(false);
 });
 function clearResults(){last=null;['resultSec','matrixSec','statsSec'].forEach(id=>$(id).hidden=true);$('board').innerHTML='';$('total').innerHTML='';$('alts').innerHTML='';setStatus('')}
-$('clear').onclick=()=>{state.sel={};persist();renderRoster();clearResults()};
+$('clear').onclick=()=>{state.sel={};expanded.clear();persist();renderRoster();clearResults()};
 function setStatus(t,bad){const s=$('status');s.textContent=t;s.className=bad?'err':'mute'}
 
 // ---------- ajustes ----------
@@ -2270,7 +2291,7 @@ function route(){
 }
 window.addEventListener('hashchange',route);
 // Clicar em Draft no menu começa um draft novo: limpa a seleção, as fixações e o resultado.
-document.querySelector('#nav a[data-v=draft]').addEventListener('click',()=>{if(running)return;state.sel={};persist();renderRoster();clearResults()});
+document.querySelector('#nav a[data-v=draft]').addEventListener('click',()=>{if(running)return;state.sel={};expanded.clear();persist();renderRoster();clearResults()});
 $('calc').dataset.ic=$('calc').querySelector('.ic').innerHTML;
 function renderAll(){renderRoster();renderSettings();renderEditor()}
 route();
