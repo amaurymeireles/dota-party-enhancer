@@ -7,6 +7,14 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.9.1] - 2026-12-03
+
+### Mudanças
+- **Filtro do Match Review por conta da Steam:** o seletor agora lista cada conta (com o nome da Steam), e não cada jogador. Quem tem mais de uma conta aparece uma vez por conta.
+- Escolher mais de uma conta mostra só as partidas em que todas elas jogaram juntas. A opção "Qualquer um" foi removida. Os cards do topo continuam acompanhando o filtro.
+- Mais espaço entre o avatar e o ícone do herói nos cards das partidas.
+- O filtro salvo da versão anterior (por jogador) não é aproveitado; escolha as contas de novo uma vez.
+
 ## [2.9.0] - 2026-12-03
 
 ### Novo

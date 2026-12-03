@@ -365,9 +365,6 @@ input[type=range]{padding:0;min-height:28px;accent-color:var(--red);border:0;bac
 .rvf button small{font-size:12px;font-weight:700;color:var(--mute);background:var(--panel2);border-radius:999px;padding:0 7px;line-height:20px}
 .rvf button[aria-pressed="true"] small{color:var(--ink);background:rgba(79,143,230,.25)}
 .rvf button:disabled{opacity:.45;cursor:not-allowed}
-.rvf .mode{display:inline-flex;margin-left:auto;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px}
-.rvf .mode button{min-height:32px;border:0;padding:0 12px;background:none}
-.rvf .mode button[aria-pressed="true"]{background:var(--panel2);color:var(--ink)}
 .rvf .hint{flex-basis:100%;font-size:13px;color:var(--mute)}
 .rvsum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:18px}
 .rvsum>div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-width:0;position:relative;overflow:hidden}
@@ -393,7 +390,7 @@ input[type=range]{padding:0;min-height:28px;accent-color:var(--red);border:0;bac
 .rres::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
 .rres.w{color:var(--good);border-color:rgba(79,191,122,.45);background:rgba(79,191,122,.08)}.rres.l{color:#ff8a78;border-color:rgba(255,138,120,.45);background:rgba(255,138,120,.07)}.rres.x{color:var(--warn);border-color:rgba(224,166,58,.45);background:rgba(224,166,58,.08)}
 .rvc .rvp{grid-area:pl;display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0}
-.rvc .pp{display:grid;justify-items:center;gap:4px;transition:opacity .15s}.rvc .pp.dim{opacity:.4}
+.rvc .pp{display:grid;justify-items:center;gap:8px;transition:opacity .15s}.rvc .pp.dim{opacity:.4}
 .rvc .pp .av{width:34px;height:34px;border-radius:50%;object-fit:cover;background:var(--panel2);display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:700;color:var(--mute)}
 .rvc .pp .hx{width:34px;height:20px;border-radius:5px;object-fit:cover;background:var(--panel2);display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:700;color:var(--mute);box-shadow:0 0 0 1px var(--line2)}
 .rvc .dt{grid-area:dt;display:grid;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -408,7 +405,7 @@ input[type=range]{padding:0;min-height:28px;accent-color:var(--red);border:0;bac
 .rvempty svg{width:34px;height:34px;color:var(--line2)}
 @media(max-width:1000px){.rvc{grid-template-columns:142px minmax(0,1fr) auto auto;grid-template-areas:"res pl pl act" "res dt avg act";row-gap:8px}.rvc .dt{grid-template-columns:auto auto;gap:6px;align-items:baseline}.rvc .dt b{font-size:14px}}
 @media(max-width:700px){
-  .rvf .mode{margin-left:0}.rvf button span{max-width:110px}
+  .rvf button span{max-width:110px}
   .rvsum{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.rvsum dd{font-size:28px;min-height:32px}
   .rvc{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"res dt" "pl pl" "avg act";gap:12px;padding:14px 14px 14px 18px}
   .rvc .cr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
@@ -549,7 +546,7 @@ a{color:var(--p2)}
   <div class="vh"><h1>Match Review</h1><button class="btn sm" id="rvRefresh"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></span><span class="lb">Atualizar</span></button></div>
   <div id="rvList">
   <p class="sub">Partidas ranqueadas dos últimos 14 dias de todos os jogadores do grupo, sem repetir partidas com mais de um jogador do grupo. Use <b>Atualizar</b> para buscar as mais recentes no OpenDota e <b>Relatório</b> para ver a análise de cada jogador. Horários de Brasília.</p>
-  <div class="rvf" id="rvFilter" role="group" aria-label="Filtrar partidas por jogador"></div>
+  <div class="rvf" id="rvFilter" role="group" aria-label="Filtrar partidas por conta da Steam"></div>
   <dl class="rvsum" id="rvSum"></dl>
   <p class="rvmsg" id="rvMsg" aria-live="polite"></p>
   <div class="rvl" id="rvRows"></div>
@@ -751,7 +748,7 @@ const DEFAULT_PLAYERS=[
  {name:'Zanadreis',prefs:[2,4,5,3,1],accounts:[{url:'https://steamcommunity.com/id/zanadreis/'}]}
 ];
 // Versão do app: atualizada a cada mudança publicada (MAJOR.MINOR.PATCH) e mostrada no rodapé.
-const APP_VERSION='2.9.0', APP_DATE='2026-12-03';
+const APP_VERSION='2.9.1', APP_DATE='2026-12-03';
 // Configuração (só pelo código-fonte)
 const STEAM_PROXY='https://steam-proxy.alefhmartins.workers.dev'; // Cloudflare Worker em worker/steam-proxy.js
 const OPENDOTA_KEY=''; // opcional; a página é pública, então qualquer chave aqui fica visível
@@ -1851,9 +1848,9 @@ var rv={remote:null,local:[],err:'',old:false,busy:false,msg:'',at:0,avgTried:ne
 const rvCut=()=>Math.floor(Date.now()/1e3)-RV_DAYS*86400;
 const rvFresh=list=>(list||[]).filter(m=>Array.isArray(m)&&m[1]>=rvCut());
 rv.local=rvFresh(load(RV_KEY,[]));
-// Filtro por jogador (preferência só deste navegador): ids de jogadores e modo 'any' (qualquer um) ou 'all' (todos juntos).
-const RV_FKEY='dota-roles-review-filter';
-rv.f=(f=>({sel:Array.isArray(f.sel)?f.sel:[],mode:f.mode==='all'?'all':'any'}))(load(RV_FKEY,{}));
+// Filtro por conta da Steam (preferência só deste navegador): account_ids escolhidos; a partida precisa ter todos.
+const RV_FKEY='dota-roles-review-accounts';
+rv.f=(f=>({acc:Array.isArray(f.acc)?f.acc.filter(Number.isInteger):[]}))(load(RV_FKEY,{}));
 function rvMerge(...lists){
   const by=new Map();
   for(const list of lists) for(const m of list||[]){
@@ -1921,7 +1918,7 @@ function rvCard({m,who,r,sel},accs){
   const [id,start,,avg]=m;
   const nm=x=>x.a.persona||x.p.name;
   const ppl=who.map(([acc,,h])=>{const x=accs.get(acc), hn=h!=null&&HEROES.names&&HEROES.names[h]?HEROES.names[h][1]:'';
-    return `<div class="pp${sel&&!sel.has(x.p.id)?' dim':''}" title="${esc(x.p.name+(x.a.persona&&x.a.persona!==x.p.name?` (${x.a.persona})`:'')+(hn?' · '+hn:''))}">${x.a.avatar?`<img class="av" src="${esc(x.a.avatar)}" alt="${esc(nm(x))}" loading="lazy">`:`<i class="av">${esc(nm(x).slice(0,1).toUpperCase())}</i>`}${rvHeroHTML(h)}</div>`}).join('');
+    return `<div class="pp${sel&&!sel.has(acc)?' dim':''}" title="${esc(x.p.name+(x.a.persona&&x.a.persona!==x.p.name?` (${x.a.persona})`:'')+(hn?' · '+hn:''))}">${x.a.avatar?`<img class="av" src="${esc(x.a.avatar)}" alt="${esc(nm(x))}" loading="lazy">`:`<i class="av">${esc(nm(x).slice(0,1).toUpperCase())}</i>`}${rvHeroHTML(h)}</div>`}).join('');
   const lvl=avg?medal(avg):'<span class="nod" title="O OpenDota não informou o rank dos jogadores desta partida.">Nível médio sem dados</span>';
   return `<article class="rvc ${r}">
     <div class="cr">${rvResChip(r)}<a class="mid" href="https://www.opendota.com/matches/${id}" target="_blank" rel="noopener" title="Abrir a partida no OpenDota">#${id}</a></div>
@@ -1931,40 +1928,35 @@ function rvCard({m,who,r,sel},accs){
     <a class="btn sm act" href="#review/${id}" title="Relatório de cada jogador do grupo nesta partida, pelo dota2.ai">Relatório ${RV_ARROW}</a>
   </article>`;
 }
-// Seletor de jogadores: chips com o número de partidas de cada um nos 14 dias.
+// Seletor de contas da Steam: chips com o número de partidas de cada conta nos 14 dias.
 function rvFilterHTML(all,accs){
   const cnt=new Map();
-  for(const x of all) for(const pid of new Set(x.who.map(([acc])=>accs.get(acc).p.id))) cnt.set(pid,(cnt.get(pid)||0)+1);
-  const ps=state.players.filter(p=>p.accounts.some(a=>a.accountId!=null)).slice().sort(byName);
-  if(!ps.length) return '';
-  const sel=new Set(rv.f.sel), none=!rv.f.sel.length;
-  const chips=ps.map(p=>{const a=p.accounts.find(x=>x.avatar)||p.accounts[0], n=cnt.get(p.id)||0, on=sel.has(p.id);
-    return `<button type="button" data-rv-p="${esc(p.id)}" aria-pressed="${on}"${!n&&!on?' disabled':''} title="${esc(p.name)}: ${n} partida${n===1?'':'s'} nos últimos ${RV_DAYS} dias">${a&&a.avatar?`<img src="${esc(a.avatar)}" alt="" loading="lazy">`:`<i>${esc(p.name.slice(0,1).toUpperCase())}</i>`}<span>${esc(p.name)}</span><small>${n}</small></button>`}).join('');
-  const mode=rv.f.sel.length>1?`<div class="mode" role="group" aria-label="Como combinar os jogadores escolhidos"><button type="button" data-rv-mode="any" aria-pressed="${rv.f.mode==='any'}">Qualquer um</button><button type="button" data-rv-mode="all" aria-pressed="${rv.f.mode==='all'}">Todos juntos</button></div>`:'';
-  const hint=rv.f.sel.length>1?(rv.f.mode==='all'?'Mostrando só as partidas em que todos os jogadores escolhidos jogaram juntos.':'Mostrando as partidas com pelo menos um dos jogadores escolhidos.'):'';
-  return `<span class="lbl">Jogadores</span><button type="button" class="all" data-rv-p="" aria-pressed="${none}">Todos</button>${chips}${mode}${hint?`<span class="hint">${hint}</span>`:''}`;
+  for(const x of all) for(const [acc] of x.who) cnt.set(acc,(cnt.get(acc)||0)+1);
+  const list=[...accs.entries()].map(([acc,{p,a}])=>({acc,p,a,nm:a.persona||p.name})).sort((x,y)=>x.nm.localeCompare(y.nm,'pt-BR'));
+  if(!list.length) return '';
+  const sel=new Set(rv.f.acc), none=!rv.f.acc.length;
+  const chips=list.map(({acc,p,a,nm})=>{const n=cnt.get(acc)||0, on=sel.has(acc);
+    return `<button type="button" data-rv-acc="${acc}" aria-pressed="${on}"${!n&&!on?' disabled':''} title="${esc(nm+(nm!==p.name?` (${p.name})`:''))}: ${n} partida${n===1?'':'s'} nos últimos ${RV_DAYS} dias">${a.avatar?`<img src="${esc(a.avatar)}" alt="" loading="lazy">`:`<i>${esc(nm.slice(0,1).toUpperCase())}</i>`}<span>${esc(nm)}</span><small>${n}</small></button>`}).join('');
+  const hint=rv.f.acc.length>1?'<span class="hint">Mostrando só as partidas em que todas as contas escolhidas jogaram juntas.</span>':'';
+  return `<span class="lbl">Contas</span><button type="button" class="all" data-rv-acc="" aria-pressed="${none}">Todas</button>${chips}${hint}`;
 }
-// Aplica o filtro. Com filtro, o resultado (e o resumo) considera só os jogadores escolhidos que estavam na partida.
+// Aplica o filtro: só partidas com todas as contas escolhidas. O resultado (e o resumo) considera só essas contas.
 function rvApplyFilter(all,accs){
-  const sel=new Set(rv.f.sel.filter(id=>state.players.some(p=>p.id===id)));
+  const sel=new Set(rv.f.acc.filter(acc=>accs.has(acc)));
   if(!sel.size) return all;
   const out=[];
   for(const x of all){
-    const mine=x.who.filter(([acc])=>sel.has(accs.get(acc).p.id));
-    const ids=new Set(mine.map(([acc])=>accs.get(acc).p.id));
-    if(rv.f.mode==='all'?ids.size<sel.size:!ids.size) continue;
-    out.push({...x,r:rvRes(x.m,mine),sel:ids});
+    const mine=x.who.filter(([acc])=>sel.has(acc));
+    if(mine.length<sel.size) continue;
+    out.push({...x,r:rvRes(x.m,mine),sel});
   }
   return out;
 }
-$('rvRows').addEventListener('click',e=>{if(e.target.closest('[data-rv-clear]')){rv.f.sel=[];save(RV_FKEY,rv.f);renderReview()}});
+$('rvRows').addEventListener('click',e=>{if(e.target.closest('[data-rv-clear]')){rv.f.acc=[];save(RV_FKEY,rv.f);renderReview()}});
 $('rvFilter').addEventListener('click',e=>{
-  const b=e.target.closest('button'); if(!b||b.disabled) return;
-  if(b.dataset.rvMode){rv.f.mode=b.dataset.rvMode}
-  else if('rvP' in b.dataset){const id=b.dataset.rvP;
-    if(!id) rv.f.sel=[];
-    else rv.f.sel=rv.f.sel.includes(id)?rv.f.sel.filter(x=>x!==id):[...rv.f.sel,id];
-  }else return;
+  const b=e.target.closest('[data-rv-acc]'); if(!b||b.disabled) return;
+  const acc=Number(b.dataset.rvAcc);
+  rv.f.acc=!acc?[]:rv.f.acc.includes(acc)?rv.f.acc.filter(x=>x!==acc):[...rv.f.acc,acc];
   save(RV_FKEY,rv.f); renderReview();
 });
 function renderReview(){
@@ -1979,13 +1971,13 @@ function renderReview(){
   if(rv.msg) notes.push(rv.msg);
   const accs=rvAccounts();
   const all=loading?[]:rvMerge(rv.remote||[],rv.local).filter(m=>m[1]>=rvCut()).map(m=>({m,who:m[4].filter(p=>accs.has(p[0]))})).filter(x=>x.who.length).map(x=>({...x,r:rvRes(x.m,x.who)}));
-  $('rvFilter').innerHTML=loading?`<span class="lbl">Jogadores</span>${[64,96,88,104,80].map(w=>SK(w+'px',38,999)).join('')}`:rvFilterHTML(all,accs);
+  $('rvFilter').innerHTML=loading?`<span class="lbl">Contas</span>${[64,96,88,104,80].map(w=>SK(w+'px',38,999)).join('')}`:rvFilterHTML(all,accs);
   const rows=loading?[]:rvApplyFilter(all,accs), filtered=rows!==all;
   if(!loading&&!rv.busy&&!rv.msg&&rv.at) notes.push(`Atualizado às ${new Date(rv.at).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}.`);
   $('rvMsg').innerHTML=notes.join('<br>');
   $('rvSum').innerHTML=rvSumHTML(loading?null:rows,filtered?all.length:null);
   if(loading){$('rvRows').innerHTML=rvSkeleton();return}
-  if(!rows.length&&filtered){$('rvRows').innerHTML=`<div class="rvempty"><span>${rv.f.mode==='all'&&rv.f.sel.length>1?'Nenhuma partida dos últimos '+RV_DAYS+' dias com todos os jogadores escolhidos juntos.':'Nenhuma partida dos últimos '+RV_DAYS+' dias com os jogadores escolhidos.'}</span><button type="button" class="btn sm" data-rv-clear>Mostrar todos os jogadores</button></div>`;return}
+  if(!rows.length&&filtered){$('rvRows').innerHTML=`<div class="rvempty"><span>${rv.f.acc.length>1?'Nenhuma partida dos últimos '+RV_DAYS+' dias com todas as contas escolhidas juntas.':'Nenhuma partida dos últimos '+RV_DAYS+' dias com a conta escolhida.'}</span><button type="button" class="btn sm" data-rv-clear>Mostrar todas as contas</button></div>`;return}
   if(!rows.length){$('rvRows').innerHTML=`<div class="rvempty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 10h16M4 15h9M4 20h6"/><circle cx="18" cy="17.5" r="3"/><path d="M20.2 19.7 22 21.5"/></svg><span>${rv.err&&!rv.local.length?'Sem dados para mostrar.':`Nenhuma partida ranqueada nos últimos ${RV_DAYS} dias.`+' Clique em <b>Atualizar</b> para buscar no OpenDota.'}</span></div>`;return}
   const days=[];
   for(const x of rows){const d=rvDay(x.m[1]);if(!days.length||days[days.length-1].d!==d)days.push({d,label:rvDayLabel(x.m[1]),list:[]});days[days.length-1].list.push(x)}
