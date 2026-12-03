@@ -60,6 +60,32 @@ textarea{width:100%;min-height:140px;font-family:ui-monospace,monospace;font-siz
 @media(prefers-reduced-motion:reduce){.xp svg{transition:none}}
 .av{width:44px;height:44px;border-radius:10px;flex:none;background:var(--panel2);display:grid;place-items:center;font-family:var(--cond);font-size:20px;color:var(--mute);overflow:hidden}
 .av img{width:100%;height:100%;object-fit:cover;display:block}
+/* foguinho de sequência de vitórias: selo no canto do avatar, fora do fluxo (não muda a altura do card) */
+.avw{position:relative;flex:none;display:grid}
+.avw .av{transition:box-shadow .2s}
+.stk{--fc:#f0a43a;--fi:#ffe2a1;position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);display:inline-flex;align-items:center;gap:1px;height:20px;padding:0 6px 0 3px;border-radius:999px;background:#14171d;border:1px solid color-mix(in srgb,var(--fc) 70%,transparent);color:var(--fi);font-family:var(--cond);font-size:13px;font-weight:700;line-height:1;white-space:nowrap;pointer-events:auto;z-index:1}
+.stk svg{width:14px;height:14px;flex:none;overflow:visible;transform-origin:50% 90%}
+.stk .fo{fill:var(--fc)}.stk .fi{fill:var(--fi)}
+.stk[data-t="2"]{--fc:#ff7a1a;--fi:#ffd27a}
+.stk[data-t="3"]{--fc:#ff4d2e;--fi:#ffc15c;box-shadow:0 0 8px -2px var(--fc)}
+.stk[data-t="4"]{--fc:#ff3d8b;--fi:#ffd0e6;box-shadow:0 0 10px -1px var(--fc)}
+.stk[data-t="5"]{--fc:#3fb5ff;--fi:#e9f8ff;box-shadow:0 0 12px 0 var(--fc)}
+.stk[data-t="3"] svg,.stk[data-t="4"] svg{filter:drop-shadow(0 0 3px var(--fc))}
+.stk[data-t="5"] svg{filter:drop-shadow(0 0 4px var(--fc)) drop-shadow(0 0 1px #fff)}
+.avw[data-t="4"] .av{box-shadow:0 0 0 2px #ff3d8b}
+.avw[data-t="5"] .av{box-shadow:0 0 0 2px #3fb5ff,0 0 14px -2px #3fb5ff}
+.stk.ld{padding:0;border:0;background:none}
+.stk.err{--fc:var(--line2);color:var(--mute);padding:0 6px;font-family:inherit;font-size:11px}
+@media(prefers-reduced-motion:no-preference){
+  .stk[data-t="2"] svg{animation:flk 1.6s ease-in-out infinite}
+  .stk[data-t="3"] svg{animation:flk 1.1s ease-in-out infinite}
+  .stk[data-t="4"] svg,.stk[data-t="5"] svg{animation:flk .8s ease-in-out infinite}
+  .avw[data-t="5"] .av{animation:hot 2.4s ease-in-out infinite}
+  .stk.new{animation:stkIn .45s cubic-bezier(.3,1.6,.5,1)}
+  @keyframes flk{0%,100%{transform:scale(1) rotate(-3deg)}50%{transform:scale(1.07,1.14) rotate(3deg)}}
+  @keyframes hot{0%,100%{box-shadow:0 0 0 2px #3fb5ff,0 0 10px -3px #3fb5ff}50%{box-shadow:0 0 0 2px #3fb5ff,0 0 18px 0 #3fb5ff}}
+  @keyframes stkIn{from{transform:translateX(-50%) scale(.3);opacity:0}}
+}
 .nm{flex:1;min-width:0;display:grid;line-height:1.15}
 .nm b{font-family:var(--cond);font-size:23px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nm small{color:var(--mute);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -761,7 +787,7 @@ const DEFAULT_PLAYERS=[
  {name:'Zanadreis',prefs:[2,4,5,3,1],accounts:[{url:'https://steamcommunity.com/id/zanadreis/'}]}
 ];
 // Versão do app: atualizada a cada mudança publicada (MAJOR.MINOR.PATCH) e mostrada no rodapé.
-const APP_VERSION='2.11.0', APP_DATE='2026-12-03';
+const APP_VERSION='2.12.0', APP_DATE='2026-12-03';
 // Configuração (só pelo código-fonte)
 const STEAM_PROXY='https://steam-proxy.alefhmartins.workers.dev'; // Cloudflare Worker em worker/steam-proxy.js
 const OPENDOTA_KEY=''; // opcional; a página é pública, então qualquer chave aqui fica visível
@@ -1294,6 +1320,54 @@ function accName(a,list){
   if(a.persona&&list.filter(x=>x.persona===a.persona).length>1) n+=` (${shortAcc(a.url)})`;
   return n;
 }
+// ---------- sequência de vitórias (foguinho no card) ----------
+// Vale só a conta selecionada no card. Uma chamada leve ao OpenDota por conta (últimas STREAK_N partidas),
+// guardada no navegador por STREAK_TTL. Segue o ajuste "só ranqueadas".
+const STREAK_KEY='dota-roles-streak', STREAK_TTL=20*60e3, STREAK_SHOW=12*3600e3, STREAK_N=20, STREAK_MIN=2;
+let STREAK=load(STREAK_KEY,{});
+const stkState={}, stkSeen=new Set(); // chave → 'wait' | 'fail'; chaves cujo selo já apareceu (anima só a 1ª vez)
+const stkKey=a=>a&&a.accountId!=null?`${a.accountId}:${state.settings.ranked?'r':'a'}`:null;
+const stkTier=n=>n>=10?5:n>=7?4:n>=5?3:n>=3?2:1;
+const FLAME_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path class="fo" d="M13.2 1.8c.5 3.3-1.4 5.1-3 6.9C8.6 10.5 6.5 12.6 6.5 16c0 3.6 2.6 6.2 5.8 6.2 3.4 0 5.9-2.7 5.9-6.2 0-2.6-1.2-4.5-2.6-6-.1 1.5-.7 2.6-1.7 3.2.5-4.1-.4-8.2-.7-11.4z"/><path class="fi" d="M12.4 12.6c.3 1.6-.5 2.4-1.2 3.2-.5.6-.9 1.2-.9 2.1 0 1.4 1 2.5 2.1 2.5 1.2 0 2.1-1.1 2.1-2.5 0-1.8-1.1-3.3-2.1-5.3z"/></svg>';
+function streakBadge(a){
+  const k=stkKey(a); if(!k) return '';
+  const c=STREAK[k];
+  if(!c||Date.now()-c.at>=STREAK_SHOW){
+    if(stkState[k]==='fail') return '<span class="stk err" role="img" title="Não consegui consultar a sequência de vitórias desta conta no OpenDota. Tento de novo na próxima atualização." aria-label="Sequência de vitórias indisponível">!</span>';
+    return `<span class="stk ld" aria-hidden="true">${SK('30px',20,999)}</span>`;
+  }
+  if(c.n<STREAK_MIN) return '';
+  const t=stkTier(c.n), txt=c.more?`${c.n}+`:c.n, nw=!stkSeen.has(k)&&!c.cached; stkSeen.add(k);
+  const kind=c.r?'partidas ranqueadas':'partidas';
+  const when=c.last?` A última foi em ${new Date(c.last*1e3).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}.`:'';
+  const tip=`${txt} vitórias seguidas nas últimas ${kind} desta conta.${when}`;
+  return `<span class="stk${nw?' new':''}" data-t="${t}" role="img" title="${tip}" aria-label="${txt} vitórias seguidas">${FLAME_SVG}${txt}</span>`;
+}
+function streakTier(a){const c=STREAK[stkKey(a)];return c&&c.n>=STREAK_MIN&&Date.now()-c.at<STREAK_SHOW?stkTier(c.n):0}
+async function fetchStreak(a){
+  const k=stkKey(a), ranked=!!state.settings.ranked;
+  const prm={limit:STREAK_N,project:['start_time','radiant_win','player_slot']}; if(ranked) prm.lobby_type=7;
+  const list=(await api(`/players/${a.accountId}/matches`,prm)).sort((x,y)=>y.start_time-x.start_time);
+  let n=0; for(const m of list){if(m.radiant_win==null||(m.player_slot<128)!==m.radiant_win) break; n++}
+  STREAK[k]={at:Date.now(),n,more:n>=STREAK_N&&list.length>=STREAK_N,last:list[0]?.start_time||null,r:ranked};
+}
+// Busca as contas selecionadas nos cards cujo dado venceu, 2 por vez, sem passar de STREAK_N partidas cada.
+function loadStreaks(){ // contas já em consulta ('wait') ficam de fora, então chamadas seguidas não duplicam pedidos
+  const todo=[...new Map(state.players.map(activeAcc).filter(a=>{const k=stkKey(a);return k&&stkState[k]!=='wait'&&(!STREAK[k]||Date.now()-STREAK[k].at>=STREAK_TTL)}).map(a=>[stkKey(a),a])).values()];
+  if(!todo.length) return Promise.resolve();
+  todo.forEach(a=>{stkState[stkKey(a)]='wait'});
+  const one=async()=>{while(todo.length){const a=todo.shift(),k=stkKey(a);
+    try{await fetchStreak(a);delete stkState[k];save(STREAK_KEY,STREAK)}catch(e){stkState[k]='fail';if(/Limite/.test(e.message))todo.splice(0).forEach(x=>{stkState[stkKey(x)]='fail'})}
+    renderRoster();
+  }};
+  return Promise.all([one(),one()]).then(()=>{
+    // esquece contas que não estão mais em nenhum jogador
+    const ids=new Set(state.players.flatMap(p=>p.accounts.map(a=>String(a.accountId))));
+    for(const k of Object.keys(STREAK)) if(!ids.has(k.split(':')[0])) delete STREAK[k];
+    save(STREAK_KEY,STREAK);
+  });
+}
+for(const k of Object.keys(STREAK)) if(STREAK[k]) STREAK[k].cached=true; // selos vindos do cache não fazem a animação de entrada
 const expanded=new Set(); // cards abertos para fixar posição (só nesta tela, não é salvo)
 function renderRoster(){
   $('roster').innerHTML=state.players.map(p=>{
@@ -1308,7 +1382,7 @@ function renderRoster(){
     return `<div class="pl ${on?'on':''} ${op?'open':''}" data-id="${esc(p.id)}">
       <div class="head">
         <button class="hb" data-act="main" aria-pressed="${on}" ${on?`aria-expanded="${op}"`:''} title="${on?(op?'Clique para recolher':'Clique de novo para fixar uma posição'):'Clique para selecionar'}">
-          <span class="av">${av}</span>
+          <span class="avw" data-t="${ld?streakTier(a):0}"><span class="av">${av}</span>${ld?streakBadge(a):''}</span>
           <span class="nm"><b>${esc(p.name)}</b><small>${p.accounts.length?`${p.accounts.length} conta${p.accounts.length>1?'s':''} Steam`:'Sem conta'}</small></span>
           <span class="xp" aria-hidden="true">${xp}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
         </button>
@@ -1342,7 +1416,7 @@ $('roster').addEventListener('click',e=>{
 });
 $('roster').addEventListener('change',e=>{
   if(e.target.dataset.act!=='acc') return;
-  const id=e.target.closest('.pl').dataset.id; state.acc[id]=Number(e.target.value); persist(); renderRoster();
+  const id=e.target.closest('.pl').dataset.id; state.acc[id]=Number(e.target.value); persist(); renderRoster(); loadStreaks();
   if(last&&state.sel[id]) run(false);
 });
 function clearResults(){last=null;['resultSec','matrixSec','statsSec'].forEach(id=>$(id).hidden=true);$('board').innerHTML='';$('total').innerHTML='';$('alts').innerHTML='';setStatus('')}
@@ -1354,7 +1428,7 @@ function renderSettings(){
   $('source').value=state.settings.source;$('ranked').checked=!!state.settings.ranked;$('optRot').checked=!!state.settings.rot;$('optSyn').checked=!!state.settings.syn;renderOpts();$('days').value=state.settings.days;$('limit').value=state.settings.limit;
 }
 $('source').onchange=e=>{state.settings.source=e.target.value;persist()};
-$('ranked').onchange=e=>{state.settings.ranked=e.target.checked;persist()};
+$('ranked').onchange=e=>{state.settings.ranked=e.target.checked;persist();renderRoster();loadStreaks()};
 function renderOpts(){
   $('rotX').innerHTML=state.settings.rot?`<span class="mute" id="rotInfo">${histCache.at?`${histCache.rows.length} composição(ões) confirmada(s) nos últimos ${ROT_DAYS} dias.`:SK('260px',14)}</span>`:'';
   $('synX').innerHTML='';
@@ -2398,9 +2472,10 @@ renderSvc();
 // Checagem leve do OpenDota ao abrir (1 chamada); a lista de heróis serve também às referências.
 api('/heroes').then(list=>{if(Array.isArray(list)){saveHeroes(list);renderReview()}}).catch(()=>{HEROES.failed=true;renderReview()});
 renderAll();
+loadStreaks();
 pull().then(schedule);
 loadTokens();
-hydrate(false).then(()=>setTimeout(warmBench,3000));
+hydrate(false).then(()=>{loadStreaks();setTimeout(warmBench,3000)});
 window.__test={parseAccount,parseSteam,classify,analyze,solve};
 }
 </script>

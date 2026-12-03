@@ -7,6 +7,15 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.12.0] - 2026-12-03
+
+### Novo
+- **Foguinho de vitórias seguidas nos cards de jogador:** quem está com 2 ou mais vitórias seguidas ganha um selo com um foguinho e o número de vitórias no canto do avatar. Passe o mouse no selo para ver o detalhe e a data da última partida.
+- O foguinho evolui com a sequência: 2 vitórias (âmbar, parado), 3 a 4 (laranja, tremulando), 5 a 6 (vermelho, com brilho), 7 a 9 (rosa, com contorno no avatar) e 10 ou mais (chama azul, com o avatar pulsando). A contagem vai até 20; acima disso aparece "20+".
+- Vale só a conta da Steam selecionada no card: trocar a conta troca o foguinho. A contagem usa as partidas mais recentes da conta no OpenDota e segue o ajuste "só ranqueadas".
+- O selo fica sobre o avatar e não muda o tamanho do card. Com "reduzir movimento" ativado no sistema, o foguinho aparece sem animação.
+- Usa uma chamada leve ao OpenDota por conta, guardada no navegador por 20 minutos.
+
 ## [2.11.0] - 2026-12-03
 
 ### Mudanças
