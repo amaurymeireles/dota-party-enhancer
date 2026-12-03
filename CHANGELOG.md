@@ -13,6 +13,13 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **dota2.ai na tela de Usage:** novo card com os relatórios pedidos hoje, as chamadas feitas ao dota2.ai, quantas vezes o limite do site foi atingido e quantos relatórios estão guardados no banco, mais o gráfico de relatórios pedidos nos últimos 7 dias. O status mostra "Limite atingido" quando o dota2.ai recusou algum pedido no dia.
 - O dota2.ai não publica limite diário, então o card não tem barra de limite; a explicação do limite por intervalo fica no rodapé do card.
 - Requer o Worker atualizado (publicado automaticamente no merge). Com o Worker anterior, o card avisa que a contagem ainda não começou.
+## [2.9.1] - 2026-12-03
+
+### Mudanças
+- **Filtro do Match Review por conta da Steam:** o seletor agora lista cada conta (com o nome da Steam), e não cada jogador. Quem tem mais de uma conta aparece uma vez por conta.
+- Escolher mais de uma conta mostra só as partidas em que todas elas jogaram juntas. A opção "Qualquer um" foi removida. Os cards do topo continuam acompanhando o filtro.
+- Mais espaço entre o avatar e o ícone do herói nos cards das partidas.
+- O filtro salvo da versão anterior (por jogador) não é aproveitado; escolha as contas de novo uma vez.
 
 ## [2.9.0] - 2026-12-03
 
