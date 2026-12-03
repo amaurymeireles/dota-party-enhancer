@@ -7,6 +7,14 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.13.0] - 2026-12-03
+
+### Mudanças
+- **Foguinho fora do avatar:** o selo de vitórias seguidas agora fica à direita da linha de preferência de posições, sem cobrir a foto do jogador.
+- **Cards com mouse over:** passar o mouse sobre um card de jogador o eleva levemente, com uma sombra suave.
+- **Contorno pegando fogo:** em quem está com vitórias seguidas, passar o mouse faz o contorno do card arder, com chamas girando na cor do nível do foguinho e um brilho que pulsa enquanto o mouse estiver sobre ele. Com o card selecionado, o efeito continua, e a seleção segue indicada pelo círculo marcado. No celular, o efeito aparece nos cards selecionados.
+- Com "reduzir movimento" ativado no sistema, o contorno aparece parado e o card não se move.
+
 ## [2.12.0] - 2026-12-03
 
 ### Novo
