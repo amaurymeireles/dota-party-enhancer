@@ -7,6 +7,14 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.8.0] - 2026-12-03
+
+### Mudanças
+- **Match Review com visual novo:** a lista de partidas virou uma sequência de cards agrupados por dia (Hoje, Ontem, dia da semana). Cada card tem uma faixa colorida com o resultado, os avatares dos jogadores do grupo, o horário de Brasília com "há quanto tempo", o nível médio e o botão **Relatório**. O Match Id continua no card e abre a partida no OpenDota.
+- No topo da lista aparece um resumo dos últimos 14 dias: partidas, vitórias, derrotas (e partidas divididas, com jogadores do grupo em times opostos) e aproveitamento.
+- No celular, os cards se reorganizam sem rolagem lateral; no computador, a lista não corta mais o botão **Relatório** em telas menores.
+- **Relatório da partida:** novo cabeçalho com o resultado, data, duração, nível médio e o link para o OpenDota. Cada jogador mostra o ícone do herói junto ao avatar, o lado (Radiant ou Dire) e a situação do relatório por escrito (Relatório pronto, Gerando, Na fila, Sem relatório ou Com erro).
+
 ## [2.7.0] - 2026-12-03
 
 ### Mudanças
