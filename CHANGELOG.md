@@ -7,6 +7,11 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.7.0] - 2026-12-03
+
+### Mudanças
+- **Relatório do Match Review sob demanda:** abrir uma partida não gera mais relatórios para todos os jogadores. Relatórios já prontos (ou em geração) aparecem na hora; para os demais, cada jogador tem o botão **Gerar relatório**, e o botão **Gerar para todos** aparece quando dois ou mais ainda não têm. Assim o limite de análises do dota2.ai é usado só com quem você escolher.
+
 ## [2.6.0] - 2026-12-03
 
 ### Novo

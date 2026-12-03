@@ -56,6 +56,8 @@ O app usa a API pública e gratuita do site, sem chave. Como o site não libera 
 - `GET /d2ai/<match>/status` e `POST /d2ai/<match>/prepare`: andamento e pedido da análise do replay (cerca de 1 minuto).
 - `POST /d2ai/<match>/review` `{hero}` e `GET /d2ai/<match>/review?hero=<slug>`: pede e acompanha o relatório de um herói (cerca de 3 minutos). O app consulta a cada 15 segundos enquanto a tela está aberta.
 
+Ao abrir a partida, o app só mostra relatórios já prontos ou em geração. Para os outros jogadores, o relatório só é pedido quando alguém clica em **Gerar relatório** (ou **Gerar para todos**), para gastar o limite do dota2.ai apenas com quem interessa.
+
 Relatórios prontos ficam na tabela `review_reports` do D1 (Match Id, herói, relatório) e são apagados junto com a partida, depois de 14 dias. Quem abrir a mesma partida depois vê o relatório guardado, sem nova análise. O dota2.ai limita cerca de 5 análises a cada 10 minutos; quando o limite é atingido, o app mostra a fila e tenta de novo sozinho.
 
 ## Usage
