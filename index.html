@@ -589,7 +589,7 @@ const DEFAULT_PLAYERS=[
  {name:'Zanadreis',prefs:[2,4,5,3,1],accounts:[{url:'https://steamcommunity.com/id/zanadreis/'}]}
 ];
 // Versão do app: atualizada a cada mudança publicada (MAJOR.MINOR.PATCH) e mostrada no rodapé.
-const APP_VERSION='2.3.2', APP_DATE='2026-12-02';
+const APP_VERSION='2.3.3', APP_DATE='2026-12-03';
 // Configuração (só pelo código-fonte)
 const STEAM_PROXY='https://steam-proxy.alefhmartins.workers.dev'; // Cloudflare Worker em worker/steam-proxy.js
 const OPENDOTA_KEY=''; // opcional; a página é pública, então qualquer chave aqui fica visível
@@ -779,7 +779,7 @@ async function fetchStratz(acc,force){
   const t0=performance.now(); let r,j;
   try{r=await fetch(`${STEAM_PROXY.replace(/\/+$/,'')}/stratz/player/${id}?${qs}`,{cache:'no-store'});j=await r.json().catch(()=>({}))}
   finally{callDone(performance.now()-t0)}
-  if(!r.ok||!Array.isArray(j.matches)) throw new Error(j.error||(r.ok?'Worker desatualizado: publique o código novo de worker/steam-proxy.js':`Worker respondeu ${r.status}`));
+  if(!r.ok||!Array.isArray(j.matches)) throw Object.assign(new Error(j.error||(r.ok?'Worker desatualizado: publique o código novo de worker/steam-proxy.js':`Worker respondeu ${r.status}`)),{blocked:!!j.blocked||/respondeu 403 sem JSON/.test(j.error||'')});
   const out={at:Date.now(),source:'stratz',rank_tier:j.rank_tier??null,leaderboard:j.leaderboard??null,truncated:!!j.truncated,matches:j.matches};
   cacheSave(key,out); return out;
 }
@@ -1154,13 +1154,16 @@ async function run(force){
   progStart(planned,'Preparando…');
   skeleton();
   if(ps.some(p=>activeAcc(p)&&activeAcc(p).accountId==null)){progLabel('Consultando perfis da Steam…');await hydrate(false)}
-  let i=0;
+  let i=0, szBlocked='';
   for(const p of ps){
     const a=activeAcc(p); i++;
     if(!a||a.accountId==null){data[p.id]={status:'noid'};continue}
     progLabel(`Buscando estatísticas de ${p.name} (${i}/${ps.length})`);
     let raw=null, fallback='';
-    if(src==='stratz'){try{raw=await fetchStratz(a,force)}catch(err){fallback=err.message||'Falha de rede';progLabel(`STRATZ falhou para ${p.name}; usando OpenDota…`)}}
+    // depois do primeiro bloqueio anti-bot na rodada, os outros jogadores vão direto para o OpenDota (só os que precisariam consultar o STRATZ)
+    if(src==='stratz'){const c=load(cacheKey('stratz',a.accountId),null),fresh=c&&!force&&Date.now()-c.at<TTL;
+      if(szBlocked&&!fresh) fallback=szBlocked;
+      else try{raw=await fetchStratz(a,force)}catch(err){fallback=err.message||'Falha de rede';if(err.blocked)szBlocked=fallback;progLabel(`STRATZ falhou para ${p.name}; usando OpenDota…`)}}
     try{raw=raw||await fetchAccount(a,force);data[p.id]={status:'ok',raw,accId:a.accountId,fallback}}
     catch(err){data[p.id]={status:'err',msg:err.message||'Falha de rede'}}
     if(state.settings.syn&&data[p.id].status==='ok'){progLabel(`Buscando parceiros de ${p.name}…`);try{data[p.id].peers=await fetchPeers(a,force)}catch(e){data[p.id].peers=null}}

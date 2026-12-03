@@ -252,15 +252,23 @@ const STRATZ_QUERY = `query P($id: Long!, $take: Int!, $skip: Int!, $start: Long
     }
   }
 }`;
+const STRATZ_RETRY_MS = 1500; // pausa antes da nova tentativa quando o STRATZ devolve a página anti-bot
+const isChallenge = (status, text) => (status === 403 || status === 503) && /<html|just a moment|cf-chl|attention required/i.test(text);
 async function stratzGql(env, u, variables, token) {
   if (!token) throw Object.assign(new Error('Esta conta não tem token do STRATZ (adicione em Gerenciar jogadores).'), { status: 503 });
-  u.stratz++;
-  const r = await fetch('https://api.stratz.com/graphql', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', 'authorization': `Bearer ${token}`, 'user-agent': 'STRATZ_API' },
-    body: JSON.stringify({ query: STRATZ_QUERY, variables })
-  });
-  const text = await r.text();
+  let r, text;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    if (attempt) await new Promise(res => setTimeout(res, STRATZ_RETRY_MS));
+    u.stratz++;
+    r = await fetch('https://api.stratz.com/graphql', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'accept': 'application/json', 'authorization': `Bearer ${token}`, 'user-agent': 'STRATZ_API' },
+      body: JSON.stringify({ query: STRATZ_QUERY, variables })
+    });
+    text = await r.text();
+    if (!isChallenge(r.status, text)) break;
+  }
+  if (isChallenge(r.status, text)) throw Object.assign(new Error('O STRATZ bloqueou temporariamente o acesso do servidor (proteção anti-bot)'), { status: 502, blocked: true, raw: text.slice(0, 500) });
   let j; try { j = JSON.parse(text); } catch (e) { throw Object.assign(new Error(`STRATZ respondeu ${r.status} sem JSON`), { status: 502, raw: text.slice(0, 500) }); }
   if (r.status === 429) throw Object.assign(new Error('Limite de chamadas do STRATZ atingido.'), { status: 429 });
   if (!r.ok || j.errors) throw Object.assign(new Error('STRATZ: ' + ((j.errors && j.errors[0] && j.errors[0].message) || `status ${r.status}`)), { status: 502, raw: j });
@@ -303,7 +311,7 @@ async function stratz(url, env, u, kind, id) {
       matches: out
     });
   } catch (e) {
-    return json({ error: e.message, raw: e.raw }, e.status || 502);
+    return json({ error: e.message, blocked: !!e.blocked, raw: e.raw }, e.status || 502);
   }
 }
 
