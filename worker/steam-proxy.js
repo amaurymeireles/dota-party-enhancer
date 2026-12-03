@@ -16,7 +16,7 @@
 //   PUT    /tokens                             salva o token de uma conta {url, token} (criptografado)
 //   DELETE /tokens?url=                        remove o token de uma conta
 //   GET    /reviews                            partidas ranqueadas dos últimos 14 dias (Match Review), sem duplicar
-//   POST   /reviews                            guarda partidas buscadas pelo navegador {matches: [[match_id, início (s), radiant venceu 0/1, nível médio | null, [[account_id, radiant 0/1], ...]], ...]}
+//   POST   /reviews                            guarda partidas buscadas pelo navegador {matches: [[match_id, início (s), radiant venceu 0/1, nível médio | null, [[account_id, radiant 0/1, hero_id | null], ...]], ...]}
 //   GET    /d2ai/<match>/scoreboard            placar da partida pelo dota2.ai (herói, K/D/A, GPM...) — só partidas do Match Review
 //   GET    /d2ai/<match>/status                se o replay já foi analisado pelo dota2.ai (trace) e o andamento da análise
 //   POST   /d2ai/<match>/prepare               pede ao dota2.ai para baixar e analisar o replay
@@ -65,6 +65,7 @@ async function init(env, u) {
   await q(env, u, 'CREATE TABLE IF NOT EXISTS history (id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, data TEXT NOT NULL)');
   await q(env, u, 'CREATE TABLE IF NOT EXISTS review_matches (id INTEGER PRIMARY KEY, start INTEGER NOT NULL, rw INTEGER NOT NULL, avg INTEGER)');
   await q(env, u, 'CREATE TABLE IF NOT EXISTS review_players (match_id INTEGER NOT NULL, account_id INTEGER NOT NULL, radiant INTEGER NOT NULL, PRIMARY KEY (match_id, account_id))');
+  try { await q(env, u, 'ALTER TABLE review_players ADD COLUMN hero INTEGER'); } catch (e) { /* coluna já existe */ }
   await q(env, u, 'CREATE INDEX IF NOT EXISTS review_matches_start ON review_matches (start)');
   await q(env, u, 'CREATE TABLE IF NOT EXISTS review_reports (match_id INTEGER NOT NULL, hero TEXT NOT NULL, data TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (match_id, hero))');
   await q(env, u, 'CREATE TABLE IF NOT EXISTS stratz_tokens (url TEXT PRIMARY KEY, enc TEXT NOT NULL, iv TEXT NOT NULL, last4 TEXT NOT NULL, updated INTEGER NOT NULL)');
@@ -254,7 +255,7 @@ async function history(req, env, url, u) {
 // ---------- Match Review: partidas ranqueadas recentes do grupo ----------
 // O navegador busca as partidas no OpenDota e envia para cá. Cada partida é guardada uma vez só (por Match Id),
 // com os jogadores do grupo que estavam nela. Guarda só o necessário: início, vencedor, nível médio e,
-// por jogador do grupo, o ID da conta e o lado. Nome e avatar vêm dos perfis no próprio app.
+// por jogador do grupo, o ID da conta, o lado e o herói (id do OpenDota). Nome e avatar vêm dos perfis no próprio app.
 const REVIEW_DAYS = 14, REVIEW_MAX = 1000; // a Valve guarda os replays por cerca de 2 semanas
 const isInt = (x, min, max) => Number.isInteger(x) && x >= min && x <= max;
 async function reviews(req, env, url, u) {
@@ -271,15 +272,16 @@ async function reviews(req, env, url, u) {
       const players = pl.slice(0, 10).filter(p => Array.isArray(p) && isInt(p[0], 1, 4294967295) && (p[1] === 0 || p[1] === 1));
       if (!players.length) continue;
       ms.push([id, start, rw, isInt(avg, 10, 99) ? avg : null]);
-      for (const p of players) ps.push([id, p[0], p[1]]);
+      for (const p of players) ps.push([id, p[0], p[1], isInt(p[2], 1, 1000) ? p[2] : null]);
     }
     // Duas instruções no total, qualquer que seja a quantidade (json_each), para ficar longe do limite de consultas do D1.
     if (ms.length) {
       await q(env, u, `INSERT INTO review_matches (id, start, rw, avg)
         SELECT json_extract(value, '$[0]'), json_extract(value, '$[1]'), json_extract(value, '$[2]'), json_extract(value, '$[3]') FROM json_each(?) WHERE true
         ON CONFLICT(id) DO UPDATE SET avg = excluded.avg WHERE excluded.avg IS NOT NULL AND review_matches.avg IS NOT excluded.avg`, JSON.stringify(ms));
-      await q(env, u, `INSERT OR IGNORE INTO review_players (match_id, account_id, radiant)
-        SELECT json_extract(value, '$[0]'), json_extract(value, '$[1]'), json_extract(value, '$[2]') FROM json_each(?)`, JSON.stringify(ps));
+      await q(env, u, `INSERT INTO review_players (match_id, account_id, radiant, hero)
+        SELECT json_extract(value, '$[0]'), json_extract(value, '$[1]'), json_extract(value, '$[2]'), json_extract(value, '$[3]') FROM json_each(?) WHERE true
+        ON CONFLICT(match_id, account_id) DO UPDATE SET hero = excluded.hero WHERE excluded.hero IS NOT NULL AND review_players.hero IS NOT excluded.hero`, JSON.stringify(ps));
     }
     // limpeza: nada além de 14 dias
     await q(env, u, 'DELETE FROM review_reports WHERE match_id IN (SELECT id FROM review_matches WHERE start < ?)', cut);
@@ -288,13 +290,13 @@ async function reviews(req, env, url, u) {
     return json({ saved: ms.length });
   }
   if (req.method === 'GET') {
-    const rows = await q(env, u, `SELECT m.id, m.start, m.rw, m.avg, p.account_id, p.radiant FROM review_matches m
+    const rows = await q(env, u, `SELECT m.id, m.start, m.rw, m.avg, p.account_id, p.radiant, p.hero FROM review_matches m
       JOIN review_players p ON p.match_id = m.id WHERE m.start >= ? ORDER BY m.start DESC, m.id`, cut);
     const out = [], at = new Map();
     for (const r of rows) {
       let m = at.get(r.id);
       if (!m) { m = [r.id, r.start, r.rw, r.avg, []]; at.set(r.id, m); out.push(m); }
-      m[4].push([r.account_id, r.radiant]);
+      m[4].push([r.account_id, r.radiant, r.hero ?? null]);
     }
     return json({ now: Date.now(), days: REVIEW_DAYS, rows: out });
   }
