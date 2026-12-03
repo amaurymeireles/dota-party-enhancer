@@ -80,6 +80,24 @@ textarea{width:100%;min-height:140px;font-family:ui-monospace,monospace;font-siz
 .side .foot .ver{display:block;margin-top:8px;font-variant-numeric:tabular-nums;opacity:.8}
 .mfoot{display:none;padding:0 16px 28px;font-size:12px;color:var(--mute)}
 .mfoot .ver{white-space:nowrap}
+/* Status dos serviços (rodapé) */
+.svc{font-size:12px;color:var(--mute);padding:0 8px}
+.svc h4{margin:0 0 6px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.svc ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.svc li{display:flex;align-items:center;gap:7px;min-height:18px;cursor:default}
+.svc li i{width:8px;height:8px;border-radius:50%;flex:none;background:var(--line2)}
+.svc li .n{flex:none;color:var(--ink);opacity:.85}
+.svc li .s{margin-left:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}
+.svc li[data-st=ok] i{background:var(--good)}
+.svc li[data-st=slow] i,.svc li[data-st=limit] i{background:var(--warn)}
+.svc li[data-st=down] i,.svc li[data-st=err] i{background:var(--red)}
+.svc li[data-st=ok] .s{color:var(--good)}
+.svc li[data-st=slow] .s,.svc li[data-st=limit] .s{color:var(--warn)}
+.svc li[data-st=down] .s,.svc li[data-st=err] .s{color:#ef7a63}
+.side .svc{margin-top:auto}
+.side .svc+.foot{margin-top:0}
+.mfoot .svc{padding:0 0 14px}
+.mfoot .svc ul{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px}
 main{min-width:0}
 .view[hidden]{display:none}
 /* Sobre */
@@ -333,7 +351,7 @@ input[type=range]{padding:0;min-height:28px;accent-color:var(--red);border:0;bac
 .msg{min-height:24px;font-size:14px;margin-top:8px}
 pre{background:var(--field);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:12px;max-height:280px}
 a{color:var(--p2)}
-@media(max-width:900px){.app{grid-template-columns:1fr}.side{position:sticky;top:0;z-index:10;height:auto;flex-direction:row;align-items:center;gap:10px;padding:10px 12px;border-right:0;border-bottom:1px solid var(--line)}.brand span,.side .foot{display:none}.nav{display:flex;flex:1;overflow-x:auto}.nav a{flex:none;padding:0 10px;font-size:14px}.nav a.act{box-shadow:inset 0 -3px 0 var(--red)}.nav .lg{display:none}.nav .sm{display:inline}.nav{gap:2px}.nav a{gap:6px;padding:0 8px;font-size:13px}.nav a svg{width:17px;height:17px}}
+@media(max-width:900px){.app{grid-template-columns:1fr}.side{position:sticky;top:0;z-index:10;height:auto;flex-direction:row;align-items:center;gap:10px;padding:10px 12px;border-right:0;border-bottom:1px solid var(--line)}.brand span,.side .foot,.side .svc{display:none}.nav{display:flex;flex:1;overflow-x:auto}.nav a{flex:none;padding:0 10px;font-size:14px}.nav a.act{box-shadow:inset 0 -3px 0 var(--red)}.nav .lg{display:none}.nav .sm{display:inline}.nav{gap:2px}.nav a{gap:6px;padding:0 8px;font-size:13px}.nav a svg{width:17px;height:17px}}
 @media(max-width:440px){.nav a svg{display:none}.nav a{padding:0 5px;font-size:13px}.side{gap:6px}}
 @media(max-width:900px){.mfoot{display:block}}
 @media(max-width:600px){.optx{margin-left:0}}
@@ -354,6 +372,7 @@ a{color:var(--p2)}
     <a href="#usage" data-v="usage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-6"/><path d="M4 18h16" opacity=".5"/></svg><span>Usage</span></a>
     <a href="#sobre" data-v="sobre"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.5" r=".6" fill="currentColor"/></svg><span>Sobre</span></a>
   </nav>
+  <div class="svc" data-svc></div>
   <p class="foot">Estatísticas: OpenDota. Nomes e IDs: Steam.<span class="ver" data-ver></span></p>
 </aside>
 <main>
@@ -554,7 +573,7 @@ a{color:var(--p2)}
     </ul>
   </section>
 </div>
-<footer class="mfoot">Estatísticas: OpenDota. Nomes e IDs: Steam. <span class="ver" data-ver></span></footer>
+<footer class="mfoot"><div class="svc" data-svc></div>Estatísticas: OpenDota. Nomes e IDs: Steam. <span class="ver" data-ver></span></footer>
 </main>
 </div>
 
@@ -589,7 +608,7 @@ const DEFAULT_PLAYERS=[
  {name:'Zanadreis',prefs:[2,4,5,3,1],accounts:[{url:'https://steamcommunity.com/id/zanadreis/'}]}
 ];
 // Versão do app: atualizada a cada mudança publicada (MAJOR.MINOR.PATCH) e mostrada no rodapé.
-const APP_VERSION='2.3.3', APP_DATE='2026-12-03';
+const APP_VERSION='2.4.0', APP_DATE='2026-12-03';
 // Configuração (só pelo código-fonte)
 const STEAM_PROXY='https://steam-proxy.alefhmartins.workers.dev'; // Cloudflare Worker em worker/steam-proxy.js
 const OPENDOTA_KEY=''; // opcional; a página é pública, então qualquer chave aqui fica visível
@@ -641,6 +660,35 @@ const persist=()=>save('dota-roles-v3',state);
 const data={};
 let last=null;
 
+// ---------- status dos serviços (rodapé) ----------
+// Mostra o resultado das chamadas que o app já faz. Ao abrir, o Worker é testado pela sincronização
+// de jogadores e o OpenDota por uma chamada leve (/heroes); STRATZ e Steam só depois do primeiro uso.
+const SVC_SLOW=4000; // acima disso (ms) o serviço aparece como lento
+const SVC={
+  od:{n:'OpenDota',d:'Estatísticas das partidas'},
+  stratz:{n:'STRATZ',d:'Rank e posições das partidas, pelo Worker'},
+  steam:{n:'Steam',d:'Nomes e fotos dos perfis'},
+  worker:{n:'Worker',d:'Servidor do grupo (Cloudflare Worker e banco D1)'}
+};
+const SVC_TXT={ok:'Funcionando',slow:'Lento',limit:'Limite atingido',err:'Com erro',down:'Fora do ar',idle:'Não usado'};
+const svc={od:{st:'wait'},stratz:{st:'idle'},steam:{st:'idle'},worker:{st:'wait'}};
+function svcMark(k,st,ms,msg){
+  Object.assign(svc[k],{st:st==='ok'&&ms>SVC_SLOW?'slow':st,ms:Math.round(ms||0),at:Date.now(),msg:msg||''});
+  renderSvc();
+}
+function svcTip(k){
+  const s=svc[k], i=SVC[k];
+  if(s.st==='wait') return `${i.d}. Verificando.`;
+  if(s.st==='idle') return `${i.d}. O app ainda não precisou deste serviço nesta visita.`;
+  const h=new Date(s.at).toLocaleTimeString('pt-BR');
+  return `${i.d}. ${SVC_TXT[s.st]}${s.msg?` (${s.msg})`:''}. Última verificação às ${h}${s.ms?`, em ${s.ms.toLocaleString('pt-BR')} ms`:''}.`;
+}
+function renderSvc(){
+  const html=`<h4>Serviços</h4><ul>${Object.keys(SVC).map(k=>{const s=svc[k],t=esc(svcTip(k));
+    return `<li data-st="${s.st}" title="${t}" aria-label="${esc(SVC[k].n)}: ${t}"><i aria-hidden="true"></i><span class="n">${SVC[k].n}</span><span class="s">${s.st==='wait'?SK('62px',10,5):SVC_TXT[s.st]}</span></li>`}).join('')}</ul>`;
+  document.querySelectorAll('[data-svc]').forEach(e=>{e.innerHTML=html});
+}
+
 // ---------- Steam ----------
 const PROXIES=[
   u=>`https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
@@ -661,15 +709,18 @@ function parseSteam(t){
 async function steamProfile(path){
   const own=STEAM_PROXY.replace(/\/+$/,'');
   if(own){
-    try{const j=JSON.parse(await getText(`${own}?path=${encodeURIComponent(path)}`));if(j.steamid)return {id64:j.steamid,name:j.name||'',avatar:j.avatar||''};return null}
+    const t0=performance.now();
+    try{const j=JSON.parse(await getText(`${own}?path=${encodeURIComponent(path)}`));const ms=performance.now()-t0;svcMark('worker','ok',ms);svcMark('steam','ok',ms);if(j.steamid)return {id64:j.steamid,name:j.name||'',avatar:j.avatar||''};return null}
     catch(e){/* cai para os proxies públicos */}
   }
   if(proxiesDown) throw new Error('proxies indisponíveis');
   const url=`https://steamcommunity.com/${path}/?xml=1`;
   for(let k=0;k<PROXIES.length;k++){
     const i=(goodProxy+k)%PROXIES.length;
-    try{const r=parseSteam(await getText(PROXIES[i](url)));goodProxy=i;return r}catch(e){}
+    const t0=performance.now();
+    try{const r=parseSteam(await getText(PROXIES[i](url)));goodProxy=i;svcMark('steam','ok',performance.now()-t0,'por um proxy público');return r}catch(e){}
   }
+  svcMark('steam','down',0,'nem o Worker nem os proxies públicos responderam');
   proxiesDown=true; throw new Error('proxies indisponíveis');
 }
 
@@ -718,7 +769,8 @@ async function api(path,params={}){
   for(const [k,v] of Object.entries(params)) (Array.isArray(v)?v:[v]).forEach(x=>q.append(k,x));
   if(OPENDOTA_KEY) q.append('api_key',OPENDOTA_KEY);
   const t0=performance.now(); let r;
-  try{r=await fetch(`${API}${path}?${q}`)}finally{callDone(performance.now()-t0);odCount()}
+  try{r=await fetch(`${API}${path}?${q}`)}catch(e){svcMark('od','down',0,'sem resposta');throw e}finally{callDone(performance.now()-t0);odCount()}
+  svcMark('od',r.ok?'ok':r.status===429?'limit':'err',performance.now()-t0,r.ok?'':`respondeu ${r.status}`);
   const rem=r.headers.get('x-rate-limit-remaining-day'); if(rem!=null){const u=load(OD_USE,{});u.remDay=Number(rem);u.remAt=Date.now();save(OD_USE,u)}
   if(r.status===429) throw new Error('Limite de chamadas do OpenDota atingido. Espere um minuto.');
   if(!r.ok) throw new Error(`OpenDota respondeu ${r.status}`);
@@ -778,7 +830,12 @@ async function fetchStratz(acc,force){
   const qs=new URLSearchParams(); if(days) qs.set('days',days); if(limit) qs.set('limit',limit); if(state.settings.ranked) qs.set('ranked','1'); qs.set('url',acc.url);
   const t0=performance.now(); let r,j;
   try{r=await fetch(`${STEAM_PROXY.replace(/\/+$/,'')}/stratz/player/${id}?${qs}`,{cache:'no-store'});j=await r.json().catch(()=>({}))}
+  catch(e){svcMark('worker','down',0,'sem resposta');throw e}
   finally{callDone(performance.now()-t0)}
+  {const ms=performance.now()-t0;
+   if(r.ok&&Array.isArray(j.matches)){svcMark('worker','ok',ms);svcMark('stratz','ok',ms)}
+   else if(r.ok||r.status===404) svcMark('worker','err',ms,'Worker desatualizado');
+   else{svcMark('worker','ok',ms);svcMark('stratz',r.status===429?'limit':'err',ms,j.error||`respondeu ${r.status}`)}}
   if(!r.ok||!Array.isArray(j.matches)) throw Object.assign(new Error(j.error||(r.ok?'Worker desatualizado: publique o código novo de worker/steam-proxy.js':`Worker respondeu ${r.status}`)),{blocked:!!j.blocked||/respondeu 403 sem JSON/.test(j.error||'')});
   const out={at:Date.now(),source:'stratz',rank_tier:j.rank_tier??null,leaderboard:j.leaderboard??null,truncated:!!j.truncated,matches:j.matches};
   cacheSave(key,out); return out;
@@ -809,7 +866,8 @@ let BENCH=load(BENCH_KEY,{});
 const WORKER=STEAM_PROXY.replace(/\/+$/,'');
 async function workerGet(path){
   const t0=performance.now(); let r,j;
-  try{r=await fetch(WORKER+path,{cache:'no-store'});j=await r.json().catch(()=>({}))}finally{callDone(performance.now()-t0)}
+  try{r=await fetch(WORKER+path,{cache:'no-store'});j=await r.json().catch(()=>({}))}catch(e){svcMark('worker','down',0,'sem resposta');throw e}finally{callDone(performance.now()-t0)}
+  svcMark('worker',r.ok?'ok':'err',performance.now()-t0,r.ok?'':j.error||`respondeu ${r.status}`);
   if(!r.ok) throw new Error(j.error||`Worker respondeu ${r.status}`);
   return j;
 }
@@ -1358,8 +1416,11 @@ const fromShared=(r,old)=>({id:r.id,name:r.name,prefs:r.prefs&&r.prefs.length===
 const sync={online:null,cursor:0,timer:null,fails:0,err:''};
 function setSync(st,txt){sync.online=st;const e=$('sync');e.className='sync '+(st===true?'on':st===false?'off':'');e.lastElementChild.textContent=txt;$('view-jogadores').classList.toggle('edit-off',st===false)}
 async function req(method,path='',body){
-  const r=await fetch(SHARED+path,{method,headers:body?{'content-type':'application/json'}:{},body:body?JSON.stringify(body):undefined,cache:'no-store'});
+  const t0=performance.now(); let r;
+  try{r=await fetch(SHARED+path,{method,headers:body?{'content-type':'application/json'}:{},body:body?JSON.stringify(body):undefined,cache:'no-store'})}
+  catch(e){svcMark('worker','down',0,'sem resposta');throw e}
   const j=await r.json().catch(()=>({}));
+  svcMark('worker',r.ok?'ok':'err',performance.now()-t0,r.ok?'':/D1/.test(j.error||'')?'banco D1 não configurado':j.error||`respondeu ${r.status}`);
   if(!r.ok) throw new Error(j.error||`Servidor respondeu ${r.status}`);
   return j;
 }
@@ -1732,6 +1793,9 @@ $('calc').dataset.ic=$('calc').querySelector('.ic').innerHTML;
 function renderAll(){renderRoster();renderSettings();renderEditor()}
 route();
 document.querySelectorAll('[data-ver]').forEach(e=>{e.textContent=`Versão ${APP_VERSION} · ${APP_DATE.split('-').reverse().join('/')}`});
+renderSvc();
+// Checagem leve do OpenDota ao abrir (1 chamada); a lista de heróis serve também às referências.
+api('/heroes').then(list=>{if(Array.isArray(list))save('dota-roles-heroes',{at:Date.now(),ids:list.map(h=>h.id).filter(Boolean)})}).catch(()=>{});
 renderAll();
 pull().then(schedule);
 loadTokens();
