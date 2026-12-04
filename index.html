@@ -715,6 +715,11 @@ a{color:var(--p2)}
 .cp.done .ci svg:first-child{opacity:0;transform:scale(.4) rotate(-20deg)}
 .cp.done .ck{opacity:1;transform:none}
 .cp.done .ck path{stroke-dashoffset:0}
+/* os dois rótulos ocupam a mesma célula: o botão tem a largura do maior e não pula ao trocar */
+.cp .cl{display:grid}.cp .cl>span{grid-area:1/1;text-align:left;transition:opacity .2s,transform .2s}
+.cp .cl>span+span{opacity:0;visibility:hidden;color:var(--good);transform:translateY(4px)}
+.cp.done .cl>span:first-child{opacity:0;visibility:hidden;transform:translateY(-4px)}
+.cp.done .cl>span+span{opacity:1;visibility:visible;transform:none}
 @media(prefers-reduced-motion:no-preference){
   .cp.done{animation:cpPulse .5s cubic-bezier(.34,1.56,.64,1)}
   .cp.done .ck path{transition:stroke-dashoffset .35s ease-out .12s}
@@ -722,7 +727,7 @@ a{color:var(--p2)}
   @keyframes cpPulse{0%{transform:scale(1)}30%{transform:scale(.94)}65%{transform:scale(1.04)}100%{transform:scale(1)}}
   @keyframes cpRing{to{box-shadow:0 0 0 10px transparent}}
 }
-@media(prefers-reduced-motion:reduce){.cp .ci svg{transition:none}}
+@media(prefers-reduced-motion:reduce){.cp .ci svg,.cp .cl>span{transition:none;transform:none!important}}
 /* sinergia das duplas */
 .syn h3{margin:6px 0 10px}
 .duos{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
@@ -1260,6 +1265,7 @@ dict:{
 "Composição confirmada ✓": "Lineup confirmed ✓",
 "Confirmar composição": "Confirm lineup",
 "Copiado.": "Copied.",
+"Copiado": "Copied",
 "Confirmando…": "Confirming…",
 "Registrada para o rodízio.": "Saved for the rotation.",
 "Não foi possível confirmar: {e}": "Could not confirm: {e}",
@@ -1787,7 +1793,7 @@ const DEFAULT_PLAYERS=[
  {name:'Zanadreis',prefs:[2,4,5,3,1],accounts:[{url:'https://steamcommunity.com/id/zanadreis/'}]}
 ];
 // Versão do app: atualizada a cada mudança publicada (MAJOR.MINOR.PATCH) e mostrada no rodapé.
-const APP_VERSION='2.25.1', APP_DATE='2026-12-04';
+const APP_VERSION='2.25.2', APP_DATE='2026-12-04';
 // Configuração (só pelo código-fonte)
 const STEAM_PROXY='https://steam-proxy.alefhmartins.workers.dev'; // Cloudflare Worker em worker/steam-proxy.js
 const OPENDOTA_KEY=''; // opcional; a página é pública, então qualquer chave aqui fica visível
@@ -2198,7 +2204,8 @@ function robust(a){
 }
 const toScale=m=>Math.max(0,Math.min(100,50+(m-.5)*125)); // percentil médio .5 → 50, .7 → 75, .82 → 90
 function grade(n){return n>=90?'S':n>=80?'A':n>=70?'B':n>=60?'C':n>=50?'D':'F'}
-const GRADE_C={S:'#d1a93a',A:'#4fbf7a',B:'#3fb58e',C:'#4f8fe6',D:'#a77be0',F:'#8f9bad'};
+// Escala das classes em dourado → cinza: brilho indica a nota e nenhum tom repete as cores das posições (--p1..--p5).
+const GRADE_C={S:'#ffd447',A:'#e6b84f',B:'#d8cdaa',C:'#b4bdc9',D:'#8d97a5',F:'#6c7583'};
 const SHRINK_K=8, NEW_POS_PENALTY=.04, CONF_K=10, WR_K=10;
 // Gera os três indicadores por posição (Skill Rating, Confidence, Win Contribution) e o radar.
 function rate(an){
@@ -2563,7 +2570,7 @@ function renderResult(){
   const tg=grade(teamSkill), cpI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>', okI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   $('total').innerHTML=`<div class="tm fresh t${tg}" style="--gc:${GRADE_C[tg]};--d:.45s"><div class="tmr"><span class="lbl">${t('Skill médio do time')}</span>
       <div class="rt" title="${t('Média de {v} de 100 · classe {g}',{v:Math.round(teamSkill),g:tg})}"><b data-v="${Math.round(teamSkill)}">${Math.round(teamSkill)}</b>${gradeChip(teamSkill)}</div>${skBar(teamSkill)}</div>
-    <div class="tma"><button class="btn sm cp" id="copyRes"><span class="ci">${cpI}<svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span>${t('Copiar')}</span><span class="srh" id="copyLive" aria-live="polite"></span></button>${state.settings.rot?`<button class="btn sm cf${last.confirmed?' ok':''}" id="confirmRes" ${last.confirmed?'disabled':''}>${okI}<span>${last.confirmed?t('Composição confirmada ✓'):t('Confirmar composição')}</span></button>`:''}<span class="mute" id="copyMsg" aria-live="polite"></span></div></div>${synHtml}`;
+    <div class="tma"><button class="btn sm cp" id="copyRes"><span class="ci">${cpI}<svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="cl"><span>${t('Copiar')}</span><span aria-hidden="true">${t('Copiado')}</span></span><span class="srh" id="copyLive" aria-live="polite"></span></button>${state.settings.rot?`<button class="btn sm cf${last.confirmed?' ok':''}" id="confirmRes" ${last.confirmed?'disabled':''}>${okI}<span>${last.confirmed?t('Composição confirmada ✓'):t('Confirmar composição')}</span></button>`:''}<span class="mute" id="copyMsg" aria-live="polite"></span></div></div>${synHtml}`;
   countUp($('total'));
   // Ao copiar, o próprio botão confirma: pulso + check desenhado; volta a ficar clicável quando a animação termina.
   $('copyRes').onclick=async e=>{const b=e.currentTarget;if(b.classList.contains('done'))return;
