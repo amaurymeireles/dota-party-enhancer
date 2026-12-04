@@ -19,7 +19,7 @@
 //   GET    /d2ai/<match>/review?hero=<slug>    relatório de um herói: primeiro o guardado no D1, senão o andamento no dota2.ai
 //   POST   /d2ai/<match>/review {hero}         pede ao dota2.ai o relatório de um herói (em inglês)
 //   GET    /plan?k=<seleção>                   plano de jogo guardado da seleção (status ready) ou status none, se a chave da Anthropic está configurada e quantos planos novos restam hoje
-//   POST   /plan {lang, bracket, us: [{hero, acc, games, wins, rank}] (Pos 1→5), them: [{hero}] (Pos estimada 1→5)}
+//   POST   /plan {lang, bracket, side ('radiant' | 'dire', opcional), us: [{hero, acc, games, wins, rank}] (Pos 1→5), them: [{hero}] (Pos estimada 1→5)}
 //                                               gera o plano de jogo com o Claude (ou devolve o guardado) — usa o secret ANTHROPIC_API_KEY
 //
 // Publicação: automática pelo GitHub Actions a cada push na main que altere worker/
@@ -327,7 +327,7 @@ async function d2ai(req, env, url, u, id, op) {
 const PLAN_MODEL = 'claude-opus-5-5';
 const PLAN_DAY_MAX = 30;
 const PLAN_DAYS = 30; // planos guardados por 30 dias
-const PLAN_KEY_RX = /^(pt|en)\|\d{1,3}(?:\.\d{1,3}){4}\|\d{1,3}(?:\.\d{1,3}){4}\|\d{1,12}(?:\.\d{1,12}){4}\|[0-8]$/;
+const PLAN_KEY_RX = /^(pt|en)\|\d{1,3}(?:\.\d{1,3}){4}\|\d{1,3}(?:\.\d{1,3}){4}\|\d{1,12}(?:\.\d{1,12}){4}\|[0-8](?:\|[rd])?$/;
 const RANK_GRP = ['', 'hg', 'hg', 'ca', 'ca', 'la', 'la', 'di', 'di'];
 const PLAN_SCHEMA = {
   type: 'object',
@@ -359,6 +359,7 @@ const PLAN_SCHEMA = {
 };
 
 // Chave da seleção: idioma | heróis do seu time (Pos 1→5) | heróis do inimigo (Pos estimada 1→5) | contas (0 = Outro) | faixa de rank (0 = desconhecida)
+// | lado do seu time (r = Radiant, d = Dire; ausente nas seleções de antes do passo do lado)
 function planParse(body) {
   if (!body || typeof body !== 'object') return null;
   const lang = body.lang === 'en' ? 'en' : 'pt';
@@ -371,8 +372,9 @@ function planParse(body) {
   const num = (v, max) => Number.isInteger(v) && v >= 0 && v <= max ? v : 0;
   const players = us.map((x, i) => ({ pos: i + 1, hero: uh[i], acc: acc[i], games: num(x.games, 1e5), wins: Math.min(num(x.wins, 1e5), num(x.games, 1e5)), rank: num(x.rank, 99) }));
   const bracket = num(body.bracket, 8);
-  const key = `${lang}|${uh.join('.')}|${th.join('.')}|${acc.join('.')}|${bracket}`;
-  return { lang, key, players, them: th, bracket };
+  const side = body.side === 'radiant' || body.side === 'dire' ? body.side : '';
+  const key = `${lang}|${uh.join('.')}|${th.join('.')}|${acc.join('.')}|${bracket}${side ? '|' + side[0] : ''}`;
+  return { lang, key, players, them: th, bracket, side };
 }
 
 let heroConst = null;
@@ -409,13 +411,26 @@ async function planMatchups(u, H, p) {
   return (await Promise.all(jobs)).filter(Boolean);
 }
 
+// Radiant: safe lane embaixo (bot) e offlane em cima (top); Dire: o contrário. O inimigo está sempre do outro lado.
+function planSide(side) {
+  if (!side) return null;
+  const rad = side === 'radiant';
+  return { us: rad ? 'Radiant' : 'Dire', them: rad ? 'Dire' : 'Radiant', safe: rad ? 'bot' : 'top', off: rad ? 'top' : 'bot' };
+}
 function planPrompt(p, H, mu) {
-  const POS = { 1: 'Carry (safe lane)', 2: 'Mid', 3: 'Offlane', 4: 'Soft support (offlane)', 5: 'Hard support (safe lane)' };
+  const sd = planSide(p.side);
+  const POS = sd
+    ? { 1: `Carry (safe lane, ${sd.safe})`, 2: 'Mid', 3: `Offlane (${sd.off})`, 4: `Soft support (offlane, ${sd.off})`, 5: `Hard support (safe lane, ${sd.safe})` }
+    : { 1: 'Carry (safe lane)', 2: 'Mid', 3: 'Offlane', 4: 'Soft support (offlane)', 5: 'Hard support (safe lane)' };
   const hd = id => { const h = H[id]; return h ? `${h.name} (${h.attack}; ${h.roles.join(', ')})` : `hero id ${id}`; };
   const rank = RANK_GRP[p.bracket] ? ['', 'Herald–Guardian', 'Herald–Guardian', 'Crusader–Archon', 'Crusader–Archon', 'Legend–Ancient', 'Legend–Ancient', 'Divine–Immortal', 'Divine–Immortal'][p.bracket] : 'unknown';
   const us = p.players.map(x => `- Pos ${x.pos} ${POS[x.pos]}: ${hd(x.hero)}. ` + (x.acc ? (x.games ? `This player has ${x.games} public matches on this hero (${Math.round(x.wins / x.games * 100)}% won).` : 'This player has never played this hero in public matches.') : 'Player from outside the group, no data.')).join('\n');
   const them = p.them.map((h, i) => `- Pos ${i + 1} (estimated): ${hd(h)}`).join('\n');
+  const side = sd
+    ? `Our team plays on the ${sd.us} side; the enemy is ${sd.them}. Our safe lane is the ${sd.safe} lane and our offlane is the ${sd.off} lane; the enemy safe lane is the ${sd.off} lane and their offlane is the ${sd.safe} lane.`
+    : 'Map side: unknown.';
   return `Ranked All Pick, Dota 2 pub match. Our team's rank bracket: ${rank}.
+${side}
 
 Our team (positions are certain):
 ${us}
@@ -431,12 +446,16 @@ Write the game plan for our team.`;
 
 async function planClaude(env, p, prompt) {
   const lang = p.lang === 'en' ? 'English' : 'Brazilian Portuguese';
+  const sd = planSide(p.side);
+  // o lado muda o mapa: quem lê precisa saber se a safe lane/offlane citada é a de cima ou a de baixo
+  const sideRule = sd ? `
+Our team is ${sd.us}. Every time you mention a lane by role (safe lane, offlane, lane segura, hard lane), add the map lane in parentheses: our safe lane (${sd.safe}), our offlane (${sd.off}); for the enemy, their safe lane (${sd.off}) and their offlane (${sd.safe}). Use the side when it matters (rune and Roshan or Tormentor access, ward spots near our base).` : '';
   const system = `You are a Dota 2 coach writing a short pre-game plan for a 5-stack of friends right after the draft, read on a phone while the match loads.
 Write every text field in ${lang}. Keep Dota terms in English as players use them (hero, item and ability names, Carry, Mid, Offlane, Support, gank, farm, push, Roshan, BKB, smoke, Tormentor).
 Be concrete and specific to these 10 heroes: name the enemy heroes, the items or timings that matter and who to focus or avoid. Use the matchup data when it is relevant; never invent statistics or percentages that are not in it.
 Enemy positions are estimates; if a hero could be played elsewhere, plan for the likely case.
 Team: a plan of at most 3 short sentences, the win condition in one sentence, and the main enemy threat with its answer in one sentence.
-Players: one entry per position 1 to 5. A job of at most 6 words saying what this player must focus on in this match, then up to 3 tips of at most 25 words each. No generic advice that applies to every game.`;
+Players: one entry per position 1 to 5. A job of at most 6 words saying what this player must focus on in this match, then up to 3 tips of at most 25 words each. No generic advice that applies to every game.${sideRule}`;
   // Tentativas em ordem: a primeira usa saída estruturada e fallback do servidor; se a API recusar o pedido (400), tenta de
   // novo sem o fallback e, por fim, pedindo o JSON só pelas instruções. Assim um recurso que a API não aceite para esta
   // conta ou modelo não derruba o plano, e o erro devolvido traz a mensagem da própria API.

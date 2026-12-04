@@ -7,6 +7,14 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.35.0] - 2026-12-04
+
+### Novidades
+- **Assistente de Seleção, passo 1: lado do mapa.** Antes dos jogadores, você informa se seu time está de Radiant ou de Dire. O lado aparece no painel do seu time e pode ser trocado no passo dos jogadores. Recomeçar a seleção pergunta o lado de novo.
+- **Sinergia e counter na seleção concluída.** Cada herói mostra a sinergia média com os aliados e o counter médio contra o inimigo, em pontos percentuais de vitória. Passe o mouse (ou toque) em um herói para ver, nos cards dos outros, a sinergia e o counter com ele. Os números vêm das partidas públicas da última semana do OpenDota, com cada herói do lado em que está na partida. Se o OpenDota não responder, os counters usam os confrontos gerais e a sinergia avisa que está indisponível.
+- **Plano de jogo com o lado.** O plano leva em conta o lado do seu time e, ao citar a safe lane ou a offlane, indica entre parênteses se é o top ou o bot.
+- **Animação ao gerar o plano de jogo.** Enquanto o Claude escreve, os blocos de carregamento brilham. Quando o plano chega, as partes entram uma de cada vez.
+
 ## [2.34.1] - 2026-12-04
 
 ### Correções
