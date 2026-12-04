@@ -1133,7 +1133,7 @@ button.drarm:hover .ph{box-shadow:inset 0 0 0 1px var(--us)}
   .nav a:active svg,.nav .more:active svg{background:var(--panel2)}
   .nav a:focus-visible,.nav .more:focus-visible{outline:2px solid var(--p2);outline-offset:-2px}
   .nav a[data-v=roles]{order:1}.nav a[data-v=draft]{order:2}.nav a[data-v=review]{order:3}.nav a[data-v=jogadores]{order:4}.nav a[data-v=ajustes]{order:5}.nav .more{order:6}
-  .nav a[data-v=usage],.nav a[data-v=sobre]{display:none}
+  .nav a[data-v=usage],.nav a[data-v=sobre],.nav a[data-v=changelog]{display:none}
   .nav a,.nav .more{font-size:11px;padding:0;letter-spacing:-.1px}.nav a svg,.nav .more svg{padding:3px 12px}
   main{padding-bottom:calc(var(--tabh) + env(safe-area-inset-bottom))}
   .mfoot{display:none}
@@ -1236,6 +1236,20 @@ button.drarm:hover .ph{box-shadow:inset 0 0 0 1px var(--us)}
   .drdock .drst{width:46px;height:26px;font-size:0}
   .drdock .drban{width:40px;height:23px}.drdock .drbadd{width:28px;height:28px}
 }
+/* ---------- Novidades (changelog) ---------- */
+.clog{max-width:760px}
+.clog p{line-height:1.55;margin:8px 0}
+.clog>p{color:var(--mute)}
+.clog code{background:var(--field);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#ffcf7a}
+.clog a{color:#7fb0ff;text-decoration:none;border-bottom:1px solid rgba(127,176,255,.35)}
+.clog a:hover{color:#a9c9ff;border-color:#a9c9ff}
+.clv{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px;margin-top:14px}
+.clv h2{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px;row-gap:2px;font-size:23px;margin:0}
+.clv h2 span{font:600 13px Barlow,system-ui,sans-serif;color:var(--mute);letter-spacing:.02em}
+.clv h3{font:700 12.5px/1.3 Barlow,system-ui,sans-serif;color:var(--mute);letter-spacing:.08em;text-transform:uppercase;margin:16px 0 8px}
+.clog ul,.clog ol{margin:0;padding-left:20px;display:grid;gap:7px}
+.clog li{line-height:1.5}
+.clog li::marker{color:var(--red)}
 @media(max-width:380px){.brand{font-size:19px}.mlang .lsw button{padding:0 8px}.bar .dots{display:none}}
 </style>
 </head>
@@ -1251,6 +1265,7 @@ button.drarm:hover .ph{box-shadow:inset 0 0 0 1px var(--us)}
     <a href="#ajustes" data-v="ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>Config<span class="lg">urações</span><span class="sm">.</span></span></a>
     <a href="#jogadores" data-v="jogadores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14.5c2.3 0 4 1.5 4.5 4"/></svg><span>Jogadores</span></a>
     <a href="#usage" data-v="usage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-6"/><path d="M4 18h16" opacity=".5"/></svg><span>Consumo</span></a>
+    <a href="#changelog" data-v="changelog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg><span>Novidades</span></a>
     <a href="#sobre" data-v="sobre"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.5" r=".6" fill="currentColor"/></svg><span>Sobre</span></a>
     <button type="button" class="more" id="navMore" aria-haspopup="dialog" aria-expanded="false" aria-controls="msheet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="19" cy="12" r="1.3" fill="currentColor"/></svg><span>Mais</span></button>
   </nav>
@@ -1366,6 +1381,11 @@ button.drarm:hover .ph{box-shadow:inset 0 0 0 1px var(--us)}
   <p class="mute" id="uNote" style="margin-top:14px"></p>
   <div class="utip" id="utip" hidden></div>
 </div>
+<div class="wrap view" id="view-changelog" hidden>
+  <h1>Novidades</h1>
+  <p class="sub">Histórico de versões do Dota Tools, direto do CHANGELOG.md.</p>
+  <div class="clog" id="clog"></div>
+</div>
 <div class="wrap view" id="view-sobre" hidden>
   <h1>Sobre</h1>
   <p class="sub">O Dota Tools reúne ferramentas para ajudar o seu grupo no Dota. Esta página explica como o Assistente de Funções decide quem joga em cada posição, do dado bruto até a composição sugerida.</p>
@@ -1480,6 +1500,7 @@ button.drarm:hover .ph{box-shadow:inset 0 0 0 1px var(--us)}
     <div class="msh"><b id="msT">Mais opções</b><button type="button" class="msx" data-close aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <nav class="msl">
       <a href="#usage" data-v="usage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-6"/><path d="M4 18h16" opacity=".5"/></svg><span><b>Consumo</b><small>Uso das APIs frente aos limites gratuitos.</small></span></a>
+      <a href="#changelog" data-v="changelog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg><span><b>Novidades</b><small>O que mudou em cada versão.</small></span></a>
       <a href="#sobre" data-v="sobre"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.5" r=".6" fill="currentColor"/></svg><span><b>Sobre</b><small>Como o app decide as posições.</small></span></a>
     </nav>
     <div class="svc" data-svc></div>
@@ -1889,6 +1910,10 @@ dict:{
 "Placar indisponível no dota2.ai.": "Scoreboard unavailable on dota2.ai.",
 "Herói inválido.": "Invalid hero.",
 "Sobre": "About",
+"Novidades": "What's new",
+"O que mudou em cada versão.": "What changed in each release.",
+"Histórico de versões do Dota Tools, direto do CHANGELOG.md.": "Dota Tools version history, straight from CHANGELOG.md.",
+"Não foi possível carregar o histórico de versões.": "Could not load the version history.",
 "Marque quem vai jogar e clique em <b>Calcular posições<\/b>. A sugestão combina preferência, desempenho recente e rank.": "Select who is playing and click <b>Calculate positions<\/b>. The suggestion combines preference, recent performance and rank.",
 "Limpar<span class=\"lg\"> seleção<\/span>": "Clear<span class=\"lg\"> selection<\/span>",
 "Atualizar<span class=\"lg\"> dados<\/span>": "Refresh<span class=\"lg\"> data<\/span>",
@@ -2183,7 +2208,7 @@ const ord=(n,g)=>LANG==='en'?n+(({1:'st',2:'nd',3:'rd'})[[11,12,13].includes(n%1
 const trObj=o=>new Proxy(o,{get:(x,k)=>typeof x[k]==='string'?t(x[k]):x[k]});
 // Textos fixos do HTML: traduzidos pelo conteúdo (innerHTML ou texto) e atributos, guardando o original para voltar.
 // As áreas preenchidas pelo JavaScript ficam de fora (já usam t()).
-const I18N_SKIP='script,style,#roster,#dots,#count,#progLabel,#progEta,#status,#board,#total,#alts,#matrix,#stats,#rvFilter,#rvSum,#rvMsg,#rvRows,#rdView,#editor,#edMsg,#drRoot,#ugrid,#uNote,#utip,#uCount,#uAt,#uDayPct,#abWeights,#abScale,#abPref,#abConf,#rotX,#synX,#tokWarn,#sync,[data-svc],[data-ver],[data-lang],[data-ab]';
+const I18N_SKIP='script,style,#roster,#dots,#count,#progLabel,#progEta,#status,#board,#total,#alts,#matrix,#stats,#rvFilter,#rvSum,#rvMsg,#rvRows,#rdView,#editor,#edMsg,#drRoot,#ugrid,#uNote,#utip,#uCount,#uAt,#uDayPct,#abWeights,#abScale,#abPref,#abConf,#clog,#rotX,#synX,#tokWarn,#sync,[data-svc],[data-ver],[data-lang],[data-ab]';
 const I18N_ATTR=['title','aria-label','placeholder','alt'];
 const i18nOrig=new WeakMap();
 const norm=s=>String(s).replace(/\s+/g,' ').trim();
@@ -3957,6 +3982,54 @@ $('uRefresh').onclick=loadUsage;
 $('ugrid').addEventListener('pointerover',e=>{const b=e.target.closest('[data-tip]'),t=$('utip');if(!b){t.hidden=true;return}t.textContent=b.dataset.tip;t.hidden=false;const r=b.getBoundingClientRect();t.style.left=Math.min(innerWidth-t.offsetWidth-8,Math.max(8,r.left+r.width/2-t.offsetWidth/2))+'px';t.style.top=(r.top-t.offsetHeight-8)+'px'});
 $('ugrid').addEventListener('pointerleave',()=>{$('utip').hidden=true});
 
+// ---------- Novidades (changelog): lê o CHANGELOG.md e desenha a lista ----------
+const clog={html:null,err:false,loading:false};
+function clogInline(s){
+  s=esc(s);
+  s=s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
+  s=s.replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
+  s=s.replace(/`([^`]+)`/g,'<code>$1</code>');
+  return s;
+}
+function clogMd(md){
+  const out=[]; let list=null, ver=false;
+  const flush=()=>{if(list){out.push(`</${list}>`);list=null}};
+  const endVer=()=>{flush();if(ver)out.push('</div>');ver=false};
+  for(const raw of md.split(/\r?\n/)){
+    const t=raw.replace(/\s+$/,'').trim();
+    if(!t) continue;
+    if(t.startsWith('# ')) continue; // título do arquivo (o h1 fica na tela)
+    if(t.startsWith('## ')){
+      endVer();
+      const m=t.slice(3).trim().match(/^\[([^\]]+)\]\s*-\s*(.+)$/);
+      out.push(`<div class="clv"><h2>${clogInline(m?m[1]:t.slice(3).trim())}${m?`<span>${esc(m[2])}</span>`:''}</h2>`);
+      ver=true; continue;
+    }
+    if(t.startsWith('### ')){flush();out.push(`<h3>${clogInline(t.slice(4).trim())}</h3>`);continue}
+    if(/^[-*]\s+/.test(t)){if(list!=='ul'){flush();out.push('<ul>');list='ul'}out.push(`<li>${clogInline(t.slice(2).trim())}</li>`);continue}
+    if(/^\d+\.\s+/.test(t)){if(list!=='ol'){flush();out.push('<ol>');list='ol'}out.push(`<li>${clogInline(t.replace(/^\d+\.\s+/,''))}</li>`);continue}
+    flush(); out.push(`<p>${clogInline(t)}</p>`);
+  }
+  endVer();
+  return out.join('');
+}
+const clogSkeleton=()=>Array.from({length:4},()=>`<div class="clv" aria-hidden="true" style="display:grid;gap:10px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px">${SK('150px',20)}${SK('84px',12)}</div>${SK('100%',12)}${SK('94%',12)}${SK('88%',12)}</div>`).join('');
+async function loadChangelog(){
+  clog.loading=true;
+  try{clog.html=clogMd(await getText('CHANGELOG.md'))}
+  catch(e){clog.err=true}
+  finally{clog.loading=false;if(!$('view-changelog').hidden)renderChangelog()}
+}
+function renderChangelog(){
+  const box=$('clog'); if(!box) return;
+  if(clog.html!=null){box.innerHTML=clog.html;return}
+  if(clog.err){box.innerHTML=`<div class="card"><p class="err" style="margin:0">${t('Não foi possível carregar o histórico de versões.')}</p><button type="button" class="btn sm" id="clogRetry" style="margin-top:12px">${t('Tentar de novo')}</button></div>`;return}
+  box.innerHTML=clogSkeleton();
+  if(clog.loading) return;
+  loadChangelog();
+}
+$('clog').addEventListener('click',e=>{if(e.target.closest('#clogRetry')){clog.err=false;clog.loading=false;renderChangelog()}});
+
 // ---------- Sobre (figuras geradas a partir das constantes do modelo) ----------
 function renderAbout(){
   const CC={farm:'#e39a3b',xp:'#4f8fe6',fight:'#e2564a',push:'#3fb58e'}, CN=trObj({farm:'Farm',xp:'Experiência',fight:'Luta',push:'Push'});
@@ -4591,7 +4664,7 @@ function holdButton(btn,ms,done){
   btn.addEventListener('click',e=>e.preventDefault());
 }
 
-const VIEWS=['roles','draft','review','ajustes','jogadores','usage','sobre'];
+const VIEWS=['roles','draft','review','ajustes','jogadores','usage','changelog','sobre'];
 let routed=false;
 function route(){
   if(!routed){routed=true;routeNow();return}
@@ -4602,10 +4675,11 @@ function routeNow(){
   const v=rm?'review':VIEWS.includes(h)?h:'roles';
   VIEWS.forEach(x=>{$('view-'+x).hidden=x!==v});
   document.querySelectorAll('#nav a,#msheet a').forEach(a=>a.classList.toggle('act',a.dataset.v===v));
-  $('navMore').classList.toggle('act',v==='usage'||v==='sobre');
+  $('navMore').classList.toggle('act',v==='usage'||v==='sobre'||v==='changelog');
   sheet(false);
   usageOn(v==='usage');
   if(v==='draft') drShow();
+  if(v==='changelog') renderChangelog();
   if(v==='review'&&rm){openReport(Number(rm[1]));if(rv.remote==null)loadReviews()}
   else{closeReport();$('rvList').hidden=false;$('rdView').hidden=true;$('rvRefresh').style.display='';if(v==='review'){renderReview();loadReviews()}}
   window.scrollTo(0,0);
@@ -4644,6 +4718,7 @@ function setLang(l){
   if(sync.txt) setSync(sync.online,sync.txt);
   if(last){renderResult();renderMatrix();renderStats()}
   renderReview(); renderDraft();
+  if(!$('view-changelog').hidden) renderChangelog();
   if(!$('view-usage').hidden){renderUsage();tickReset()}
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-setlang]');if(b)setLang(b.dataset.setlang)});
