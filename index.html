@@ -1051,7 +1051,49 @@ button.drarm:hover .ph{box-shadow:inset 0 0 0 1px var(--us)}
 .drbg>div{gap:6px}
 .drmore{margin-top:14px;width:100%;min-height:44px;justify-content:center;border-style:dashed}
 .drmore[aria-expanded=true]{border-style:solid}
-.drply .drok{margin-top:12px;min-height:44px}
+.drply .drok{min-height:44px}
+.drplf{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px}
+.drplf .ghost{min-height:44px}
+/* passo 1: lado do mapa */
+.drside>p{color:var(--mute);margin-top:4px;max-width:640px}
+.drsdb{display:grid;grid-template-columns:repeat(2,minmax(0,300px));gap:12px;margin-top:14px}
+.drsdo{--sc:#4fbf6f;display:grid;gap:4px;justify-items:start;text-align:left;min-height:92px;padding:16px 18px;border-radius:14px;color:var(--ink);border:1px solid color-mix(in srgb,var(--sc) 45%,var(--line));background:linear-gradient(135deg,color-mix(in srgb,var(--sc) 22%,var(--panel)),var(--panel) 70%);box-shadow:inset 3px 0 0 var(--sc);cursor:pointer;transition:transform .15s,border-color .15s}
+.drsdo[data-sd=dire]{--sc:#e0533d}
+.drsdo:hover{border-color:var(--sc);transform:translateY(-1px)}
+.drsdo b{font:700 24px/1 var(--cond);letter-spacing:.02em;color:var(--sc)}
+.drsdo small{font-size:13px;color:var(--mute)}
+.drsd{font:700 12px/1 var(--cond);letter-spacing:.04em;text-transform:uppercase;padding:4px 7px;border-radius:6px;color:#4fbf6f;background:color-mix(in srgb,#4fbf6f 16%,transparent)}
+.drsd[data-sd=dire]{color:#e0533d;background:color-mix(in srgb,#e0533d 16%,transparent)}
+@media(max-width:700px){.drsdb{grid-template-columns:minmax(0,1fr)}}
+/* sinergia e counter nos cards da seleção concluída */
+.drhn{display:grid;gap:3px;min-width:0}
+.drhn b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;line-height:1.15}
+.drrt{display:flex;gap:5px;height:18px;align-items:center;white-space:nowrap}
+.drrt .rc{display:inline-flex;align-items:center;gap:3px;height:18px;padding:0 6px 0 4px;border-radius:5px;font:700 12px/1 var(--cond);font-style:normal;color:var(--mute);background:var(--field);box-shadow:inset 0 0 0 1px var(--line2)}
+.drrt .rc svg{width:11px;height:11px;flex:none}
+.drrt .rc.up{color:#6fd08c;background:color-mix(in srgb,#6fd08c 13%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,#6fd08c 35%,transparent)}
+.drrt .rc.dn{color:#ff6b57;background:color-mix(in srgb,#ff6b57 13%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,#ff6b57 35%,transparent)}
+.drrt .rc.na{opacity:.6}
+.drs[data-h]{cursor:default;transition:border-color .2s,background .2s,opacity .2s}
+.drs[data-h]:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.drs.foc{border-color:var(--ink);background:color-mix(in srgb,var(--ink) 7%,var(--panel2))}
+.drteams:has(.drs.foc) .drs[data-h]:not(.foc) .rc{animation:rcIn .25s ease-out}
+@keyframes rcIn{from{opacity:.2;transform:translateY(2px)}}
+.drrtn{margin:10px 2px 0;font-size:13px;color:var(--mute);line-height:1.45}
+.drrtn .err{color:var(--bad,#ff6b57)}
+.drrtn .btn{margin-left:6px;min-height:32px}
+@media(prefers-reduced-motion:reduce){.drteams .drs .rc{animation:none!important}.drsdo{transition:none}}
+/* plano de jogo: transição ao gerar */
+@media(prefers-reduced-motion:no-preference){
+  .drplan.anim .drmsg,.drplan.anim .dpteam,.drplan.anim .dpp{animation:dpIn .7s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0)*90ms)}
+  .drplan.anim .dpteam{--i:0}
+  @keyframes dpIn{from{opacity:0;transform:translateY(16px) scale(.985);filter:blur(3px)}}
+  .drplan.gen .dpteam,.drplan.gen .dpp{position:relative;overflow:hidden}
+  .drplan.gen .dpteam::after,.drplan.gen .dpp::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(240,100,63,.10) 45%,rgba(169,46,122,.14) 55%,transparent 70%);background-size:250% 100%;animation:dpSweep 1.8s ease-in-out infinite;pointer-events:none}
+  @keyframes dpSweep{from{background-position:120% 0}to{background-position:-120% 0}}
+  .drplan.gen>h2::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-left:4px;background:#f0643f;box-shadow:0 0 0 0 rgba(240,100,63,.6);animation:dpPulse 1.4s ease-out infinite}
+  @keyframes dpPulse{to{box-shadow:0 0 0 10px rgba(240,100,63,0)}}
+}
 /* passo atual: fica no topo, com a etiqueta do que fazer agora */
 #drRoot>:first-child{margin-top:18px}
 .drpill{display:inline-flex;align-items:center;height:22px;padding:0 9px;margin-right:8px;border-radius:999px;font:700 12px/1 Barlow,system-ui,sans-serif;letter-spacing:.02em;vertical-align:4px;color:var(--pc);background:color-mix(in srgb,var(--pc) 16%,transparent);border:1px solid color-mix(in srgb,var(--pc) 45%,transparent)}
@@ -1961,6 +2003,21 @@ dict:{
 "Jogadores": "Players",
 "Consumo": "Usage",
 "Mais": "More",
+"Lado do seu time": "Your team's side",
+"Passo 2": "Step 2",
+"O mapa do Dota não é simétrico: o lado muda os confrontos, as lanes e o plano de jogo. Escolha de que lado seu time está nesta partida.": "The Dota map is not symmetric: the side changes matchups, lanes and the game plan. Choose which side your team is on in this match.",
+"Base embaixo · safe lane no bot": "Base at the bottom · safe lane is bot",
+"Base em cima · safe lane no top": "Base at the top · safe lane is top",
+"Trocar o lado ({s})": "Change side ({s})",
+"O OpenDota não conseguiu calcular agora.": "OpenDota could not run the calculation right now.",
+"pontos percentuais": "percentage points",
+"Sinergia média com os aliados": "Average synergy with allies",
+"Counter médio contra o inimigo": "Average counter against the enemy",
+"Sinergia com {h}": "Synergy with {h}",
+"Counter contra {h}": "Counter against {h}",
+"Sinergia indisponível: o OpenDota não respondeu à consulta. Os counters usam os confrontos gerais, sem o lado.": "Synergy unavailable: OpenDota did not answer the query. Counters use the general matchups, without the side.",
+"Partidas públicas da última semana, com cada herói do lado em que está nesta partida (seu time de {s}).": "Public matches from the last week, with each hero on the side it is on in this match (your team on {s}).",
+"Média de cada herói nesta partida, em pontos percentuais de vitória. Passe o mouse ou toque em um herói para ver a sinergia e o counter dos outros com ele.": "Each hero's average in this match, in win percentage points. Hover or tap a hero to see the others' synergy and counter with it.",
 "O cálculo falhou: {m}": "The calculation failed: {m}",
 "erro desconhecido": "unknown error",
 "Desfazer o último herói": "Undo the last hero",
@@ -2175,7 +2232,7 @@ const DEFAULT_PLAYERS=[
  {name:'Zanadreis',prefs:[2,4,5,3,1],accounts:[{url:'https://steamcommunity.com/id/zanadreis/'}]}
 ];
 // Versão do app: atualizada a cada mudança publicada (MAJOR.MINOR.PATCH) e mostrada no rodapé.
-const APP_VERSION='2.34.1', APP_DATE='2026-12-04';
+const APP_VERSION='2.35.0', APP_DATE='2026-12-04';
 // Configuração (só pelo código-fonte)
 const STEAM_PROXY='https://steam-proxy.alefhmartins.workers.dev'; // Cloudflare Worker em worker/steam-proxy.js
 const OPENDOTA_KEY=''; // opcional; a página é pública, então qualquer chave aqui fica visível
@@ -3927,7 +3984,8 @@ renderAbout();
 const DR_ROUNDS=[2,2,1];
 const DR_KEY='dota-roles-draft', HS_KEY='dota-roles-hstats', LN_KEY='dota-roles-lanes', MU_KEY='dota-roles-mu';
 const HS_TTL=24*3600e3, MU_TTL=7*864e5, PH_TTL=6*3600e3, RK_TTL=24*3600e3, DR_HOLD_MS=1200;
-const drNew=k=>({v:2,comp:k?.comp||{1:null,2:null,3:null,4:null,5:null},src:k?.src||'hand',seq:[],bans:[],arm:null,banArm:false});
+// side: lado do mapa do seu time nesta partida ('radiant' ou 'dire'); cada partida nova pergunta de novo.
+const drNew=k=>({v:2,side:null,comp:k?.comp||{1:null,2:null,3:null,4:null,5:null},src:k?.src||'hand',seq:[],bans:[],arm:null,banArm:false});
 let dr=load(DR_KEY,null);
 if(!dr||!dr.comp||!Array.isArray(dr.seq)) dr=drNew();
 if(dr.v!==2) dr=drNew(dr); // seleção salva no formato antigo (com Captains Mode): recomeça, mantendo a composição
@@ -3946,9 +4004,12 @@ const drPl=pos=>drSel(pos)?.p||null;
 const drAccId=pos=>{const a=drSel(pos)?.a;return a&&a.accountId!=null?a.accountId:null};
 // Rótulo da conta, nunca o nome do jogador: apelido na Steam; sem ele, o nome do link (/id/...) ou o Friend ID.
 const drAccLabel=(p,a,i)=>a?.persona||(a?.url||'').match(/\/id\/([^/?#]+)/)?.[1]||(a?.accountId!=null?`ID ${a.accountId}`:t('Conta {n}',{n:i+1}));
+const DR_SIDE={radiant:'Radiant',dire:'Dire'};
+// Radiant: safe lane embaixo (bot) e offlane em cima (top); Dire: o contrário.
+const drLaneTB=lane=>dr.side?(lane==='safe')===(dr.side==='radiant')?'bot':'top':'';
 const drPlName=pos=>{if(dr.comp[pos]===DR_OTHER)return t('Outro');const x=drSel(pos);return x?drAccLabel(x.p,x.a,+x.k.split('#')[1]):''};
-// Etapa atual do fluxo: jogadores → (nossos picks do round → picks do inimigo no round) × 3 → fim.
-function drPhase(){if(drEdit||[1,2,3,4,5].some(p=>!dr.comp[p]))return 'players';if(drRound()<0)return 'done';if(dr.banArm)return 'ban';return drSide()==='them'?'them':'us'}
+// Etapa atual do fluxo: lado do mapa (Radiant ou Dire) → jogadores → (nossos picks do round → picks do inimigo no round) × 3 → fim.
+function drPhase(){if(!dr.side)return 'side';if(drEdit||[1,2,3,4,5].some(p=>!dr.comp[p]))return 'players';if(drRound()<0)return 'done';if(dr.banArm)return 'ban';return drSide()==='them'?'them':'us'}
 let drStep=null, drScr=null, drEdit=false, drMore=false, drPend=false, drSwap=null; // drEdit: revendo os jogadores; drMore: lista completa aberta na vez do seu time // etapa da última tela desenhada: ao mudar, a seção da nova etapa vai para o topo
 const drCum=r=>DR_ROUNDS.slice(0,r+1).reduce((a,b)=>a+b,0);
 // Round atual (0, 1 ou 2): o primeiro em que algum time ainda não completou os picks; -1 = seleção concluída.
@@ -4212,6 +4273,95 @@ function drBanGrp(){
   const lb=dr.banArm?t('Cancelar o ban'):t('Marcar um herói banido');
   return `<div class="drrd drbg"><div>${list}${dr.bans.length<16?`<button type="button" class="drbadd" data-dr-banarm aria-pressed="${!!dr.banArm}" title="${lb}" aria-label="${lb}">${DR_IC.ban}</button>`:''}</div></div>`;
 }
+// ---------- sinergia e counters da seleção concluída ----------
+// OpenDota Explorer (SQL sobre as partidas públicas): ~8 milhões de match ids mais recentes (cerca de uma semana), contando
+// só as partidas em que cada herói jogou do mesmo lado que ele está nesta seleção. Duas consultas por seleção, guardadas por 24 h.
+// Sinergia (pares do mesmo time) e counter (seu herói contra o do inimigo) em pontos percentuais de vitória acima do esperado
+// pelas taxas de cada herói naquele lado. Se o Explorer falhar, o counter usa os confrontos gerais (sem lado) e a sinergia some.
+const DRX={}, DRX_TTL=24*3600e3, DRX_IDS=8e6;
+let drFoc=null, drRT=null;
+function drRxKey(){
+  if(drRound()>=0||!dr.side) return null;
+  const n=a=>a.map(x=>+x.h).sort((a,b)=>a-b).join('.');
+  return `${dr.side[0]}|${n(drOurs())}|${n(drTheirs())}`;
+}
+function drRxFetch(){
+  const k=drRxKey(); if(!k) return;
+  const ours=drOurs().map(x=>+x.h), theirs=drTheirs().map(x=>+x.h);
+  const S=dr.side==='radiant'?'radiant_team':'dire_team', O=dr.side==='radiant'?'dire_team':'radiant_team';
+  const ow=dr.side==='radiant'?'radiant_win':'NOT radiant_win', tw=dr.side==='radiant'?'NOT radiant_win':'radiant_win';
+  const W=`match_id>(SELECT max(match_id)-${DRX_IDS} FROM public_matches)`;
+  const sq=(k,a,b,cond,win)=>`SELECT '${k}' k,${a} a,${b} b,count(*) g,count(*) FILTER (WHERE ${win}) w FROM public_matches WHERE ${W} AND ${cond}`;
+  const pairs=l=>l.flatMap((a,i)=>l.slice(i+1).map(b=>[Math.min(a,b),Math.max(a,b)]));
+  const q1=[...ours.map(h=>sq('b',h,0,`${S}@>'{${h}}'`,ow)),...theirs.map(h=>sq('b',h,0,`${O}@>'{${h}}'`,tw)),
+    ...pairs(ours).map(([a,b])=>sq('p',a,b,`${S}@>'{${a},${b}}'`,ow)),...pairs(theirs).map(([a,b])=>sq('p',a,b,`${O}@>'{${a},${b}}'`,tw))].join(' UNION ALL ');
+  const q2=ours.flatMap(a=>theirs.map(b=>sq('c',a,b,`${S}@>'{${a}}' AND ${O}@>'{${b}}'`,ow))).join(' UNION ALL ');
+  drCached(DRX,`${CACHE}rx:${k}`,DRX_TTL,async()=>{
+    const v={b:{},p:{},c:{}};
+    for(const sql of [q1,q2]){
+      const j=await api('/explorer',{sql});
+      if(j.err||!Array.isArray(j.rows)) throw new Error(t('O OpenDota não conseguiu calcular agora.'));
+      for(const r of j.rows) v[r.k][r.k==='b'?r.a:r.a+'.'+r.b]=[Number(r.g)||0,Number(r.w)||0];
+    }
+    return v},k);
+}
+// Valores do ponto de vista de cada herói: sinergia com um aliado e counter contra um inimigo.
+function drRates(){
+  const k=drRxKey(); if(!k) return null;
+  const x=DRX[k], v=x&&x.st==='ok'?x.v:null;
+  const ours=drOurs().map(e=>+e.h), theirs=drTheirs().map(e=>+e.h), isUs=h=>ours.includes(h);
+  const wr=(gw,n,base)=>gw?(gw[1]+n*base)/(gw[0]+n):base;
+  const base=h=>wr(v.b[h],50,.5);
+  const syn=(a,b)=>{if(!v)return null;const gw=v.p[Math.min(a,b)+'.'+Math.max(a,b)];if(!gw)return null;const ex=base(a)+base(b)-.5;return clamp((wr(gw,150,ex)-ex)*100,-10,10)};
+  const vsUs=(o,e)=>{ // vantagem do nosso herói o contra o herói e do inimigo
+    if(v){const gw=v.c[o+'.'+e];if(!gw)return null;const ex=base(o)-base(e)+.5;return clamp((wr(gw,150,ex)-ex)*100,-10,10)}
+    const a=drVs(e,o), b=drVs(o,e), l=[a,b==null?null:-b].filter(z=>z!=null); return l.length?l.reduce((s,z)=>s+z,0)/l.length:null};
+  const ctr=(h,e)=>{const c=isUs(h)?vsUs(h,e):vsUs(e,h);return c==null?null:isUs(h)?c:-c};
+  const avg=l=>{l=l.filter(z=>z!=null);return l.length?l.reduce((s,z)=>s+z,0)/l.length:null};
+  const avgs={};
+  for(const h of [...ours,...theirs]){const al=(isUs(h)?ours:theirs).filter(y=>y!==h), en=isUs(h)?theirs:ours;
+    avgs[h]={s:avg(al.map(a=>syn(h,a))),c:avg(en.map(e=>ctr(h,e)))}}
+  return {st:x?x.st:'load',side:!!v,avgs,syn,ctr,isUs};
+}
+const DRX_IC={s:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>',
+  c:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6M16 16l4 4M19 21l2-2"/></svg>'};
+function drChip(kind,v,lab){
+  if(v==null) return `<i class="rc na" title="${esc(lab)}: ${t('sem dados')}" aria-label="${esc(lab)}: ${t('sem dados')}">${DRX_IC[kind]}–</i>`;
+  const n=drNum(v), cl=v>=.5?'up':v<=-.5?'dn':'';
+  return `<i class="rc ${cl}" title="${esc(lab)}: ${n} pp" aria-label="${esc(lab)}: ${n} ${t('pontos percentuais')}">${DRX_IC[kind]}${n}</i>`;
+}
+// Chips do herói: média na partida, ou o valor em relação ao herói em foco (passando o mouse ou tocando nele).
+function drRtHtml(h,f){
+  const R=drRT; if(!R) return '';
+  if(R.st==='load') return `<span class="sk" style="width:84px;height:16px;border-radius:5px"></span>`;
+  if(f==null||f===h){const a=R.avgs[h]||{};return (R.side||R.st!=='err'?drChip('s',a.s,t('Sinergia média com os aliados')):'')+drChip('c',a.c,t('Counter médio contra o inimigo'))}
+  const fn=drHeroName(f);
+  return R.isUs(h)===R.isUs(f)?drChip('s',R.syn(h,f),t('Sinergia com {h}',{h:fn})):drChip('c',R.ctr(h,f),t('Counter contra {h}',{h:fn}));
+}
+function drHeroCell(h,ph){
+  if(ph!=='done') return `<span class="drh">${drImg(h)}<b>${esc(drHeroName(h))}</b></span>`;
+  return `<span class="drh">${drImg(h)}<span class="drhn"><b>${esc(drHeroName(h))}</b><span class="drrt" data-rt="${h}">${drRtHtml(+h,null)}</span></span></span>`;
+}
+function drRxNote(){
+  const R=drRT; if(!R) return '';
+  const msg=R.st==='err'?`<span class="err">${t('Sinergia indisponível: o OpenDota não respondeu à consulta. Os counters usam os confrontos gerais, sem o lado.')}</span> <button type="button" class="btn sm" data-dr-rxretry>${t('Tentar de novo')}</button>`
+    :R.st==='ok'?t('Partidas públicas da última semana, com cada herói do lado em que está nesta partida (seu time de {s}).',{s:DR_SIDE[dr.side]}):'';
+  return `<p class="drrtn">${t('Média de cada herói nesta partida, em pontos percentuais de vitória. Passe o mouse ou toque em um herói para ver a sinergia e o counter dos outros com ele.')}${msg?` <span>${msg}</span>`:''}</p>`;
+}
+function drFocus(f){
+  drFoc=f; const root=$('drRoot');
+  root.querySelectorAll('.drs[data-h]').forEach(el=>{const h=+el.dataset.h;el.classList.toggle('foc',f!=null&&h===f);el.classList.toggle('rel',f!=null&&h!==f);
+    const rt=el.querySelector('.drrt');if(rt)rt.innerHTML=drRtHtml(h,f)});
+}
+$('drRoot').addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const c=e.target.closest('.drs[data-h]');if(c&&+c.dataset.h!==drFoc)drFocus(+c.dataset.h)});
+$('drRoot').addEventListener('pointerout',e=>{if(e.pointerType!=='mouse'||drFoc==null)return;const c=e.target.closest('.drs[data-h]');if(c&&!c.contains(e.relatedTarget)&&!e.relatedTarget?.closest?.('.drs[data-h]'))drFocus(null)});
+$('drRoot').addEventListener('focusin',e=>{const c=e.target.closest('.drs[data-h]');if(c)drFocus(+c.dataset.h)});
+$('drRoot').addEventListener('focusout',e=>{if(e.target.closest('.drs[data-h]')&&!e.relatedTarget?.closest?.('.drs[data-h]'))drFocus(null)});
+// toque: tocar no herói fixa o foco; tocar de novo (ou fora) solta
+// (o foco do teclado chega antes do clique: vale o herói que estava em foco quando o dedo encostou)
+let drPtr='mouse', drFocDown=null; $('drRoot').addEventListener('pointerdown',e=>{drPtr=e.pointerType||'mouse';drFocDown=drFoc});
+$('drRoot').addEventListener('click',e=>{if(drPtr==='mouse')return;const c=e.target.closest('.drs[data-h]');if(!c){if(drFoc!=null&&!e.target.closest('button'))drFocus(null);return}const h=+c.dataset.h;drFocus(drFocDown===h?null:h)});
+
 // ---------- plano de jogo (Claude, pelo Worker) ----------
 // No fim da seleção: um plano geral do time e até 3 dicas por jogador, escritos pelo Claude com os créditos da organização
 // do grupo na Anthropic. O plano fica guardado no Worker pela chave da seleção; abrir de novo não gasta nada.
@@ -4233,8 +4383,10 @@ function drPlanReq(){
     const g=acc!=null&&DRD.ph[acc].st==='ok'?DRD.ph[acc].v[e.h]:null;
     us.push({hero:+e.h,acc:acc!=null?+acc:0,games:g?g[0]:0,wins:g?g[1]:0,rank:acc!=null&&DRD.rk[acc].st==='ok'?DRD.rk[acc].v||0:0});
   }
-  const lang=LANG==='en'?'en':'pt', bracket=drBracket();
-  return {lang,bracket,us,them:them.map(x=>({hero:+x.h})),key:`${lang}|${us.map(x=>x.hero).join('.')}|${them.map(x=>+x.h).join('.')}|${us.map(x=>x.acc).join('.')}|${bracket}`};
+  const lang=LANG==='en'?'en':'pt', bracket=drBracket(), side=dr.side||'';
+  const legacy=`${lang}|${us.map(x=>x.hero).join('.')}|${them.map(x=>+x.h).join('.')}|${us.map(x=>x.acc).join('.')}|${bracket}`;
+  // o lado entra na chave: a mesma seleção do outro lado do mapa tem outro plano (lanes top/bot trocadas)
+  return {lang,bracket,side,us,them:them.map(x=>({hero:+x.h})),key:side?`${legacy}|${side[0]}`:legacy,legacy};
 }
 async function drPlanCall(body,key){
   const t0=performance.now(); let r,j;
@@ -4249,33 +4401,35 @@ async function drPlanCall(body,key){
 function drPlanSet(j){drp.configured=j.configured??drp.configured;if(j.status==='ready'){drp.st='ready';drp.plan=j.plan}else{drp.st='none';drp.left=j.left??null;drp.max=j.max??null}}
 function drPlanLoad(req){
   const g=++drp.gen; drp={...drp,key:req.key,st:'load',plan:null,err:'',gen:g};
-  drPlanCall(null,req.key).then(j=>{if(drp.gen===g)drPlanSet(j)})
+  // Worker anterior não aceita a chave com o lado (responde 400): consulta pela chave antiga
+  drPlanCall(null,req.key).catch(e=>{if(req.key!==req.legacy&&/inválida|invalid/i.test(e.message))return drPlanCall(null,req.legacy);throw e})
+    .then(j=>{if(drp.gen===g)drPlanSet(j)})
     .catch(e=>{if(drp.gen!==g)return;if(e.old)drp.st='old';else{drp.st='err';drp.err=e.message}})
     .finally(()=>{if(drp.gen===g)renderDraft()});
 }
 function drPlanGen(){
   const req=drPlanReq(); if(!req||drp.st==='gen') return;
-  const g=++drp.gen; drp={...drp,key:req.key,st:'gen',err:'',gen:g}; renderDraft();
-  const {key,...body}=req;
-  drPlanCall(body).then(j=>{if(drp.gen===g)drPlanSet(j)})
+  const g=++drp.gen; drp={...drp,key:req.key,st:'gen',err:'',gen:g,anim:true}; renderDraft();
+  const {key,legacy,...body}=req;
+  drPlanCall(body).then(j=>{if(drp.gen===g){drPlanSet(j);if(drp.st==='ready')drp.anim=true}})
     .catch(e=>{if(drp.gen!==g)return;if(e.old)drp.st='old';else{drp.st='none';drp.err=e.message;if(e.unconf)drp.configured=false}})
     .finally(()=>{if(drp.gen===g)renderDraft()});
 }
 function drPlanHtml(){
-  const req=drPlanReq();
+  const req=drPlanReq(), an=drp.anim&&!drRM()?' anim':''; drp.anim=false;
   const head=(sub)=>`<h2>${t('Plano de jogo')}${sub?` <small>${sub}</small>`:''}</h2>`;
-  const sk=(busy)=>`<section class="drplan" aria-busy="true">${head('')}${busy?`<p class="drmsg" aria-live="polite">${t('Gerando o plano de jogo. Leva até 1 minuto.')}</p>`:''}<div class="dpteam">${SK('100%',14,6,1)}${SK('92%',14,6,1)}${SK('70%',14,6,1)}</div><div class="dpgrid">${[1,2,3,4,5].map(()=>`<div class="dpp">${SK('100%',36,8,1)}<div class="dpsk">${SK('45%',16,6,1)}${SK('100%',13,6,1)}${SK('88%',13,6,1)}${SK('94%',13,6,1)}</div></div>`).join('')}</div></section>`;
+  const sk=(busy)=>`<section class="drplan${busy?' gen'+an:''}" aria-busy="true">${head('')}${busy?`<p class="drmsg" aria-live="polite">${t('Gerando o plano de jogo. Leva até 1 minuto.')}</p>`:''}<div class="dpteam">${SK('100%',14,6,1)}${SK('92%',14,6,1)}${SK('70%',14,6,1)}</div><div class="dpgrid">${[1,2,3,4,5].map(i=>`<div class="dpp" style="--i:${i}">${SK('100%',36,8,1)}<div class="dpsk">${SK('45%',16,6,1)}${SK('100%',13,6,1)}${SK('88%',13,6,1)}${SK('94%',13,6,1)}</div></div>`).join('')}</div></section>`;
   if(!req) return sk(false); // ainda chegando: heróis, rank e heróis das contas
   if(drp.key!==req.key&&drp.st!=='gen'){drPlanLoad(req);return sk(false)}
   if(drp.st==='load') return sk(false);
-  if(drp.st==='gen') return sk(true);
+  if(drp.st==='gen'){const h=sk(true);return h}
   if(drp.st==='old') return `<section class="drplan">${head('')}<p class="drmsg">${t('O Worker publicado ainda não tem o plano de jogo. Ele é atualizado sozinho quando esta versão entrar na main.')}</p></section>`;
   if(drp.st==='err') return `<section class="drplan">${head('')}<p class="drmsg err">${t('Não foi possível consultar o plano de jogo: {e}',{e:esc(drp.err)})}</p><button type="button" class="btn sm" data-dr-planretry>${t('Tentar de novo')}</button></section>`;
   if(drp.st==='ready'&&drp.plan){
     const P=drp.plan, ours=drOurs();
     const cards=[1,2,3,4,5].map(pos=>{const x=P.players.find(y=>y.pos===pos)||{tips:[]}, e=ours.find(y=>y.pos===pos), acc=drPlName(pos);
-      return `<article class="dpp" style="--c:var(--p${pos})"><header><span class="dpc">${pos}</span>${e?drImg(e.h):''}<span class="nm"><b title="${esc(e?drHeroName(e.h):'')}">${esc(e?drHeroName(e.h):'')}</b><small title="${esc(acc)}">${esc(acc)}</small></span></header><p class="job" title="${esc(x.job)}">${esc(x.job)}</p><ul>${x.tips.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></article>`}).join('');
-    return `<section class="drplan">${head(t('escrito pelo Claude · salvo para o grupo'))}<div class="dpteam"><p class="dpmain">${esc(P.team.plan)}</p><div class="dpkv"><div><span>${t('Como vencer')}</span><p>${esc(P.team.win)}</p></div><div><span>${t('Maior ameaça')}</span><p>${esc(P.team.watch)}</p></div></div></div><div class="dpgrid">${cards}</div></section>`;
+      return `<article class="dpp" style="--c:var(--p${pos});--i:${pos}"><header><span class="dpc">${pos}</span>${e?drImg(e.h):''}<span class="nm"><b title="${esc(e?drHeroName(e.h):'')}">${esc(e?drHeroName(e.h):'')}</b><small title="${esc(acc)}">${esc(acc)}</small></span></header><p class="job" title="${esc(x.job)}">${esc(x.job)}</p><ul>${x.tips.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></article>`}).join('');
+    return `<section class="drplan${an}">${head(t('escrito pelo Claude · salvo para o grupo'))}<div class="dpteam"><p class="dpmain">${esc(P.team.plan)}</p><div class="dpkv"><div><span>${t('Como vencer')}</span><p>${esc(P.team.win)}</p></div><div><span>${t('Maior ameaça')}</span><p>${esc(P.team.watch)}</p></div></div></div><div class="dpgrid">${cards}</div></section>`;
   }
   // nenhum plano guardado para esta seleção
   if(drp.configured===false) return `<section class="drplan">${head('')}<p class="drmsg">${t('O plano de jogo ainda não foi configurado: falta a chave da Anthropic no Worker.')}</p></section>`;
@@ -4302,6 +4456,8 @@ function renderDraft(){
   if(dr.banArm) turn=tb('them',t('Escolha o herói banido.'),t('Toque de novo em “+ Ban” para voltar aos picks.'));
   else if(r<0) turn=tb('',t('Seleção concluída.'),t('Boa partida!'));
   else turn=tb(side||'us',`${t('Round {n} de 3',{n:r+1})} · ${side==='them'?t('Vez do inimigo'):t('Sua vez')}`,tn(drLeft(side||'us'),'falta {n} herói','faltam {n} heróis'));
+  const ph0=drPhase(); if(ph0==='done') drRxFetch();
+  drRT=ph0==='done'?drRates():null; if(ph0!=='done') drFoc=null;
   const cur=side, ourTurn=side==='us'&&!dr.banArm&&drPhase()!=='players', theirTurn=side==='them'&&!dr.banArm;
   const accOpts=state.players.flatMap(p=>p.accounts.map((a,i)=>({k:`${p.id}#${i}`,l:drAccLabel(p,a,i)}))).sort((a,b)=>a.l.localeCompare(b.l,undefined,{sensitivity:'base'}));
   const opts=pos=>{const cur=drSel(pos)?.k;return (dr.comp[pos]?'':`<option value="" selected disabled hidden>${t('Escolher conta')}</option>`)+accOpts.map(o=>`<option value="${esc(o.k)}"${cur===o.k?' selected':''}>${esc(o.l)}</option>`).join('')+`<option value="${DR_OTHER}"${dr.comp[pos]===DR_OTHER?' selected':''}>${t('Outro')}</option>`};
@@ -4309,24 +4465,24 @@ function renderDraft(){
     const e=ours.find(x=>x.pos===pos), armed=!e&&dr.arm===pos;
     // só a área do herói escolhe a posição do próximo pick; o seletor de jogador fica fora dela
     const wait=`<span class="ph">?</span><span class="wait">${armed?t('Próximo pick vai aqui'):ourTurn?t('Toque para escolher'):t('Aguardando pick')}</span>`;
-    const hero=e?`<span class="drh">${drImg(e.h)}<b>${esc(drHeroName(e.h))}</b></span>`:ourTurn?`<button type="button" class="drh drarm" data-dr-arm="${pos}" aria-pressed="${armed}" aria-label="${t('Próximo pick na Pos {p}',{p:pos})}">${wait}</button>`:`<span class="drh">${wait}</span>`;
+    const hero=e?drHeroCell(e.h,ph0):ourTurn?`<button type="button" class="drh drarm" data-dr-arm="${pos}" aria-pressed="${armed}" aria-label="${t('Próximo pick na Pos {p}',{p:pos})}">${wait}</button>`:`<span class="drh">${wait}</span>`;
     // seletor só no passo dos jogadores; depois as posições já estão definidas e a conta aparece como texto, com o avatar
     const cur=drSel(pos), lbl=drPlName(pos);
     const sel=drPhase()==='players'?`<label class="sel"><select data-dr-pl="${pos}" aria-label="${t('Conta Steam na Pos {p}',{p:pos})}">${opts(pos)}</select></label>`
       :`<span class="dracc" title="${esc(lbl)}">${cur?.a?.avatar?`<img src="${esc(cur.a.avatar)}" alt="" loading="lazy">`:''}<b>${esc(lbl)}</b></span>`;
-    return `<div class="drs us${armed?' arm':''}"><span class="dpc" style="--c:var(--p${pos})" title="Pos ${pos} · ${esc(POS[pos])}">${pos}</span>${sel}${hero}</div>`;
+    return `<div class="drs us${armed?' arm':''}"${e&&ph0==='done'?` data-h="${e.h}" tabindex="0"`:''}><span class="dpc" style="--c:var(--p${pos})" title="Pos ${pos} · ${esc(POS[pos])}">${pos}</span>${sel}${hero}</div>`;
   }).join('');
   // inimigo: cada herói na posição mais provável (estimada); sem os dados de lane, na ordem em que foi escolhido
   const ePos=drEnemyPos(theirs.map(x=>x.h));
   const themRows=ePos?[1,2,3,4,5].map(p=>{const k=ePos.indexOf(p), e=k>=0?theirs[k]:null;
-    return `<div class="drs them est"><span class="dpc" style="--c:var(--p${p})" title="${esc(t('Pos {p} estimada · {n}',{p,n:POS[p]}))}">${p}</span>${e?`<span class="drh">${drImg(e.h)}<b>${esc(drHeroName(e.h))}</b></span>`:`<span class="drh"><span class="ph">?</span><span class="wait">${t('Aguardando pick')}</span></span>`}</div>`}).join('')
+    return `<div class="drs them est"${e&&ph0==='done'?` data-h="${e.h}" tabindex="0"`:''}><span class="dpc" style="--c:var(--p${p})" title="${esc(t('Pos {p} estimada · {n}',{p,n:POS[p]}))}">${p}</span>${e?drHeroCell(e.h,ph0):`<span class="drh"><span class="ph">?</span><span class="wait">${t('Aguardando pick')}</span></span>`}</div>`}).join('')
    :[0,1,2,3,4].map(k=>{const e=theirs[k];
     return `<div class="drs them"><span class="dpc">${k+1}</span>${e?`<span class="drh">${drImg(e.h)}<b>${esc(drHeroName(e.h))}</b></span>`:`<span class="drh"><span class="ph">?</span><span class="wait">${theirTurn&&k===theirs.length?t('Escolha o herói do inimigo'):t('Aguardando pick')}</span></span>`}</div>`}).join('');
   const banList=dr.bans.map((x,k)=>`<button type="button" class="drban" data-dr-unban="${k}" title="${esc(t('{h} banido. Toque para remover.',{h:drHeroName(x.h)}))}" aria-label="${esc(t('{h} banido. Toque para remover.',{h:drHeroName(x.h)}))}">${drImg(x.h)}</button>`).join('');
   const bans=dr.bans.length?`<div class="drbans"><span>${t('Banidos')}</span>${banList}</div>`:'';
-  const usPanel=`<div class="drtm us"><h3>${t('Seu time')}<small>${drPhase()!=='players'?t('conta Steam de cada posição'):dr.src==='roles'?t('composição do Assistente de Funções'):t('escolha quem joga em cada posição')}</small></h3><div class="drsl">${usRows}</div></div>`;
+  const usPanel=`<div class="drtm us"><h3>${t('Seu time')}${dr.side?`<span class="drsd" data-sd="${dr.side}">${DR_SIDE[dr.side]}</span>`:''}<small>${drPhase()!=='players'?t('conta Steam de cada posição'):dr.src==='roles'?t('composição do Assistente de Funções'):t('escolha quem joga em cada posição')}</small></h3><div class="drsl">${usRows}</div></div>`;
   const teams=`<div class="drteams">${usPanel}
-    <div class="drtm them"><h3>${t('Inimigo')}<small>${ePos?t('posições estimadas pelas lanes e papéis de cada herói'):t('revelados no fim de cada round')}</small></h3><div class="drsl">${themRows}</div>${bans}</div></div>`;
+    <div class="drtm them"><h3>${t('Inimigo')}<small>${ePos?t('posições estimadas pelas lanes e papéis de cada herói'):t('revelados no fim de cada round')}</small></h3><div class="drsl">${themRows}</div>${bans}</div></div>${ph0==='done'?drRxNote():''}`;
   // lista de heróis (só é refeita quando muda o que está ocupado ou o idioma)
   const taken=drTaken(), recSet=new Set();
   let pick;
@@ -4350,7 +4506,9 @@ function renderDraft(){
   const full=[1,2,3,4,5].every(p=>dr.comp[p]);
   const more=`<button type="button" class="btn sm drmore" data-dr-more aria-expanded="${drMore}">${drMore?t('Fechar a lista de heróis'):t('Escolher outro herói')}</button>`;
   let html;
-  if(ph==='players') html=`<section class="drply drfoc"><h2 tabindex="-1"><span class="drpill" data-s="set">${dr.seq.length?t('Jogadores'):t('Passo 1')}</span>${t('Quem joga em cada posição')}</h2><p>${t('Escolha a conta Steam de quem joga em cada posição, ou “Outro” para quem é de fora do grupo e completa o time de 5. As sugestões usam os heróis e o rank dessa conta.')}</p><div class="drteams">${usPanel}</div>${drEdit?`<button type="button" class="btn drok" data-dr-plok ${full?'':'disabled'}>${t('Pronto')}</button>`:''}</section>`+(dr.seq.length?dock:'');
+  if(ph==='side') html=`<section class="drside drfoc"><h2 tabindex="-1"><span class="drpill" data-s="set">${t('Passo 1')}</span>${t('Lado do seu time')}</h2><p>${t('O mapa do Dota não é simétrico: o lado muda os confrontos, as lanes e o plano de jogo. Escolha de que lado seu time está nesta partida.')}</p>
+    <div class="drsdb">${['radiant','dire'].map(k=>`<button type="button" class="drsdo" data-dr-side="${k}" data-sd="${k}"><b>${DR_SIDE[k]}</b><small>${t(k==='radiant'?'Base embaixo · safe lane no bot':'Base em cima · safe lane no top')}</small></button>`).join('')}</div></section>`;
+  else if(ph==='players') html=`<section class="drply drfoc"><h2 tabindex="-1"><span class="drpill" data-s="set">${dr.seq.length?t('Jogadores'):t('Passo 2')}</span>${t('Quem joga em cada posição')}</h2><p>${t('Escolha a conta Steam de quem joga em cada posição, ou “Outro” para quem é de fora do grupo e completa o time de 5. As sugestões usam os heróis e o rank dessa conta.')}</p><div class="drteams">${usPanel}</div><div class="drplf">${drEdit?`<button type="button" class="btn drok" data-dr-plok ${full?'':'disabled'}>${t('Pronto')}</button>`:''}<button type="button" class="btn sm ghost" data-dr-sidechg>${t('Trocar o lado ({s})',{s:DR_SIDE[dr.side]})}</button></div></section>`+(dr.seq.length?dock:'');
   else if(ph==='done') html=dock+teams+drPlanHtml();
   else if(gFoc) html=grid+dock;
   else html=drRecHtml()+more+(drMore?grid:'')+dock;
@@ -4371,6 +4529,7 @@ function renderDraft(){
     if(q&&$('drQ')){$('drQ').value=q;drFilter()}
     if(fsel&&!moved){const el=root.querySelector(fsel);if(el)el.focus({preventScroll:true})}
     const pg=$('drPlanGo'); if(pg) holdButton(pg,DR_HOLD_MS,drPlanGen);
+    if(drFoc!=null) drFocus(drFoc);
   };
   drSwap=swap; if(drPend) return; // uma transição já está a caminho e vai usar este desenho, o mais novo
   if(moved){drPend=true;vt(()=>drSwap(),()=>root.querySelector('.drfoc'))} else swap();
@@ -4392,6 +4551,8 @@ $('drRoot').addEventListener('click',e=>{
   const d=el.dataset;
   if(d.drHero) drAdd(d.drHero);
   else if(d.drRec) drAdd(d.drRec,Number(d.pos)||null,'us');
+  else if(d.drSide){dr.side=d.drSide==='dire'?'dire':'radiant';drSave();renderDraft()}
+  else if('drSidechg' in d){dr.side=null;drSave();renderDraft()}
   else if(d.drArm){const p=Number(d.drArm);dr.arm=dr.arm===p?null:p;drSave();renderDraft()}
   else if('drUndo' in d) drUndo();
   else if('drPlayers' in d){drEdit=true;dr.banArm=false;drSave();renderDraft()}
@@ -4399,6 +4560,7 @@ $('drRoot').addEventListener('click',e=>{
   else if('drMore' in d){drMore=!drMore;renderDraft();if(drMore){const g=root=>root&&root.getBoundingClientRect().top+scrollY-drHeadH()-12;const el=document.querySelector('#drRoot .drpick');if(el)scrollTo({top:g(el),behavior:drRM()?'auto':'smooth'})}}
   else if('drReset' in d) drReset();
   else if('drRetry' in d){DRD.err=null;drLoadBase();renderDraft()}
+  else if('drRxretry' in d){delete DRX[drRxKey()];renderDraft()}
   else if('drPlanretry' in d){drp.key=null;renderDraft()}
   else if('drBanarm' in d){dr.banArm=!dr.banArm;drSave();renderDraft()}
   else if(d.drUnban!=null){dr.bans.splice(Number(d.drUnban),1);drSave();renderDraft()}
