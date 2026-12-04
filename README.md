@@ -41,6 +41,10 @@ O app mantém três indicadores por jogador e posição:
 
 As estatísticas vêm do **OpenDota**, consultado direto do navegador. A posição de cada partida é estimada pela lane e pelo farm. O STRATZ foi removido na v2.26.0: ele recusa o Worker (403 "You can only use one Steam Account.") porque os endereços da Cloudflare são compartilhados.
 
+## Status no rodapé
+
+Acima da lista de serviços, o rodapé mostra se o **Dota 2** está no ar. O Worker consulta a rota oficial da Valve `IGCVersion_570/GetServerVersion` (rota `/dota2` do Worker, a cada 5 minutos com a página aberta), que é respondida pelo Game Coordinator, o servidor que forma as partidas. Abaixo, os serviços que o app usa: OpenDota e Worker.
+
 ## Análise de Partidas (Match Review)
 
 A tela **Análise de Partidas** lista as partidas ranqueadas dos últimos 14 dias de todas as contas do grupo, sem duplicar partidas com mais de um jogador do grupo. O botão **Atualizar** busca no OpenDota, pelo navegador, as partidas de cada conta (`/players/<id>/matches`, 1 chamada por conta) e envia ao Worker (`POST /reviews`). Quando o OpenDota não traz o nível médio (`average_rank`), o app consulta a partida (`/matches/<id>`, no máximo 10 por atualização) e calcula a média dos ranks visíveis.

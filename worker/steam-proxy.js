@@ -5,6 +5,7 @@
 //   GET    /players?since=<ms>                  jogadores alterados desde <ms> (0 = todos)
 //   PUT    /players/<id>                        cria ou atualiza um jogador {name, prefs, vetos, accounts: [{url}]}
 //   DELETE /players/<id>                        remove um jogador
+//   GET    /dota2                              disponibilidade do Dota 2: o Game Coordinator respondeu à API da Valve? {gc, version, ms}
 //   GET    /usage                              uso do dia (UTC) e dos últimos 7 dias (inclui chamadas e relatórios do dota2.ai)
 //   GET    /bench?heroes=1,2,3                 referências de desempenho por herói guardadas (30 dias; vencidas também são devolvidas)
 //   POST   /bench                              guarda referências baixadas pelo navegador {heroes: {id: {gpm, xpm, lhpm}}}
@@ -310,6 +311,23 @@ async function d2ai(req, env, url, u, id, op) {
   return json({ error: 'Método não suportado.' }, 405);
 }
 
+// ---------- Disponibilidade do Dota 2 ----------
+// IGCVersion_570/GetServerVersion é uma rota oficial da Valve, sem chave, respondida pelo Game Coordinator do
+// Dota 2 (o servidor que forma as partidas). Sem CORS, por isso passa pelo Worker. gc: true (respondeu com
+// success), false (respondeu sem success) ou null (não respondeu em 6 s ou deu erro HTTP).
+async function dota2(u) {
+  const t0 = Date.now();
+  u.steam++;
+  try {
+    const r = await fetch('https://api.steampowered.com/IGCVersion_570/GetServerVersion/v1/', { signal: AbortSignal.timeout(6000), cf: { cacheTtl: 30 } });
+    const j = r.ok ? await r.json().catch(() => null) : null;
+    const res = j && j.result;
+    return json({ gc: res ? res.success === true : null, version: res && res.active_version || null, ms: Date.now() - t0, http: r.status, at: Date.now() });
+  } catch (e) {
+    return json({ gc: null, version: null, ms: Date.now() - t0, error: e.name === 'TimeoutError' ? 'A Valve não respondeu em 6 s' : e.message, at: Date.now() });
+  }
+}
+
 async function steam(url, env, u) {
   const path = url.searchParams.get('path') || '';
   const key = env.STEAM_KEY;
@@ -339,6 +357,7 @@ export default {
     try {
       if (m) return done(await players(req, env, url, m[1], u));
       if (/^\/usage\/?$/.test(url.pathname)) return done(await usage(env, u));
+      if (/^\/dota2\/?$/.test(url.pathname)) return done(await dota2(u));
       if (/^\/bench\/?$/.test(url.pathname)) return done(await bench(req, env, url, u));
       if (/^\/history\/?$/.test(url.pathname)) return done(await history(req, env, url, u));
       if (/^\/reviews\/?$/.test(url.pathname)) return done(await reviews(req, env, url, u));
