@@ -1932,6 +1932,8 @@ dict:{
 "Jogadores": "Players",
 "Consumo": "Usage",
 "Mais": "More",
+"O cálculo falhou: {m}": "The calculation failed: {m}",
+"erro desconhecido": "unknown error",
 "Desfazer o último herói": "Undo the last hero",
 "Recomeçar a seleção": "Restart the draft",
 "Cancelar o ban": "Cancel the ban",
@@ -2116,7 +2118,7 @@ const DEFAULT_PLAYERS=[
  {name:'Zanadreis',prefs:[2,4,5,3,1],accounts:[{url:'https://steamcommunity.com/id/zanadreis/'}]}
 ];
 // Versão do app: atualizada a cada mudança publicada (MAJOR.MINOR.PATCH) e mostrada no rodapé.
-const APP_VERSION='2.33.3', APP_DATE='2026-12-04';
+const APP_VERSION='2.33.4', APP_DATE='2026-12-04';
 // Configuração (só pelo código-fonte)
 const STEAM_PROXY='https://steam-proxy.alefhmartins.workers.dev'; // Cloudflare Worker em worker/steam-proxy.js
 const OPENDOTA_KEY=''; // opcional; a página é pública, então qualquer chave aqui fica visível
@@ -2750,7 +2752,7 @@ $('roster').addEventListener('click',e=>{
 $('roster').addEventListener('change',e=>{
   if(e.target.dataset.act!=='acc') return;
   const id=e.target.closest('.pl').dataset.id; state.acc[id]=Number(e.target.value); persist(); renderRoster(); loadStreaks();
-  if(last&&state.sel[id]) run(false);
+  if(last&&state.sel[id]){renderStats();run(false,{scroll:false})} // os dados da conta antiga viram blocos de carregamento na hora; o cálculo traz os da conta nova
 });
 function clearResults(){last=null;['resultSec','matrixSec','statsSec'].forEach(id=>$(id).hidden=true);$('board').innerHTML='';$('total').innerHTML='';$('alts').innerHTML='';setStatus('')}
 $('clear').onclick=()=>{state.sel={};expanded.clear();persist();renderRoster();clearResults()};
@@ -2779,35 +2781,50 @@ function skeleton(){
   $('resultSec').hidden=false;$('total').innerHTML='';$('alts').innerHTML='';
   $('board').innerHTML=[1,2,3,4,5].map(r=>`<div class="slot skel" style="--c:var(--p${r})"><span class="pos">Pos ${r} · ${POS[r]}</span><span class="ph" style="width:70%;height:26px;margin-top:auto"></span><span class="ph" style="width:90%"></span><span class="ph" style="width:55%"></span></div>`).join('');
 }
-async function run(force){
+// Cada cálculo tem um número: se outro começar no meio (ex.: troca de conta durante a busca), o antigo para e não grava mais nada.
+let runTok=0;
+async function run(force,{scroll=true}={}){
   const ps=selected();
   if(!ps.length){setStatus(t('Selecione pelo menos um jogador.'),true);return}
+  const tok=++runTok, stale=()=>tok!==runTok;
   running=true;
   const {days,limit}=state.settings;
   const planned=ps.reduce((n,p)=>{const a=activeAcc(p);if(!a)return n;const c=a.accountId!=null&&load(cacheKey('opendota',a.accountId),null);
     return n+(a.accountId==null?2:0)+(force||!c||Date.now()-c.at>=TTL?2:0)},0);
   progStart(planned,t('Preparando…'));
   skeleton();
-  if(ps.some(p=>activeAcc(p)&&activeAcc(p).accountId==null)){progLabel(t('Consultando perfis da Steam…'));await hydrate(false)}
+  // a rolagem começa já no clique, até onde a composição aparece; o que muda acima dela depois é compensado sem segunda rolagem (pinResult)
+  // enquanto carrega, a seção ocupa ao menos uma tela: sem isso a página é curta demais para a rolagem chegar até ela
+  if(scroll){$('resultSec').style.minHeight=innerHeight+'px';pinResult(true);requestAnimationFrame(()=>toResult(true))}
+  try{
+  if(ps.some(p=>activeAcc(p)&&activeAcc(p).accountId==null)){progLabel(t('Consultando perfis da Steam…'));await hydrate(false);if(stale())return}
   let i=0;
   for(const p of ps){
     const a=activeAcc(p); i++;
     if(!a||a.accountId==null){data[p.id]={status:'noid'};continue}
     progLabel(t('Buscando estatísticas de {n} ({i}/{t})',{n:p.name,i,t:ps.length}));
-    try{const raw=await fetchAccount(a,force);data[p.id]={status:'ok',raw,accId:a.accountId}}
-    catch(err){data[p.id]={status:'err',msg:err.message||t('Falha de rede')}}
-    if(state.settings.syn&&data[p.id].status==='ok'){progLabel(t('Buscando parceiros de {n}…',{n:p.name}));try{data[p.id].peers=await fetchPeers(a,force)}catch(e){data[p.id].peers=null}}
+    let got;
+    try{const raw=await fetchAccount(a,force);got={status:'ok',raw,accId:a.accountId}}
+    catch(err){got={status:'err',msg:err.message||t('Falha de rede'),accId:a.accountId}}
+    if(stale()) return;
+    data[p.id]=got;
+    if(state.settings.syn&&got.status==='ok'){progLabel(t('Buscando parceiros de {n}…',{n:p.name}));let pe=null;try{pe=await fetchPeers(a,force)}catch(e){}if(stale())return;got.peers=pe}
   }
   const okIds=ps.filter(p=>data[p.id]?.status==='ok');
   const bench=await ensureBench(okIds.flatMap(p=>heroesOf(data[p.id].raw))), benchMissing=bench.missing;
+  if(stale()) return;
   for(const p of okIds){data[p.id].an=analyze(data[p.id].raw);data[p.id].rt=rate(data[p.id].an)}
-  if(state.settings.rot){progLabel(t('Lendo o histórico do rodízio…'));await loadHistory(true)}
+  if(state.settings.rot){progLabel(t('Lendo o histórico do rodízio…'));await loadHistory(true);if(stale())return}
   running=false; progEnd();
   const errs=ps.filter(p=>data[p.id]?.status!=='ok').length;
     setStatus(errs?tn(errs,'{n} jogador sem dados: usando só preferência para ele.','{n} jogadores sem dados: usando só preferência para eles.'):benchMissing?t('Referências de desempenho: {ok} de {n} heróis prontos. O restante está sendo baixado em segundo plano e entra no próximo cálculo; até lá, essas partidas contam só para jogos e vitórias.',{ok:bench.total-benchMissing,n:bench.total}):t('Dados atualizados ({s}).',{s:'OpenDota'}),!!errs);
-  renderRoster(); compute();
-  // uma rolagem só, já até a posição final: espera a barra de progresso sumir (ela muda a altura da página) e o layout assentar
-  setTimeout(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>toResult(true))),$('prog').hidden?0:400);
+  renderRoster(); compute(); $('resultSec').style.minHeight='';
+  pinResult(false,1000); // a barra de progresso some logo depois
+  }catch(e){
+    // um erro no meio não pode deixar a barra de progresso presa nem o resultado antigo como se fosse o novo
+    if(stale()) return;
+    console.error(e); running=false; $('resultSec').style.minHeight=''; pinResult(false,1000); progEnd(); setStatus(t('O cálculo falhou: {m}',{m:e.message||t('erro desconhecido')}),true);
+  }
 }
 $('calc').onclick=()=>run(false);
 $('refresh').onclick=()=>run(true);
@@ -2919,13 +2936,39 @@ function pickAlt(k){
 }
 // Leva a tela até a composição sugerida com rolagem suave (instantânea com animações reduzidas), descontando o cabeçalho fixo do celular.
 // force=false: só rola se a composição não estiver já no alto da tela (o usuário pode ter rolado durante o cálculo).
+let trUntil=0;
 function toResult(force){
   const sec=$('resultSec'); if(!sec||sec.hidden) return;
   const off=drHeadH()+12, top=sec.getBoundingClientRect().top-off;
   if(!force&&top>=-4&&top<=innerHeight*.25) return;
   const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  trUntil=rm?0:performance.now()+1500;
   scrollTo({top:Math.max(0,scrollY+top),behavior:rm?'auto':'smooth'});
 }
+addEventListener('scrollend',()=>{trUntil=0});
+// Durante o cálculo, a composição fica presa no lugar da tela: o que muda acima dela (barra de progresso, avisos, lista de jogadores)
+// é compensado antes de a tela ser desenhada, sem segunda rolagem visível. Se a rolagem suave ainda está a caminho, só corrige o destino.
+// Para assim que a pessoa rola por conta própria.
+const pin={on:false,y:0,tm:0};
+const resTop=()=>$('resultSec').getBoundingClientRect().top+scrollY;
+function pinResult(on,after=0){
+  clearTimeout(pin.tm);
+  // a ancoragem de rolagem do navegador ficaria compensando junto: desligada enquanto a composição está presa
+  if(on){pin.on=true;pin.y=resTop();document.documentElement.style.overflowAnchor='none';return}
+  pin.tm=setTimeout(unpin,after);
+}
+function unpin(){clearTimeout(pin.tm);pin.on=false;document.documentElement.style.overflowAnchor=''}
+['wheel','touchstart','keydown'].forEach(ev=>addEventListener(ev,()=>{if(pin.on)unpin()},{passive:true}));
+if(window.ResizeObserver){
+  const ro=new ResizeObserver(()=>{
+    if(!pin.on||$('resultSec').hidden) return;
+    const y=resTop(), dy=y-pin.y; pin.y=y;
+    if(Math.abs(dy)<1) return;
+    if(performance.now()<trUntil) toResult(true); else scrollBy({top:dy,behavior:'instant'});
+  });
+  ['roster','bar'].forEach(id=>ro.observe($(id)));
+}
+
 function renderMatrix(){
   const {ps,scores,sol,groupRank}=last; $('matrixSec').hidden=false;
   // maior nota (arredondada, empates incluídos) de cada posição, ignorando quem a vetou
@@ -2971,7 +3014,8 @@ function renderStats(){
       body=`<p class="err">${t('Não consegui obter o ID numérico desta conta pela Steam.')}</p>
       <div class="row"><button class="small" data-retry="1">${t('Tentar de novo')}</button></div>
       <div class="row"><input id="lnk-${esc(p.id)}" placeholder="${t('ou cole o Friend ID / link do Dotabuff')}"><button class="small" data-link="${esc(p.id)}">${t('Vincular')}</button></div>`;
-    }else if(d.status==='err') body=`<p class="err">${esc(d.msg)}</p>`;
+    }else if(d.accId!==a.accountId) body=`<div class="facts">${SK('70%',14)}</div>${SK('100%',150,10,1)}`;
+    else if(d.status==='err') body=`<p class="err">${esc(d.msg)}</p>`;
     else if(d.status==='ok'){
       const an=d.an, raw=d.raw, rt=d.rt;
       const wrp=Math.round(an.wr*100);

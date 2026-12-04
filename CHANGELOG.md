@@ -7,6 +7,13 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.33.4] - 2026-12-04
+
+### Correções
+- **Dados recentes:** ao trocar a conta Steam de um jogador depois de calcular, o card dele vira um bloco de carregamento na hora e mostra os dados da conta nova quando chegam. Se uma busca antiga terminar depois da nova, ela é descartada e não sobrescreve mais o resultado.
+- **Calcular posições:** a rolagem suave até a composição sugerida volta a começar no clique. Enquanto os dados carregam, a composição fica parada no lugar, mesmo quando a barra de progresso ou os avisos acima dela mudam de tamanho. Trocar a conta de um jogador recalcula sem mover a tela.
+- Se o cálculo falhar no meio, a barra de progresso some e aparece uma mensagem de erro, em vez de o botão ficar preso em "Calculando…".
+
 ## [2.33.3] - 2026-12-04
 
 ### Ajustes
