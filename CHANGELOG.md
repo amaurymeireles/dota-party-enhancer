@@ -7,6 +7,13 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.25.5] - 2026-12-04
+
+### Mudanças
+- **Gerenciar jogadores sem aviso repetido:** ao vetar ou liberar uma posição, trocar ou remover uma conta, o texto amarelo "Clique em Salvar para confirmar" não aparece mais. O selo **Não salvo** e o botão **Salvar** já indicam que há alterações pendentes.
+- Ao salvar, o texto verde "Salvo para todos" também saiu. O card continua piscando para confirmar que foi salvo.
+- O aviso de que a conta também está cadastrada em outro jogador continua aparecendo, agora sem o "Clique em Salvar".
+
 ## [2.25.4] - 2026-12-04
 
 ### Mudanças
