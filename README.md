@@ -35,8 +35,6 @@ O app mantém três indicadores por jogador e posição:
 
 **Distribuição:** o app testa todas as combinações e escolhe a de maior soma de `Skill + preferência (+ rodízio) (+ sinergia)`, com pesos fixos: preferência ±15 pontos (1ª vs 5ª = 30), rodízio até 15, sinergia ±10 por dupla. Posições vetadas nunca são sugeridas.
 
-**Validação:** em **Configurações → Validação do modelo**, o app mede, com os jogadores do último cálculo, a estabilidade entre metades do histórico, a correlação com o MMR, a previsão de vitória em partidas separadas para teste e quanto a métrica depende do resultado da partida.
-
 **Limitações:** as referências por herói misturam todos os ranks e patches, então a nota compara com o jogador típico daquele herói, não com o do mesmo rank. Os pesos dos componentes e da distribuição são escolhas justificadas, não estimados estatisticamente.
 
 ## Fonte dos dados

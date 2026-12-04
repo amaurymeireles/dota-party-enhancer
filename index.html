@@ -16,6 +16,7 @@
 :root{--bg:#101318;--panel:#181c23;--panel2:#20262f;--field:#0d1015;--line:#2a313c;--line2:#3a4350;--ink:#e9ecf1;--mute:#8f9bad;--red:#d9472b;--good:#4fbf7a;--warn:#e0a63a;
 --p1:#e2564a;--p2:#4f8fe6;--p3:#e39a3b;--p4:#3fb58e;--p5:#a77be0;--cond:"Barlow Condensed","Arial Narrow",sans-serif;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+html{scrollbar-gutter:stable}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:var(--cond);font-weight:700;line-height:1.05;margin:0}
 h1{font-size:clamp(32px,5vw,48px)}h2{font-size:26px;margin-bottom:12px}h3{font-size:20px}
@@ -303,10 +304,7 @@ main{min-width:0}
 .radar .na text{fill:#5b6573}
 .radar small{display:block;font-size:11px;color:var(--mute);line-height:1.35;margin-top:4px}
 #matrix td .gr{margin-left:6px}
-.val{display:grid;gap:10px;margin-top:12px}
-.val .vr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--field)}
-.val .vr b{font-weight:600}.val .vr em{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
-.val .vr small{grid-column:1/-1;color:var(--mute);font-size:13px}.total .syn b{color:var(--ink);font:600 14px/1.4 Barlow,system-ui,sans-serif}
+.total .syn b{color:var(--ink);font:600 14px/1.4 Barlow,system-ui,sans-serif}
 .syn .up{color:var(--good)}.syn .dn{color:#ff8a78}
 .btn.ok{color:var(--good);border-color:rgba(79,191,122,.5)}
 .phead{display:flex;justify-content:space-between;align-items:center;gap:10px}.phead h3{margin:0}
@@ -752,12 +750,6 @@ a{color:var(--p2)}
 <div class="wrap view" id="view-ajustes" hidden>
   <h1>Configurações</h1>
   <p class="sub">As mudanças valem na hora para o resultado atual e ficam salvas neste navegador.</p>
-  <div class="panel"><h3>Idioma</h3>
-    <div class="lang-row"><span data-lang></span><span class="mute">Termos técnicos do Dota, como Carry, Mid, GPM e os nomes dos heróis, ficam em inglês nos dois idiomas.</span></div>
-  </div>
-  <div class="panel"><h3>Como a nota é calculada</h3>
-    <p class="mute" style="margin:0">Cada jogador recebe um <b>Skill Rating</b> de 0 a 100 por posição, comparando farm, experiência, luta e push de cada partida com quem jogou o mesmo herói (50 = típico daquele herói). A <b>Confiança</b> mostra quanto dá para confiar na nota, pelo número de partidas avaliadas. A <b>Contribuição para vitórias</b> é a taxa de vitória ajustada, só como referência. A distribuição soma Skill, preferência e, se ativados, rodízio e sinergia, com pesos fixos.</p>
-  </div>
   <div class="panel"><h3>Dados analisados</h3>
     <div class="row" style="gap:16px">
       <label class="field"><span>Fonte dos dados</span><div class="sel"><select id="source"><option value="opendota">OpenDota</option><option value="stratz">STRATZ</option></select></div></label>
@@ -777,9 +769,8 @@ a{color:var(--p2)}
       <div class="optx" id="synX"></div>
     </div>
   </div>
-  <div class="panel"><div class="phead"><h3>Validação do modelo</h3><button class="btn sm" id="valRun">Rodar validação</button></div>
-    <p class="mute" style="margin:0">Testa o modelo com os jogadores do último cálculo no Assistente de Funções: estabilidade da nota entre metades do histórico, correlação com o MMR e previsão de vitória em partidas separadas para teste. Para resultados mais confiáveis, calcule antes com 5 jogadores e um período longo.</p>
-    <div id="valOut"></div>
+  <div class="panel"><h3>Idioma</h3>
+    <div class="lang-row"><span data-lang></span><span class="mute">Termos técnicos do Dota, como Carry, Mid, GPM e os nomes dos heróis, ficam em inglês nos dois idiomas.</span></div>
   </div>
 </div>
 
@@ -913,7 +904,6 @@ a{color:var(--p2)}
       <li>As referências por herói misturam todos os ranks e patches: 50 é o jogador típico daquele herói em geral, não do seu rank.</li>
       <li>Os pesos dos componentes e da distribuição são escolhas justificadas, não estimados estatisticamente, porque o grupo é pequeno para isso.</li>
       <li>Com o OpenDota, parte das posições é estimada. Com o STRATZ, ela vem pronta.</li>
-      <li>Em <b>Configurações → Validação do modelo</b> dá para medir, com os dados de vocês, se a nota é estável, se acompanha o MMR e se ajuda a prever vitórias.</li>
     </ul>
   </section>
 </div>
@@ -1063,25 +1053,6 @@ dict:{
 "Perfil em todas as partidas avaliadas.": "Profile across all rated matches.",
 "Supporting: sem dados suficientes (visão não está disponível; só cura é medida).": "Supporting: not enough data (vision is not available; only healing is measured).",
 "Supporting mede só cura.": "Supporting measures healing only.",
-"dados insuficientes": "not enough data",
-"boa": "good",
-"moderada": "moderate",
-"fraca": "weak",
-"Estabilidade entre metades do histórico": "Stability between history halves",
-"{n} combinações jogador × posição com 10+ partidas. Diferença média entre as duas metades: {d}. Estabilidade {v} (r ≥ 0,6 boa; 0,35–0,6 moderada).": "{n} player × position pairs with 10+ matches. Average difference between the two halves: {d}. {v} stability (r ≥ 0.6 good; 0.35–0.6 moderate).",
-"{v} pontos": "{v} points",
-"Correlação com o MMR": "Correlation with MMR",
-"{n} jogadores com rank e 10+ partidas avaliadas.": "{n} players with a rank and 10+ rated matches.",
-"Poucos jogadores para concluir algo.": "Too few players to conclude anything.",
-"Com tão poucos jogadores, o resultado é só um indício.": "With so few players, the result is only a hint.",
-"Como a nota compara cada jogador com todos os ranks, espera-se correlação positiva (ρ ≥ 0,4).": "Since the rating compares each player against all ranks, a positive correlation is expected (ρ ≥ 0.4).",
-"Previsão de vitória fora da amostra": "Out-of-sample win prediction",
-"Nota calculada com as 70% partidas mais antigas e testada em {n} partidas mais recentes. 0,50 = sem poder de previsão. Em partidas públicas, valores entre 0,52 e 0,60 já indicam sinal real, porque o resultado depende de outros 9 jogadores.": "Rating calculated with the oldest 70% of matches and tested on {n} more recent matches. 0.50 = no predictive power. In public matches, values between 0.52 and 0.60 already show a real signal, because the result depends on 9 other players.",
-"Dependência entre desempenho e resultado": "Dependence between performance and result",
-"Quanto a métrica de uma partida \"adivinha\" se ela foi vencida. Acima de 0,80, a nota estaria medindo mais o resultado do time do que o jogador; entre 0,60 e 0,80 é o esperado (quem vence farma mais).": "How much a match's metric \"guesses\" whether it was won. Above 0.80, the rating would be measuring the team's result more than the player; between 0.60 and 0.80 is expected (winners farm more).",
-"Resultado com {n} jogador do último cálculo.": "Result with {n} player from the last calculation.",
-"Resultado com {n} jogadores do último cálculo.": "Result with {n} players from the last calculation.",
-"Estes números testam o modelo nos dados de vocês; não são garantia de precisão.": "These numbers test the model on your group's data; they do not guarantee accuracy.",
 "Servidor respondeu {s}": "Server responded {s}",
 "Não foi possível falar com o servidor ({e}). Mostrando a última lista conhecida; edição desativada até a conexão voltar.": "Could not reach the server ({e}). Showing the last known list; editing is disabled until the connection is back.",
 "Sincronizado": "Synced",
@@ -1354,8 +1325,6 @@ dict:{
 "Partidas ranqueadas dos últimos 14 dias de todos os jogadores do grupo, sem repetir partidas com mais de um jogador do grupo. Use <b>Atualizar<\/b> para buscar as mais recentes no OpenDota e <b>Relatório<\/b> para ver a análise de cada jogador. Horários de Brasília.": "Ranked matches from the last 14 days for every player in the group, without repeating matches with more than one group player. Use <b>Update<\/b> to fetch the latest ones from OpenDota and <b>Report<\/b> to see each player's analysis. Times in Brasília time.",
 "As mudanças valem na hora para o resultado atual e ficam salvas neste navegador.": "Changes apply right away to the current result and are saved in this browser.",
 "Termos técnicos do Dota, como Carry, Mid, GPM e os nomes dos heróis, ficam em inglês nos dois idiomas.": "Dota technical terms, like Carry, Mid, GPM and hero names, stay in English in both languages.",
-"Como a nota é calculada": "How the rating is calculated",
-"Cada jogador recebe um <b>Skill Rating<\/b> de 0 a 100 por posição, comparando farm, experiência, luta e push de cada partida com quem jogou o mesmo herói (50 = típico daquele herói). A <b>Confiança<\/b> mostra quanto dá para confiar na nota, pelo número de partidas avaliadas. A <b>Contribuição para vitórias<\/b> é a taxa de vitória ajustada, só como referência. A distribuição soma Skill, preferência e, se ativados, rodízio e sinergia, com pesos fixos.": "Each player gets a <b>Skill Rating<\/b> from 0 to 100 per position, comparing farm, experience, fighting and push in each match with players of the same hero (50 = typical for that hero). <b>Confidence<\/b> shows how much the rating can be trusted, based on the number of rated matches. <b>Win contribution<\/b> is the adjusted win rate, for reference only. The lineup adds up Skill, preference and, if enabled, rotation and synergy, with fixed weights.",
 "Dados analisados": "Analyzed data",
 "Fonte dos dados": "Data source",
 "Período analisado": "Analyzed period",
@@ -1378,8 +1347,6 @@ dict:{
 "Calcular com rodízio": "Calculate with rotation",
 "Calcular com sinergia": "Calculate with synergy",
 "Dá um bônus às duplas de lane (Carry + Suporte 5 e Offlane + Suporte 4) que vencem mais quando jogam juntas, segundo o histórico do OpenDota. Usa 1 chamada extra ao OpenDota por jogador.": "Gives a bonus to lane pairs (Carry + Support 5 and Offlane + Support 4) that win more when playing together, according to OpenDota history. Uses 1 extra OpenDota call per player.",
-"Validação do modelo": "Model validation",
-"Rodar validação": "Run validation",
 "Toque num jogador para editar nome, preferência de posição e contas. As alterações valem para todo o grupo depois de <b>Salvar<\/b>.": "Tap a player to edit their name, position preference and accounts. Changes apply to the whole group after you <b>Save<\/b>.",
 "Como funciona": "How it works",
 "<b>Preferência:<\/b> arraste os cards de posição, da esquerda (mais preferida) para a direita (menos preferida). Toque num card para vetar a posição, até 2 por jogador; o app nunca a sugere.": "<b>Preference:<\/b> drag the position cards, from left (most preferred) to right (least preferred). Tap a card to veto that position, up to 2 per player; the app never suggests it.",
@@ -1454,16 +1421,13 @@ dict:{
 "Com o OpenDota, parte das posições é estimada. Com o STRATZ, ela vem pronta.": "With OpenDota, some positions are estimated. With STRATZ, they come ready.",
 "Filtrar partidas por conta da Steam": "Filter matches by Steam account",
 "Quem jogou longe das posições preferidas nos últimos 14 dias ganha prioridade nas próximas composições. Para funcionar, confirme a composição no Assistente de Funções quando o grupo for jogar com ela.": "Players who played away from their preferred positions in the last 14 days get priority in the next lineups. For this to work, confirm the lineup in Roles Assistant when the group is going to play with it.",
-"Testa o modelo com os jogadores do último cálculo no Assistente de Funções: estabilidade da nota entre metades do histórico, correlação com o MMR e previsão de vitória em partidas separadas para teste. Para resultados mais confiáveis, calcule antes com 5 jogadores e um período longo.": "Tests the model with the players from the last calculation in Roles Assistant: rating stability between history halves, correlation with MMR and win prediction on matches held out for testing. For more reliable results, first calculate with 5 players and a long period.",
 "O Dota Tools reúne ferramentas para ajudar o seu grupo no Dota. Esta página explica como o Assistente de Funções decide quem joga em cada posição, do dado bruto até a composição sugerida.": "Dota Tools brings together tools to help your group in Dota. This page explains how Roles Assistant decides who plays each position, from raw data to the suggested lineup.",
 "pontos nas posições que prefere. Só conta composições confirmadas no Assistente de Funções.": "points in their preferred positions. Only lineups confirmed in Roles Assistant count.",
-"Calcule uma composição no Assistente de Funções primeiro. A validação usa os jogadores do último cálculo.": "Calculate a lineup in Roles Assistant first. The validation uses the players from the last calculation.",
 "O Worker publicado ainda não tem a Análise de Partidas. A lista mostra só as partidas que este navegador buscou e ainda não é compartilhada com o grupo.": "The deployed Worker does not have Match Review yet. The list only shows matches this browser fetched and is not shared with the group yet.",
 "Relatórios da Análise de Partidas": "Match Review reports",
 "Esta partida não está na Análise de Partidas dos últimos 14 dias.": "This match is not in the Match Review for the last 14 days.",
 "Nenhuma conta do grupo tem ID da Steam resolvido. Confira os links em Jogadores.": "No group account has a resolved Steam ID. Check the links in Players.",
 "Períodos longos e \"Todas\" refletem melhor o histórico, mas o primeiro cálculo demora mais e o resultado pesa menos o momento atual de cada um. O que vier primeiro, período ou número de partidas, limita a busca. O OpenDota estima a posição de cada partida pela lane e pelo farm; o STRATZ informa a posição já calculada, mas só para contas com token salvo em Jogadores. Se o STRATZ falhar ou a conta não tiver token, o app usa o OpenDota automaticamente.": "Long periods and \"All\" reflect the history better, but the first calculation takes longer and the result weighs each player's current form less. Whichever comes first, period or number of matches, limits the search. OpenDota estimates each match's position from the lane and farm; STRATZ provides the position already calculated, but only for accounts with a token saved in Players. If STRATZ fails or the account has no token, the app uses OpenDota automatically.",
-"Em <b>Configurações → Validação do modelo<\/b> dá para medir, com os dados de vocês, se a nota é estável, se acompanha o MMR e se ajuda a prever vitórias.": "In <b>Settings → Model validation<\/b> you can measure, with your group's data, whether the rating is stable, whether it tracks MMR and whether it helps predict wins.",
 "<span class=\"lg\">Assistente de <\/span>Funções": "Roles<span class=\"lg\"> Assistant<\/span>",
 "Análise<span class=\"lg\"> de Partidas<\/span>": "<span class=\"lg\">Match <\/span>Review",
 "Config<span class=\"lg\">urações<\/span><span class=\"sm\">.<\/span>": "Settings",
@@ -1510,7 +1474,7 @@ const ord=(n,g)=>LANG==='en'?n+(({1:'st',2:'nd',3:'rd'})[[11,12,13].includes(n%1
 const trObj=o=>new Proxy(o,{get:(x,k)=>typeof x[k]==='string'?t(x[k]):x[k]});
 // Textos fixos do HTML: traduzidos pelo conteúdo (innerHTML ou texto) e atributos, guardando o original para voltar.
 // As áreas preenchidas pelo JavaScript ficam de fora (já usam t()).
-const I18N_SKIP='script,style,#roster,#dots,#count,#progLabel,#progEta,#status,#board,#total,#alts,#matrix,#stats,#rvFilter,#rvSum,#rvMsg,#rvRows,#rdView,#valOut,#editor,#edMsg,#ugrid,#uNote,#utip,#uCount,#uAt,#uDayPct,#abWeights,#abScale,#abPref,#abConf,#rotX,#synX,#tokWarn,#sync,[data-svc],[data-ver],[data-lang],[data-ab]';
+const I18N_SKIP='script,style,#roster,#dots,#count,#progLabel,#progEta,#status,#board,#total,#alts,#matrix,#stats,#rvFilter,#rvSum,#rvMsg,#rvRows,#rdView,#editor,#edMsg,#ugrid,#uNote,#utip,#uCount,#uAt,#uDayPct,#abWeights,#abScale,#abPref,#abConf,#rotX,#synX,#tokWarn,#sync,[data-svc],[data-ver],[data-lang],[data-ab]';
 const I18N_ATTR=['title','aria-label','placeholder','alt'];
 const i18nOrig=new WeakMap();
 const norm=s=>String(s).replace(/\s+/g,' ').trim();
@@ -1559,7 +1523,7 @@ const DEFAULT_PLAYERS=[
  {name:'Zanadreis',prefs:[2,4,5,3,1],accounts:[{url:'https://steamcommunity.com/id/zanadreis/'}]}
 ];
 // Versão do app: atualizada a cada mudança publicada (MAJOR.MINOR.PATCH) e mostrada no rodapé.
-const APP_VERSION='2.20.0', APP_DATE='2026-12-04';
+const APP_VERSION='2.21.0', APP_DATE='2026-12-04';
 // Configuração (só pelo código-fonte)
 const STEAM_PROXY='https://steam-proxy.alefhmartins.workers.dev'; // Cloudflare Worker em worker/steam-proxy.js
 const OPENDOTA_KEY=''; // opcional; a página é pública, então qualquer chave aqui fica visível
@@ -2388,58 +2352,6 @@ function renderStats(){
     return `<div class="card st"><h3>${esc(p.name)} ${d.raw&&d.accId===a?.accountId?medal(d.raw.rank_tier,d.raw.leaderboard):''}</h3><p class="meta">${esc(a?.persona||'')}</p><div class="links">${links}</div>${body}</div>`;
   }).join('');
 }
-
-// ===================== Validação do modelo =====================
-function pearson(x,y){const n=x.length;if(n<3)return null;const mx=x.reduce((a,b)=>a+b)/n,my=y.reduce((a,b)=>a+b)/n;let sxy=0,sx=0,sy=0;for(let i=0;i<n;i++){sxy+=(x[i]-mx)*(y[i]-my);sx+=(x[i]-mx)**2;sy+=(y[i]-my)**2}return sx&&sy?sxy/Math.sqrt(sx*sy):null}
-const ranks=a=>{const o=a.map((v,i)=>[v,i]).sort((p,q)=>p[0]-q[0]),r=Array(a.length);o.forEach(([,i],k)=>r[i]=k);return r};
-const spearman=(x,y)=>pearson(ranks(x),ranks(y));
-function auc(pred,out){ // probabilidade de uma vitória ter previsão maior que uma derrota
-  const P=pred.filter((_,i)=>out[i]),N=pred.filter((_,i)=>!out[i]);if(P.length<5||N.length<5)return null;
-  let c=0;for(const p of P)for(const q of N)c+=p>q?1:p===q?.5:0;return c/(P.length*N.length);
-}
-function validate(){
-  const players=(last?.ps||[]).map(p=>data[p.id]).filter(d=>d?.status==='ok'&&d.rt);
-  if(!players.length) return {err:t('Calcule uma composição no Assistente de Funções primeiro. A validação usa os jogadores do último cálculo.')};
-  // 1) Estabilidade: nota com partidas ímpares vs pares, por jogador e posição (10+ partidas avaliadas)
-  const A=[],B=[];
-  for(const d of players) for(const p of [1,2,3,4,5]){
-    const sc=d.an.recs.filter(r=>r.pos===p&&r.m).map(r=>r.m.score);
-    if(sc.length<10) continue;
-    A.push(toScale(robust(sc.filter((_,k)=>k%2===0))));B.push(toScale(robust(sc.filter((_,k)=>k%2===1))));
-  }
-  const stab=pearson(A,B), mae=A.length?A.reduce((s,a,k)=>s+Math.abs(a-B[k]),0)/A.length:null;
-  // 2) Correlação com MMR: Skill geral (média ponderada pelas partidas) vs MMR estimado
-  const xs=[],ys=[];
-  for(const d of players){if(d.an.mmr==null)continue;let s=0,n=0;for(const p of [1,2,3,4,5]){s+=d.rt.pos[p].skill*d.rt.pos[p].n;n+=d.rt.pos[p].n}if(n>=10){xs.push(s/n);ys.push(d.an.mmr)}}
-  const mmrRho=xs.length>=4?spearman(xs,ys):null;
-  // 3) Previsão fora da amostra: nota calculada com as 70% partidas mais antigas, testada nas 30% mais recentes.
-  //    Também mede quanto a métrica da própria partida depende do resultado (independência).
-  const pred=[],out=[],mp=[],mo=[];
-  for(const d of players){
-    const rs=d.an.recs.filter(r=>r.m&&r.pos&&r.t).sort((a,b)=>a.t-b.t); if(rs.length<20) continue;
-    const cut=Math.floor(rs.length*.7), train=rs.slice(0,cut), test=rs.slice(cut);
-    const base=robust(train.map(r=>r.m.score));
-    for(const r of test){
-      const tp=train.filter(x=>x.pos===r.pos).map(x=>x.m.score);
-      const m=tp.length?(tp.length*robust(tp)+SHRINK_K*(base-NEW_POS_PENALTY))/(tp.length+SHRINK_K):base-NEW_POS_PENALTY;
-      pred.push(m);out.push(r.win);mp.push(r.m.score);mo.push(r.win);
-    }
-  }
-  return {stab,mae,pairs:A.length,mmrRho,mmrN:xs.length,aucPred:auc(pred,out),aucMatch:auc(mp,mo),testN:pred.length,players:players.length};
-}
-function renderValidation(){
-  const v=validate(), box=$('valOut');
-  if(v.err){box.innerHTML=`<p class="err" style="margin-top:12px">${esc(v.err)}</p>`;return}
-  const f=(x,d=2)=>x==null?'—':x.toLocaleString(LOC(),{minimumFractionDigits:d,maximumFractionDigits:d});
-  const verdict=(x,good,ok)=>t(x==null?'dados insuficientes':x>=good?'boa':x>=ok?'moderada':'fraca');
-  box.innerHTML=`<div class="val">
-    <div class="vr"><b>${t('Estabilidade entre metades do histórico')}</b><em>r = ${f(v.stab)}</em><small>${t('{n} combinações jogador × posição com 10+ partidas. Diferença média entre as duas metades: {d}. Estabilidade {v} (r ≥ 0,6 boa; 0,35–0,6 moderada).',{n:v.pairs,d:v.mae==null?'—':t('{v} pontos',{v:f(v.mae,1)}),v:verdict(v.stab,.6,.35)})}</small></div>
-    <div class="vr"><b>${t('Correlação com o MMR')}</b><em>ρ = ${f(v.mmrRho)}</em><small>${t('{n} jogadores com rank e 10+ partidas avaliadas.',{n:v.mmrN})} ${v.mmrN<4?t('Poucos jogadores para concluir algo.'):v.mmrN<8?t('Com tão poucos jogadores, o resultado é só um indício.'):''} ${t('Como a nota compara cada jogador com todos os ranks, espera-se correlação positiva (ρ ≥ 0,4).')}</small></div>
-    <div class="vr"><b>${t('Previsão de vitória fora da amostra')}</b><em>AUC = ${f(v.aucPred)}</em><small>${t('Nota calculada com as 70% partidas mais antigas e testada em {n} partidas mais recentes. 0,50 = sem poder de previsão. Em partidas públicas, valores entre 0,52 e 0,60 já indicam sinal real, porque o resultado depende de outros 9 jogadores.',{n:v.testN})}</small></div>
-    <div class="vr"><b>${t('Dependência entre desempenho e resultado')}</b><em>AUC = ${f(v.aucMatch)}</em><small>${t('Quanto a métrica de uma partida "adivinha" se ela foi vencida. Acima de 0,80, a nota estaria medindo mais o resultado do time do que o jogador; entre 0,60 e 0,80 é o esperado (quem vence farma mais).')}</small></div>
-  </div><p class="mute" style="margin:10px 0 0">${tn(v.players,'Resultado com {n} jogador do último cálculo.','Resultado com {n} jogadores do último cálculo.')} ${t('Estes números testam o modelo nos dados de vocês; não são garantia de precisão.')}</p>`;
-}
-$('valRun').onclick=renderValidation;
 
 // ---------- jogadores compartilhados (Worker + D1) ----------
 const toShared=p=>({name:p.name,prefs:p.prefs,vetos:p.vetos||[],accounts:p.accounts.map(a=>({url:a.url}))});
@@ -3364,7 +3276,6 @@ function setLang(l){
   if(sync.txt) setSync(sync.online,sync.txt);
   if(TOKENS_ERR){const w=$('tokWarn');if(w&&!w.hidden)w.textContent=t('Tokens do STRATZ indisponíveis: {e}. Publique o código atual de worker/steam-proxy.js no Cloudflare e confira o secret TOKEN_KEY.',{e:TOKENS_ERR})}
   if(last){renderResult();renderMatrix();renderStats()}
-  if($('valOut').innerHTML) renderValidation();
   renderReview();
   if(!$('view-usage').hidden){renderUsage();tickReset()}
 }
