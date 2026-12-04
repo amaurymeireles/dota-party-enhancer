@@ -63,6 +63,19 @@ A cada herói adicionado, a recomendação é refeita. A nota de cada herói, em
 
 Na vez do seu time, **Peguem agora** indica os picks do round em posições diferentes; enquanto o inimigo ainda tem picks, Mid e Offlane ficam um pouco para os últimos rounds. Não há sugestões de ban: cada jogador já deixa 4 heróis pré-definidos para banir antes de entrar na partida. O OpenDota não tem dados públicos de sinergia entre heróis aliados, então a parte do time usa só os papéis. A seleção em andamento fica salva no navegador (`dota-roles-draft`).
 
+### Plano de jogo (Claude)
+
+Na seleção concluída, abaixo dos dois times, **Plano de jogo** traz um plano curto para a partida: o plano geral do time, como vencer, a maior ameaça do inimigo e, para cada posição, a função principal na partida (farmar, brigar cedo, pressionar alguém, ajudar o Mid etc.) com até 3 dicas. O texto é escrito pelo Claude (modelo em `PLAN_MODEL`, em [`worker/steam-proxy.js`](worker/steam-proxy.js)), no idioma do app.
+
+O botão **Gerar plano de jogo** só age depois de segurado (1,2 s), para ninguém gastar créditos sem querer. O Worker monta o contexto com os 10 heróis (nomes e papéis de `GET /constants/heroes` do OpenDota), as posições (as do inimigo são estimadas por `drEnemyPos`), a faixa de rank do time, quantas partidas cada conta tem com o herói escolhido e os confrontos de rota do dota2.ai (`GET https://dota2.ai/api/agent/matchup`, gratuito e sem IA: taxa de vitória e resultado da rota por faixa de rank, habilidades que atravessam BKB e itens que funcionam no confronto). São até 10 consultas ao dota2.ai por plano, cada herói contra os heróis da rota em frente.
+
+- `GET /plan?k=<seleção>`: devolve o plano guardado da seleção, ou `status: none` com `configured` (se a chave está no Worker) e `left` (planos novos que restam hoje). Não gasta créditos.
+- `POST /plan` `{lang, bracket, us: [{hero, acc, games, wins, rank}], them: [{hero}]}`: gera o plano (ou devolve o guardado). `us` vem na ordem das posições 1 a 5 e `them` na posição estimada.
+
+Cada plano fica na tabela `plans` do D1 por 30 dias, pela chave da seleção (idioma, heróis, contas e faixa de rank): quem abrir a mesma seleção vê o plano salvo, sem gastar de novo. Como o Worker não tem login, há um teto de 30 planos novos por dia (`PLAN_DAY_MAX`). Cada plano custa alguns centavos de dólar.
+
+**Configurar (uma vez):** os créditos ficam numa organização compartilhada do grupo no [Console da Anthropic](https://platform.claude.com). Crie a organização, convide os amigos em [Settings → Members](https://platform.claude.com/settings/members) (**+ Invite**; quem for colocar créditos precisa da função **Billing** ou **Admin**), adicione créditos em **Billing**, crie uma chave em **API Keys** e guarde-a no Worker como o secret `ANTHROPIC_API_KEY` (Cloudflare → Workers & Pages → `steam-proxy` → **Settings → Variables and Secrets → Add → Secret**). Sem a chave, o app mostra que o plano ainda não foi configurado.
+
 ## Análise de Partidas (Match Review)
 
 A tela **Análise de Partidas** lista as partidas ranqueadas dos últimos 14 dias de todas as contas do grupo, sem duplicar partidas com mais de um jogador do grupo. O botão **Atualizar** busca no OpenDota, pelo navegador, as partidas de cada conta (`/players/<id>/matches`, 1 chamada por conta) e envia ao Worker (`POST /reviews`). Quando o OpenDota não traz o nível médio (`average_rank`), o app consulta a partida (`/matches/<id>`, no máximo 10 por atualização) e calcula a média dos ranks visíveis.
@@ -93,7 +106,7 @@ A tela **Consumo** mostra o consumo do dia em relação aos limites gratuitos, c
 | Cloudflare Workers | 100.000 requisições | O Worker, a cada requisição recebida |
 | Cloudflare D1 | 100.000 linhas gravadas e 5 milhões lidas | O Worker, somando o `meta` de cada consulta |
 | OpenDota | 2.000 chamadas por IP (60/min) | Cada navegador, para as próprias chamadas |
-| dota2.ai | Sem limite diário publicado; limite por IP em intervalos curtos | O Worker: chamadas ao site, relatórios pedidos e respostas 429 (colunas `d2ai`, `d2rv`, `d2lim`), mais o total de relatórios guardados |
+| dota2.ai | Sem limite diário publicado; limite por IP em intervalos curtos | O Worker: chamadas ao site (relatórios e confrontos do plano de jogo), relatórios pedidos e respostas 429 (colunas `d2ai`, `d2rv`, `d2lim`), mais o total de relatórios guardados |
 
 Os números do Worker ficam na tabela `usage` do D1 (uma linha por dia UTC). São contagens do próprio app e podem diferir um pouco do painel da Cloudflare.
 
@@ -155,4 +168,4 @@ Configuração (uma vez):
 2. **ID da conta:** aparece em Cloudflare → **Workers & Pages**, na coluna da direita (**Account ID**).
 3. No GitHub, em **Settings → Secrets and variables → Actions → New repository secret**, crie `CLOUDFLARE_API_TOKEN` (o token) e `CLOUDFLARE_ACCOUNT_ID` (o ID da conta).
 
-A publicação usa os bindings de [`worker/wrangler.toml`](worker/wrangler.toml), que substituem os do painel. O secret `STEAM_KEY` continua no painel e não são apagados. Edições feitas direto no editor do painel são sobrescritas na próxima publicação.
+A publicação usa os bindings de [`worker/wrangler.toml`](worker/wrangler.toml), que substituem os do painel. Os secrets `STEAM_KEY` e `ANTHROPIC_API_KEY` continuam no painel e não são apagados. Edições feitas direto no editor do painel são sobrescritas na próxima publicação.
