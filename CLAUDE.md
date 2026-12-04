@@ -15,8 +15,8 @@ Regras para qualquer mudança no Roles Assistant.
 - Testar no computador e em celular (390 px e 360 px de largura).
 
 ## Dados e segurança
-- Chaves e tokens nunca no código nem no navegador: ficam como secrets do Cloudflare Worker (`STEAM_KEY`, `TOKEN_KEY`, `STRATZ_TOKEN`) ou criptografados no D1.
-- O Worker nunca devolve tokens; só os 4 últimos caracteres.
+- Chaves e tokens nunca no código nem no navegador: ficam como secrets do Cloudflare Worker (`STEAM_KEY`) ou criptografados no D1.
+- O Worker nunca devolve tokens; no máximo os 4 últimos caracteres.
 - Configuração do app só pelo código-fonte (constantes no início do `<script>` em `index.html`).
 - Respeitar os limites gratuitos: OpenDota 60/min e 2.000/dia por IP; usar cache e carregamento incremental.
 

@@ -7,6 +7,19 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.26.0] - 2026-12-04
+
+### Novidades
+- **Status do Dota 2 no rodapé:** acima da lista de serviços, um bloco mostra se o Dota 2 está **Online**, **Lento**, **Com problemas** ou **Fora do ar**. O app consulta o Game Coordinator (o servidor que forma as partidas) pela API oficial da Valve, a cada 5 minutos. Passe o mouse para ver o horário da última verificação.
+
+### Removido
+- A Steam saiu da lista de serviços do rodapé. Ela continua sendo usada para nomes e fotos dos perfis e aparece na tela de **Consumo**.
+- **STRATZ fora do app:** o STRATZ recusa todas as consultas do servidor do grupo ("You can only use one Steam Account."), então ele saiu por enquanto. O OpenDota passa a ser a única fonte das estatísticas.
+- Em **Configurações**, a opção **Fonte dos dados** saiu.
+- Em **Jogadores**, os campos de token do STRATZ e o selo "STRATZ ativo / Só OpenDota" saíram dos cards.
+- O STRATZ saiu do status dos serviços no rodapé, da tela de **Uso**, do link de perfil nos cards de jogador e dos textos de ajuda e de **Como funciona**.
+- O Worker não tem mais as rotas `/stratz` e `/tokens`. Os tokens já salvos continuam guardados, criptografados, no banco, mas não são mais usados.
+
 ## [2.25.8] - 2026-12-04
 
 ### Correções
