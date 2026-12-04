@@ -21,6 +21,12 @@
 //   GET    /plan?k=<seleção>                   plano de jogo guardado da seleção (status ready) ou status none, se a chave da Anthropic está configurada e quantos planos novos restam hoje
 //   POST   /plan {lang, bracket, side ('radiant' | 'dire', opcional), us: [{hero, acc, games, wins, rank}] (Pos 1→5), them: [{hero}] (Pos estimada 1→5)}
 //                                               gera o plano de jogo com o Claude (ou devolve o guardado) — usa o secret ANTHROPIC_API_KEY
+//   GET    /duos?side=r|d&us=a.b.c.d.e&them=f.g.h.i.j   partidas e vitórias de cada herói, de cada par do mesmo time e de cada
+//                                               confronto (seu herói x herói do inimigo), do lado de cada time, nos últimos dias
+//                                               de partidas ranqueadas All Pick coletadas do OpenDota (sinergia e counter do Assistente de Seleção)
+//
+// Tarefa agendada (cron, a cada minuto): busca uma página de partidas públicas do OpenDota (/publicMatches, ~4 h atrás)
+// e soma as ranqueadas All Pick com os 10 heróis nos contadores do dia (tabela duo_days). Ver collectDuos().
 //
 // Publicação: automática pelo GitHub Actions a cada push na main que altere worker/
 // (.github/workflows/deploy-worker.yml, configuração em worker/wrangler.toml).
@@ -70,6 +76,8 @@ async function init(env, u) {
   await q(env, u, 'CREATE INDEX IF NOT EXISTS review_matches_start ON review_matches (start)');
   await q(env, u, 'CREATE TABLE IF NOT EXISTS review_reports (match_id INTEGER NOT NULL, hero TEXT NOT NULL, data TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (match_id, hero))');
   await q(env, u, 'CREATE TABLE IF NOT EXISTS plans (key TEXT PRIMARY KEY, data TEXT NOT NULL, at INTEGER NOT NULL)');
+  await q(env, u, 'CREATE TABLE IF NOT EXISTS duo_days (day TEXT PRIMARY KEY, n INTEGER NOT NULL, data TEXT NOT NULL)');
+  await q(env, u, 'CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT NOT NULL)');
   tableReady = true;
 }
 const today = () => new Date().toISOString().slice(0, 10);
@@ -370,11 +378,12 @@ function planParse(body) {
   if (uh.includes(null) || th.includes(null) || new Set([...uh, ...th]).size !== 10) return null;
   const acc = us.map(x => (x && Number.isInteger(x.acc) && x.acc > 0 && x.acc < 1e12) ? x.acc : 0);
   const num = (v, max) => Number.isInteger(v) && v >= 0 && v <= max ? v : 0;
+  const unsure = them.map(x => !!(x && x.sure === false));
   const players = us.map((x, i) => ({ pos: i + 1, hero: uh[i], acc: acc[i], games: num(x.games, 1e5), wins: Math.min(num(x.wins, 1e5), num(x.games, 1e5)), rank: num(x.rank, 99) }));
   const bracket = num(body.bracket, 8);
   const side = body.side === 'radiant' || body.side === 'dire' ? body.side : '';
   const key = `${lang}|${uh.join('.')}|${th.join('.')}|${acc.join('.')}|${bracket}${side ? '|' + side[0] : ''}`;
-  return { lang, key, players, them: th, bracket, side };
+  return { lang, key, players, them: th, unsure, bracket, side };
 }
 
 let heroConst = null;
@@ -425,7 +434,7 @@ function planPrompt(p, H, mu) {
   const hd = id => { const h = H[id]; return h ? `${h.name} (${h.attack}; ${h.roles.join(', ')})` : `hero id ${id}`; };
   const rank = RANK_GRP[p.bracket] ? ['', 'Herald–Guardian', 'Herald–Guardian', 'Crusader–Archon', 'Crusader–Archon', 'Legend–Ancient', 'Legend–Ancient', 'Divine–Immortal', 'Divine–Immortal'][p.bracket] : 'unknown';
   const us = p.players.map(x => `- Pos ${x.pos} ${POS[x.pos]}: ${hd(x.hero)}. ` + (x.acc ? (x.games ? `This player has ${x.games} public matches on this hero (${Math.round(x.wins / x.games * 100)}% won).` : 'This player has never played this hero in public matches.') : 'Player from outside the group, no data.')).join('\n');
-  const them = p.them.map((h, i) => `- Pos ${i + 1} (estimated): ${hd(h)}`).join('\n');
+  const them = p.them.map((h, i) => `- Pos ${i + 1} (${p.unsure && p.unsure[i] ? 'uncertain: this hero could play another position' : 'estimated'}): ${hd(h)}`).join('\n');
   const side = sd
     ? `Our team plays on the ${sd.us} side; the enemy is ${sd.them}. Our safe lane is the ${sd.safe} lane and our offlane is the ${sd.off} lane; the enemy safe lane is the ${sd.off} lane and their offlane is the ${sd.safe} lane.`
     : 'Map side: unknown.';
@@ -529,6 +538,97 @@ async function plan(req, env, url, u) {
   return json({ status: 'ready', saved: now, plan: body, configured });
 }
 
+// ---------- Sinergia e counter (partidas públicas do OpenDota) ----------
+// O OpenDota não tem rota de duplas de heróis e o Explorer (SQL) não aguenta essas consultas. Então o Worker coleta
+// partidas por conta própria: a cada minuto, uma página de /publicMatches (100 partidas, ~4 h atrás, quando já terminaram)
+// e soma as ranqueadas All Pick (lobby 7, modo 22) com os 10 heróis nos contadores do dia.
+// Contadores de um dia: 3 tabelas de 160 x 160 posições, cada uma com [partidas, vitórias] em Uint16 (um dia tem
+// ~40 mil partidas coletadas, abaixo do limite de 65.535):
+//   R[a][b]: a e b juntos no Radiant (a = b: o herói no Radiant), vitórias do Radiant
+//   D[a][b]: o mesmo no Dire, vitórias do Dire
+//   V[a][b]: a no Radiant contra b no Dire, vitórias do Radiant
+// Gravados em base64 numa linha por dia (307 KB): 1 escrita por minuto e nenhum processamento pesado ao ler.
+// Usa ~1.440 chamadas/dia ao OpenDota (limite gratuito 2.000/dia por IP; as chamadas saem do IP da Cloudflare).
+const DUO_H = 160, DUO_T = DUO_H * DUO_H * 2, DUO_DAYS = 3, DUO_IDS_PER_MIN = 1044, DUO_AGE = 4 * 3600;
+const duoIdx = (t, a, b) => t * DUO_T + (a * DUO_H + b) * 2;
+function duoDecode(b64) {
+  if (!b64) return new Uint16Array(DUO_T * 3);
+  const bin = atob(b64), n = bin.length, bytes = new Uint8Array(n);
+  for (let i = 0; i < n; i++) bytes[i] = bin.charCodeAt(i);
+  return new Uint16Array(bytes.buffer);
+}
+function duoEncode(arr) {
+  const bytes = new Uint8Array(arr.buffer); let s = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+const duoOk = t => Array.isArray(t) && t.length === 5 && t.every(h => Number.isInteger(h) && h > 0 && h < DUO_H) && new Set(t).size === 5;
+
+async function collectDuos(env) {
+  const u = newUsage(); u.req = 0;
+  if (!env.DB) return;
+  await init(env, u);
+  const od = async lt => {
+    const r = await fetch('https://api.opendota.com/api/publicMatches' + (lt ? '?less_than_match_id=' + lt : ''), { headers: { accept: 'application/json' } });
+    if (!r.ok) throw new Error('OpenDota ' + r.status);
+    return r.json();
+  };
+  try {
+    const cur = await q(env, u, "SELECT v FROM meta WHERE k = 'duo_cursor'");
+    let cursor = cur.length ? Number(cur[0].v) : 0;
+    if (!cursor) { const top = await od(0); cursor = Math.max(...top.map(m => m.match_id)) - 250 * DUO_IDS_PER_MIN; }
+    const page = await od(cursor);
+    const now = Date.now() / 1000;
+    const good = page.filter(m => m.lobby_type === 7 && m.game_mode === 22 && m.duration >= 600 && duoOk(m.radiant_team) && duoOk(m.dire_team));
+    const byDay = {};
+    for (const m of good) (byDay[new Date(m.start_time * 1000).toISOString().slice(0, 10)] ||= []).push(m);
+    for (const [day, ms] of Object.entries(byDay)) {
+      const row = await q(env, u, 'SELECT n, data FROM duo_days WHERE day = ?', day);
+      const arr = duoDecode(row.length ? row[0].data : null);
+      for (const m of ms) {
+        const R = m.radiant_team, D = m.dire_team, rw = m.radiant_win ? 1 : 0;
+        for (const a of R) for (const b of R) { const i = duoIdx(0, a, b); arr[i]++; arr[i + 1] += rw; }
+        for (const a of D) for (const b of D) { const i = duoIdx(1, a, b); arr[i]++; arr[i + 1] += 1 - rw; }
+        for (const a of R) for (const b of D) { const i = duoIdx(2, a, b); arr[i]++; arr[i + 1] += rw; }
+      }
+      await q(env, u, 'INSERT OR REPLACE INTO duo_days (day, n, data) VALUES (?, ?, ?)', day, (row.length ? row[0].n : 0) + ms.length, duoEncode(arr));
+    }
+    // avança com o tempo real (~1.044 match ids por minuto) e corrige para a página ficar ~4 h atrás
+    const newest = page.length ? Math.max(...page.map(m => m.start_time)) : now - DUO_AGE;
+    const fix = Math.max(-60000, Math.min(60000, Math.round((now - newest - DUO_AGE) * 17.4 * 0.3)));
+    cursor += DUO_IDS_PER_MIN + fix;
+    await q(env, u, "INSERT OR REPLACE INTO meta (k, v) VALUES ('duo_cursor', ?)", String(cursor));
+    const old = new Date(Date.now() - (DUO_DAYS + 1) * 864e5).toISOString().slice(0, 10);
+    await q(env, u, 'DELETE FROM duo_days WHERE day < ?', old);
+  } catch (e) { console.log('duos: ' + e.message); }
+  await record(env, u);
+}
+
+async function duos(env, url, u) {
+  if (!env.DB) return json({ error: 'Banco D1 não configurado (binding DB).' }, 503);
+  await init(env, u);
+  const side = url.searchParams.get('side') === 'd' ? 'd' : 'r';
+  const list = k => (url.searchParams.get(k) || '').split('.').map(Number);
+  const us = list('us'), them = list('them');
+  if (!duoOk(us) || !duoOk(them) || new Set([...us, ...them]).size !== 10) return json({ error: 'Seleção inválida: são 5 heróis de cada time, sem repetir.' }, 400);
+  const since = new Date(Date.now() - DUO_DAYS * 864e5).toISOString().slice(0, 10);
+  const rows = await q(env, u, 'SELECT day, n, data FROM duo_days WHERE day >= ? ORDER BY day', since);
+  const arrs = rows.map(r => duoDecode(r.data)), n = rows.reduce((s, r) => s + r.n, 0);
+  const sum = (t, a, b) => { let g = 0, w = 0; for (const x of arrs) { const i = duoIdx(t, a, b); g += x[i]; w += x[i + 1]; } return [g, w]; };
+  // tabela de cada time: nosso lado (r = Radiant) e o do inimigo; vitórias sempre do time do herói consultado
+  const tu = side === 'r' ? 0 : 1, tt = side === 'r' ? 1 : 0;
+  const out = { side, n, days: rows.map(r => r.day), b: {}, p: {}, c: {} };
+  for (const h of us) out.b[h] = sum(tu, h, h);
+  for (const h of them) out.b[h] = sum(tt, h, h);
+  const pairs = (l, t) => { for (let i = 0; i < 5; i++) for (let j = i + 1; j < 5; j++) { const a = Math.min(l[i], l[j]), b = Math.max(l[i], l[j]); out.p[a + '.' + b] = sum(t, a, b); } };
+  pairs(us, tu); pairs(them, tt);
+  for (const a of us) for (const b of them) {
+    if (side === 'r') out.c[a + '.' + b] = sum(2, a, b);
+    else { const [g, w] = sum(2, b, a); out.c[a + '.' + b] = [g, g - w]; }
+  }
+  return json(out);
+}
+
 // ---------- Disponibilidade do Dota 2 ----------
 // IGCVersion_570/GetServerVersion é uma rota oficial da Valve, sem chave, respondida pelo Game Coordinator do
 // Dota 2 (o servidor que forma as partidas). Sem CORS, por isso passa pelo Worker. gc: true (respondeu com
@@ -580,11 +680,16 @@ export default {
       if (/^\/history\/?$/.test(url.pathname)) return done(await history(req, env, url, u));
       if (/^\/reviews\/?$/.test(url.pathname)) return done(await reviews(req, env, url, u));
       if (/^\/plan\/?$/.test(url.pathname)) return done(await plan(req, env, url, u));
+      if (/^\/duos\/?$/.test(url.pathname)) return done(await duos(env, url, u));
       const dm = url.pathname.match(/^\/d2ai\/(\d{1,13})\/(scoreboard|status|prepare|review)\/?$/);
       if (dm) return done(await d2ai(req, env, url, u, Number(dm[1]), dm[2]));
       return done(await steam(url, env, u));
     } catch (e) {
       return done(json({ error: 'Erro no servidor: ' + e.message }, 500));
     }
+  },
+  // cron em wrangler.toml: coleta de partidas para sinergia e counter
+  async scheduled(ev, env, ctx) {
+    ctx.waitUntil(collectDuos(env));
   }
 };

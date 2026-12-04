@@ -61,7 +61,13 @@ A cada herói adicionado, a recomendação é refeita. A nota de cada herói, em
 - **Conforto do jogador:** jogos e vitórias do jogador da posição com o herói (`GET /players/<id>/heroes`, cache de 6 horas) e, se o Assistente de Funções já calculou, as partidas recentes com o herói naquela posição.
 - **Encaixe na posição:** lanes em que o herói é jogado (`GET /scenarios/laneRoles`, 4 chamadas, cache de 7 dias) combinadas com os papéis Carry/Support, mais um ajuste manual para suportes que o OpenDota não marca como Support (`DR_CORE`).
 
-Na vez do seu time, **Peguem agora** indica os picks do round em posições diferentes; enquanto o inimigo ainda tem picks, Mid e Offlane ficam um pouco para os últimos rounds. Não há sugestões de ban: cada jogador já deixa 4 heróis pré-definidos para banir antes de entrar na partida. O OpenDota não tem dados públicos de sinergia entre heróis aliados, então a parte do time usa só os papéis. A seleção em andamento fica salva no navegador (`dota-roles-draft`).
+Na vez do seu time, **Peguem agora** indica os picks do round em posições diferentes; enquanto o inimigo ainda tem picks, Mid e Offlane ficam um pouco para os últimos rounds. Não há sugestões de ban: cada jogador já deixa 4 heróis pré-definidos para banir antes de entrar na partida. O OpenDota não tem dados públicos de sinergia entre heróis aliados, então a parte do time nas sugestões usa só os papéis. A seleção em andamento fica salva no navegador (`dota-roles-draft`).
+
+A seleção começa pelo **lado do mapa** (Radiant ou Dire). Na seleção concluída, uma barra mostra a **chance de vitória pela composição** (estimativa) e cada herói mostra a **sinergia** média com os aliados e a **vantagem** média contra o inimigo. Passando o mouse (ou tocando) em um herói, os outros cards mostram os valores do ponto de vista dele. Quando a posição estimada de um herói do inimigo não é confiável (por exemplo, dois heróis que só jogam de carry), aparece "?" no lugar do número.
+
+Os números vêm do próprio Worker: uma tarefa agendada (cron a cada minuto, em `worker/wrangler.toml`) busca uma página de `GET /publicMatches` do OpenDota (~4 h atrás) e soma as partidas ranqueadas All Pick com os 10 heróis nos contadores do dia (tabela `duo_days`, 3 dias guardados). São ~1.440 chamadas por dia, que saem do IP da Cloudflare e não do navegador. O Explorer (SQL) do OpenDota não aguentava essas consultas.
+
+- `GET /duos?side=r|d&us=a.b.c.d.e&them=f.g.h.i.j`: partidas e vitórias de cada herói, de cada par do mesmo time e de cada confronto, com cada herói do lado em que está. Enquanto houver menos de 2.000 partidas coletadas, o app usa os confrontos gerais para a vantagem e avisa que a sinergia ainda está sendo coletada.
 
 ### Plano de jogo (Claude)
 

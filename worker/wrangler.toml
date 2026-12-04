@@ -17,3 +17,7 @@ keep_vars = true
 binding = "DB"
 database_name = "dota-roles"
 database_id = "8062a97f-243a-4800-abd0-b3f65e98403d"
+
+# Coleta de partidas públicas para a sinergia e o counter do Assistente de Seleção (collectDuos em steam-proxy.js).
+[triggers]
+crons = ["* * * * *"]

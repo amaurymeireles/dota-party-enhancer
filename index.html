@@ -1079,7 +1079,24 @@ button.drarm:hover .ph{box-shadow:inset 0 0 0 1px var(--us)}
 .drs.foc{border-color:var(--ink);background:color-mix(in srgb,var(--ink) 7%,var(--panel2))}
 .drteams:has(.drs.foc) .drs[data-h]:not(.foc) .rc{animation:rcIn .25s ease-out}
 @keyframes rcIn{from{opacity:.2;transform:translateY(2px)}}
-.drrtn{margin:10px 2px 0;font-size:13px;color:var(--mute);line-height:1.45}
+.drrtn{margin:10px 2px 0;font-size:13px;color:var(--mute);line-height:1.5;min-height:3em}
+.drrtn b{color:var(--ink)}
+.drrtn .li{display:inline-grid;place-items:center;width:16px;height:16px;vertical-align:-3px;border-radius:4px;background:var(--field);box-shadow:inset 0 0 0 1px var(--line2)}
+.drrtn .li svg{width:10px;height:10px}
+.drrtn .src{display:block;margin-top:4px}
+.drrt .rc span{font-family:Barlow,system-ui,sans-serif;font-weight:600;font-size:11px;margin-right:2px}
+.drrt{overflow:hidden}.drrt .rc{flex:none}
+@media(max-width:480px){.drs.us .drrt .rc span{display:none}.drs.us[data-h]{grid-template-columns:30px minmax(0,.8fr) minmax(0,1.2fr);gap:8px}}
+.dpc.unk{background:var(--field)!important;color:var(--ink)!important;box-shadow:inset 0 0 0 1px var(--line2)!important}
+@property --u{syntax:'<percentage>';inherits:true;initial-value:50%}
+/* chance de vitória pela composição */
+.drwin{display:grid;gap:6px;margin-top:18px}
+.drwin>span{display:flex;align-items:baseline;gap:8px;font-size:13px;font-weight:700;color:var(--mute)}
+.drwin>span small{font-weight:600;font-size:12px;opacity:.8}
+.drwin .wb{position:relative;height:30px;border-radius:9px;overflow:hidden;display:flex;justify-content:space-between;align-items:center;padding:0 12px;background:linear-gradient(90deg,color-mix(in srgb,var(--us) 70%,#0d1015) 0 var(--u),color-mix(in srgb,var(--them) 70%,#0d1015) var(--u) 100%);box-shadow:inset 0 0 0 1px var(--line2)}
+.drwin .wb::after{content:"";position:absolute;top:0;bottom:0;left:var(--u);width:2px;margin-left:-1px;background:#0d1015}
+.drwin .wb b{position:relative;z-index:1;font:700 15px/1 var(--cond);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.5);white-space:nowrap}
+@media(prefers-reduced-motion:no-preference){.drwin .wb.an{animation:wbIn .9s cubic-bezier(.2,.7,.2,1)}@keyframes wbIn{from{--u:50%}}}
 .drrtn .err{color:var(--bad,#ff6b57)}
 .drrtn .btn{margin-left:6px;min-height:32px}
 @media(prefers-reduced-motion:reduce){.drteams .drs .rc{animation:none!important}.drsdo{transition:none}}
@@ -2028,21 +2045,36 @@ dict:{
 "Jogadores": "Players",
 "Consumo": "Usage",
 "Mais": "More",
+"Vantagem média contra o time inimigo": "Average advantage against the enemy team",
+"Sinergia de {f} com {h}": "Synergy of {f} with {h}",
+"Vantagem de {f} contra {h}": "Advantage of {f} against {h}",
+"vantagem": "advantage",
+"desvantagem": "disadvantage",
+"equilibrado": "even",
+"combina": "good fit",
+"não combina": "poor fit",
+"neutro": "neutral",
+"Chance de vitória pela composição": "Win chance from the draft",
+"estimativa": "estimate",
+"Chance de vitória estimada: seu time {u}%, inimigo {e}%": "Estimated win chance: your team {u}%, enemy {e}%",
+"Do ponto de vista de {h}: nos inimigos, verde é vantagem de {h} contra aquele herói e vermelho é desvantagem; nos aliados, verde é que combinam bem.": "From {h}'s point of view: on enemies, green means {h} has the advantage against that hero and red means a disadvantage; on allies, green means they fit well together.",
+"sinergia média com os aliados": "average synergy with allies",
+"vantagem média contra o time inimigo": "average advantage against the enemy team",
+"Em pontos percentuais de vitória. Passe o mouse ou toque em um herói para ver como ele se sai contra cada inimigo e com cada aliado.": "In win percentage points. Hover or tap a hero to see how it does against each enemy and with each ally.",
+"Não foi possível buscar as partidas no Worker. A vantagem usa os confrontos gerais, sem o lado, e a sinergia fica de fora.": "Could not get the matches from the Worker. The advantage uses the general matchups, without the side, and synergy is left out.",
+"O Worker publicado ainda não coleta as partidas para a sinergia. Ele é atualizado sozinho quando esta versão entrar na main; até lá, a vantagem usa os confrontos gerais, sem o lado.": "The published Worker does not collect matches for synergy yet. It updates itself when this version reaches main; until then, the advantage uses the general matchups, without the side.",
+"Coletando partidas para a sinergia: {n} de {m} necessárias. Até lá, a vantagem usa os confrontos gerais, sem o lado.": "Collecting matches for synergy: {n} of {m} needed. Until then, the advantage uses the general matchups, without the side.",
+"{n} partidas ranqueadas All Pick dos últimos dias, com cada herói do lado em que está nesta partida (seu time de {s}).": "{n} Ranked All Pick matches from the last days, with each hero on the side it is on in this match (your team on {s}).",
+"Posição incerta: este herói pode jogar em outra posição": "Uncertain position: this hero could play another position",
+"Posição incerta": "Uncertain position",
 "Lado do seu time": "Your team's side",
 "Passo 2": "Step 2",
 "O mapa do Dota não é simétrico: o lado muda os confrontos, as lanes e o plano de jogo. Escolha de que lado seu time está nesta partida.": "The Dota map is not symmetric: the side changes matchups, lanes and the game plan. Choose which side your team is on in this match.",
 "Base embaixo · safe lane no bot": "Base at the bottom · safe lane is bot",
 "Base em cima · safe lane no top": "Base at the top · safe lane is top",
 "Trocar o lado ({s})": "Change side ({s})",
-"O OpenDota não conseguiu calcular agora.": "OpenDota could not run the calculation right now.",
 "pontos percentuais": "percentage points",
 "Sinergia média com os aliados": "Average synergy with allies",
-"Counter médio contra o inimigo": "Average counter against the enemy",
-"Sinergia com {h}": "Synergy with {h}",
-"Counter contra {h}": "Counter against {h}",
-"Sinergia indisponível: o OpenDota não respondeu à consulta. Os counters usam os confrontos gerais, sem o lado.": "Synergy unavailable: OpenDota did not answer the query. Counters use the general matchups, without the side.",
-"Partidas públicas da última semana, com cada herói do lado em que está nesta partida (seu time de {s}).": "Public matches from the last week, with each hero on the side it is on in this match (your team on {s}).",
-"Média de cada herói nesta partida, em pontos percentuais de vitória. Passe o mouse ou toque em um herói para ver a sinergia e o counter dos outros com ele.": "Each hero's average in this match, in win percentage points. Hover or tap a hero to see the others' synergy and counter with it.",
 "O cálculo falhou: {m}": "The calculation failed: {m}",
 "erro desconhecido": "unknown error",
 "Desfazer o último herói": "Undo the last hero",
@@ -2257,7 +2289,7 @@ const DEFAULT_PLAYERS=[
  {name:'Zanadreis',prefs:[2,4,5,3,1],accounts:[{url:'https://steamcommunity.com/id/zanadreis/'}]}
 ];
 // Versão do app: atualizada a cada mudança publicada (MAJOR.MINOR.PATCH) e mostrada no rodapé.
-const APP_VERSION='2.35.1', APP_DATE='2026-12-04';
+const APP_VERSION='2.36.0', APP_DATE='2026-12-04';
 // Configuração (só pelo código-fonte)
 const STEAM_PROXY='https://steam-proxy.alefhmartins.workers.dev'; // Cloudflare Worker em worker/steam-proxy.js
 const OPENDOTA_KEY=''; // opcional; a página é pública, então qualquer chave aqui fica visível
@@ -4131,14 +4163,19 @@ const DR_CORE={9:.4,14:.4,33:.4,45:.4,51:.4,62:.2,65:.45,71:.3,88:.15,96:.7,97:.
 // misturado com as posições em que o próprio grupo joga o herói, quando há partidas suficientes.
 // Posição provável de cada herói do inimigo: a combinação de posições, sem repetir, com o maior encaixe somado
 // (lanes em que o herói é jogado hoje no OpenDota × papéis core/suporte). Até 5 heróis: no máximo 120 combinações.
+// best.sure[k]: a posição do herói k é confiável? Não é quando outra distribuição, com ele em outra posição, fica quase tão boa
+// (ex.: dois ou mais heróis que só jogam de carry). Nesse caso a tela mostra "?" no lugar do número.
+const DR_SURE=.35;
 function drEnemyPos(hs){
   const F=DRD.fitPub; if(!F||!hs.length) return null;
-  let best=null, bs=-Infinity;
+  let best=null, bs=-Infinity; const all=[];
   const go=(i,used,acc,sc)=>{
-    if(i===hs.length){if(sc>bs){bs=sc;best=acc.slice()}return}
+    if(i===hs.length){all.push([acc.slice(),sc]);if(sc>bs){bs=sc;best=acc.slice()}return}
     for(const p of [1,2,3,4,5]) if(!used.has(p)){used.add(p);acc.push(p);go(i+1,used,acc,sc+Math.log((F[hs[i]]?.[p]??.2)+.05));acc.pop();used.delete(p)}
   };
-  go(0,new Set(),[],0); return best;
+  go(0,new Set(),[],0);
+  best.sure=hs.map((_,k)=>{let alt=-Infinity;for(const [pm,sc] of all)if(pm[k]!==best[k]&&sc>alt)alt=sc;return bs-alt>=DR_SURE});
+  return best;
 }
 function drFitCalc(){
   const fit={}, grp={}, pub={};
@@ -4346,45 +4383,35 @@ function drBanGrp(){
   const lb=dr.banArm?t('Cancelar o ban'):t('Marcar um herói banido');
   return `<div class="drrd drbg"><div>${list}${dr.bans.length<16?`<button type="button" class="drbadd" data-dr-banarm aria-pressed="${!!dr.banArm}" title="${lb}" aria-label="${lb}">${DR_IC.ban}</button>`:''}</div></div>`;
 }
-// ---------- sinergia e counters da seleção concluída ----------
-// OpenDota Explorer (SQL sobre as partidas públicas): ~8 milhões de match ids mais recentes (cerca de uma semana), contando
-// só as partidas em que cada herói jogou do mesmo lado que ele está nesta seleção. Duas consultas por seleção, guardadas por 24 h.
-// Sinergia (pares do mesmo time) e counter (seu herói contra o do inimigo) em pontos percentuais de vitória acima do esperado
-// pelas taxas de cada herói naquele lado. Se o Explorer falhar, o counter usa os confrontos gerais (sem lado) e a sinergia some.
-const DRX={}, DRX_TTL=24*3600e3, DRX_IDS=8e6;
-let drFoc=null, drRT=null;
+// ---------- sinergia, counter e chance de vitória da seleção concluída ----------
+// O Worker coleta partidas ranqueadas All Pick do OpenDota a cada minuto e devolve, para os 10 heróis, as partidas e vitórias
+// de cada herói, de cada par do mesmo time e de cada confronto, com cada herói do lado em que está nesta seleção (rota /duos).
+// Sinergia e counter em pontos percentuais de vitória acima do esperado pelas taxas de cada herói naquele lado.
+// Enquanto o Worker tem poucas partidas (ou é a versão anterior), o counter usa os confrontos gerais (sem lado) e a sinergia avisa.
+const DRX={}, DRX_TTL=3600e3, DRX_MIN=2000;
+let drFoc=null, drRT=null, drWinPrev=null;
 function drRxKey(){
   if(drRound()>=0||!dr.side) return null;
-  const n=a=>a.map(x=>+x.h).sort((a,b)=>a-b).join('.');
-  return `${dr.side[0]}|${n(drOurs())}|${n(drTheirs())}`;
+  return `${dr.side[0]}|${drOurs().map(x=>+x.h).join('.')}|${drTheirs().map(x=>+x.h).join('.')}`;
 }
 function drRxFetch(){
   const k=drRxKey(); if(!k) return;
-  const ours=drOurs().map(x=>+x.h), theirs=drTheirs().map(x=>+x.h);
-  const S=dr.side==='radiant'?'radiant_team':'dire_team', O=dr.side==='radiant'?'dire_team':'radiant_team';
-  const ow=dr.side==='radiant'?'radiant_win':'NOT radiant_win', tw=dr.side==='radiant'?'NOT radiant_win':'radiant_win';
-  const W=`match_id>(SELECT max(match_id)-${DRX_IDS} FROM public_matches)`;
-  const sq=(k,a,b,cond,win)=>`SELECT '${k}' k,${a} a,${b} b,count(*) g,count(*) FILTER (WHERE ${win}) w FROM public_matches WHERE ${W} AND ${cond}`;
-  const pairs=l=>l.flatMap((a,i)=>l.slice(i+1).map(b=>[Math.min(a,b),Math.max(a,b)]));
-  const q1=[...ours.map(h=>sq('b',h,0,`${S}@>'{${h}}'`,ow)),...theirs.map(h=>sq('b',h,0,`${O}@>'{${h}}'`,tw)),
-    ...pairs(ours).map(([a,b])=>sq('p',a,b,`${S}@>'{${a},${b}}'`,ow)),...pairs(theirs).map(([a,b])=>sq('p',a,b,`${O}@>'{${a},${b}}'`,tw))].join(' UNION ALL ');
-  const q2=ours.flatMap(a=>theirs.map(b=>sq('c',a,b,`${S}@>'{${a}}' AND ${O}@>'{${b}}'`,ow))).join(' UNION ALL ');
-  drCached(DRX,`${CACHE}rx:${k}`,DRX_TTL,async()=>{
-    const v={b:{},p:{},c:{}};
-    for(const sql of [q1,q2]){
-      const j=await api('/explorer',{sql});
-      if(j.err||!Array.isArray(j.rows)) throw new Error(t('O OpenDota não conseguiu calcular agora.'));
-      for(const r of j.rows) v[r.k][r.k==='b'?r.a:r.a+'.'+r.b]=[Number(r.g)||0,Number(r.w)||0];
-    }
-    return v},k);
+  const [sd,us,them]=k.split('|');
+  drCached(DRX,`${CACHE}rx2:${k}`,DRX_TTL,async()=>{
+    let r,j;
+    try{r=await fetch(`${WORKER}/duos?side=${sd}&us=${us}&them=${them}`,{cache:'no-store'});j=await r.json().catch(()=>({}))}
+    catch(e){throw new Error(t('O Worker não respondeu.'))}
+    if('steamid' in j||r.status===404) return {old:true}; // Worker anterior: a rota cai no perfil da Steam
+    if(!r.ok) throw new Error(tw(j.error)||t('Worker respondeu {s}',{s:r.status}));
+    return j},k);
 }
-// Valores do ponto de vista de cada herói: sinergia com um aliado e counter contra um inimigo.
+// Valores do ponto de vista de cada herói: sinergia com um aliado e vantagem contra um inimigo; chance de vitória do seu time.
 function drRates(){
   const k=drRxKey(); if(!k) return null;
-  const x=DRX[k], v=x&&x.st==='ok'?x.v:null;
+  const x=DRX[k], raw=x&&x.st==='ok'?x.v:null, v=raw&&!raw.old&&raw.n>=DRX_MIN?raw:null;
   const ours=drOurs().map(e=>+e.h), theirs=drTheirs().map(e=>+e.h), isUs=h=>ours.includes(h);
-  const wr=(gw,n,base)=>gw?(gw[1]+n*base)/(gw[0]+n):base;
-  const base=h=>wr(v.b[h],50,.5);
+  const wr=(gw,n,base)=>gw&&gw[0]?(gw[1]+n*base)/(gw[0]+n):base;
+  const base=h=>wr(v.b[h],100,.5);
   const syn=(a,b)=>{if(!v)return null;const gw=v.p[Math.min(a,b)+'.'+Math.max(a,b)];if(!gw)return null;const ex=base(a)+base(b)-.5;return clamp((wr(gw,150,ex)-ex)*100,-10,10)};
   const vsUs=(o,e)=>{ // vantagem do nosso herói o contra o herói e do inimigo
     if(v){const gw=v.c[o+'.'+e];if(!gw)return null;const ex=base(o)-base(e)+.5;return clamp((wr(gw,150,ex)-ex)*100,-10,10)}
@@ -4394,37 +4421,66 @@ function drRates(){
   const avgs={};
   for(const h of [...ours,...theirs]){const al=(isUs(h)?ours:theirs).filter(y=>y!==h), en=isUs(h)?theirs:ours;
     avgs[h]={s:avg(al.map(a=>syn(h,a))),c:avg(en.map(e=>ctr(h,e)))}}
-  return {st:x?x.st:'load',side:!!v,avgs,syn,ctr,isUs};
+  // Chance de vitória (estimativa): força de cada herói (no lado dele, ou geral na faixa de rank) + sinergia dos pares + confrontos.
+  let win=null;
+  if(raw||x?.st==='err'){
+    const b=drBracket(), heroDev=h=>v?(base(h)-.5)*100:(DRD.hs?.[h]?drMeta(h,b):0);
+    const pairSum=l=>{let s=0;for(let i=0;i<5;i++)for(let j=i+1;j<5;j++)s+=syn(l[i],l[j])||0;return s};
+    let ct=0; for(const o of ours) for(const e of theirs) ct+=vsUs(o,e)||0;
+    const pp=ours.reduce((s,h)=>s+heroDev(h),0)-theirs.reduce((s,h)=>s+heroDev(h),0)+(pairSum(ours)-pairSum(theirs))*.35+ct*.3;
+    win=clamp(50+pp*.6,15,85);
+  }
+  return {st:x?x.st:'load',old:!!raw?.old,n:raw?.n??0,side:!!v,avgs,syn,ctr,isUs,win};
 }
 const DRX_IC={s:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>',
   c:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6M16 16l4 4M19 21l2-2"/></svg>'};
-function drChip(kind,v,lab){
-  if(v==null) return `<i class="rc na" title="${esc(lab)}: ${t('sem dados')}" aria-label="${esc(lab)}: ${t('sem dados')}">${DRX_IC[kind]}–</i>`;
+// word: texto curto antes do número (no modo de foco), para não depender da cor
+function drChip(kind,v,lab,word){
+  if(v==null) return `<i class="rc na" title="${esc(lab)}: ${t('sem dados')}" aria-label="${esc(lab)}: ${t('sem dados')}">${DRX_IC[kind]}${word?`<span>${t('sem dados')}</span>`:'–'}</i>`;
   const n=drNum(v), cl=v>=.5?'up':v<=-.5?'dn':'';
-  return `<i class="rc ${cl}" title="${esc(lab)}: ${n} pp" aria-label="${esc(lab)}: ${n} ${t('pontos percentuais')}">${DRX_IC[kind]}${n}</i>`;
+  const w=word?`<span>${kind==='c'?(v>=.5?t('vantagem'):v<=-.5?t('desvantagem'):t('equilibrado')):(v>=.5?t('combina'):v<=-.5?t('não combina'):t('neutro'))}</span>`:'';
+  return `<i class="rc ${cl}" title="${esc(lab)}: ${n} pp" aria-label="${esc(lab)}: ${n} ${t('pontos percentuais')}">${DRX_IC[kind]}${w}${n}</i>`;
 }
-// Chips do herói: média na partida, ou o valor em relação ao herói em foco (passando o mouse ou tocando nele).
+// Chips do herói. Sem foco: as médias dele na partida. Com um herói em foco (mouse, toque ou teclado), cada outro card mostra o
+// valor DO PONTO DE VISTA DO HERÓI EM FOCO: com um aliado, a sinergia; com um inimigo, a vantagem do herói em foco contra ele.
 function drRtHtml(h,f){
   const R=drRT; if(!R) return '';
   if(R.st==='load') return `<span class="sk" style="width:84px;height:16px;border-radius:5px"></span>`;
-  if(f==null||f===h){const a=R.avgs[h]||{};return (R.side||R.st!=='err'?drChip('s',a.s,t('Sinergia média com os aliados')):'')+drChip('c',a.c,t('Counter médio contra o inimigo'))}
+  if(f==null||f===h){const a=R.avgs[h]||{};return (R.side?drChip('s',a.s,t('Sinergia média com os aliados')):'')+drChip('c',a.c,t('Vantagem média contra o time inimigo'))}
   const fn=drHeroName(f);
-  return R.isUs(h)===R.isUs(f)?drChip('s',R.syn(h,f),t('Sinergia com {h}',{h:fn})):drChip('c',R.ctr(h,f),t('Counter contra {h}',{h:fn}));
+  if(R.isUs(h)===R.isUs(f)) return R.side?drChip('s',R.syn(f,h),t('Sinergia de {f} com {h}',{f:fn,h:drHeroName(h)}),1):'';
+  return drChip('c',R.ctr(f,h),t('Vantagem de {f} contra {h}',{f:fn,h:drHeroName(h)}),1);
 }
 function drHeroCell(h,ph){
   if(ph!=='done') return `<span class="drh">${drImg(h)}<b>${esc(drHeroName(h))}</b></span>`;
   return `<span class="drh">${drImg(h)}<span class="drhn"><b>${esc(drHeroName(h))}</b><span class="drrt" data-rt="${h}">${drRtHtml(+h,null)}</span></span></span>`;
 }
+// Barra da chance de vitória, acima dos times.
+function drWinHtml(){
+  const R=drRT; if(!R) return '';
+  const lab=`<span>${t('Chance de vitória pela composição')}<small>${t('estimativa')}</small></span>`;
+  if(R.win==null) return `<div class="drwin" aria-busy="true">${lab}<span class="sk" style="width:100%;height:28px;border-radius:8px"></span></div>`;
+  const u=Math.round(R.win), e=100-u, an=drWinPrev!==u; drWinPrev=u; // anima só quando o valor muda
+  return `<div class="drwin" role="img" aria-label="${esc(t('Chance de vitória estimada: seu time {u}%, inimigo {e}%',{u,e}))}">${lab}<div class="wb${an?' an':''}" style="--u:${u}%"><b class="us">${t('Seu time')} ${u}%</b><b class="them">${e}% ${t('Inimigo')}</b></div></div>`;
+}
+// Legenda abaixo dos times: o que os números significam (muda com o herói em foco) e de onde vêm os dados.
 function drRxNote(){
   const R=drRT; if(!R) return '';
-  const msg=R.st==='err'?`<span class="err">${t('Sinergia indisponível: o OpenDota não respondeu à consulta. Os counters usam os confrontos gerais, sem o lado.')}</span> <button type="button" class="btn sm" data-dr-rxretry>${t('Tentar de novo')}</button>`
-    :R.st==='ok'?t('Partidas públicas da última semana, com cada herói do lado em que está nesta partida (seu time de {s}).',{s:DR_SIDE[dr.side]}):'';
-  return `<p class="drrtn">${t('Média de cada herói nesta partida, em pontos percentuais de vitória. Passe o mouse ou toque em um herói para ver a sinergia e o counter dos outros com ele.')}${msg?` <span>${msg}</span>`:''}</p>`;
+  const f=drFoc, ic=k=>`<i class="li">${DRX_IC[k]}</i>`;
+  const what=f!=null?(()=>{const fn=esc(drHeroName(f));return t('Do ponto de vista de {h}: nos inimigos, verde é vantagem de {h} contra aquele herói e vermelho é desvantagem; nos aliados, verde é que combinam bem.',{h:`<b>${fn}</b>`})})()
+    :`${ic('s')} ${t('sinergia média com os aliados')} · ${ic('c')} ${t('vantagem média contra o time inimigo')}. ${t('Em pontos percentuais de vitória. Passe o mouse ou toque em um herói para ver como ele se sai contra cada inimigo e com cada aliado.')}`;
+  let src='';
+  if(R.st==='err') src=`<span class="err">${t('Não foi possível buscar as partidas no Worker. A vantagem usa os confrontos gerais, sem o lado, e a sinergia fica de fora.')}</span> <button type="button" class="btn sm" data-dr-rxretry>${t('Tentar de novo')}</button>`;
+  else if(R.old) src=t('O Worker publicado ainda não coleta as partidas para a sinergia. Ele é atualizado sozinho quando esta versão entrar na main; até lá, a vantagem usa os confrontos gerais, sem o lado.');
+  else if(R.st==='ok'&&!R.side) src=t('Coletando partidas para a sinergia: {n} de {m} necessárias. Até lá, a vantagem usa os confrontos gerais, sem o lado.',{n:nf(R.n),m:nf(DRX_MIN)});
+  else if(R.side) src=t('{n} partidas ranqueadas All Pick dos últimos dias, com cada herói do lado em que está nesta partida (seu time de {s}).',{n:nf(R.n),s:DR_SIDE[dr.side]});
+  return `<p class="drrtn" id="drRtn" aria-live="polite">${what}${src?` <span class="src">${src}</span>`:''}</p>`;
 }
 function drFocus(f){
   drFoc=f; const root=$('drRoot');
   root.querySelectorAll('.drs[data-h]').forEach(el=>{const h=+el.dataset.h;el.classList.toggle('foc',f!=null&&h===f);el.classList.toggle('rel',f!=null&&h!==f);
     const rt=el.querySelector('.drrt');if(rt)rt.innerHTML=drRtHtml(h,f)});
+  const n=$('drRtn'); if(n) n.outerHTML=drRxNote();
 }
 $('drRoot').addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const c=e.target.closest('.drs[data-h]');if(c&&+c.dataset.h!==drFoc)drFocus(+c.dataset.h)});
 $('drRoot').addEventListener('pointerout',e=>{if(e.pointerType!=='mouse'||drFoc==null)return;const c=e.target.closest('.drs[data-h]');if(c&&!c.contains(e.relatedTarget)&&!e.relatedTarget?.closest?.('.drs[data-h]'))drFocus(null)});
@@ -4459,7 +4515,8 @@ function drPlanReq(){
   const lang=LANG==='en'?'en':'pt', bracket=drBracket(), side=dr.side||'';
   const legacy=`${lang}|${us.map(x=>x.hero).join('.')}|${them.map(x=>+x.h).join('.')}|${us.map(x=>x.acc).join('.')}|${bracket}`;
   // o lado entra na chave: a mesma seleção do outro lado do mapa tem outro plano (lanes top/bot trocadas)
-  return {lang,bracket,side,us,them:them.map(x=>({hero:+x.h})),key:side?`${legacy}|${side[0]}`:legacy,legacy};
+  const sureOf=x=>!ePos||ePos.sure[theirs.indexOf(x)];
+  return {lang,bracket,side,us,them:them.map(x=>sureOf(x)?{hero:+x.h}:{hero:+x.h,sure:false}),key:side?`${legacy}|${side[0]}`:legacy,legacy};
 }
 async function drPlanCall(body,key){
   const t0=performance.now(); let r,j;
@@ -4548,13 +4605,14 @@ function renderDraft(){
   // inimigo: cada herói na posição mais provável (estimada); sem os dados de lane, na ordem em que foi escolhido
   const ePos=drEnemyPos(theirs.map(x=>x.h));
   const themRows=ePos?[1,2,3,4,5].map(p=>{const k=ePos.indexOf(p), e=k>=0?theirs[k]:null;
-    return `<div class="drs them est"${e&&ph0==='done'?` data-h="${e.h}" tabindex="0"`:''}><span class="dpc" style="--c:var(--p${p})" title="${esc(t('Pos {p} estimada · {n}',{p,n:POS[p]}))}">${p}</span>${e?drHeroCell(e.h,ph0):`<span class="drh"><span class="ph">?</span><span class="wait">${t('Aguardando pick')}</span></span>`}</div>`}).join('')
+    const sure=k<0||ePos.sure[k];
+    return `<div class="drs them est"${e&&ph0==='done'?` data-h="${e.h}" tabindex="0"`:''}>${sure?`<span class="dpc" style="--c:var(--p${p})" title="${esc(t('Pos {p} estimada · {n}',{p,n:POS[p]}))}">${p}</span>`:`<span class="dpc unk" title="${esc(t('Posição incerta: este herói pode jogar em outra posição'))}" aria-label="${esc(t('Posição incerta'))}">?</span>`}${e?drHeroCell(e.h,ph0):`<span class="drh"><span class="ph">?</span><span class="wait">${t('Aguardando pick')}</span></span>`}</div>`}).join('')
    :[0,1,2,3,4].map(k=>{const e=theirs[k];
     return `<div class="drs them"><span class="dpc">${k+1}</span>${e?`<span class="drh">${drImg(e.h)}<b>${esc(drHeroName(e.h))}</b></span>`:`<span class="drh"><span class="ph">?</span><span class="wait">${theirTurn&&k===theirs.length?t('Escolha o herói do inimigo'):t('Aguardando pick')}</span></span>`}</div>`}).join('');
   const banList=dr.bans.map((x,k)=>`<button type="button" class="drban" data-dr-unban="${k}" title="${esc(t('{h} banido. Toque para remover.',{h:drHeroName(x.h)}))}" aria-label="${esc(t('{h} banido. Toque para remover.',{h:drHeroName(x.h)}))}">${drImg(x.h)}</button>`).join('');
   const bans=dr.bans.length?`<div class="drbans"><span>${t('Banidos')}</span>${banList}</div>`:'';
   const usPanel=`<div class="drtm us"><h3>${t('Seu time')}${dr.side?`<span class="drsd" data-sd="${dr.side}">${DR_SIDE[dr.side]}</span>`:''}<small>${drPhase()!=='players'?t('conta Steam de cada posição'):dr.src==='roles'?t('composição do Assistente de Funções'):t('escolha quem joga em cada posição')}</small></h3><div class="drsl">${usRows}</div></div>`;
-  const teams=`<div class="drteams">${usPanel}
+  const teams=`${ph0==='done'?drWinHtml():''}<div class="drteams">${usPanel}
     <div class="drtm them"><h3>${t('Inimigo')}<small>${ePos?t('posições estimadas pelas lanes e papéis de cada herói'):t('revelados no fim de cada round')}</small></h3><div class="drsl">${themRows}</div>${bans}</div></div>${ph0==='done'?drRxNote():''}`;
   // lista de heróis (só é refeita quando muda o que está ocupado ou o idioma)
   const taken=drTaken(), recSet=new Set();
