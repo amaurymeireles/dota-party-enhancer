@@ -224,8 +224,8 @@ main{min-width:0}
 .cwb i{display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;font-weight:700;color:#0d1015;white-space:nowrap;overflow:hidden;min-width:0}
 .cwl{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute)}.cwl span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--c);margin-right:6px;vertical-align:-1px}
 .scale{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:14px 0}
-.scale div{border-radius:10px;padding:10px 6px;text-align:center;background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--gc)}
-.scale b{display:block;font-family:var(--cond);font-size:26px;color:var(--gc)}.scale small{color:var(--mute);font-size:12px}
+.scale div{display:grid;justify-items:center;gap:6px;border-radius:10px;padding:10px 6px;text-align:center;background:var(--panel);border:1px solid var(--line)}
+.scale b.gr{min-width:38px;height:32px;border-radius:9px;font-size:18px}.scale small{color:var(--mute);font-size:12px}
 .formula{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0}
 .formula .fm{padding:8px 14px;border-radius:10px;background:var(--panel);border:1px solid var(--c);color:var(--c);font-weight:700}
 .formula .fm.opt{border-style:dashed}
@@ -316,6 +316,12 @@ main{min-width:0}
 .optx:empty{display:none}
 .optx label{display:grid;gap:2px;font-size:14px}.optx .wt{display:flex;justify-content:space-between;font-weight:600}.optx small{color:var(--mute)}
 .gr{display:inline-grid;place-items:center;min-width:22px;height:20px;padding:0 5px;border-radius:6px;font:700 12px/1 Barlow,system-ui,sans-serif;color:#0d1015;background:var(--gc);vertical-align:middle}
+/* estilo por classe: sólido (S, A), contorno (B, C), apagado (D, F) */
+.gr.gB,.gr.gC{background:color-mix(in srgb,var(--gc) 10%,transparent);color:var(--gc);border:1.5px solid var(--gc);box-shadow:none!important}
+.gr.gD{background:#3b4350;color:#c3cad4;box-shadow:none!important}
+.gr.gF{background:transparent;color:var(--gc);border:1.5px dashed color-mix(in srgb,var(--gc) 80%,transparent);box-shadow:none!important}
+.gr.gA{box-shadow:none!important}
+.gr.gS{box-shadow:0 0 10px color-mix(in srgb,var(--gc) 55%,transparent)}
 .conf{display:inline-flex;gap:2px;vertical-align:middle}.conf i{width:6px;height:10px;border-radius:2px;background:var(--line2)}.conf i.on{background:var(--ink)}
 .stbody{display:grid;gap:10px}
 .radar svg{max-width:300px;margin:0 auto}
@@ -774,11 +780,13 @@ a{color:var(--p2)}
 #matrix thead th span{display:inline-flex;align-items:center;gap:6px;color:var(--c);font-weight:700}
 #matrix thead th i{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;font:700 12px/1 var(--cond);font-style:normal;color:#0d1015;background:var(--c)}
 #matrix tbody th{text-align:left;padding:0 10px 0 8px;font:700 18px/1.1 var(--cond);color:var(--ink);max-width:140px;overflow:hidden;text-overflow:ellipsis;position:sticky;left:0;z-index:1}
-#matrix td{height:44px;border-radius:10px;text-align:center;background:linear-gradient(180deg,color-mix(in srgb,var(--gc) var(--a),transparent),color-mix(in srgb,var(--gc) calc(var(--a) * .55),transparent));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--gc) 18%,transparent)}
+#matrix td{height:44px;border-radius:10px;text-align:center;background:linear-gradient(180deg,color-mix(in srgb,#fff calc(var(--a) * .5),transparent),color-mix(in srgb,#fff calc(var(--a) * .25),transparent));box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
 #matrix .mc{display:inline-flex;align-items:center;gap:6px}
 #matrix .mc b{font:700 19px/1 var(--cond);font-variant-numeric:tabular-nums;min-width:2ch;text-align:right}
 #matrix td.best{box-shadow:inset 0 0 0 2px var(--c),0 0 16px -3px var(--c);background:linear-gradient(180deg,color-mix(in srgb,var(--c) 26%,transparent),color-mix(in srgb,var(--c) 10%,transparent))}
 #matrix td.best .mc b{text-shadow:0 0 12px color-mix(in srgb,var(--c) 70%,transparent)}
+#matrix td{position:relative}
+#matrix .star{position:absolute;top:5px;left:6px;width:13px;height:13px;fill:var(--ink);opacity:.85;filter:drop-shadow(0 0 4px rgba(255,255,255,.35))}
 #matrix td.vt{background:repeating-linear-gradient(135deg,rgba(255,255,255,.03) 0 6px,transparent 6px 12px);box-shadow:inset 0 0 0 1px var(--line);color:var(--mute);font-size:13px}
 /* dados por jogador */
 .st{padding:16px;display:flex;flex-direction:column;gap:10px}
@@ -821,6 +829,7 @@ a{color:var(--p2)}
   .tma .btn{flex:1 1 100%;justify-content:center;min-height:44px;padding:0 12px;white-space:nowrap}
   .tma #copyMsg{text-align:center}
   .duos{grid-template-columns:1fr}
+  #matrix .star{top:3px;left:4px;width:9px;height:9px}
   #matrix{min-width:520px}#matrix thead th:first-child{width:96px}#matrix tbody th{background:var(--panel);font-size:16px}
   .alt{align-items:flex-start;padding:10px 10px 10px 12px;gap:8px}
   .alt .d{align-self:center;font-size:16px;padding:6px 8px}
@@ -954,7 +963,7 @@ a{color:var(--p2)}
 
   <section id="matrixSec" hidden>
     <h2>Pontuação por jogador e posição</h2>
-    <p class="mute" style="margin-top:-6px">0–100. O contorno marca a posição escolhida. Passe o mouse para ver a composição da nota.</p>
+    <p class="mute" style="margin-top:-6px">0–100. O contorno marca a posição escolhida e a estrela, a maior nota de cada posição entre quem não a vetou. Passe o mouse para ver a composição da nota.</p>
     <div class="mx"><table id="matrix"></table></div>
   </section>
 
@@ -1585,7 +1594,8 @@ dict:{
 "Atualizar<span class=\"lg\"> dados<\/span>": "Refresh<span class=\"lg\"> data<\/span>",
 "Composição sugerida": "Suggested lineup",
 "Pontuação por jogador e posição": "Score by player and position",
-"0–100. O contorno marca a posição escolhida. Passe o mouse para ver a composição da nota.": "0–100. The outline marks the chosen position. Hover to see how the score is built.",
+"0–100. O contorno marca a posição escolhida e a estrela, a maior nota de cada posição entre quem não a vetou. Passe o mouse para ver a composição da nota.": "0–100. The outline marks the chosen position, and the star marks the highest score in each position among players who did not veto it. Hover to see how the score is built.",
+"Maior nota da posição": "Highest score in this position",
 "Dados recentes": "Recent data",
 "Partidas ranqueadas dos últimos 14 dias de todos os jogadores do grupo, sem repetir partidas com mais de um jogador do grupo. Use <b>Atualizar<\/b> para buscar as mais recentes no OpenDota e <b>Relatório<\/b> para ver a análise de cada jogador. Horários de Brasília.": "Ranked matches from the last 14 days for every player in the group, without repeating matches with more than one group player. Use <b>Update<\/b> to fetch the latest ones from OpenDota and <b>Report<\/b> to see each player's analysis. Times in Brasília time.",
 "As mudanças valem na hora para o resultado atual e ficam salvas neste navegador.": "Changes apply right away to the current result and are saved in this browser.",
@@ -1793,7 +1803,7 @@ const DEFAULT_PLAYERS=[
  {name:'Zanadreis',prefs:[2,4,5,3,1],accounts:[{url:'https://steamcommunity.com/id/zanadreis/'}]}
 ];
 // Versão do app: atualizada a cada mudança publicada (MAJOR.MINOR.PATCH) e mostrada no rodapé.
-const APP_VERSION='2.25.2', APP_DATE='2026-12-04';
+const APP_VERSION='2.25.3', APP_DATE='2026-12-04';
 // Configuração (só pelo código-fonte)
 const STEAM_PROXY='https://steam-proxy.alefhmartins.workers.dev'; // Cloudflare Worker em worker/steam-proxy.js
 const OPENDOTA_KEY=''; // opcional; a página é pública, então qualquer chave aqui fica visível
@@ -2204,8 +2214,9 @@ function robust(a){
 }
 const toScale=m=>Math.max(0,Math.min(100,50+(m-.5)*125)); // percentil médio .5 → 50, .7 → 75, .82 → 90
 function grade(n){return n>=90?'S':n>=80?'A':n>=70?'B':n>=60?'C':n>=50?'D':'F'}
-// Escala das classes em dourado → cinza: brilho indica a nota e nenhum tom repete as cores das posições (--p1..--p5).
-const GRADE_C={S:'#ffd447',A:'#e6b84f',B:'#d8cdaa',C:'#b4bdc9',D:'#8d97a5',F:'#6c7583'};
+// Classes: cor + estilo do selo (classe .g{X}), sem repetir as cores das posições (--p1..--p5).
+// S amarelo sólido com brilho · A branco sólido · B contorno amarelo · C contorno prata · D cinza chapado · F tracejado.
+const GRADE_C={S:'#ffe04a',A:'#f1f4f8',B:'#f0c93c',C:'#b9c3cf',D:'#8d97a5',F:'#7d8695'};
 const SHRINK_K=8, NEW_POS_PENALTY=.04, CONF_K=10, WR_K=10;
 // Gera os três indicadores por posição (Skill Rating, Confidence, Win Contribution) e o radar.
 function rate(an){
@@ -2512,11 +2523,12 @@ function compute(){
   if(!sol.length){clearResults();setStatus(t('Nenhuma combinação possível: os vetos e as posições fixadas dos jogadores selecionados se chocam. Ajuste uma fixação ou um veto.'),true);return}
   // Posição de cada jogador no grupo selecionado, por posição (contexto de grupo)
   const groupRank={};
-  for(const r of [1,2,3,4,5]){const ord=ps.map((p,i)=>[i,scores[i][r].skill]).sort((a,b)=>b[1]-a[1]);ord.forEach(([i],k)=>{(groupRank[i]=groupRank[i]||{})[r]=k+1})}
+  // quem vetou a posição fica fora do ranking dela: o melhor da coluna é o primeiro que pode jogá-la
+  for(const r of [1,2,3,4,5]){const ord=ps.map((p,i)=>[i,scores[i][r].skill]).filter(([i])=>!(ps[i].vetos||[]).includes(r)).sort((a,b)=>b[1]-a[1]);ord.forEach(([i],k)=>{(groupRank[i]=groupRank[i]||{})[r]=k+1})}
   last={ps,scores,sol,syn,def,rts,groupRank,pick:0,confirmed:false};
   renderResult();renderMatrix();renderStats();
 }
-const gradeChip=n=>{const g=grade(n);return `<span class="gr" style="--gc:${GRADE_C[g]}">${g}</span>`};
+const gradeChip=n=>{const g=grade(n);return `<span class="gr g${g}" style="--gc:${GRADE_C[g]}">${g}</span>`};
 const confBars=c=>`<span class="conf" title="${t('Confiança {p}%',{p:Math.round(c*100)})}">${[.25,.5,.75].map(t=>`<i class="${c>=t?'on':''}"></i>`).join('')}</span>`;
 // Barra do rating com divisores nos limites de cada classe (F|D|C|B|A|S).
 const GRADE_CUTS=[50,60,70,80,90];
@@ -2606,12 +2618,14 @@ function pickAlt(k){
 }
 function renderMatrix(){
   const {ps,scores,sol,groupRank}=last; $('matrixSec').hidden=false;
+  // maior nota (arredondada, empates incluídos) de cada posição, ignorando quem a vetou
+  const colTop={};[1,2,3,4,5].forEach(r=>{const v=ps.filter(p=>!(p.vetos||[]).includes(r)).map(p=>Math.round(scores[ps.indexOf(p)][r].skill));colTop[r]=v.length?Math.max(...v):null});
   $('matrix').innerHTML=`<thead><tr><th>${t('Jogador')}</th>${[1,2,3,4,5].map(r=>`<th style="--c:var(--p${r})"><span><i>${r}</i>${POS[r]}</span></th>`).join('')}</tr></thead><tbody>`+
   ps.map((p,i)=>`<tr><th scope="row" title="${esc(p.name)}">${esc(p.name)}</th>${[1,2,3,4,5].map(r=>{const s=scores[i][r];
     if(p.vetos?.includes(r)) return `<td class="vt" title="${t('Posição vetada por {n}',{n:esc(p.name)})}">${t('vetada')}</td>`;
     const tip=t('Skill {s} ({g}) · {r} no grupo · Confiança {c}% ({n} partidas avaliadas) · Preferência {p}',{s:Math.round(s.skill),g:grade(s.skill),r:ord(groupRank[i][r],'m'),c:Math.round(s.conf*100),n:s.n,p:(s.prefPts>=0?'+':'')+Math.round(s.prefPts)})+(s.rotPts?' · '+t('Rodízio +{v}',{v:Math.round(s.rotPts)}):'')+' · '+t('Pontuação na distribuição {v}',{v:Math.round(s.total)});
-    const g=grade(s.skill);
-    return `<td class="${sol[last.pick||0].a[i]===r?'best':''}" style="--gc:${GRADE_C[g]};--a:${Math.round(6+s.skill*.2)}%;--c:var(--p${r})" title="${tip}"><span class="mc"><b>${Math.round(s.skill)}</b>${gradeChip(s.skill)}</span></td>`}).join('')}</tr>`).join('')+'</tbody>';
+    const g=grade(s.skill), top=Math.round(s.skill)===colTop[r];
+    return `<td class="${sol[last.pick||0].a[i]===r?'best':''}${top?' top':''}" style="--gc:${GRADE_C[g]};--a:${Math.round(6+s.skill*.2)}%;--c:var(--p${r})" title="${tip}">${top?`<svg class="star" viewBox="0 0 24 24" role="img" aria-label="${t('Maior nota da posição')}"><title>${t('Maior nota da posição')}</title><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg>`:''}<span class="mc"><b>${Math.round(s.skill)}</b>${gradeChip(s.skill)}</span></td>`}).join('')}</tr>`).join('')+'</tbody>';
 }
 // Radar com as 5 dimensões; dimensões sem dados aparecem como "sem dados", nunca preenchidas.
 function radarSVG(rd){
@@ -3537,7 +3551,7 @@ function renderAbout(){
   const CC={farm:'#e39a3b',xp:'#4f8fe6',fight:'#e2564a',push:'#3fb58e'}, CN=trObj({farm:'Farm',xp:'Experiência',fight:'Luta',push:'Push'});
   $('abWeights').innerHTML=[1,2,3,4,5].map(p=>`<div class="cwr" style="--c:var(--p${p})"><span>${POS[p]}</span><div class="cwb">${Object.entries(COMP_W[p]).filter(([,w])=>w>0).map(([k,w])=>`<i style="flex:${w};background:${CC[k]}" title="${CN[k]} ${Math.round(w*100)}%">${w>=.15?`${CN[k]} ${Math.round(w*100)}%`:Math.round(w*100)+'%'}</i>`).join('')}</div></div>`).join('')+
     `<div class="cwl">${Object.keys(CC).map(k=>`<span style="--c:${CC[k]}">${CN[k]}</span>`).join('')}</div>`;
-  $('abScale').innerHTML=[['S','90–100'],['A','80–89'],['B','70–79'],['C','60–69'],['D','50–59'],['F','0–49']].map(([g,r])=>`<div style="--gc:${GRADE_C[g]}"><b>${g}</b><small>${r}</small></div>`).join('');
+  $('abScale').innerHTML=[['S','90–100'],['A','80–89'],['B','70–79'],['C','60–69'],['D','50–59'],['F','0–49']].map(([g,r])=>`<div style="--gc:${GRADE_C[g]}"><b class="gr g${g}">${g}</b><small>${r}</small></div>`).join('');
   $('abPref').innerHTML=PREF_W.map((w,i)=>{const v=PREF_PTS*(w-.5);return `<div class="cwr" style="--c:#e39a3b"><span>${t('{o} pref.',{o:ord(i+1)})}</span><div class="cwb" style="background:none"><i style="flex:none;width:${Math.abs(v)/15*50}%;margin-left:${v<0?50-Math.abs(v)/15*50:50}%;background:${v>=0?'#e39a3b':'#5b6573'};color:${v>=0?'#0d1015':'#e9ecf1'}">${v>0?'+':''}${(Math.round(v*10)/10).toLocaleString(LOC())}</i></div></div>`}).join('');
   document.querySelectorAll('[data-ab=rot]').forEach(e=>e.textContent=ROT_PTS);
   document.querySelectorAll('[data-ab=syn]').forEach(e=>e.textContent=SYN_PTS/2);
