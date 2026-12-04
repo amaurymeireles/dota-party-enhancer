@@ -1360,8 +1360,6 @@ dict:{
 "(arraste para ordenar, toque para vetar)": "(drag to reorder, tap to veto)",
 "Ordem de preferência": "Preference order",
 "Cada jogador pode vetar no máximo 2 posições.": "Each player can veto up to 2 positions.",
-"Pos {r} vetada. Clique em Salvar para confirmar.": "Pos {r} vetoed. Click Save to confirm.",
-"Pos {r} liberada. Clique em Salvar para confirmar.": "Pos {r} allowed again. Click Save to confirm.",
 "em todas": "on all",
 "ativo": "on",
 "em {a} de {n}": "on {a} of {n}",
@@ -1391,8 +1389,7 @@ dict:{
 "Descartar alterações": "Discard changes",
 "Cole o link de um perfil da Steam, como https://steamcommunity.com/id/nome/ ou /profiles/7656119…": "Paste a Steam profile link, like https://steamcommunity.com/id/name/ or /profiles/7656119…",
 "Essa conta já está neste jogador.": "This account is already on this player.",
-"Essa conta também está em {n}. Clique em Salvar para confirmar.": "This account is also on {n}. Click Save to confirm.",
-"Clique em Salvar para confirmar.": "Click Save to confirm.",
+"Essa conta também está em {n}.": "This account is also on {n}.",
 "Cole o token do STRATZ desta conta.": "Paste this account's STRATZ token.",
 "Salvando…": "Saving…",
 "O Worker não confirmou o salvamento: o código publicado no Cloudflare está desatualizado. Publique o worker/steam-proxy.js atual e crie o secret TOKEN_KEY.": "The Worker did not confirm the save: the code deployed to Cloudflare is outdated. Deploy the current worker/steam-proxy.js and create the TOKEN_KEY secret.",
@@ -1400,7 +1397,6 @@ dict:{
 "Confirmar": "Confirm",
 "O Worker não confirmou a remoção: o código publicado no Cloudflare está desatualizado.": "The Worker did not confirm the removal: the code deployed to Cloudflare is outdated.",
 "Token removido.": "Token removed.",
-"Salvo para todos.": "Saved for everyone.",
 "Confirmar remoção": "Confirm removal",
 "Removendo…": "Removing…",
 "Jogadores do grupo em times opostos": "Group players on opposite teams",
@@ -1811,7 +1807,7 @@ const DEFAULT_PLAYERS=[
  {name:'Zanadreis',prefs:[2,4,5,3,1],accounts:[{url:'https://steamcommunity.com/id/zanadreis/'}]}
 ];
 // Versão do app: atualizada a cada mudança publicada (MAJOR.MINOR.PATCH) e mostrada no rodapé.
-const APP_VERSION='2.25.4', APP_DATE='2026-12-04';
+const APP_VERSION='2.25.5', APP_DATE='2026-12-04';
 // Configuração (só pelo código-fonte)
 const STEAM_PROXY='https://steam-proxy.alefhmartins.workers.dev'; // Cloudflare Worker em worker/steam-proxy.js
 const OPENDOTA_KEY=''; // opcional; a página é pública, então qualquer chave aqui fica visível
@@ -2784,7 +2780,7 @@ function toggleVeto(c){
   const row=c.closest('.edrow'), msg=row.querySelector('.rmsg'), on=!c.classList.contains('veto');
   if(on&&row.querySelectorAll('.pc.veto').length>=2){msg.innerHTML=`<span class="err">${t('Cada jogador pode vetar no máximo 2 posições.')}</span>`;c.classList.add('shake');setTimeout(()=>c.classList.remove('shake'),400);return}
   c.classList.toggle('veto',on); c.setAttribute('aria-pressed',on); c.title=pcTitle(c.dataset.r,on);
-  markDirty(row); msg.innerHTML=`<span class="warn">${t(on?'Pos {r} vetada. Clique em Salvar para confirmar.':'Pos {r} liberada. Clique em Salvar para confirmar.',{r:c.dataset.r})}</span>`;
+  markDirty(row); msg.innerHTML='';
 }
 // Cada jogador é um card recolhido com um resumo (contas, STRATZ e preferência); clicar abre a edição.
 const edOpen=new Set();
@@ -2863,7 +2859,7 @@ function addAcc(row){
   const other=state.players.find(p=>p.id!==row.dataset.id&&p.accounts.some(a=>a.url.toLowerCase()===url.toLowerCase()));
   row.querySelector('.accs').insertAdjacentHTML('beforeend',accRow(url,true));
   inp.value=''; markDirty(row); row.querySelector('.addacc').hidden=true; row.querySelector('[data-showadd]').hidden=false;
-  msg.innerHTML=`<span class="warn">${other?t('Essa conta também está em {n}. Clique em Salvar para confirmar.',{n:esc(other.name)}):t('Clique em Salvar para confirmar.')}</span>`;
+  msg.innerHTML=other?`<span class="warn">${t('Essa conta também está em {n}.',{n:esc(other.name)})}</span>`:'';
 }
 // Ordenação das preferências: arrastar (mouse ou toque) ou setas do teclado.
 function prefChanged(pcs){
@@ -2961,13 +2957,13 @@ $('editor').addEventListener('click',async e=>{
     }
     return;
   }
-  if(e.target.closest('[data-rmacc]')){e.target.closest('.accrow').remove();markDirty(row);msg.innerHTML=`<span class="warn">${t('Clique em Salvar para confirmar.')}</span>`;return}
+  if(e.target.closest('[data-rmacc]')){e.target.closest('.accrow').remove();markDirty(row);msg.innerHTML='';return}
   if(e.target.closest('[data-save]')){
     const {errs,data}=readRow(row);
     if(errs.length){msg.innerHTML=`<span class="err">${errs.map(esc).join('<br>')}</span>`;return}
     const b=e.target.closest('[data-save]'); b.disabled=true; b.textContent=t('Salvando…');
     try{const r=await req('PUT','/'+encodeURIComponent(id),data);row.classList.remove('dirty','new');row.remove();applyRows([r],false);
-      const nr=$('editor').querySelector(`.edrow[data-id="${CSS.escape(id)}"]`);if(nr){nr.classList.add('flash');nr.querySelector('.rmsg').innerHTML=`<span class="ok">${t('Salvo para todos.')}</span>`;setTimeout(()=>{nr.querySelector('.rmsg').innerHTML=''},2500)}}
+      const nr=$('editor').querySelector(`.edrow[data-id="${CSS.escape(id)}"]`);if(nr)nr.classList.add('flash')}
     catch(err){b.disabled=false;b.textContent=t('Salvar');msg.innerHTML=`<span class="err">${esc(err.message)}</span>`}
     return;
   }
