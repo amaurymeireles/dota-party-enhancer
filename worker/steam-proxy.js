@@ -328,7 +328,7 @@ async function d2ai(req, env, url, u, id, op) {
   await init(env, u);
   const cut = Math.floor(Date.now() / 1000) - REVIEW_DAYS * 86400;
   const known = await q(env, u, 'SELECT id FROM review_matches WHERE id = ? AND start >= ?', id, cut);
-  if (!known.length) return json({ error: 'Partida fora do Match Review (só partidas do grupo dos últimos 14 dias).' }, 404);
+  if (!known.length) return json({ error: 'Partida fora da Análise de Partidas (só partidas do grupo dos últimos 14 dias).' }, 404);
   const out = ({ status, body }) => json(body, status);
   if (op === 'scoreboard' && req.method === 'GET') {
     const { status, body } = await d2aiFetch(u, id + '/scoreboard');
@@ -388,7 +388,7 @@ const STRATZ_QUERY = `query P($id: Long!, $take: Int!, $skip: Int!, $start: Long
 const STRATZ_RETRY_MS = 1500; // pausa antes da nova tentativa quando o STRATZ devolve a página anti-bot
 const isChallenge = (status, text) => (status === 403 || status === 503) && /<html|just a moment|cf-chl|attention required/i.test(text);
 async function stratzGql(env, u, variables, token) {
-  if (!token) throw Object.assign(new Error('Esta conta não tem token do STRATZ (adicione em Gerenciar jogadores).'), { status: 503 });
+  if (!token) throw Object.assign(new Error('Esta conta não tem token do STRATZ (adicione em Jogadores).'), { status: 503 });
   let r, text;
   for (let attempt = 0; attempt < 2; attempt++) {
     if (attempt) await new Promise(res => setTimeout(res, STRATZ_RETRY_MS));

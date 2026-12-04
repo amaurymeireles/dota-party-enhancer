@@ -633,6 +633,9 @@ a{color:var(--p2)}
 @media(max-width:440px){.nav a svg{display:none}.nav a{padding:0 5px;font-size:13px}.side{gap:6px}}
 @media(max-width:440px){.nav a{padding:0 4px;font-size:12.5px}.nav{gap:0}.side{gap:4px;padding:10px 8px}.brand svg{width:26px;height:26px}}
 @media(max-width:380px){.nav a{padding:0 3px;font-size:12px}}
+/* nomes do menu em português são mais longos: ganha espaço nas telas estreitas */
+@media(max-width:400px){.nav a{padding:0 2px}.brand svg{width:22px;height:22px}}
+@media(max-width:370px){.nav a{font-size:11.5px}}
 @media(max-width:900px){.mfoot{display:block}}
 @media(max-width:600px){.optx{margin-left:0}}
 @media(max-width:600px){.bar{bottom:8px;gap:8px;padding:10px}.btn.go{flex:1 1 100%;margin-left:0;order:-1}.btn.sec{flex:1;min-height:44px;padding:0 10px;font-size:14px;white-space:nowrap}.btn .lg,.count .lg{display:none}.count{padding:0 2px}}
@@ -641,10 +644,16 @@ a{color:var(--p2)}
 @media(prefers-reduced-motion:no-preference){.slot.fresh{animation:pop .35s ease-out}@keyframes pop{from{transform:translateY(8px);opacity:.3}}}
 /* seletor de idioma */
 .lsw{display:inline-flex;background:var(--field);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
-.lsw button{min-height:34px;padding:0 14px;border:0;border-radius:7px;background:none;font-size:13px;font-weight:700;color:var(--mute)}
+.lsw button{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:0 11px;border:0;border-radius:7px;background:none;font-size:13px;font-weight:700;color:var(--mute)}
 .lsw button:hover{color:var(--ink)}
 .lsw button[aria-pressed=true]{background:var(--panel2);color:var(--ink);box-shadow:inset 0 -2px 0 var(--red)}
-.foot>[data-lang]{display:block}.foot .lsw,.mfoot .lsw{margin-bottom:10px}.foot .lsw button,.mfoot .lsw button{min-height:28px;padding:0 10px;font-size:12px}
+.lsw .flag{width:20px;height:14px;flex:none;border-radius:3px;box-shadow:0 0 0 1px rgba(255,255,255,.14);opacity:.55;transition:opacity .15s}
+.lsw button[aria-pressed=true] .flag,.lsw button:hover .flag{opacity:1}
+/* seletor de idioma no canto superior direito do conteúdo */
+.topbar{display:flex;justify-content:flex-end;max-width:1180px;margin:0 auto;padding:14px max(3vw,16px) 0}
+.topbar~.wrap{padding-top:clamp(4px,1vw,12px)}
+@media(max-width:900px){.topbar{padding-top:10px}.topbar .lsw button{min-height:32px;padding:0 9px;font-size:12px}}
+@media(prefers-reduced-motion:reduce){.lsw .flag{transition:none}}
 .lang-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
 </style>
 </head>
@@ -653,19 +662,20 @@ a{color:var(--p2)}
 <aside class="side">
   <div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg-dt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#262d38"/><stop offset="1" stop-color="#141820"/></linearGradient></defs><path d="M16 1.9 28.3 9v14L16 30.1 3.7 23V9Z" fill="url(#lg-dt)" stroke="#d9472b" stroke-width="1.8" stroke-linejoin="round"/><path d="M16 9.3 22.9 14.3 20.2 22.4H11.8L9.1 14.3Z" fill="none" stroke="#3a4350" stroke-width="1" stroke-linejoin="round"/><g stroke-width="1.6" stroke-linecap="round"><path d="M16 16v-6.7" stroke="#e2564a"/><path d="M16 16l6.9-1.7" stroke="#4f8fe6"/><path d="M16 16l4.2 6.4" stroke="#e39a3b"/><path d="M16 16l-4.2 6.4" stroke="#3fb58e"/><path d="M16 16l-6.9-1.7" stroke="#a77be0"/></g><circle cx="16" cy="9.3" r="2.3" fill="#e2564a"/><circle cx="22.9" cy="14.3" r="2.3" fill="#4f8fe6"/><circle cx="20.2" cy="22.4" r="2.3" fill="#e39a3b"/><circle cx="11.8" cy="22.4" r="2.3" fill="#3fb58e"/><circle cx="9.1" cy="14.3" r="2.3" fill="#a77be0"/><circle cx="16" cy="16" r="3.1" fill="#e9ecf1" stroke="#141820" stroke-width="1.2"/></svg><span>Dota Tools</span></div>
   <nav class="nav" id="nav">
-    <a href="#roles" data-v="roles"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 4v16M13 4v16M18 4v16" opacity=".6"/></svg><span>Roles<span class="lg"> Assistant</span></span></a>
-    <a href="#review" data-v="review"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16M4 10h16M4 15h9M4 20h6"/><circle cx="18" cy="17.5" r="3"/><path d="M20.2 19.7 22 21.5"/></svg><span><span class="lg">Match </span>Review</span></a>
-    <a href="#ajustes" data-v="ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>Ajustes</span></a>
-    <a href="#jogadores" data-v="jogadores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14.5c2.3 0 4 1.5 4.5 4"/></svg><span><span class="lg">Gerenciar </span><span class="sm">J</span><span class="lg">j</span>ogadores</span></a>
-    <a href="#usage" data-v="usage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-6"/><path d="M4 18h16" opacity=".5"/></svg><span>Usage</span></a>
+    <a href="#roles" data-v="roles"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 4v16M13 4v16M18 4v16" opacity=".6"/></svg><span><span class="lg">Assistente de </span>Funções</span></a>
+    <a href="#review" data-v="review"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16M4 10h16M4 15h9M4 20h6"/><circle cx="18" cy="17.5" r="3"/><path d="M20.2 19.7 22 21.5"/></svg><span>Análise<span class="lg"> de Partidas</span></span></a>
+    <a href="#ajustes" data-v="ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>Config<span class="lg">urações</span><span class="sm">.</span></span></a>
+    <a href="#jogadores" data-v="jogadores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14.5c2.3 0 4 1.5 4.5 4"/></svg><span>Jogadores</span></a>
+    <a href="#usage" data-v="usage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-6"/><path d="M4 18h16" opacity=".5"/></svg><span>Consumo</span></a>
     <a href="#sobre" data-v="sobre"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.5" r=".6" fill="currentColor"/></svg><span>Sobre</span></a>
   </nav>
   <div class="svc" data-svc></div>
-  <p class="foot"><span data-lang></span><span>Estatísticas: OpenDota. Nomes e IDs: Steam.</span><span class="ver" data-ver></span></p>
+  <p class="foot">Estatísticas: OpenDota. Nomes e IDs: Steam.<span class="ver" data-ver></span></p>
 </aside>
 <main>
+<div class="topbar" data-lang></div>
 <div class="wrap view" id="view-roles">
-  <h1>Roles Assistant</h1>
+  <h1>Assistente de Funções</h1>
   <p class="sub">Marque quem vai jogar e clique em <b>Calcular posições</b>. A sugestão combina preferência, desempenho recente e rank.</p>
 
   <section style="margin-top:20px">
@@ -703,7 +713,7 @@ a{color:var(--p2)}
 </div>
 
 <div class="wrap view" id="view-review" hidden>
-  <div class="vh"><h1>Match Review</h1><button class="btn sm" id="rvRefresh"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></span><span class="lb">Atualizar</span></button></div>
+  <div class="vh"><h1>Análise de Partidas</h1><button class="btn sm" id="rvRefresh"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></span><span class="lb">Atualizar</span></button></div>
   <div id="rvList">
   <p class="sub">Partidas ranqueadas dos últimos 14 dias de todos os jogadores do grupo, sem repetir partidas com mais de um jogador do grupo. Use <b>Atualizar</b> para buscar as mais recentes no OpenDota e <b>Relatório</b> para ver a análise de cada jogador. Horários de Brasília.</p>
   <div class="rvf" id="rvFilter" role="group" aria-label="Filtrar partidas por conta da Steam"></div>
@@ -715,7 +725,7 @@ a{color:var(--p2)}
 </div>
 
 <div class="wrap view" id="view-ajustes" hidden>
-  <h1>Ajustes</h1>
+  <h1>Configurações</h1>
   <p class="sub">As mudanças valem na hora para o resultado atual e ficam salvas neste navegador.</p>
   <div class="panel"><h3>Idioma</h3>
     <div class="lang-row"><span data-lang></span><span class="mute">Termos técnicos do Dota, como Carry, Mid, GPM e os nomes dos heróis, ficam em inglês nos dois idiomas.</span></div>
@@ -730,11 +740,11 @@ a{color:var(--p2)}
       <label class="field"><span>Máx. partidas (as mais recentes)</span><div class="sel"><select id="limit"><option value="20">20</option><option value="50">50</option><option value="100">100</option><option value="200">200</option><option value="500">500</option><option value="1000">1.000</option><option value="2000">2.000</option><option value="0">Todas</option></select></div></label>
     </div>
     <label class="switch"><input type="checkbox" id="ranked"><span class="sw"></span><span class="swt"><b>Só partidas ranqueadas</b><small>Ignora partidas normais, turbo e outros modos, que costumam ser jogadas de forma menos séria.</small></span></label>
-    <p class="mute" style="margin:12px 0 0">Períodos longos e "Todas" refletem melhor o histórico, mas o primeiro cálculo demora mais e o resultado pesa menos o momento atual de cada um. O que vier primeiro, período ou número de partidas, limita a busca. O OpenDota estima a posição de cada partida pela lane e pelo farm; o STRATZ informa a posição já calculada, mas só para contas com token salvo em Gerenciar jogadores. Se o STRATZ falhar ou a conta não tiver token, o app usa o OpenDota automaticamente.</p>
+    <p class="mute" style="margin:12px 0 0">Períodos longos e "Todas" refletem melhor o histórico, mas o primeiro cálculo demora mais e o resultado pesa menos o momento atual de cada um. O que vier primeiro, período ou número de partidas, limita a busca. O OpenDota estima a posição de cada partida pela lane e pelo farm; o STRATZ informa a posição já calculada, mas só para contas com token salvo em Jogadores. Se o STRATZ falhar ou a conta não tiver token, o app usa o OpenDota automaticamente.</p>
   </div>
   <div class="panel"><h3>Opções de cálculo</h3>
     <div class="opt">
-      <label class="switch"><input type="checkbox" id="optRot"><span class="sw"></span><span class="swt"><b>Calcular com rodízio</b><small>Quem jogou longe das posições preferidas nos últimos 14 dias ganha prioridade nas próximas composições. Para funcionar, confirme a composição no Roles Assistant quando o grupo for jogar com ela.</small></span></label>
+      <label class="switch"><input type="checkbox" id="optRot"><span class="sw"></span><span class="swt"><b>Calcular com rodízio</b><small>Quem jogou longe das posições preferidas nos últimos 14 dias ganha prioridade nas próximas composições. Para funcionar, confirme a composição no Assistente de Funções quando o grupo for jogar com ela.</small></span></label>
       <div class="optx" id="rotX"></div>
     </div>
     <div class="opt">
@@ -743,13 +753,13 @@ a{color:var(--p2)}
     </div>
   </div>
   <div class="panel"><div class="phead"><h3>Validação do modelo</h3><button class="btn sm" id="valRun">Rodar validação</button></div>
-    <p class="mute" style="margin:0">Testa o modelo com os jogadores do último cálculo no Roles Assistant: estabilidade da nota entre metades do histórico, correlação com o MMR e previsão de vitória em partidas separadas para teste. Para resultados mais confiáveis, calcule antes com 5 jogadores e um período longo.</p>
+    <p class="mute" style="margin:0">Testa o modelo com os jogadores do último cálculo no Assistente de Funções: estabilidade da nota entre metades do histórico, correlação com o MMR e previsão de vitória em partidas separadas para teste. Para resultados mais confiáveis, calcule antes com 5 jogadores e um período longo.</p>
     <div id="valOut"></div>
   </div>
 </div>
 
 <div class="wrap view" id="view-jogadores" hidden>
-  <div class="vh"><h1>Gerenciar jogadores</h1><span class="sync" id="sync"><i></i><span>Sincronizando…</span></span></div>
+  <div class="vh"><h1>Jogadores</h1><span class="sync" id="sync"><i></i><span>Sincronizando…</span></span></div>
   <p class="sub">Toque num jogador para editar nome, preferência de posição e contas. As alterações valem para todo o grupo depois de <b>Salvar</b>.</p>
   <details class="edhelp"><summary>Como funciona</summary><ul>
     <li><b>Preferência:</b> arraste os cards de posição, da esquerda (mais preferida) para a direita (menos preferida). Toque num card para vetar a posição, até 2 por jogador; o app nunca a sugere.</li>
@@ -765,7 +775,7 @@ a{color:var(--p2)}
   </div>
 </div>
 <div class="wrap view" id="view-usage" hidden>
-  <div class="vh"><h1>Usage</h1><button class="btn sm" id="uRefresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>Atualizar</button></div>
+  <div class="vh"><h1>Consumo</h1><button class="btn sm" id="uRefresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>Atualizar</button></div>
   <p class="sub">Consumo diário das APIs usadas pelo app em relação aos limites dos planos gratuitos. Os limites voltam a zero todo dia à meia-noite UTC.</p>
   <div class="reset">
     <div><span class="rl">Próximo reset diário em</span><b id="uCount">--:--:--</b><span class="rl" id="uAt"></span></div>
@@ -777,7 +787,7 @@ a{color:var(--p2)}
 </div>
 <div class="wrap view" id="view-sobre" hidden>
   <h1>Sobre</h1>
-  <p class="sub">O Dota Tools reúne ferramentas para ajudar o seu grupo no Dota. Esta página explica como o Roles Assistant decide quem joga em cada posição, do dado bruto até a composição sugerida.</p>
+  <p class="sub">O Dota Tools reúne ferramentas para ajudar o seu grupo no Dota. Esta página explica como o Assistente de Funções decide quem joga em cada posição, do dado bruto até a composição sugerida.</p>
 
   <section class="ab">
     <h2>O caminho do cálculo</h2>
@@ -858,7 +868,7 @@ a{color:var(--p2)}
     <div class="cw" id="abPref"></div>
     <ul>
       <li><b>Vetos:</b> uma posição vetada nunca é sugerida, e o jogador não pode ser fixado nela.</li>
-      <li><b>Rodízio (opcional):</b> quem jogou longe das preferências nos últimos 14 dias ganha até <span data-ab="rot"></span> pontos nas posições que prefere. Só conta composições confirmadas no Roles Assistant.</li>
+      <li><b>Rodízio (opcional):</b> quem jogou longe das preferências nos últimos 14 dias ganha até <span data-ab="rot"></span> pontos nas posições que prefere. Só conta composições confirmadas no Assistente de Funções.</li>
       <li><b>Sinergia (opcional):</b> duplas de lane (Carry + Suporte 5 e Offlane + Suporte 4) ganham ou perdem até <span data-ab="syn"></span> pontos conforme a taxa de vitória jogando juntas.</li>
     </ul>
     <figure class="figc">
@@ -878,19 +888,19 @@ a{color:var(--p2)}
       <li>As referências por herói misturam todos os ranks e patches: 50 é o jogador típico daquele herói em geral, não do seu rank.</li>
       <li>Os pesos dos componentes e da distribuição são escolhas justificadas, não estimados estatisticamente, porque o grupo é pequeno para isso.</li>
       <li>Com o OpenDota, parte das posições é estimada. Com o STRATZ, ela vem pronta.</li>
-      <li>Em <b>Ajustes → Validação do modelo</b> dá para medir, com os dados de vocês, se a nota é estável, se acompanha o MMR e se ajuda a prever vitórias.</li>
+      <li>Em <b>Configurações → Validação do modelo</b> dá para medir, com os dados de vocês, se a nota é estável, se acompanha o MMR e se ajuda a prever vitórias.</li>
     </ul>
   </section>
 </div>
-<footer class="mfoot"><div class="svc" data-svc></div><div data-lang></div><span>Estatísticas: OpenDota. Nomes e IDs: Steam.</span> <span class="ver" data-ver></span></footer>
+<footer class="mfoot"><div class="svc" data-svc></div>Estatísticas: OpenDota. Nomes e IDs: Steam. <span class="ver" data-ver></span></footer>
 </main>
 </div>
 
 <script>
 // Traduções para o inglês (EN). A chave é o texto em português, exatamente como aparece no código ou no HTML.
 // Para traduzir um texto novo: use t('texto') no JavaScript (ou deixe no HTML fixo) e acrescente a linha aqui.
-// Não traduza termos técnicos do Dota nem nomes: Dota Tools, Roles Assistant, Match Review, Usage, Skill Rating,
-// Carry, Mid, Offlane, Core, GPM, XPM, MMR, ranks e heróis.
+// Não traduza termos técnicos do Dota nem o nome Dota Tools: Skill Rating, Carry, Mid, Offlane, Core, GPM, XPM, MMR,
+// ranks e heróis. Menus e títulos têm nome nos dois idiomas (Assistente de Funções = Roles Assistant etc.).
 const I18N_EN={
 dict:{
 "{n} partida": "{n} match",
@@ -1028,7 +1038,6 @@ dict:{
 "Perfil em todas as partidas avaliadas.": "Profile across all rated matches.",
 "Supporting: sem dados suficientes (visão não está disponível; só cura é medida).": "Supporting: not enough data (vision is not available; only healing is measured).",
 "Supporting mede só cura.": "Supporting measures healing only.",
-"Calcule uma composição no Roles Assistant primeiro. A validação usa os jogadores do último cálculo.": "Calculate a lineup in Roles Assistant first. The validation uses the players from the last calculation.",
 "dados insuficientes": "not enough data",
 "boa": "good",
 "moderada": "moderate",
@@ -1147,7 +1156,6 @@ dict:{
 "Todas": "All",
 "Atualizando…": "Updating…",
 "Atualizar": "Update",
-"O Worker publicado ainda não tem o Match Review. A lista mostra só as partidas que este navegador buscou e ainda não é compartilhada com o grupo.": "The deployed Worker does not have Match Review yet. The list only shows matches this browser fetched and is not shared with the group yet.",
 "Não foi possível carregar o histórico do grupo: {e}": "Could not load the group history: {e}",
 "A lista mostra só as partidas que este navegador já buscou.": "The list only shows matches this browser has already fetched.",
 "Atualizado às {h}.": "Updated at {h}.",
@@ -1158,7 +1166,6 @@ dict:{
 "Nenhuma partida ranqueada nos últimos {d} dias.": "No ranked matches in the last {d} days.",
 "Clique em <b>Atualizar<\/b> para buscar no OpenDota.": "Click <b>Update<\/b> to fetch from OpenDota.",
 "Conferindo as contas da Steam…": "Checking Steam accounts…",
-"Nenhuma conta do grupo tem ID da Steam resolvido. Confira os links em Gerenciar jogadores.": "No group account has a resolved Steam ID. Check the links in Manage players.",
 "Buscando partidas no OpenDota: conta {i} de {n}…": "Fetching matches from OpenDota: account {i} of {n}…",
 "Calculando o nível médio: partida {i} de {n}…": "Calculating the average rank: match {i} of {n}…",
 "Não consegui buscar as partidas de: {list}. Tente de novo em um minuto.": "Could not fetch matches for: {list}. Try again in a minute.",
@@ -1201,7 +1208,6 @@ dict:{
 "{t} de jogo": "{t} game time",
 "Partida": "Match",
 "Nível médio": "Average rank",
-"Esta partida não está no Match Review dos últimos 14 dias.": "This match is not in the Match Review for the last 14 days.",
 "O Worker publicado ainda não tem o relatório do dota2.ai. Ele fica disponível assim que a nova versão do Worker for publicada (automático no merge).": "The deployed Worker does not have the dota2.ai report yet. It becomes available as soon as the new Worker version is deployed (automatic on merge).",
 "Não foi possível buscar a partida no dota2.ai: {e}": "Could not fetch the match from dota2.ai: {e}",
 "Não foi possível analisar o replay: {e}": "Could not analyze the replay: {e}",
@@ -1223,7 +1229,6 @@ dict:{
 "de {n} {u}": "of {n} {u}",
 "Últimos 7 dias": "Last 7 days",
 "hoje": "today",
-"Relatórios do Match Review": "Match Review reports",
 "API pública e gratuita, sem chave. O site limita os pedidos por IP em intervalos curtos (cerca de 5 relatórios a cada 10 minutos, segundo terceiros) e não publica limite diário. Relatórios guardados não chamam o dota2.ai de novo.": "Free public API, no key. The site limits requests per IP over short intervals (about 5 reports every 10 minutes, according to third parties) and does not publish a daily limit. Saved reports do not call dota2.ai again.",
 "O Worker publicado ainda não conta o uso do dota2.ai. A contagem começa quando a nova versão do Worker for publicada.": "The deployed Worker does not count dota2.ai usage yet. Counting starts when the new Worker version is deployed.",
 "Limite atingido": "Limit reached",
@@ -1303,11 +1308,9 @@ dict:{
 "Herói inválido.": "Invalid hero.",
 "Secret TOKEN_KEY não configurado no Worker (mínimo 16 caracteres).": "TOKEN_KEY secret not configured in the Worker (minimum 16 characters).",
 "Não foi possível decifrar o token desta conta (o TOKEN_KEY mudou?). Salve o token de novo.": "Could not decrypt this account's token (did TOKEN_KEY change?). Save the token again.",
-"Esta conta não tem token do STRATZ (adicione em Gerenciar jogadores).": "This account has no STRATZ token (add one in Manage players).",
+"Esta conta não tem token do STRATZ (adicione em Gerenciar jogadores).": "This account has no STRATZ token (add one in Players).",
 "O STRATZ bloqueou temporariamente o acesso do servidor (proteção anti-bot)": "STRATZ temporarily blocked the server's access (anti-bot protection)",
 "Limite de chamadas do STRATZ atingido.": "STRATZ rate limit reached.",
-"Ajustes": "Settings",
-"<span class=\"lg\">Gerenciar <\/span><span class=\"sm\">J<\/span><span class=\"lg\">j<\/span>ogadores": "<span class=\"lg\">Manage <\/span><span class=\"sm\">P<\/span><span class=\"lg\">p<\/span>layers",
 "Sobre": "About",
 "Estatísticas: OpenDota. Nomes e IDs: Steam.": "Stats: OpenDota. Names and IDs: Steam.",
 "Marque quem vai jogar e clique em <b>Calcular posições<\/b>. A sugestão combina preferência, desempenho recente e rank.": "Select who is playing and click <b>Calculate positions<\/b>. The suggestion combines preference, recent performance and rank.",
@@ -1340,16 +1343,12 @@ dict:{
 "2.000": "2,000",
 "Só partidas ranqueadas": "Ranked matches only",
 "Ignora partidas normais, turbo e outros modos, que costumam ser jogadas de forma menos séria.": "Ignores unranked, turbo and other modes, which tend to be played less seriously.",
-"Períodos longos e \"Todas\" refletem melhor o histórico, mas o primeiro cálculo demora mais e o resultado pesa menos o momento atual de cada um. O que vier primeiro, período ou número de partidas, limita a busca. O OpenDota estima a posição de cada partida pela lane e pelo farm; o STRATZ informa a posição já calculada, mas só para contas com token salvo em Gerenciar jogadores. Se o STRATZ falhar ou a conta não tiver token, o app usa o OpenDota automaticamente.": "Long periods and \"All\" reflect the history better, but the first calculation takes longer and the result weighs each player's current form less. Whichever comes first, period or number of matches, limits the search. OpenDota estimates each match's position from the lane and farm; STRATZ provides the position already calculated, but only for accounts with a token saved in Manage players. If STRATZ fails or the account has no token, the app uses OpenDota automatically.",
 "Opções de cálculo": "Calculation options",
 "Calcular com rodízio": "Calculate with rotation",
-"Quem jogou longe das posições preferidas nos últimos 14 dias ganha prioridade nas próximas composições. Para funcionar, confirme a composição no Roles Assistant quando o grupo for jogar com ela.": "Players who played away from their preferred positions in the last 14 days get priority in the next lineups. For this to work, confirm the lineup in Roles Assistant when the group is going to play with it.",
 "Calcular com sinergia": "Calculate with synergy",
 "Dá um bônus às duplas de lane (Carry + Suporte 5 e Offlane + Suporte 4) que vencem mais quando jogam juntas, segundo o histórico do OpenDota. Usa 1 chamada extra ao OpenDota por jogador.": "Gives a bonus to lane pairs (Carry + Support 5 and Offlane + Support 4) that win more when playing together, according to OpenDota history. Uses 1 extra OpenDota call per player.",
 "Validação do modelo": "Model validation",
 "Rodar validação": "Run validation",
-"Testa o modelo com os jogadores do último cálculo no Roles Assistant: estabilidade da nota entre metades do histórico, correlação com o MMR e previsão de vitória em partidas separadas para teste. Para resultados mais confiáveis, calcule antes com 5 jogadores e um período longo.": "Tests the model with the players from the last calculation in Roles Assistant: rating stability between history halves, correlation with MMR and win prediction on matches held out for testing. For more reliable results, first calculate with 5 players and a long period.",
-"Gerenciar jogadores": "Manage players",
 "Toque num jogador para editar nome, preferência de posição e contas. As alterações valem para todo o grupo depois de <b>Salvar<\/b>.": "Tap a player to edit their name, position preference and accounts. Changes apply to the whole group after you <b>Save<\/b>.",
 "Como funciona": "How it works",
 "<b>Preferência:<\/b> arraste os cards de posição, da esquerda (mais preferida) para a direita (menos preferida). Toque num card para vetar a posição, até 2 por jogador; o app nunca a sugere.": "<b>Preference:<\/b> drag the position cards, from left (most preferred) to right (least preferred). Tap a card to veto that position, up to 2 per player; the app never suggests it.",
@@ -1359,7 +1358,6 @@ dict:{
 "Adicionar jogador": "Add player",
 "Consumo diário das APIs usadas pelo app em relação aos limites dos planos gratuitos. Os limites voltam a zero todo dia à meia-noite UTC.": "Daily usage of the APIs used by the app compared with the free plan limits. Limits reset every day at midnight UTC.",
 "Próximo reset diário em": "Next daily reset in",
-"O Dota Tools reúne ferramentas para ajudar o seu grupo no Dota. Esta página explica como o Roles Assistant decide quem joga em cada posição, do dado bruto até a composição sugerida.": "Dota Tools brings together tools to help your group in Dota. This page explains how Roles Assistant decides who plays each position, from raw data to the suggested lineup.",
 "O caminho do cálculo": "How the calculation works",
 "Para cada jogador selecionado, o app busca as partidas recentes, descobre em que posição cada uma foi jogada, avalia o desempenho em cada partida e transforma isso numa nota por posição. Depois, testa todas as formas de distribuir o grupo entre as cinco posições e escolhe a melhor.": "For each selected player, the app fetches recent matches, finds out which position each one was played in, rates the performance in each match and turns that into a rating per position. Then it tests every way to split the group across the five positions and picks the best one.",
 "Fluxo do cálculo": "Calculation flow",
@@ -1408,7 +1406,6 @@ dict:{
 "<b>Vetos:<\/b> uma posição vetada nunca é sugerida, e o jogador não pode ser fixado nela.": "<b>Vetoes:<\/b> a vetoed position is never suggested, and the player cannot be locked into it.",
 "Rodízio (opcional):": "Rotation (optional):",
 "quem jogou longe das preferências nos últimos 14 dias ganha até": "players who played away from their preferences in the last 14 days get up to",
-"pontos nas posições que prefere. Só conta composições confirmadas no Roles Assistant.": "points in their preferred positions. Only lineups confirmed in Roles Assistant count.",
 "Sinergia (opcional):": "Synergy (optional):",
 "duplas de lane (Carry + Suporte 5 e Offlane + Suporte 4) ganham ou perdem até": "lane pairs (Carry + Support 5 and Offlane + Support 4) gain or lose up to",
 "pontos conforme a taxa de vitória jogando juntas.": "points depending on their win rate together.",
@@ -1424,8 +1421,28 @@ dict:{
 "As referências por herói misturam todos os ranks e patches: 50 é o jogador típico daquele herói em geral, não do seu rank.": "Hero benchmarks mix all ranks and patches: 50 is the typical player of that hero overall, not at your rank.",
 "Os pesos dos componentes e da distribuição são escolhas justificadas, não estimados estatisticamente, porque o grupo é pequeno para isso.": "The component and lineup weights are reasoned choices, not statistically estimated, because the group is too small for that.",
 "Com o OpenDota, parte das posições é estimada. Com o STRATZ, ela vem pronta.": "With OpenDota, some positions are estimated. With STRATZ, they come ready.",
-"Em <b>Ajustes → Validação do modelo<\/b> dá para medir, com os dados de vocês, se a nota é estável, se acompanha o MMR e se ajuda a prever vitórias.": "In <b>Settings → Model validation<\/b> you can measure, with your group's data, whether the rating is stable, whether it tracks MMR and whether it helps predict wins.",
-"Filtrar partidas por conta da Steam": "Filter matches by Steam account"
+"Filtrar partidas por conta da Steam": "Filter matches by Steam account",
+"Quem jogou longe das posições preferidas nos últimos 14 dias ganha prioridade nas próximas composições. Para funcionar, confirme a composição no Assistente de Funções quando o grupo for jogar com ela.": "Players who played away from their preferred positions in the last 14 days get priority in the next lineups. For this to work, confirm the lineup in Roles Assistant when the group is going to play with it.",
+"Testa o modelo com os jogadores do último cálculo no Assistente de Funções: estabilidade da nota entre metades do histórico, correlação com o MMR e previsão de vitória em partidas separadas para teste. Para resultados mais confiáveis, calcule antes com 5 jogadores e um período longo.": "Tests the model with the players from the last calculation in Roles Assistant: rating stability between history halves, correlation with MMR and win prediction on matches held out for testing. For more reliable results, first calculate with 5 players and a long period.",
+"O Dota Tools reúne ferramentas para ajudar o seu grupo no Dota. Esta página explica como o Assistente de Funções decide quem joga em cada posição, do dado bruto até a composição sugerida.": "Dota Tools brings together tools to help your group in Dota. This page explains how Roles Assistant decides who plays each position, from raw data to the suggested lineup.",
+"pontos nas posições que prefere. Só conta composições confirmadas no Assistente de Funções.": "points in their preferred positions. Only lineups confirmed in Roles Assistant count.",
+"Calcule uma composição no Assistente de Funções primeiro. A validação usa os jogadores do último cálculo.": "Calculate a lineup in Roles Assistant first. The validation uses the players from the last calculation.",
+"O Worker publicado ainda não tem a Análise de Partidas. A lista mostra só as partidas que este navegador buscou e ainda não é compartilhada com o grupo.": "The deployed Worker does not have Match Review yet. The list only shows matches this browser fetched and is not shared with the group yet.",
+"Relatórios da Análise de Partidas": "Match Review reports",
+"Esta partida não está na Análise de Partidas dos últimos 14 dias.": "This match is not in the Match Review for the last 14 days.",
+"Nenhuma conta do grupo tem ID da Steam resolvido. Confira os links em Jogadores.": "No group account has a resolved Steam ID. Check the links in Players.",
+"Períodos longos e \"Todas\" refletem melhor o histórico, mas o primeiro cálculo demora mais e o resultado pesa menos o momento atual de cada um. O que vier primeiro, período ou número de partidas, limita a busca. O OpenDota estima a posição de cada partida pela lane e pelo farm; o STRATZ informa a posição já calculada, mas só para contas com token salvo em Jogadores. Se o STRATZ falhar ou a conta não tiver token, o app usa o OpenDota automaticamente.": "Long periods and \"All\" reflect the history better, but the first calculation takes longer and the result weighs each player's current form less. Whichever comes first, period or number of matches, limits the search. OpenDota estimates each match's position from the lane and farm; STRATZ provides the position already calculated, but only for accounts with a token saved in Players. If STRATZ fails or the account has no token, the app uses OpenDota automatically.",
+"Em <b>Configurações → Validação do modelo<\/b> dá para medir, com os dados de vocês, se a nota é estável, se acompanha o MMR e se ajuda a prever vitórias.": "In <b>Settings → Model validation<\/b> you can measure, with your group's data, whether the rating is stable, whether it tracks MMR and whether it helps predict wins.",
+"<span class=\"lg\">Assistente de <\/span>Funções": "Roles<span class=\"lg\"> Assistant<\/span>",
+"Análise<span class=\"lg\"> de Partidas<\/span>": "<span class=\"lg\">Match <\/span>Review",
+"Config<span class=\"lg\">urações<\/span><span class=\"sm\">.<\/span>": "Settings",
+"Jogadores": "Players",
+"Consumo": "Usage",
+"Assistente de Funções": "Roles Assistant",
+"Análise de Partidas": "Match Review",
+"Configurações": "Settings",
+"Partida fora da Análise de Partidas (só partidas do grupo dos últimos 14 dias).": "Match not in Match Review (only group matches from the last 14 days).",
+"Esta conta não tem token do STRATZ (adicione em Jogadores).": "This account has no STRATZ token (add one in Players)."
 },
 // Mensagens do Worker com partes variáveis.
 rx:[
@@ -1440,8 +1457,8 @@ rx:[
 {
 // ---------- idioma (PT-BR padrão, EN opcional; a escolha fica salva neste navegador) ----------
 // t('texto em português',{var}) devolve o texto no idioma escolhido: o português é a chave e a tradução fica em I18N_EN
-// (no <script> acima). Termos técnicos do Dota e nomes de seções não são traduzidos: Roles Assistant, Match Review,
-// Usage, Skill Rating, Carry, Mid, Offlane, Core, GPM, XPM, MMR, nomes de rank e de heróis.
+// (no <script> acima). Termos técnicos do Dota e o nome Dota Tools não são traduzidos: Skill Rating, Carry, Mid,
+// Offlane, Core, GPM, XPM, MMR, nomes de rank e de heróis. Menus e títulos seguem o idioma escolhido.
 const EN=I18N_EN.dict, EN_RX=I18N_EN.rx, LANG_KEY='dota-roles-lang';
 let LANG=(()=>{try{return localStorage.getItem(LANG_KEY)==='en'?'en':'pt'}catch(e){return 'pt'}})();
 const LOC=()=>LANG==='en'?'en-US':'pt-BR';
@@ -1511,7 +1528,7 @@ const DEFAULT_PLAYERS=[
  {name:'Zanadreis',prefs:[2,4,5,3,1],accounts:[{url:'https://steamcommunity.com/id/zanadreis/'}]}
 ];
 // Versão do app: atualizada a cada mudança publicada (MAJOR.MINOR.PATCH) e mostrada no rodapé.
-const APP_VERSION='2.18.0', APP_DATE='2026-12-04';
+const APP_VERSION='2.19.0', APP_DATE='2026-12-04';
 // Configuração (só pelo código-fonte)
 const STEAM_PROXY='https://steam-proxy.alefhmartins.workers.dev'; // Cloudflare Worker em worker/steam-proxy.js
 const OPENDOTA_KEY=''; // opcional; a página é pública, então qualquer chave aqui fica visível
@@ -2351,7 +2368,7 @@ function auc(pred,out){ // probabilidade de uma vitória ter previsão maior que
 }
 function validate(){
   const players=(last?.ps||[]).map(p=>data[p.id]).filter(d=>d?.status==='ok'&&d.rt);
-  if(!players.length) return {err:t('Calcule uma composição no Roles Assistant primeiro. A validação usa os jogadores do último cálculo.')};
+  if(!players.length) return {err:t('Calcule uma composição no Assistente de Funções primeiro. A validação usa os jogadores do último cálculo.')};
   // 1) Estabilidade: nota com partidas ímpares vs pares, por jogador e posição (10+ partidas avaliadas)
   const A=[],B=[];
   for(const d of players) for(const p of [1,2,3,4,5]){
@@ -2825,7 +2842,7 @@ function renderReview(){
   b.disabled=rv.busy; b.querySelector('.ic').innerHTML=rv.busy?'<span class="spin"></span>':b.dataset.ic; b.querySelector('.lb').textContent=rv.busy?t('Atualizando…'):t('Atualizar');
   const loading=rv.remote==null&&!rv.err&&!rv.old;
   const notes=[];
-  if(rv.old) notes.push(`<span class="warn">${t('O Worker publicado ainda não tem o Match Review. A lista mostra só as partidas que este navegador buscou e ainda não é compartilhada com o grupo.')}</span>`);
+  if(rv.old) notes.push(`<span class="warn">${t('O Worker publicado ainda não tem a Análise de Partidas. A lista mostra só as partidas que este navegador buscou e ainda não é compartilhada com o grupo.')}</span>`);
   else if(rv.err&&rv.remote==null) notes.push(`<span class="err">${t('Não foi possível carregar o histórico do grupo: {e}',{e:esc(rv.err)})}${rv.local.length?' '+t('A lista mostra só as partidas que este navegador já buscou.'):''}</span>`);
   if(rv.msg) notes.push(rv.msg);
   const accs=rvAccounts();
@@ -2855,7 +2872,7 @@ async function refreshReviews(){
   try{
     if(state.players.some(p=>p.accounts.some(a=>a.accountId==null))){say(t('Conferindo as contas da Steam…'));await hydrate(false)}
     const accs=[...rvAccounts().keys()];
-    if(!accs.length) throw new Error(t('Nenhuma conta do grupo tem ID da Steam resolvido. Confira os links em Gerenciar jogadores.'));
+    if(!accs.length) throw new Error(t('Nenhuma conta do grupo tem ID da Steam resolvido. Confira os links em Jogadores.'));
     const got=[], fails=[]; let k=0;
     for(const acc of accs){
       say(t('Buscando partidas no OpenDota: conta {i} de {n}…',{i:++k,n:accs.length}));
@@ -3098,7 +3115,7 @@ function renderReport(){
     const dur=d?t('{t} de jogo',{t:`${Math.floor(d/60)}:${String(d%60).padStart(2,'0')}`}):rd.sb||rd.old||rd.sbErr?'':SK('90px',14);
     meta=`<div>${rvResChip(r)}</div><h2>${t('Partida')} <small>#${rd.id}</small></h2>
       <div class="rdmeta"><span>${RD_IC.cal}${rvDate(m[1])} ${t('(Brasília)')}</span>${dur?`<span>${RD_IC.clock}${dur}</span>`:''}${m[3]?`<span>${t('Nível médio')}: ${esc(rankName(m[3]))}</span>`:''}</div>`;
-  }else meta=accsLoading?`<div>${SK('80px',24,999)}</div><h2>${t('Partida')} <small>#${rd.id}</small></h2><div class="rdmeta">${SK('200px',14)}</div>`:`<h2>${t('Partida')} <small>#${rd.id}</small></h2><div class="rdmeta"><span class="warn">${t('Esta partida não está no Match Review dos últimos 14 dias.')}</span></div>`;
+  }else meta=accsLoading?`<div>${SK('80px',24,999)}</div><h2>${t('Partida')} <small>#${rd.id}</small></h2><div class="rdmeta">${SK('200px',14)}</div>`:`<h2>${t('Partida')} <small>#${rd.id}</small></h2><div class="rdmeta"><span class="warn">${t('Esta partida não está na Análise de Partidas dos últimos 14 dias.')}</span></div>`;
   const notes=[];
   if(rd.old) notes.push(`<span class="warn">${t('O Worker publicado ainda não tem o relatório do dota2.ai. Ele fica disponível assim que a nova versão do Worker for publicada (automático no merge).')}</span>`);
   else if(rd.sbErr) notes.push(`<span class="err">${t('Não foi possível buscar a partida no dota2.ai: {e}',{e:esc(rd.sbErr)})}</span> <button class="btn sm" data-rd-retry="">${t('Tentar de novo')}</button>`);
@@ -3182,7 +3199,7 @@ function usageSkeleton(){
 // dota2.ai: não há limite diário publicado; o que importa é o limite por intervalo (o site responde 429).
 // O status mostra "Limite atingido" se o Worker recebeu algum 429 hoje.
 function aiCard(td,H,d,na){
-  const sub=t('Relatórios do Match Review');
+  const sub=t('Relatórios da Análise de Partidas');
   const src=t('API pública e gratuita, sem chave. O site limita os pedidos por IP em intervalos curtos (cerca de 5 relatórios a cada 10 minutos, segundo terceiros) e não publica limite diário. Relatórios guardados não chamam o dota2.ai de novo.');
   if(na) return card('ai',ICONS.ai,'dota2.ai',sub,null,na,src);
   if(td.d2rv===undefined) return card('ai',ICONS.ai,'dota2.ai',sub,null,`<p class="warn" style="margin:0">${t('O Worker publicado ainda não conta o uso do dota2.ai. A contagem começa quando a nova versão do Worker for publicada.')}</p>`,src);
@@ -3276,10 +3293,13 @@ $('calc').dataset.ic=$('calc').querySelector('.ic').innerHTML;
 function renderAll(){renderRoster();renderSettings();renderEditor()}
 // ---------- seletor de idioma ----------
 function renderVer(){const [y,m,d]=APP_DATE.split('-').map(Number);document.querySelectorAll('[data-ver]').forEach(e=>{e.textContent=t('Versão {v} · {d}',{v:APP_VERSION,d:new Date(y,m-1,d).toLocaleDateString(LOC(),{day:'2-digit',month:'2-digit',year:'numeric'})})})}
+// Bandeiras desenhadas no próprio app (emojis de bandeira não aparecem no Windows).
+const FLAG_BR='<svg class="flag" viewBox="0 0 20 14" aria-hidden="true"><rect width="20" height="14" fill="#009c3b"/><path d="M10 1.6 18.3 7 10 12.4 1.7 7z" fill="#ffdf00"/><circle cx="10" cy="7" r="3.2" fill="#002776"/><path d="M6.9 6.3c2.1-.4 4.3.1 6.1 1.4" stroke="#fff" stroke-width=".7" fill="none"/></svg>';
+const FLAG_EN='<svg class="flag" viewBox="0 0 20 14" aria-hidden="true"><rect width="20" height="14" fill="#fff"/><path d="M0 0h20v1.08H0zM0 2.15h20v1.08H0zM0 4.31h20v1.08H0zM0 6.46h20v1.08H0zM0 8.62h20v1.08H0zM0 10.77h20v1.08H0zM0 12.92h20V14H0z" fill="#b22234"/><rect width="8.6" height="7.54" fill="#3c3b6e"/><g fill="#fff"><circle cx="1.6" cy="1.4" r=".45"/><circle cx="4.3" cy="1.4" r=".45"/><circle cx="7" cy="1.4" r=".45"/><circle cx="2.95" cy="3.1" r=".45"/><circle cx="5.65" cy="3.1" r=".45"/><circle cx="1.6" cy="4.8" r=".45"/><circle cx="4.3" cy="4.8" r=".45"/><circle cx="7" cy="4.8" r=".45"/><circle cx="2.95" cy="6.4" r=".45"/><circle cx="5.65" cy="6.4" r=".45"/></g></svg>';
 function renderLang(){
   document.documentElement.lang=LANG==='en'?'en':'pt-BR';
   if(sync.txt==null) $('sync').lastElementChild.textContent=t('Sincronizando…');
-  document.querySelectorAll('[data-lang]').forEach(e=>{e.innerHTML=`<span class="lsw" role="group" aria-label="${t('Idioma')}"><button type="button" data-setlang="pt" aria-pressed="${LANG==='pt'}" lang="pt-BR" title="Português (Brasil)">PT-BR</button><button type="button" data-setlang="en" aria-pressed="${LANG==='en'}" lang="en" title="English">EN</button></span>`});
+  document.querySelectorAll('[data-lang]').forEach(e=>{e.innerHTML=`<span class="lsw" role="group" aria-label="${t('Idioma')}"><button type="button" data-setlang="pt" aria-pressed="${LANG==='pt'}" lang="pt-BR" title="Português (Brasil)">${FLAG_BR}PT-BR</button><button type="button" data-setlang="en" aria-pressed="${LANG==='en'}" lang="en" title="English">${FLAG_EN}EN</button></span>`});
 }
 function setLang(l){
   if(l===LANG) return;
