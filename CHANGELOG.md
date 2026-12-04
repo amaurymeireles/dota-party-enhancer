@@ -7,6 +7,14 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.19.1] - 2026-12-04
+
+### Mudanças
+- **Botão de gerar relatório mais visível:** quando o jogador ainda não tem relatório, aparece um destaque com o botão **Gerar relatório** em gradiente, com ícone e brilho ao passar o mouse. O botão **Gerar para todos** ganhou o mesmo visual. No celular, o botão ocupa a largura toda.
+
+### Correções
+- Nos itens de **O que foi bem** e **O que mudar**, o quadro com o número (por exemplo, 30:44 "BKB first usable") agora tem sempre a mesma largura, então o texto ao lado começa sempre na mesma posição.
+
 ## [2.19.0] - 2026-12-04
 
 ### Mudanças
