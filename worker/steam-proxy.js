@@ -6,15 +6,10 @@
 //   PUT    /players/<id>                        cria ou atualiza um jogador {name, prefs, vetos, accounts: [{url}]}
 //   DELETE /players/<id>                        remove um jogador
 //   GET    /usage                              uso do dia (UTC) e dos últimos 7 dias (inclui chamadas e relatórios do dota2.ai)
-//   GET    /stratz/player/<id>?days=&limit=    rank e posição/resultado das partidas (STRATZ)
-//   GET    /stratz/raw/<id>                    resposta bruta do STRATZ (para diagnóstico)
 //   GET    /bench?heroes=1,2,3                 referências de desempenho por herói guardadas (30 dias; vencidas também são devolvidas)
 //   POST   /bench                              guarda referências baixadas pelo navegador {heroes: {id: {gpm, xpm, lhpm}}}
 //   GET    /history?days=14                    composições confirmadas (rodízio)
 //   POST   /history                            confirma uma composição {players: [{id, pos}]}
-//   GET    /tokens                             contas com token do STRATZ salvo [{url, last4}] (nunca o token)
-//   PUT    /tokens                             salva o token de uma conta {url, token} (criptografado)
-//   DELETE /tokens?url=                        remove o token de uma conta
 //   GET    /reviews                            partidas ranqueadas dos últimos 14 dias (Match Review), sem duplicar
 //   POST   /reviews                            guarda partidas buscadas pelo navegador {matches: [[match_id, início (s), radiant venceu 0/1, nível médio | null, [[account_id, radiant 0/1, hero_id | null], ...]], ...]}
 //   GET    /d2ai/<match>/scoreboard            placar da partida pelo dota2.ai (herói, K/D/A, GPM...) — só partidas do Match Review
@@ -29,8 +24,6 @@
 // Secrets no painel da Cloudflare (Settings → Variables and Secrets); o D1 fica em wrangler.toml:
 //   STEAM_KEY  secret com a chave da Steam Web API
 //   DB         banco D1 (a tabela é criada automaticamente)
-//   STRATZ_TOKEN  secret opcional com o token do STRATZ usado em todas as consultas (sem ele, vale o token salvo há mais tempo)
-//   TOKEN_KEY  secret com uma frase longa e aleatória, usada para criptografar os tokens das contas
 //
 // Para voltar à lista padrão do código (DEFAULT_PLAYERS em index.html),
 // rode no console do D1:  DELETE FROM players;
@@ -60,6 +53,7 @@ async function init(env, u) {
   if (tableReady) return;
   await q(env, u, 'CREATE TABLE IF NOT EXISTS players (id TEXT PRIMARY KEY, data TEXT NOT NULL, updated INTEGER NOT NULL, deleted INTEGER NOT NULL DEFAULT 0)');
   await q(env, u, 'CREATE TABLE IF NOT EXISTS usage (day TEXT PRIMARY KEY, req INTEGER NOT NULL DEFAULT 0, steam INTEGER NOT NULL DEFAULT 0, d1r INTEGER NOT NULL DEFAULT 0, d1w INTEGER NOT NULL DEFAULT 0, stratz INTEGER NOT NULL DEFAULT 0)');
+  // coluna stratz: histórico de quando o app usava o STRATZ (removido na v2.26.0); fica sempre em 0
   try { await q(env, u, 'ALTER TABLE usage ADD COLUMN stratz INTEGER NOT NULL DEFAULT 0'); } catch (e) { /* coluna já existe */ }
   // dota2.ai: chamadas ao site, relatórios pedidos (POST review) e vezes em que o limite foi atingido (429)
   for (const c of ['d2ai', 'd2rv', 'd2lim']) { try { await q(env, u, `ALTER TABLE usage ADD COLUMN ${c} INTEGER NOT NULL DEFAULT 0`); } catch (e) { /* coluna já existe */ } }
@@ -70,7 +64,6 @@ async function init(env, u) {
   try { await q(env, u, 'ALTER TABLE review_players ADD COLUMN hero INTEGER'); } catch (e) { /* coluna já existe */ }
   await q(env, u, 'CREATE INDEX IF NOT EXISTS review_matches_start ON review_matches (start)');
   await q(env, u, 'CREATE TABLE IF NOT EXISTS review_reports (match_id INTEGER NOT NULL, hero TEXT NOT NULL, data TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (match_id, hero))');
-  await q(env, u, 'CREATE TABLE IF NOT EXISTS stratz_tokens (url TEXT PRIMARY KEY, enc TEXT NOT NULL, iv TEXT NOT NULL, last4 TEXT NOT NULL, updated INTEGER NOT NULL)');
   tableReady = true;
 }
 const today = () => new Date().toISOString().slice(0, 10);
@@ -175,66 +168,6 @@ async function bench(req, env, url, u) {
   // devolve também referências vencidas (com a data), para o navegador usá-las enquanto renova
   for (const r of rows) heroes[r.hero] = { ...JSON.parse(r.data), _at: r.at };
   return json({ heroes, missing: ids.filter(id => !heroes[id] || now - heroes[id]._at >= BENCH_TTL) });
-}
-
-// ---------- Tokens do STRATZ por conta (AES-256-GCM, chave derivada do secret TOKEN_KEY) ----------
-const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
-const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-const normUrl = u => { const m = String(u || '').trim().match(/^(?:https?:\/\/)?(?:www\.)?steamcommunity\.com\/(id|profiles)\/([^\/?#\s]+)/i); return m ? `https://steamcommunity.com/${m[1].toLowerCase()}/${m[2].toLowerCase()}/` : null; };
-let aesKey = null, aesFor = null;
-async function key(env) {
-  if (!env.TOKEN_KEY || env.TOKEN_KEY.length < 16) throw Object.assign(new Error('Secret TOKEN_KEY não configurado no Worker (mínimo 16 caracteres).'), { status: 503 });
-  if (!aesKey || aesFor !== env.TOKEN_KEY) { aesKey = await crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', new TextEncoder().encode(env.TOKEN_KEY)), 'AES-GCM', false, ['encrypt', 'decrypt']); aesFor = env.TOKEN_KEY; }
-  return aesKey;
-}
-async function encrypt(env, text) {
-  const iv = crypto.getRandomValues(new Uint8Array(12));
-  const enc = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await key(env), new TextEncoder().encode(text));
-  return { enc: b64(enc), iv: b64(iv) };
-}
-async function decrypt(env, enc, iv) {
-  try {
-    const out = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(iv) }, await key(env), unb64(enc));
-    return new TextDecoder().decode(out);
-  } catch (e) {
-    if (e.status) throw e;
-    throw Object.assign(new Error('Não foi possível decifrar o token desta conta (o TOKEN_KEY mudou?). Salve o token de novo.'), { status: 500 });
-  }
-}
-// O STRATZ só aceita uma conta Steam (um token) por endereço de origem: com um token diferente por jogador,
-// todas as consultas do Worker voltam com 403 "You can only use one Steam Account.". Por isso todas as consultas
-// usam um único token do grupo: o secret STRATZ_TOKEN ou, sem ele, o token salvo há mais tempo. Os dados
-// consultados (partidas públicas) não dependem de qual token é usado.
-async function tokenFor(env, u) {
-  if (env.STRATZ_TOKEN) return env.STRATZ_TOKEN;
-  if (env.DB) {
-    await init(env, u);
-    const r = (await q(env, u, 'SELECT enc, iv FROM stratz_tokens ORDER BY updated ASC LIMIT 1'))[0];
-    if (r) return decrypt(env, r.enc, r.iv);
-  }
-  return null;
-}
-async function tokens(req, env, url, u) {
-  if (!env.DB) return json({ error: 'Banco D1 não configurado (binding DB).' }, 503);
-  await init(env, u);
-  try {
-    if (req.method === 'GET') return json({ tokens: await q(env, u, 'SELECT url, last4, updated FROM stratz_tokens') });
-    if (req.method === 'PUT') {
-      const b = await req.json().catch(() => null), n = normUrl(b && b.url), t = String((b && b.token) || '').trim();
-      if (!n) return json({ error: 'Link de conta Steam inválido.' }, 400);
-      if (t.length < 20 || t.length > 4000 || /\s/.test(t)) return json({ error: 'Token inválido: cole o token completo do STRATZ, sem espaços.' }, 400);
-      const { enc, iv } = await encrypt(env, t), last4 = t.slice(-4);
-      await q(env, u, 'INSERT INTO stratz_tokens (url, enc, iv, last4, updated) VALUES (?, ?, ?, ?, ?) ON CONFLICT(url) DO UPDATE SET enc = excluded.enc, iv = excluded.iv, last4 = excluded.last4, updated = excluded.updated', n, enc, iv, last4, Date.now());
-      return json({ url: n, last4 });
-    }
-    if (req.method === 'DELETE') {
-      const n = normUrl(url.searchParams.get('url'));
-      if (!n) return json({ error: 'Link de conta Steam inválido.' }, 400);
-      await q(env, u, 'DELETE FROM stratz_tokens WHERE url = ?', n);
-      return json({ url: n, deleted: true });
-    }
-  } catch (e) { return json({ error: e.message }, e.status || 500); }
-  return json({ error: 'Método não suportado.' }, 405);
 }
 
 // ---------- Histórico de composições (rodízio) ----------
@@ -377,82 +310,6 @@ async function d2ai(req, env, url, u, id, op) {
   return json({ error: 'Método não suportado.' }, 405);
 }
 
-// ---------- STRATZ ----------
-const STRATZ_PAGE = 100;     // máximo por consulta no STRATZ
-const STRATZ_MAX_PAGES = 30; // o plano gratuito do Worker permite 50 subrequisições por requisição
-const STRATZ_QUERY = `query P($id: Long!, $take: Int!, $skip: Int!, $start: Long) {
-  player(steamAccountId: $id) {
-    steamAccount { name avatar seasonRank seasonLeaderboardRank }
-    matches(request: { take: $take, skip: $skip, startDateTime: $start }) {
-      id startDateTime didRadiantWin durationSeconds lobbyType
-      players(steamAccountId: $id) { isVictory position isRadiant heroId goldPerMinute experiencePerMinute numLastHits kills deaths assists heroDamage towerDamage heroHealing }
-    }
-  }
-}`;
-const STRATZ_RETRY_MS = 1500; // pausa antes da nova tentativa quando o STRATZ devolve a página anti-bot
-const isChallenge = (status, text) => (status === 403 || status === 503) && /<html|just a moment|cf-chl|attention required/i.test(text);
-async function stratzGql(env, u, variables, token) {
-  if (!token) throw Object.assign(new Error('Nenhum token do STRATZ salvo (adicione em Jogadores).'), { status: 503 });
-  let r, text;
-  for (let attempt = 0; attempt < 2; attempt++) {
-    if (attempt) await new Promise(res => setTimeout(res, STRATZ_RETRY_MS));
-    u.stratz++;
-    r = await fetch('https://api.stratz.com/graphql', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', 'accept': 'application/json', 'authorization': `Bearer ${token}`, 'user-agent': 'STRATZ_API' },
-      body: JSON.stringify({ query: STRATZ_QUERY, variables })
-    });
-    text = await r.text();
-    if (!isChallenge(r.status, text)) break;
-  }
-  if (r.status === 403 && /one steam account/i.test(text)) throw Object.assign(new Error('O STRATZ recusou o servidor: ele aceita só uma conta Steam por endereço.'), { status: 502, blocked: true, raw: text.slice(0, 500) });
-  if (isChallenge(r.status, text)) throw Object.assign(new Error('O STRATZ bloqueou temporariamente o acesso do servidor (proteção anti-bot)'), { status: 502, blocked: true, raw: text.slice(0, 500) });
-  let j; try { j = JSON.parse(text); } catch (e) { throw Object.assign(new Error(`STRATZ respondeu ${r.status} sem JSON`), { status: 502, raw: text.slice(0, 500) }); }
-  if (r.status === 429) throw Object.assign(new Error('Limite de chamadas do STRATZ atingido.'), { status: 429 });
-  if (!r.ok || j.errors) throw Object.assign(new Error('STRATZ: ' + ((j.errors && j.errors[0] && j.errors[0].message) || `status ${r.status}`)), { status: 502, raw: j });
-  return j;
-}
-const POS = { POSITION_1: 1, POSITION_2: 2, POSITION_3: 3, POSITION_4: 4, POSITION_5: 5 };
-async function stratz(url, env, u, kind, id) {
-  const days = Number(url.searchParams.get('days') || 0), limit = Number(url.searchParams.get('limit') || 0);
-  const ranked = url.searchParams.get('ranked') === '1';
-  const start = days ? Math.floor(Date.now() / 1000) - days * 86400 : null;
-  try {
-    const token = await tokenFor(env, u);
-    if (kind === 'raw') return json(await stratzGql(env, u, { id: Number(id), take: 5, skip: 0, start }, token));
-    const want = limit || STRATZ_PAGE * STRATZ_MAX_PAGES;
-    let acct = null, out = [], skip = 0;
-    for (let page = 0; page < STRATZ_MAX_PAGES && out.length < want; page++) {
-      const take = ranked ? STRATZ_PAGE : Math.min(STRATZ_PAGE, want - out.length);
-      const p = (await stratzGql(env, u, { id: Number(id), take, skip, start }, token)).data.player;
-      if (!p) break;
-      acct = acct || p.steamAccount;
-      const ms = p.matches || [];
-      for (const m of ms) {
-        const me = (m.players || [])[0];
-        if (!me) continue;
-        if (ranked && !(m.lobbyType === 'RANKED' || m.lobbyType === 7)) continue;
-        if (out.length >= want) break;
-        // [posição 1-5 (0 = desconhecida), vitória 0/1, herói, GPM, XPM, last hits, duração (s), abates, mortes, assistências, dano em heróis, dano em torres, cura, início]
-        out.push([POS[me.position] || 0, me.isVictory ? 1 : 0, me.heroId || 0, me.goldPerMinute ?? null, me.experiencePerMinute ?? null, me.numLastHits ?? null, m.durationSeconds || null,
-          me.kills ?? null, me.deaths ?? null, me.assists ?? null, me.heroDamage ?? null, me.towerDamage ?? null, me.heroHealing ?? null, m.startDateTime || null]);
-      }
-      if (ms.length < take) break;
-      skip += take;
-    }
-    return json({
-      rank_tier: acct && acct.seasonRank || null,
-      leaderboard: acct && acct.seasonLeaderboardRank || null,
-      persona: acct && acct.name || null,
-      avatar: acct && acct.avatar || null,
-      truncated: !limit && out.length >= STRATZ_PAGE * STRATZ_MAX_PAGES,
-      matches: out
-    });
-  } catch (e) {
-    return json({ error: e.message, blocked: !!e.blocked, raw: e.raw }, e.status || 502);
-  }
-}
-
 async function steam(url, env, u) {
   const path = url.searchParams.get('path') || '';
   const key = env.STEAM_KEY;
@@ -484,12 +341,9 @@ export default {
       if (/^\/usage\/?$/.test(url.pathname)) return done(await usage(env, u));
       if (/^\/bench\/?$/.test(url.pathname)) return done(await bench(req, env, url, u));
       if (/^\/history\/?$/.test(url.pathname)) return done(await history(req, env, url, u));
-      if (/^\/tokens\/?$/.test(url.pathname)) return done(await tokens(req, env, url, u));
       if (/^\/reviews\/?$/.test(url.pathname)) return done(await reviews(req, env, url, u));
       const dm = url.pathname.match(/^\/d2ai\/(\d{1,13})\/(scoreboard|status|prepare|review)\/?$/);
       if (dm) return done(await d2ai(req, env, url, u, Number(dm[1]), dm[2]));
-      const sm = url.pathname.match(/^\/stratz\/(player|raw)\/(\d{1,12})\/?$/);
-      if (sm) return done(await stratz(url, env, u, sm[1], sm[2]));
       return done(await steam(url, env, u));
     } catch (e) {
       return done(json({ error: 'Erro no servidor: ' + e.message }, 500));

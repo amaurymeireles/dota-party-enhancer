@@ -396,10 +396,6 @@ input[type=range]{padding:0;min-height:28px;accent-color:var(--red);border:0;bac
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips button{border-color:var(--c);color:var(--c);min-height:38px;padding:6px 12px}
 .chips button.off{opacity:.35;border-style:dashed}
-.tok .mask{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)}
-.tok .mask svg{width:15px;height:15px;color:var(--good)}
-.tok .mask b{font-family:ui-monospace,monospace;color:var(--ink);font-weight:600;letter-spacing:.5px}
-.edit-off .tok input,.edit-off .tok button{pointer-events:none;opacity:.55}
 .accs:not(:has(.accrow))::before{content:"Nenhuma conta ainda";font-size:13px;color:var(--mute)}
 .pref .pcs{display:flex;gap:6px}
 .pref small{font-size:12px;color:var(--mute);white-space:nowrap}
@@ -447,8 +443,6 @@ input[type=range]{padding:0;min-height:28px;accent-color:var(--red);border:0;bac
 .edhead .who{display:grid;gap:2px;min-width:0}
 .edhead .who b{font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .edhead .who small{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden}
-.edhead .tg{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--panel2);color:var(--mute);white-space:nowrap}
-.edhead .tg.on{color:var(--good);background:rgba(79,191,122,.12)}
 .mini{display:flex;gap:4px}
 .mini i{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font:700 15px/1 var(--cond);font-style:normal;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);box-shadow:inset 0 -2px 0 rgba(0,0,0,.2)}
 .mini i.veto{color:var(--mute);background:repeating-linear-gradient(135deg,var(--field) 0 4px,rgba(255,107,87,.16) 4px 8px);text-decoration:line-through;text-decoration-thickness:2px}
@@ -476,15 +470,9 @@ input[type=range]{padding:0;min-height:28px;accent-color:var(--red);border:0;bac
 .accrow .acc{display:contents}
 .accrow .acc .av{order:0;flex:none}
 .accrow .acc a,.accrow .acc>.sk{order:1;flex:1 1 120px;max-width:none}
-.accrow .tok{order:2}
 .accrow .acc button{order:3;flex:none;width:34px;height:34px;min-height:34px;padding:0;border-radius:10px;background:none;border:0;color:var(--mute);font-size:18px}
 .accrow .acc button:hover{color:#ff8a78;background:rgba(255,107,87,.1)}
-.tok{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px;flex:0 1 auto;min-width:0;margin-left:auto}
-.tok:has(input){flex:1 1 100%}
-.tok input{flex:1 1 200px;min-height:36px;padding:6px 12px;font-size:14px;font-family:ui-monospace,monospace}
-.tok .btn.sm{min-height:34px}
-.tok .addtok svg,.showadd svg{width:15px;height:15px}
-.tok .mask{padding:0 6px}
+.showadd svg{width:15px;height:15px}
 .showadd{color:var(--mute)}
 .addacc{display:flex;gap:6px;width:min(100%,520px)}
 .addacc[hidden],.showadd[hidden]{display:none}
@@ -499,12 +487,8 @@ input[type=range]{padding:0;min-height:28px;accent-color:var(--red);border:0;bac
 @media(max-width:600px){
   .edhead{grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-areas:"av who ns ch" "av mini mini mini";gap:6px 12px}
   .edhead>.avs,.edhead>.sk{grid-area:av;align-self:start;margin-top:2px}.edhead .who{grid-area:who}.edhead .mini{grid-area:mini;justify-self:start}.edhead .ns{grid-area:ns}.edhead .chev{grid-area:ch}
-  .accrow .tok{flex:1 1 100%;justify-content:flex-start;margin-left:0}
   .edrow .acts .go{flex:1;order:0;margin-left:0}
   .edhead .who small{flex-wrap:wrap;row-gap:3px;white-space:normal}
-  .accrow .tok{order:4}
-  .tok .mask .tl{display:none}
-  .tok .btn.sm{padding:0 10px}
 }
 @media(prefers-reduced-motion:reduce){.edbody,.edhead .chev,.edhelp summary::before{transition:none}}
 .edrow .btn.go:disabled{opacity:.3;filter:grayscale(.7);box-shadow:none;cursor:default}
@@ -998,12 +982,11 @@ a{color:var(--p2)}
   <p class="sub">As mudanças valem na hora para o resultado atual e ficam salvas neste navegador.</p>
   <div class="panel"><h3>Dados analisados</h3>
     <div class="row" style="gap:16px">
-      <label class="field"><span>Fonte dos dados</span><div class="sel"><select id="source"><option value="opendota">OpenDota</option><option value="stratz">STRATZ</option></select></div></label>
       <label class="field"><span>Período analisado</span><div class="sel"><select id="days"><option value="7">7 dias</option><option value="14">14 dias</option><option value="30">30 dias</option><option value="60">60 dias</option><option value="90">90 dias</option><option value="180">6 meses</option><option value="365">1 ano</option><option value="730">2 anos</option><option value="1095">3 anos</option><option value="0">Sem limite</option></select></div></label>
       <label class="field"><span>Máx. partidas (as mais recentes)</span><div class="sel"><select id="limit"><option value="20">20</option><option value="50">50</option><option value="100">100</option><option value="200">200</option><option value="500">500</option><option value="1000">1.000</option><option value="2000">2.000</option><option value="0">Todas</option></select></div></label>
     </div>
     <label class="switch"><input type="checkbox" id="ranked"><span class="sw"></span><span class="swt"><b>Só partidas ranqueadas</b><small>Ignora partidas normais, turbo e outros modos, que costumam ser jogadas de forma menos séria.</small></span></label>
-    <p class="mute" style="margin:12px 0 0">Períodos longos e "Todas" refletem melhor o histórico, mas o primeiro cálculo demora mais e o resultado pesa menos o momento atual de cada um. O que vier primeiro, período ou número de partidas, limita a busca. O OpenDota estima a posição de cada partida pela lane e pelo farm; o STRATZ informa a posição já calculada, mas só para contas com token salvo em Jogadores. Se o STRATZ falhar ou a conta não tiver token, o app usa o OpenDota automaticamente.</p>
+    <p class="mute" style="margin:12px 0 0">Períodos longos e "Todas" refletem melhor o histórico, mas o primeiro cálculo demora mais e o resultado pesa menos o momento atual de cada um. O que vier primeiro, período ou número de partidas, limita a busca. O OpenDota estima a posição de cada partida pela lane e pelo farm.</p>
   </div>
   <div class="panel"><h3>Opções de cálculo</h3>
     <div class="opt">
@@ -1026,10 +1009,8 @@ a{color:var(--p2)}
   <details class="edhelp"><summary>Como funciona</summary><ul>
     <li><b>Preferência:</b> arraste os cards de posição, da esquerda (mais preferida) para a direita (menos preferida). Toque num card para vetar a posição, até 2 por jogador; o app nunca a sugere.</li>
     <li><b>Contas:</b> um jogador pode ter várias contas da Steam. Cole o link do perfil e clique em <b>Adicionar</b>.</li>
-    <li><b>STRATZ (opcional):</b> cada conta precisa do token do próprio dono (stratz.com/api). Ele é salvo de forma criptografada e só os 4 últimos caracteres aparecem. Sem token, o app usa o OpenDota.</li>
     <li>Depois de <b>Salvar</b>, as alterações aparecem para todos em poucos segundos.</li>
   </ul></details>
-  <p class="err" id="tokWarn" hidden></p>
   <div class="edlist">
     <div id="editor"></div>
     <button type="button" class="addpl" id="addPl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Adicionar jogador</button>
@@ -1055,7 +1036,7 @@ a{color:var(--p2)}
     <h2>O caminho do cálculo</h2>
     <p>Para cada jogador selecionado, o app busca as partidas recentes, descobre em que posição cada uma foi jogada, avalia o desempenho em cada partida e transforma isso numa nota por posição. Depois, testa todas as formas de distribuir o grupo entre as cinco posições e escolhe a melhor.</p>
     <div class="flow" aria-label="Fluxo do cálculo">
-      <div class="fs"><b>1</b><span>Partidas</span><small>OpenDota ou STRATZ, só ranqueadas por padrão</small></div>
+      <div class="fs"><b>1</b><span>Partidas</span><small>do OpenDota, só ranqueadas por padrão</small></div>
       <div class="fs"><b>2</b><span>Posição</span><small>de cada partida, pela lane e pelo farm</small></div>
       <div class="fs"><b>3</b><span>Desempenho</span><small>comparado com quem jogou o mesmo herói</small></div>
       <div class="fs"><b>4</b><span>Skill Rating</span><small>uma nota de 0 a 100 por posição</small></div>
@@ -1065,7 +1046,7 @@ a{color:var(--p2)}
 
   <section class="ab">
     <h2>1. Em que posição foi cada partida</h2>
-    <p>Com o STRATZ, a posição já vem calculada. Com o OpenDota, o app olha a lane em que o jogador ficou e quanto ele farmou: com 2,6 ou mais last hits por minuto (ou GPM de 430 ou mais), ele é considerado Core; abaixo disso, suporte.</p>
+    <p>O app olha a lane em que o jogador ficou e quanto ele farmou: com 2,6 ou mais last hits por minuto (ou GPM de 430 ou mais), ele é considerado Core; abaixo disso, suporte.</p>
     <div class="lanes">
       <div class="ln"><span class="lnn">Safe lane</span><span class="pill" style="--c:var(--p1)">Core → Carry</span><span class="pill" style="--c:var(--p5)">suporte → Suporte 5</span></div>
       <div class="ln"><span class="lnn">Mid lane</span><span class="pill" style="--c:var(--p2)">Core → Mid</span><span class="pill" style="--c:var(--p4)">suporte → Suporte 4</span></div>
@@ -1149,7 +1130,7 @@ a{color:var(--p2)}
     <ul>
       <li>As referências por herói misturam todos os ranks e patches: 50 é o jogador típico daquele herói em geral, não do seu rank.</li>
       <li>Os pesos dos componentes e da distribuição são escolhas justificadas, não estimados estatisticamente, porque o grupo é pequeno para isso.</li>
-      <li>Com o OpenDota, parte das posições é estimada. Com o STRATZ, ela vem pronta.</li>
+      <li>O OpenDota não informa a posição de cada partida, só a lane. Por isso, parte das posições é estimada pelo farm.</li>
     </ul>
   </section>
 </div>
@@ -1247,14 +1228,11 @@ dict:{
 "Consultando perfis da Steam…": "Looking up Steam profiles…",
 "Buscando estatísticas de {n} ({i}/{t})": "Fetching stats for {n} ({i}/{t})",
 "Falha de rede": "Network error",
-"STRATZ falhou para {n}; usando OpenDota…": "STRATZ failed for {n}; using OpenDota…",
 "Buscando parceiros de {n}…": "Fetching teammates of {n}…",
 "Lendo o histórico do rodízio…": "Reading the rotation history…",
 "{n} jogador sem dados: usando só preferência para ele.": "{n} player without data: using only their preference.",
 "{n} jogadores sem dados: usando só preferência para eles.": "{n} players without data: using only their preferences.",
 "Referências de desempenho: {ok} de {n} heróis prontos. O restante está sendo baixado em segundo plano e entra no próximo cálculo; até lá, essas partidas contam só para jogos e vitórias.": "Performance benchmarks: {ok} of {n} heroes ready. The rest is downloading in the background and will be used in the next calculation; until then, those matches only count toward games and wins.",
-"Dados atualizados pelo OpenDota. O STRATZ não respondeu: {e}": "Data updated from OpenDota. STRATZ did not respond: {e}",
-"Dados atualizados. Para {list}, o app usou o OpenDota porque o STRATZ não respondeu: {e}": "Data updated. For {list}, the app used OpenDota because STRATZ did not respond: {e}",
 "Dados atualizados ({s}).": "Data updated ({s}).",
 "Nenhuma combinação possível: os vetos e as posições fixadas dos jogadores selecionados se chocam. Ajuste uma fixação ou um veto.": "No possible lineup: the vetoes and locked positions of the selected players conflict. Change a lock or a veto.",
 "Confiança {p}%": "Confidence {p}%",
@@ -1322,12 +1300,9 @@ dict:{
 "{n} avaliada": "{n} rated",
 "{n} avaliadas": "{n} rated",
 "{p}% vitórias": "{p}% wins",
-"{n} sem posição definida": "{n} without a defined position",
 "{n} sem lane (posição estimada)": "{n} without a lane (estimated position)",
 "só últimas 20": "latest 20 only",
 "limitado às 3.000 mais recentes": "limited to the 3,000 most recent",
-"fonte": "source",
-"(STRATZ falhou)": "(STRATZ failed)",
 "Skill Rating: 0–100 contra quem joga o mesmo herói (50 = típico)": "Skill Rating: 0–100 against players of the same hero (50 = typical)",
 "Confiança da nota, pelo número de partidas avaliadas": "Rating confidence, based on the number of rated matches",
 "Contribuição para vitórias: taxa de vitória ajustada para poucas partidas": "Win contribution: win rate adjusted for few matches",
@@ -1342,17 +1317,7 @@ dict:{
 "Sincronizando…": "Syncing…",
 "Banco não configurado": "Database not configured",
 "Sem conexão": "Offline",
-"o Worker publicado ainda não tem a rota de tokens": "the deployed Worker does not have the tokens route yet",
-"Tokens do STRATZ indisponíveis: {e}. Publique o código atual de worker/steam-proxy.js no Cloudflare e confira o secret TOKEN_KEY.": "STRATZ tokens unavailable: {e}. Deploy the current worker/steam-proxy.js code to Cloudflare and check the TOKEN_KEY secret.",
-"Token salvo e criptografado; só os 4 últimos caracteres são mostrados": "Token saved and encrypted; only the last 4 characters are shown",
-"Trocar": "Change",
-"Remover o token do STRATZ desta conta": "Remove this account's STRATZ token",
 "Remover": "Remove",
-"Opcional: com o token do dono da conta, o app usa o STRATZ para saber a posição de cada partida": "Optional: with the account owner's token, the app uses STRATZ to get the position of each match",
-"Novo token do STRATZ": "New STRATZ token",
-"Cole o token do STRATZ": "Paste the STRATZ token",
-"Token do STRATZ desta conta": "STRATZ token for this account",
-"Salvar token": "Save token",
 "Cancelar": "Cancel",
 "Remover conta": "Remove account",
 "Remover esta conta do jogador": "Remove this account from the player",
@@ -1361,10 +1326,6 @@ dict:{
 "(arraste para ordenar, toque para vetar)": "(drag to reorder, tap to veto)",
 "Ordem de preferência": "Preference order",
 "Cada jogador pode vetar no máximo 2 posições.": "Each player can veto up to 2 positions.",
-"em todas": "on all",
-"ativo": "on",
-"em {a} de {n}": "on {a} of {n}",
-"Só OpenDota": "OpenDota only",
 "Preferência a definir": "Preference not set",
 "Novo jogador": "New player",
 "{n} conta da Steam": "{n} Steam account",
@@ -1391,13 +1352,8 @@ dict:{
 "Cole o link de um perfil da Steam, como https://steamcommunity.com/id/nome/ ou /profiles/7656119…": "Paste a Steam profile link, like https://steamcommunity.com/id/name/ or /profiles/7656119…",
 "Essa conta já está neste jogador.": "This account is already on this player.",
 "Essa conta também está em {n}.": "This account is also on {n}.",
-"Cole o token do STRATZ desta conta.": "Paste this account's STRATZ token.",
 "Salvando…": "Saving…",
-"O Worker não confirmou o salvamento: o código publicado no Cloudflare está desatualizado. Publique o worker/steam-proxy.js atual e crie o secret TOKEN_KEY.": "The Worker did not confirm the save: the code deployed to Cloudflare is outdated. Deploy the current worker/steam-proxy.js and create the TOKEN_KEY secret.",
-"Token salvo e criptografado. Só os 4 últimos caracteres ficam visíveis.": "Token saved and encrypted. Only the last 4 characters are visible.",
 "Confirmar": "Confirm",
-"O Worker não confirmou a remoção: o código publicado no Cloudflare está desatualizado.": "The Worker did not confirm the removal: the code deployed to Cloudflare is outdated.",
-"Token removido.": "Token removed.",
 "Confirmar remoção": "Confirm removal",
 "Removendo…": "Removing…",
 "Jogadores do grupo em times opostos": "Group players on opposite teams",
@@ -1520,7 +1476,6 @@ dict:{
 "Plano gratuito: 100.000 requisições por dia, zeradas às 00:00 UTC.": "Free plan: 100,000 requests per day, reset at 00:00 UTC.",
 "Banco da lista de jogadores": "Player list database",
 "Plano gratuito: 100.000 linhas gravadas e 5 milhões lidas por dia.": "Free plan: 100,000 rows written and 5 million read per day.",
-"Token padrão: 10.000 chamadas por dia, 2.000 por hora e 250 por minuto, compartilhadas pelo grupo. Cada jogador consome 1 chamada a cada 100 partidas.": "Default token: 10,000 calls per day, 2,000 per hour and 250 per minute, shared by the group. Each player uses 1 call per 100 matches.",
 "Chamadas deste navegador": "Calls from this browser",
 "O OpenDota informa {n} chamadas restantes hoje.": "OpenDota reports {n} calls left today.",
 "Sem chave, o limite é de 2.000 chamadas por dia e 60 por minuto, contados por IP. Cada pessoa tem o próprio limite, então o número é deste navegador.": "Without a key, the limit is 2,000 calls per day and 60 per minute, counted per IP. Each person has their own limit, so the number is for this browser.",
@@ -1580,20 +1535,12 @@ dict:{
 "Dados inválidos.": "Invalid data.",
 "Método não suportado.": "Method not supported.",
 "Link de conta Steam inválido.": "Invalid Steam account link.",
-"Token inválido: cole o token completo do STRATZ, sem espaços.": "Invalid token: paste the full STRATZ token, without spaces.",
 "Composição inválida.": "Invalid lineup.",
 "O dota2.ai não respondeu.": "dota2.ai did not respond.",
 "Limite de análises do dota2.ai atingido.": "dota2.ai analysis limit reached.",
 "Partida fora do Match Review (só partidas do grupo dos últimos 14 dias).": "Match not in Match Review (only group matches from the last 14 days).",
 "Placar indisponível no dota2.ai.": "Scoreboard unavailable on dota2.ai.",
 "Herói inválido.": "Invalid hero.",
-"Secret TOKEN_KEY não configurado no Worker (mínimo 16 caracteres).": "TOKEN_KEY secret not configured in the Worker (minimum 16 characters).",
-"Não foi possível decifrar o token desta conta (o TOKEN_KEY mudou?). Salve o token de novo.": "Could not decrypt this account's token (did TOKEN_KEY change?). Save the token again.",
-"Esta conta não tem token do STRATZ (adicione em Gerenciar jogadores).": "This account has no STRATZ token (add one in Players).",
-"O STRATZ bloqueou temporariamente o acesso do servidor (proteção anti-bot)": "STRATZ temporarily blocked the server's access (anti-bot protection)",
-"Limite de chamadas do STRATZ atingido.": "STRATZ rate limit reached.",
-"O STRATZ recusou o servidor: ele aceita só uma conta Steam por endereço.": "STRATZ refused the server: it only accepts one Steam account per address.",
-"Nenhum token do STRATZ salvo (adicione em Jogadores).": "No STRATZ token saved (add one in Players).",
 "Sobre": "About",
 "Marque quem vai jogar e clique em <b>Calcular posições<\/b>. A sugestão combina preferência, desempenho recente e rank.": "Select who is playing and click <b>Calculate positions<\/b>. The suggestion combines preference, recent performance and rank.",
 "Limpar<span class=\"lg\"> seleção<\/span>": "Clear<span class=\"lg\"> selection<\/span>",
@@ -1607,7 +1554,6 @@ dict:{
 "As mudanças valem na hora para o resultado atual e ficam salvas neste navegador.": "Changes apply right away to the current result and are saved in this browser.",
 "Termos técnicos do Dota, como Carry, Mid, GPM e os nomes dos heróis, ficam em inglês nos dois idiomas.": "Dota technical terms, like Carry, Mid, GPM and hero names, stay in English in both languages.",
 "Dados analisados": "Analyzed data",
-"Fonte dos dados": "Data source",
 "Período analisado": "Analyzed period",
 "7 dias": "7 days",
 "14 dias": "14 days",
@@ -1632,7 +1578,6 @@ dict:{
 "Como funciona": "How it works",
 "<b>Preferência:<\/b> arraste os cards de posição, da esquerda (mais preferida) para a direita (menos preferida). Toque num card para vetar a posição, até 2 por jogador; o app nunca a sugere.": "<b>Preference:<\/b> drag the position cards, from left (most preferred) to right (least preferred). Tap a card to veto that position, up to 2 per player; the app never suggests it.",
 "<b>Contas:<\/b> um jogador pode ter várias contas da Steam. Cole o link do perfil e clique em <b>Adicionar<\/b>.": "<b>Accounts:<\/b> a player can have several Steam accounts. Paste the profile link and click <b>Add<\/b>.",
-"<b>STRATZ (opcional):<\/b> cada conta precisa do token do próprio dono (stratz.com/api). Ele é salvo de forma criptografada e só os 4 últimos caracteres aparecem. Sem token, o app usa o OpenDota.": "<b>STRATZ (optional):<\/b> each account needs its owner's own token (stratz.com/api). It is saved encrypted and only the last 4 characters are shown. Without a token, the app uses OpenDota.",
 "Depois de <b>Salvar<\/b>, as alterações aparecem para todos em poucos segundos.": "After you <b>Save<\/b>, changes show up for everyone within a few seconds.",
 "Adicionar jogador": "Add player",
 "Consumo diário das APIs usadas pelo app em relação aos limites dos planos gratuitos. Os limites voltam a zero todo dia à meia-noite UTC.": "Daily usage of the APIs used by the app compared with the free plan limits. Limits reset every day at midnight UTC.",
@@ -1641,7 +1586,6 @@ dict:{
 "Para cada jogador selecionado, o app busca as partidas recentes, descobre em que posição cada uma foi jogada, avalia o desempenho em cada partida e transforma isso numa nota por posição. Depois, testa todas as formas de distribuir o grupo entre as cinco posições e escolhe a melhor.": "For each selected player, the app fetches recent matches, finds out which position each one was played in, rates the performance in each match and turns that into a rating per position. Then it tests every way to split the group across the five positions and picks the best one.",
 "Fluxo do cálculo": "Calculation flow",
 "Posição": "Position",
-"OpenDota ou STRATZ, só ranqueadas por padrão": "OpenDota or STRATZ, ranked only by default",
 "de cada partida, pela lane e pelo farm": "of each match, from lane and farm",
 "Desempenho": "Performance",
 "comparado com quem jogou o mesmo herói": "compared with players of the same hero",
@@ -1649,7 +1593,6 @@ dict:{
 "Distribuição": "Lineup",
 "Skill + preferência, vetos, rodízio e sinergia": "Skill + preference, vetoes, rotation and synergy",
 "1. Em que posição foi cada partida": "1. Which position each match was played in",
-"Com o STRATZ, a posição já vem calculada. Com o OpenDota, o app olha a lane em que o jogador ficou e quanto ele farmou: com 2,6 ou mais last hits por minuto (ou GPM de 430 ou mais), ele é considerado Core; abaixo disso, suporte.": "With STRATZ, the position comes already calculated. With OpenDota, the app looks at the player's lane and how much they farmed: with 2.6 or more last hits per minute (or 430+ GPM), they count as Core; below that, support.",
 "suporte → Suporte 5": "support → Support 5",
 "suporte → Suporte 4": "support → Support 4",
 "→ Suporte 4": "→ Support 4",
@@ -1699,7 +1642,6 @@ dict:{
 "Limitações conhecidas": "Known limitations",
 "As referências por herói misturam todos os ranks e patches: 50 é o jogador típico daquele herói em geral, não do seu rank.": "Hero benchmarks mix all ranks and patches: 50 is the typical player of that hero overall, not at your rank.",
 "Os pesos dos componentes e da distribuição são escolhas justificadas, não estimados estatisticamente, porque o grupo é pequeno para isso.": "The component and lineup weights are reasoned choices, not statistically estimated, because the group is too small for that.",
-"Com o OpenDota, parte das posições é estimada. Com o STRATZ, ela vem pronta.": "With OpenDota, some positions are estimated. With STRATZ, they come ready.",
 "Filtrar partidas por conta da Steam": "Filter matches by Steam account",
 "Quem jogou longe das posições preferidas nos últimos 14 dias ganha prioridade nas próximas composições. Para funcionar, confirme a composição no Assistente de Funções quando o grupo for jogar com ela.": "Players who played away from their preferred positions in the last 14 days get priority in the next lineups. For this to work, confirm the lineup in Roles Assistant when the group is going to play with it.",
 "O Dota Tools reúne ferramentas para ajudar o seu grupo no Dota. Esta página explica como o Assistente de Funções decide quem joga em cada posição, do dado bruto até a composição sugerida.": "Dota Tools brings together tools to help your group in Dota. This page explains how Roles Assistant decides who plays each position, from raw data to the suggested lineup.",
@@ -1708,7 +1650,6 @@ dict:{
 "Relatórios da Análise de Partidas": "Match Review reports",
 "Esta partida não está na Análise de Partidas dos últimos 14 dias.": "This match is not in the Match Review for the last 14 days.",
 "Nenhuma conta do grupo tem ID da Steam resolvido. Confira os links em Jogadores.": "No group account has a resolved Steam ID. Check the links in Players.",
-"Períodos longos e \"Todas\" refletem melhor o histórico, mas o primeiro cálculo demora mais e o resultado pesa menos o momento atual de cada um. O que vier primeiro, período ou número de partidas, limita a busca. O OpenDota estima a posição de cada partida pela lane e pelo farm; o STRATZ informa a posição já calculada, mas só para contas com token salvo em Jogadores. Se o STRATZ falhar ou a conta não tiver token, o app usa o OpenDota automaticamente.": "Long periods and \"All\" reflect the history better, but the first calculation takes longer and the result weighs each player's current form less. Whichever comes first, period or number of matches, limits the search. OpenDota estimates each match's position from the lane and farm; STRATZ provides the position already calculated, but only for accounts with a token saved in Players. If STRATZ fails or the account has no token, the app uses OpenDota automatically.",
 "<span class=\"lg\">Assistente de <\/span>Funções": "Roles<span class=\"lg\"> Assistant<\/span>",
 "Análise<span class=\"lg\"> de Partidas<\/span>": "<span class=\"lg\">Match <\/span>Review",
 "Config<span class=\"lg\">urações<\/span><span class=\"sm\">.<\/span>": "Settings",
@@ -1723,14 +1664,16 @@ dict:{
 "Análise de Partidas": "Match Review",
 "Configurações": "Settings",
 "Partida fora da Análise de Partidas (só partidas do grupo dos últimos 14 dias).": "Match not in Match Review (only group matches from the last 14 days).",
-"Esta conta não tem token do STRATZ (adicione em Jogadores).": "This account has no STRATZ token (add one in Players)."
+"do OpenDota, só ranqueadas por padrão": "from OpenDota, ranked only by default",
+"O app olha a lane em que o jogador ficou e quanto ele farmou: com 2,6 ou mais last hits por minuto (ou GPM de 430 ou mais), ele é considerado Core; abaixo disso, suporte.": "The app looks at the player's lane and how much they farmed: with 2.6 or more last hits per minute (or 430+ GPM), they count as Core; below that, support.",
+"O OpenDota não informa a posição de cada partida, só a lane. Por isso, parte das posições é estimada pelo farm.": "OpenDota does not report each match's position, only the lane. So some positions are estimated from farm.",
+"Períodos longos e \"Todas\" refletem melhor o histórico, mas o primeiro cálculo demora mais e o resultado pesa menos o momento atual de cada um. O que vier primeiro, período ou número de partidas, limita a busca. O OpenDota estima a posição de cada partida pela lane e pelo farm.": "Long periods and \"All\" reflect the history better, but the first calculation takes longer and the result weighs each player's current form less. Whichever comes first, period or number of matches, limits the search. OpenDota estimates each match's position from the lane and farm."
 },
 // Mensagens do Worker com partes variáveis.
 rx:[
  [/^respondeu (\d+)$/,m=>`responded ${m[1]}`],
  [/^Limite de (\d+) jogadores atingido\.$/,m=>`Limit of ${m[1]} players reached.`],
  [/^O dota2\.ai respondeu (\d+) sem dados\.$/,m=>`dota2.ai responded ${m[1]} with no data.`],
- [/^STRATZ respondeu (\d+) sem JSON$/,m=>`STRATZ responded ${m[1]} without JSON`],
  [/^Erro no servidor: ([\s\S]*)$/,(m,tw)=>`Server error: ${tw(m[1])}`]
 ]};
 </script>
@@ -1809,11 +1752,11 @@ const DEFAULT_PLAYERS=[
  {name:'Zanadreis',prefs:[2,4,5,3,1],accounts:[{url:'https://steamcommunity.com/id/zanadreis/'}]}
 ];
 // Versão do app: atualizada a cada mudança publicada (MAJOR.MINOR.PATCH) e mostrada no rodapé.
-const APP_VERSION='2.25.8', APP_DATE='2026-12-04';
+const APP_VERSION='2.26.0', APP_DATE='2026-12-04';
 // Configuração (só pelo código-fonte)
 const STEAM_PROXY='https://steam-proxy.alefhmartins.workers.dev'; // Cloudflare Worker em worker/steam-proxy.js
 const OPENDOTA_KEY=''; // opcional; a página é pública, então qualquer chave aqui fica visível
-const DEFAULT_SETTINGS={w:{pref:35,perf:25,exp:20,rank:10,rot:10,syn:10},days:90,limit:100,source:'opendota',ranked:true,rot:false,syn:false};
+const DEFAULT_SETTINGS={w:{pref:35,perf:25,exp:20,rank:10,rot:10,syn:10},days:90,limit:100,ranked:true,rot:false,syn:false};
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
@@ -1863,16 +1806,15 @@ let last=null;
 
 // ---------- status dos serviços (rodapé) ----------
 // Mostra o resultado das chamadas que o app já faz. Ao abrir, o Worker é testado pela sincronização
-// de jogadores e o OpenDota por uma chamada leve (/heroes); STRATZ e Steam só depois do primeiro uso.
+// de jogadores e o OpenDota por uma chamada leve (/heroes); a Steam só depois do primeiro uso.
 const SVC_SLOW=4000; // acima disso (ms) o serviço aparece como lento
 const SVC={
   od:{n:'OpenDota',d:'Estatísticas das partidas'},
-  stratz:{n:'STRATZ',d:'Rank e posições das partidas, pelo Worker'},
   steam:{n:'Steam',d:'Nomes e fotos dos perfis'},
   worker:{n:'Worker',d:'Servidor do grupo (Cloudflare Worker e banco D1)'}
 };
 const SVC_TXT=trObj({ok:'Funcionando',slow:'Lento',limit:'Limite atingido',err:'Com erro',down:'Fora do ar',idle:'Não usado'});
-const svc={od:{st:'wait'},stratz:{st:'idle'},steam:{st:'idle'},worker:{st:'wait'}};
+const svc={od:{st:'wait'},steam:{st:'idle'},worker:{st:'wait'}};
 function svcMark(k,st,ms,msg){
   Object.assign(svc[k],{st:st==='ok'&&ms>SVC_SLOW?'slow':st,ms:Math.round(ms||0),at:Date.now(),msg:msg||''});
   renderSvc();
@@ -2024,25 +1966,6 @@ function cacheSave(key,out){
     try{Object.keys(localStorage).filter(k=>k.startsWith(CACHE)&&k!==key).forEach(k=>localStorage.removeItem(k));localStorage.setItem(key,JSON.stringify(out))}catch(e2){}
   }
 }
-async function fetchStratz(acc,force){
-  const id=acc.accountId,{days,limit}=state.settings, key=cacheKey('stratz',id);
-  const c=load(key,null);
-  if(c&&!force&&Date.now()-c.at<TTL) return c;
-  const qs=new URLSearchParams(); if(days) qs.set('days',days); if(limit) qs.set('limit',limit); if(state.settings.ranked) qs.set('ranked','1'); qs.set('url',acc.url);
-  const t0=performance.now(); let r,j;
-  try{r=await fetch(`${STEAM_PROXY.replace(/\/+$/,'')}/stratz/player/${id}?${qs}`,{cache:'no-store'});j=await r.json().catch(()=>({}))}
-  catch(e){svcMark('worker','down',0,'sem resposta');throw e}
-  finally{callDone(performance.now()-t0)}
-  {const ms=performance.now()-t0;
-   if(r.ok&&Array.isArray(j.matches)){svcMark('worker','ok',ms);svcMark('stratz','ok',ms)}
-   else if(r.ok||r.status===404) svcMark('worker','err',ms,'Worker desatualizado');
-   else{svcMark('worker','ok',ms);svcMark('stratz',r.status===429?'limit':'err',ms,j.error||`respondeu ${r.status}`)}}
-  // Worker anterior à 2.25.6: o recado do STRATZ chega só no campo raw
-  if(!r.ok&&/one steam account/i.test(typeof j.raw==='string'?j.raw:'')) j={...j,error:'O STRATZ recusou o servidor: ele aceita só uma conta Steam por endereço.',blocked:true};
-  if(!r.ok||!Array.isArray(j.matches)) throw Object.assign(new Error(tw(j.error)||(r.ok?t('Worker desatualizado: publique o código novo de worker/steam-proxy.js'):t('Worker respondeu {s}',{s:r.status}))),{blocked:!!j.blocked||/respondeu 403 sem JSON/.test(j.error||'')});
-  const out={at:Date.now(),source:'stratz',rank_tier:j.rank_tier??null,leaderboard:j.leaderboard??null,truncated:!!j.truncated,matches:j.matches};
-  cacheSave(key,out); return out;
-}
 async function fetchAccount(acc,force){
   const id=acc.accountId,{days,limit}=state.settings, key=cacheKey('opendota',id);
   const c=load(key,null);
@@ -2143,7 +2066,7 @@ async function warmBench(){
     await pushBench(got); save(BENCH_KEY,BENCH);
   }catch(e){}finally{warming=false}
 }
-const heroesOf=raw=>raw.matches.map(m=>raw.source==='stratz'?m[2]:m[0]);
+const heroesOf=raw=>raw.matches.map(m=>m[0]);
 function classify(m){
   const [hero,slot,rw,dur,lane,roam,gpm,lh]=m;
   const mins=dur?dur/60:null; let core;
@@ -2167,13 +2090,7 @@ function allocate(list,positions,count){
 // Normaliza as partidas das duas fontes num registro único, já com a posição de cada uma.
 function analyze(raw){
   const recs=[]; let tot=0,wins=0,unk=0;
-  if(raw.source==='stratz'){
-    for(const m of raw.matches){
-      const [pos,win,hero,gpm,xpm,lh,dur,k,d,a,hd,td,hh,t]=m; tot++; wins+=win;
-      if(!pos){unk++;continue}
-      recs.push({pos,win,hero,gpm,xpm,lh,dur,k,d,a,hd,td,hh,t});
-    }
-  }else{
+  {
     const count={1:0,2:0,3:0,4:0,5:0}, pend={J:[],C:[],S:[]};
     for(const m of raw.matches){
       if(m[2]==null) continue;
@@ -2459,9 +2376,8 @@ function setStatus(t,bad){const s=$('status');s.textContent=t;s.className=bad?'e
 
 // ---------- ajustes ----------
 function renderSettings(){
-  $('source').value=state.settings.source;$('ranked').checked=!!state.settings.ranked;$('optRot').checked=!!state.settings.rot;$('optSyn').checked=!!state.settings.syn;renderOpts();$('days').value=state.settings.days;$('limit').value=state.settings.limit;
+  $('ranked').checked=!!state.settings.ranked;$('optRot').checked=!!state.settings.rot;$('optSyn').checked=!!state.settings.syn;renderOpts();$('days').value=state.settings.days;$('limit').value=state.settings.limit;
 }
-$('source').onchange=e=>{state.settings.source=e.target.value;persist()};
 $('ranked').onchange=e=>{state.settings.ranked=e.target.checked;persist();renderRoster();loadStreaks()};
 const rotTxt=()=>histCache.err&&!histCache.rows.length?t('Não foi possível ler o histórico ({e}).',{e:histCache.err}):tn(histCache.rows.length,'{n} composição confirmada nos últimos {d} dias.','{n} composições confirmadas nos últimos {d} dias.',{d:ROT_DAYS});
 function renderOpts(){
@@ -2486,23 +2402,17 @@ async function run(force){
   if(!ps.length){setStatus(t('Selecione pelo menos um jogador.'),true);return}
   running=true;
   const {days,limit}=state.settings;
-  const src=state.settings.source;
-  const planned=ps.reduce((n,p)=>{const a=activeAcc(p);if(!a)return n;const c=a.accountId!=null&&load(cacheKey(src,a.accountId),null);
-    return n+(a.accountId==null?2:0)+(force||!c||Date.now()-c.at>=TTL?(src==='stratz'?1:2):0)},0);
+  const planned=ps.reduce((n,p)=>{const a=activeAcc(p);if(!a)return n;const c=a.accountId!=null&&load(cacheKey('opendota',a.accountId),null);
+    return n+(a.accountId==null?2:0)+(force||!c||Date.now()-c.at>=TTL?2:0)},0);
   progStart(planned,t('Preparando…'));
   skeleton();
   if(ps.some(p=>activeAcc(p)&&activeAcc(p).accountId==null)){progLabel(t('Consultando perfis da Steam…'));await hydrate(false)}
-  let i=0, szBlocked='';
+  let i=0;
   for(const p of ps){
     const a=activeAcc(p); i++;
     if(!a||a.accountId==null){data[p.id]={status:'noid'};continue}
     progLabel(t('Buscando estatísticas de {n} ({i}/{t})',{n:p.name,i,t:ps.length}));
-    let raw=null, fallback='';
-    // depois do primeiro bloqueio anti-bot na rodada, os outros jogadores vão direto para o OpenDota (só os que precisariam consultar o STRATZ)
-    if(src==='stratz'){const c=load(cacheKey('stratz',a.accountId),null),fresh=c&&!force&&Date.now()-c.at<TTL;
-      if(szBlocked&&!fresh) fallback=szBlocked;
-      else try{raw=await fetchStratz(a,force)}catch(err){fallback=err.message||t('Falha de rede');if(err.blocked)szBlocked=fallback;progLabel(t('STRATZ falhou para {n}; usando OpenDota…',{n:p.name}))}}
-    try{raw=raw||await fetchAccount(a,force);data[p.id]={status:'ok',raw,accId:a.accountId,fallback}}
+    try{const raw=await fetchAccount(a,force);data[p.id]={status:'ok',raw,accId:a.accountId}}
     catch(err){data[p.id]={status:'err',msg:err.message||t('Falha de rede')}}
     if(state.settings.syn&&data[p.id].status==='ok'){progLabel(t('Buscando parceiros de {n}…',{n:p.name}));try{data[p.id].peers=await fetchPeers(a,force)}catch(e){data[p.id].peers=null}}
   }
@@ -2511,8 +2421,8 @@ async function run(force){
   for(const p of okIds){data[p.id].an=analyze(data[p.id].raw);data[p.id].rt=rate(data[p.id].an)}
   if(state.settings.rot){progLabel(t('Lendo o histórico do rodízio…'));await loadHistory(true)}
   running=false; progEnd();
-  const errs=ps.filter(p=>data[p.id]?.status!=='ok').length, fb=ps.filter(p=>data[p.id]?.fallback);
-    setStatus(errs?tn(errs,'{n} jogador sem dados: usando só preferência para ele.','{n} jogadores sem dados: usando só preferência para eles.'):benchMissing?t('Referências de desempenho: {ok} de {n} heróis prontos. O restante está sendo baixado em segundo plano e entra no próximo cálculo; até lá, essas partidas contam só para jogos e vitórias.',{ok:bench.total-benchMissing,n:bench.total}):fb.length?(fb.length===okIds.length?t('Dados atualizados pelo OpenDota. O STRATZ não respondeu: {e}',{e:data[fb[0].id].fallback}):t('Dados atualizados. Para {list}, o app usou o OpenDota porque o STRATZ não respondeu: {e}',{list:fb.map(p=>p.name).join(', '),e:data[fb[0].id].fallback})):t('Dados atualizados ({s}).',{s:src==='stratz'?'STRATZ':'OpenDota'}),!!errs);
+  const errs=ps.filter(p=>data[p.id]?.status!=='ok').length;
+    setStatus(errs?tn(errs,'{n} jogador sem dados: usando só preferência para ele.','{n} jogadores sem dados: usando só preferência para eles.'):benchMissing?t('Referências de desempenho: {ok} de {n} heróis prontos. O restante está sendo baixado em segundo plano e entra no próximo cálculo; até lá, essas partidas contam só para jogos e vitórias.',{ok:bench.total-benchMissing,n:bench.total}):t('Dados atualizados ({s}).',{s:'OpenDota'}),!!errs);
   renderRoster(); compute();
 }
 $('calc').onclick=()=>run(false);
@@ -2662,7 +2572,7 @@ function renderStats(){
   const {ps}=last; $('statsSec').hidden=false;
   $('stats').innerHTML=ps.map(p=>{
     const d=data[p.id]||{}, a=activeAcc(p);
-    const links=a?[`<a href="${esc(a.url)}" target="_blank" rel="noopener">Steam</a>`,...(a.accountId!=null?[`<a href="https://www.dotabuff.com/players/${a.accountId}" target="_blank" rel="noopener">Dotabuff</a>`,`<a href="https://www.opendota.com/players/${a.accountId}" target="_blank" rel="noopener">OpenDota</a>`,`<a href="https://stratz.com/players/${a.accountId}" target="_blank" rel="noopener">STRATZ</a>`]:[])].join(''):'';
+    const links=a?[`<a href="${esc(a.url)}" target="_blank" rel="noopener">Steam</a>`,...(a.accountId!=null?[`<a href="https://www.dotabuff.com/players/${a.accountId}" target="_blank" rel="noopener">Dotabuff</a>`,`<a href="https://www.opendota.com/players/${a.accountId}" target="_blank" rel="noopener">OpenDota</a>`]:[])].join(''):'';
     let body='';
     if(!a||a.accountId==null){
       body=`<p class="err">${t('Não consegui obter o ID numérico desta conta pela Steam.')}</p>
@@ -2673,7 +2583,7 @@ function renderStats(){
       const an=d.an, raw=d.raw, rt=d.rt;
       const wrp=Math.round(an.wr*100);
       const facts=[`<span><b>${nf(an.tot)}</b> ${tn(an.tot,'partida','partidas')} ${periodTxt()}</span>`,`<span><b>${nf(rt.scoredN)}</b> ${tn(rt.scoredN,'avaliada','avaliadas')}</span>`,an.tot?`<span class="${wrp>=50?'up':'dn'}">${t('{p}% vitórias',{p:wrp})}</span>`:''].join('');
-      const notes=[an.unk?(raw.source==='stratz'?t('{n} sem posição definida',{n:an.unk}):t('{n} sem lane (posição estimada)',{n:an.unk})):'',raw.source==='recent'?t('só últimas 20'):'',raw.truncated?t('limitado às 3.000 mais recentes'):'',`${t('fonte')}: ${raw.source==='stratz'?'STRATZ':'OpenDota'}${d.fallback?' '+t('(STRATZ falhou)'):''}`].filter(Boolean).join(' · ');
+      const notes=[an.unk?t('{n} sem lane (posição estimada)',{n:an.unk}):'',raw.source==='recent'?t('só últimas 20'):'',raw.truncated?t('limitado às 3.000 mais recentes'):''].filter(Boolean).join(' · ');
       const meta=`<div class="facts">${facts}</div><p class="meta">${notes}</p>`;
       const bestR=an.tot?[1,2,3,4,5].reduce((b,r)=>rt.pos[r].skill>rt.pos[b].skill?r:b,1):0;
       const table=an.tot?`<table class="pt"><tr><th>Pos</th><th>${t('Jogos')}</th><th title="${t('Skill Rating: 0–100 contra quem joga o mesmo herói (50 = típico)')}">Skill</th><th title="${t('Confiança da nota, pelo número de partidas avaliadas')}">${t('Conf.')}</th><th title="${t('Contribuição para vitórias: taxa de vitória ajustada para poucas partidas')}">${t('Vit. aj.')}</th></tr>${[1,2,3,4,5].map(r=>{const s=rt.pos[r];return `<tr style="--c:var(--p${r});--gc:${GRADE_C[grade(s.skill)]}"${r===bestR?` class="top" title="${t('Melhor posição')}"`:''}><td><span class="pn">${POS[r]}</span></td><td>${nf(s.g)}</td><td><span class="sv"><b>${Math.round(s.skill)}</b>${gradeChip(s.skill)}<i style="--v:${Math.round(s.skill)}%"></i></span></td><td>${confBars(s.conf)}</td><td>${Math.round(s.winc*100)}%</td></tr>`}).join('')}</table>`:`<p class="mute">${t('Sem partidas no período (perfil privado ou inativo). Skill fica em 50 com confiança zero.')}</p>`;
@@ -2744,26 +2654,7 @@ function schedule(){
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){pull().then(schedule)}else clearTimeout(sync.timer)});
 
 // ---------- editor ----------
-// ---------- tokens do STRATZ por conta (guardados criptografados no Worker) ----------
-let TOKENS={}, TOKENS_LOADED=false; // url normalizada → últimos 4 caracteres
-const normUrl=u=>(steamUrl(u)||String(u||'')).toLowerCase(); // mesma normalização do Worker
-let TOKENS_ERR='';
-async function loadTokens(){
-  try{const j=await workerGet('/tokens');
-    if(!Array.isArray(j.tokens)) throw new Error(t('o Worker publicado ainda não tem a rota de tokens'));
-    TOKENS_ERR='';TOKENS={};for(const t of j.tokens)TOKENS[normUrl(t.url)]=t.last4;TOKENS_LOADED=true;
-    if($('tokWarn'))$('tokWarn').hidden=true;
-    document.querySelectorAll('#editor .tok').forEach(el=>{if(!el.querySelector('input:focus'))el.outerHTML=tokHTML(el.dataset.url)});refreshHeads();}
-  catch(e){TOKENS_ERR=e.message;TOKENS_LOADED=true;document.querySelectorAll('#editor .tok').forEach(el=>{el.outerHTML=tokHTML(el.dataset.url)});refreshHeads();const w=$('tokWarn');if(w){w.hidden=false;w.textContent=t('Tokens do STRATZ indisponíveis: {e}. Publique o código atual de worker/steam-proxy.js no Cloudflare e confira o secret TOKEN_KEY.',{e:e.message})}}
-}
-function tokHTML(url,editing){
-  if(!TOKENS_LOADED) return `<div class="tok" data-url="${esc(url)}">${SK('min(100%,320px)',36,10)}</div>`;
-  const last4=TOKENS[normUrl(url)];
-  if(last4&&!editing) return `<div class="tok" data-url="${esc(url)}"><span class="mask" title="${t('Token salvo e criptografado; só os 4 últimos caracteres são mostrados')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span class="tl">STRATZ </span><b>••••${esc(last4)}</b></span><button type="button" class="btn sm ghost" data-tchange>${t('Trocar')}</button><button type="button" class="btn sm ghost" data-tdel title="${t('Remover o token do STRATZ desta conta')}">${t('Remover')}</button></div>`;
-  if(!editing) return `<div class="tok" data-url="${esc(url)}"><button type="button" class="btn sm ghost addtok" data-tchange title="${t('Opcional: com o token do dono da conta, o app usa o STRATZ para saber a posição de cada partida')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Token STRATZ</button></div>`;
-  return `<div class="tok" data-url="${esc(url)}"><input type="password" data-f="token" autocomplete="off" spellcheck="false" placeholder="${last4?t('Novo token do STRATZ'):t('Cole o token do STRATZ')}" aria-label="${t('Token do STRATZ desta conta')}"><button type="button" class="btn sm" data-tsave>${t('Salvar token')}</button><button type="button" class="btn sm ghost" data-tcancel>${t('Cancelar')}</button></div>`;
-}
-const accRow=(url,pending)=>`<div class="accrow" data-url="${esc(url)}">${accChip(url,pending)}${tokHTML(url)}</div>`;
+const accRow=(url,pending)=>`<div class="accrow" data-url="${esc(url)}">${accChip(url,pending)}</div>`;
 function refreshChips(url){document.querySelectorAll(`#editor .acc[data-url="${CSS.escape(url)}"]`).forEach(c=>{c.outerHTML=accChip(url,c.classList.contains('pend'))});refreshHeads()}
 function accChip(url,pending){
   const a=state.players.flatMap(p=>p.accounts).find(x=>x.url===url);
@@ -2785,18 +2676,17 @@ function toggleVeto(c){
   c.classList.toggle('veto',on); c.setAttribute('aria-pressed',on); c.title=pcTitle(c.dataset.r,on);
   markDirty(row); msg.innerHTML='';
 }
-// Cada jogador é um card recolhido com um resumo (contas, STRATZ e preferência); clicar abre a edição.
+// Cada jogador é um card recolhido com um resumo (contas e preferência); clicar abre a edição.
 const edOpen=new Set();
 const CHEV='<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
 function headHTML(p,isNew){
   const accs=p.accounts.map(x=>state.players.flatMap(q=>q.accounts).find(a=>a.url===x.url)||x);
   const loading=accs.some(a=>!accLoaded(a));
   const avs=loading?SK('40px',40,12,1):accs.length?`<span class="avs">${accs.slice(0,3).map(a=>`<span class="av">${a.avatar?`<img src="${esc(a.avatar)}" alt="">`:esc((a.persona||shortAcc(a.url)).replace(/^…/,'').slice(0,1).toUpperCase())}</span>`).join('')}</span>`:`<span class="avs"><span class="av none">${esc((p.name||'?').slice(0,1).toUpperCase())}</span></span>`;
-  const n=accs.length, withTok=accs.filter(a=>TOKENS[normUrl(a.url)]).length;
-  const tok=!n?'':!TOKENS_LOADED?SK('92px',20,999):TOKENS_ERR?'':`<span class="tg ${withTok?'on':''}">${withTok?`STRATZ ${withTok===n?(n>1?t('em todas'):t('ativo')):t('em {a} de {n}',{a:withTok,n})}`:t('Só OpenDota')}</span>`;
+  const n=accs.length;
   const vt=p.vetos||[];
   const mini=p.prefs?`<span class="mini" aria-label="${t('Preferência')}: ${p.prefs.map(r=>`${r}${vt.includes(r)?' '+t('vetada'):''}`).join(', ')}">${p.prefs.map(r=>`<i class="${vt.includes(r)?'veto':''}" style="--c:var(--p${r})" title="Pos ${r} · ${POS[r]}${vt.includes(r)?' · '+t('vetada'):''}">${r}</i>`).join('')}</span>`:`<span class="mini unset">${t('Preferência a definir')}</span>`;
-  return `${avs}<span class="who"><b>${esc(p.name||t('Novo jogador'))}</b><small>${n?tn(n,'{n} conta da Steam','{n} contas da Steam'):t('Nenhuma conta')}${tok}</small></span>${isNew?'':mini}<span class="ns">${t('Não salvo')}</span>${CHEV}`;
+  return `${avs}<span class="who"><b>${esc(p.name||t('Novo jogador'))}</b><small>${n?tn(n,'{n} conta da Steam','{n} contas da Steam'):t('Nenhuma conta')}</small></span>${isNew?'':mini}<span class="ns">${t('Não salvo')}</span>${CHEV}`;
 }
 function refreshHeads(){
   for(const row of document.querySelectorAll('#editor .edrow[data-id]:not([aria-hidden])')){
@@ -2917,49 +2807,15 @@ $('editor').addEventListener('keydown',e=>{
   if(e.key==='ArrowLeft'&&!to) return; if(e.key==='ArrowRight'&&!c.nextElementSibling) return;
   flip(pcs,()=>pcs.insertBefore(c,to)); c.focus(); prefChanged(pcs);
 });
-$('editor').addEventListener('input',e=>{const row=e.target.closest('.edrow');if(!row||e.target.dataset.f==='newacc'||e.target.dataset.f==='token')return;markDirty(row);
+$('editor').addEventListener('input',e=>{const row=e.target.closest('.edrow');if(!row||e.target.dataset.f==='newacc')return;markDirty(row);
   if(e.target.dataset.f==='name'){const b=row.querySelector('.edhead .who b');if(b)b.textContent=e.target.value.trim()||t('Novo jogador')}});
-$('editor').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.f==='newacc'){e.preventDefault();addAcc(e.target.closest('.edrow'))}
-  if(e.key==='Enter'&&e.target.dataset.f==='token'){e.preventDefault();e.target.closest('.tok').querySelector('[data-tsave]').click()}});
+$('editor').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.f==='newacc'){e.preventDefault();addAcc(e.target.closest('.edrow'))}});
 $('editor').addEventListener('click',async e=>{
   const row=e.target.closest('.edrow'); if(!row) return;
   const msg=row.querySelector('.rmsg'), id=row.dataset.id;
   if(e.target.closest('.edhead')){setOpen(row,!row.classList.contains('open'));return}
   if(e.target.closest('[data-showadd]')){e.target.closest('[data-showadd]').hidden=true;const a=row.querySelector('.addacc');a.hidden=false;a.querySelector('input').focus();return}
   if(e.target.closest('[data-addacc]')){addAcc(row);return}
-  const tok=e.target.closest('.tok');
-  if(tok){
-    const url=tok.dataset.url, tmsg=t=>{msg.innerHTML=t};
-    if(e.target.closest('[data-tchange]')){tok.outerHTML=tokHTML(url,true);row.querySelector(`.tok[data-url="${CSS.escape(url)}"] input`)?.focus();return}
-    if(e.target.closest('[data-tcancel]')){tok.outerHTML=tokHTML(url);return}
-    if(e.target.closest('[data-tsave]')){
-      const v=tok.querySelector('input').value.trim(); if(!v){tmsg(`<span class="err">${t('Cole o token do STRATZ desta conta.')}</span>`);return}
-      const b=e.target.closest('[data-tsave]'); b.disabled=true; b.textContent=t('Salvando…');
-      try{
-        const t0=performance.now(); let r;
-        try{r=await fetch(WORKER+'/tokens',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify({url,token:v})})}finally{callDone(performance.now()-t0)}
-        const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error(tw(j.error)||t('Worker respondeu {s}',{s:r.status}));
-        if(!j.last4) throw new Error(t('O Worker não confirmou o salvamento: o código publicado no Cloudflare está desatualizado. Publique o worker/steam-proxy.js atual e crie o secret TOKEN_KEY.'));
-        TOKENS[normUrl(url)]=j.last4; tok.outerHTML=tokHTML(url); tmsg(`<span class="ok">${t('Token salvo e criptografado. Só os 4 últimos caracteres ficam visíveis.')}</span>`);
-        for(const id in data) if(data[id]?.raw?.source==='stratz'||data[id]?.fallback) delete data[id];
-      }catch(err){b.disabled=false;b.textContent=t('Salvar token');tmsg(`<span class="err">${esc(err.message)}</span>`)}
-      return;
-    }
-    const del=e.target.closest('[data-tdel]');
-    if(del){
-      if(!del.classList.contains('danger')){del.classList.add('danger');del.textContent=t('Confirmar');setTimeout(()=>{if(del.isConnected){del.classList.remove('danger');del.textContent=t('Remover')}},4000);return}
-      del.disabled=true;
-      try{
-        const t0=performance.now(); let r;
-        try{r=await fetch(WORKER+'/tokens?url='+encodeURIComponent(url),{method:'DELETE'})}finally{callDone(performance.now()-t0)}
-        const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error(tw(j.error)||t('Worker respondeu {s}',{s:r.status}));
-        if(!j.deleted) throw new Error(t('O Worker não confirmou a remoção: o código publicado no Cloudflare está desatualizado.'));
-        delete TOKENS[normUrl(url)]; tok.outerHTML=tokHTML(url); tmsg(`<span class="ok">${t('Token removido.')}</span>`);
-      }catch(err){del.disabled=false;tmsg(`<span class="err">${esc(err.message)}</span>`)}
-      return;
-    }
-    return;
-  }
   if(e.target.closest('[data-rmacc]')){e.target.closest('.accrow').remove();markDirty(row);msg.innerHTML='';return}
   if(e.target.closest('[data-save]')){
     const {errs,data}=readRow(row);
@@ -3464,13 +3320,12 @@ $('rdView').addEventListener('keydown',e=>{
 $('rdView').addEventListener('click',e=>{const s=e.target.closest('[data-rd-sel]');if(s){rdSelect(Number(s.dataset.rdSel));return}const b=e.target.closest('[data-rd-retry]');if(b)rdRetry(b.dataset.rdRetry||null);const g=e.target.closest('[data-rd-gen]');if(g)rdGen(g.dataset.rdGen||null)});
 
 // ---------- Usage ----------
-const LIMITS={steam:100000,req:100000,d1r:5000000,d1w:100000,od:2000,stratz:10000};
+const LIMITS={steam:100000,req:100000,d1r:5000000,d1w:100000,od:2000};
 const nf=n=>Number(n||0).toLocaleString(LOC());
 const ICONS={
   steam:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="15" cy="10" r="2.5"/><path d="M5 14.5l6 2.5"/><circle cx="10.5" cy="16.5" r="1.5"/></svg>',
   cf:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10.5a3.5 3.5 0 0 0 .4-7A6 6 0 0 0 6.3 10 4 4 0 0 0 7 18z"/></svg>',
   db:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg>',
-  sz:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg>',
   od:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>',
   ai:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h6M10 17h4"/></svg>'};
 const usage={data:null,err:'',timer:null,tick:null,at:0};
@@ -3519,8 +3374,6 @@ function renderUsage(){
       (na||meter(td?.req,LIMITS.req,'requisições'))+(td?hist(last7(x=>H[x]?.req),'requisições'):''),t('Plano gratuito: 100.000 requisições por dia, zeradas às 00:00 UTC.')),
     card('d1',ICONS.db,'Cloudflare D1',t('Banco da lista de jogadores'),td?Math.max(td.d1r/LIMITS.d1r,td.d1w/LIMITS.d1w):null,
       (na||meter(td?.d1w,LIMITS.d1w,'linhas gravadas',true)+meter(td?.d1r,LIMITS.d1r,'linhas lidas',true))+(td?hist(last7(x=>H[x]?.d1w),'linhas gravadas'):''),t('Plano gratuito: 100.000 linhas gravadas e 5 milhões lidas por dia.')),
-    card('stratz',ICONS.sz,'STRATZ',t('Chamadas feitas pelo Worker'),td?(td.stratz||0)/LIMITS.stratz:null,
-      (na||meter(td?.stratz||0,LIMITS.stratz,'chamadas'))+(td?hist(last7(x=>H[x]?.stratz),'chamadas'):''),t('Token padrão: 10.000 chamadas por dia, 2.000 por hora e 250 por minuto, compartilhadas pelo grupo. Cada jogador consome 1 chamada a cada 100 partidas.')),
     card('od',ICONS.od,'OpenDota',t('Chamadas deste navegador'),odToday/LIMITS.od,
       meter(odToday,LIMITS.od,'chamadas')+(od.remDay!=null&&utcDay(od.remAt)===utcDay()?`<span class="mute" style="font-size:13px">${t('O OpenDota informa {n} chamadas restantes hoje.',{n:nf(od.remDay)})}</span>`:'')+hist(last7(x=>od.days?.[x]),'chamadas'),
       t('Sem chave, o limite é de 2.000 chamadas por dia e 60 por minuto, contados por IP. Cada pessoa tem o próprio limite, então o número é deste navegador.')),
@@ -3582,7 +3435,6 @@ function route(){
   $('navMore').classList.toggle('act',v==='usage'||v==='sobre');
   sheet(false);
   usageOn(v==='usage');
-  if(v==='jogadores') loadTokens();
   if(v==='review'&&rm){openReport(Number(rm[1]));if(rv.remote==null)loadReviews()}
   else{closeReport();$('rvList').hidden=false;$('rdView').hidden=true;$('rvRefresh').style.display='';if(v==='review'){renderReview();loadReviews()}}
   window.scrollTo(0,0);
@@ -3619,7 +3471,6 @@ function setLang(l){
   trStatic(document.body); renderLang(); renderVer(); renderSvc(); renderAll(); renderAbout();
   if(!prog.on) busy(false);
   if(sync.txt) setSync(sync.online,sync.txt);
-  if(TOKENS_ERR){const w=$('tokWarn');if(w&&!w.hidden)w.textContent=t('Tokens do STRATZ indisponíveis: {e}. Publique o código atual de worker/steam-proxy.js no Cloudflare e confira o secret TOKEN_KEY.',{e:TOKENS_ERR})}
   if(last){renderResult();renderMatrix();renderStats()}
   renderReview();
   if(!$('view-usage').hidden){renderUsage();tickReset()}
@@ -3635,7 +3486,6 @@ api('/heroes').then(list=>{if(Array.isArray(list)){saveHeroes(list);renderReview
 renderAll();
 loadStreaks();
 pull().then(schedule);
-loadTokens();
 hydrate(false).then(()=>{loadStreaks();setTimeout(warmBench,3000)});
 window.__test={parseAccount,parseSteam,classify,analyze,solve};
 }

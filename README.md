@@ -39,12 +39,7 @@ O app mantém três indicadores por jogador e posição:
 
 ## Fonte dos dados
 
-Em **Configurações → Dados analisados**, a **Fonte dos dados** pode ser:
-
-- **OpenDota** (padrão): consultado direto do navegador. A posição de cada partida é estimada pela lane e pelo farm.
-- **STRATZ**: consultado pelo Worker com um único token para todo o grupo: o secret `STRATZ_TOKEN` ou, sem ele, o token salvo há mais tempo em Jogadores. O STRATZ recusa (403 "You can only use one Steam Account.") quando o mesmo endereço usa tokens de contas Steam diferentes. A posição de cada partida vem pronta do STRATZ. Se o STRATZ falhar (fora do ar, limite ou token ausente), o app usa o OpenDota automaticamente naquele cálculo.
-
-Para diagnosticar a integração com o STRATZ, abra `https://steam-proxy.alefhmartins.workers.dev/stratz/raw/<account_id>`, que devolve a resposta bruta de uma consulta. Se o campo `raw` mostrar uma página HTML ("Just a moment…"), é a proteção anti-bot do STRATZ bloqueando o Worker; o Worker tenta de novo uma vez e, se continuar bloqueado, o app usa o OpenDota.
+As estatísticas vêm do **OpenDota**, consultado direto do navegador. A posição de cada partida é estimada pela lane e pelo farm. O STRATZ foi removido na v2.26.0: ele recusa o Worker (403 "You can only use one Steam Account.") porque os endereços da Cloudflare são compartilhados.
 
 ## Análise de Partidas (Match Review)
 
@@ -75,7 +70,6 @@ A tela **Consumo** mostra o consumo do dia em relação aos limites gratuitos, c
 | Steam Web API | 100.000 chamadas por chave | O Worker, a cada chamada que faz à Steam |
 | Cloudflare Workers | 100.000 requisições | O Worker, a cada requisição recebida |
 | Cloudflare D1 | 100.000 linhas gravadas e 5 milhões lidas | O Worker, somando o `meta` de cada consulta |
-| STRATZ | 10.000 chamadas por token (2.000/hora) | O Worker, a cada consulta ao STRATZ |
 | OpenDota | 2.000 chamadas por IP (60/min) | Cada navegador, para as próprias chamadas |
 | dota2.ai | Sem limite diário publicado; limite por IP em intervalos curtos | O Worker: chamadas ao site, relatórios pedidos e respostas 429 (colunas `d2ai`, `d2rv`, `d2lim`), mais o total de relatórios guardados |
 
@@ -139,4 +133,4 @@ Configuração (uma vez):
 2. **ID da conta:** aparece em Cloudflare → **Workers & Pages**, na coluna da direita (**Account ID**).
 3. No GitHub, em **Settings → Secrets and variables → Actions → New repository secret**, crie `CLOUDFLARE_API_TOKEN` (o token) e `CLOUDFLARE_ACCOUNT_ID` (o ID da conta).
 
-A publicação usa os bindings de [`worker/wrangler.toml`](worker/wrangler.toml), que substituem os do painel. Os secrets `STEAM_KEY`, `TOKEN_KEY` e `STRATZ_TOKEN` continuam no painel e não são apagados. Edições feitas direto no editor do painel são sobrescritas na próxima publicação.
+A publicação usa os bindings de [`worker/wrangler.toml`](worker/wrangler.toml), que substituem os do painel. O secret `STEAM_KEY` continua no painel e não são apagados. Edições feitas direto no editor do painel são sobrescritas na próxima publicação.
