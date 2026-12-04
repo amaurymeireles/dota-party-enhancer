@@ -7,6 +7,14 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.19.0] - 2026-12-04
+
+### Mudanças
+- **Relatório da partida mais fácil de navegar:** os jogadores do grupo na partida aparecem lado a lado no topo, cada um com herói e situação do relatório (Pronto, Gerando, Na fila, Sem relatório). Basta tocar em um jogador para ver as estatísticas e o relatório dele, sem rolar a página até o fim.
+- Só o jogador escolhido fica aberto, então gerar o relatório para todos não deixa mais a página enorme. As abas mostram o andamento de cada um enquanto os relatórios são gerados.
+- O app lembra o último jogador que você abriu e abre nele nas próximas partidas. Sem escolha salva, abre na primeira conta marcada no filtro da Análise de Partidas.
+- No computador, as setas do teclado trocam de jogador.
+
 ## [2.18.0] - 2026-12-04
 
 ### Mudanças
