@@ -969,6 +969,35 @@ button.drarm:hover .ph{box-shadow:inset 0 0 0 1px var(--us)}
 .drgo.hint{animation:none}
 @media(prefers-reduced-motion:no-preference){.drgo.hint{animation:drshake .35s ease-in-out}@keyframes drshake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}}
 @media(prefers-reduced-motion:reduce){.drgo.holding .fill{animation-timing-function:steps(4,end)}}
+/* plano de jogo (fim da seleção) */
+.drplan{margin-top:22px}
+.drplan>h2{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 12px}
+.drplan>h2 small{font-family:Barlow,system-ui,sans-serif;font-size:13px;font-weight:600;color:var(--mute)}
+.dpintro{margin:6px 0 12px;color:var(--mute);font-size:14px}
+.drplan .btn.drgo{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:8px;color:#fff;border:0;background:linear-gradient(135deg,#f0643f,#c73a20 60%,#a92e7a);box-shadow:0 8px 20px -12px rgba(217,71,43,.95),inset 0 1px 0 rgba(255,255,255,.22);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.drplan .btn.drgo:hover:not(:disabled){filter:brightness(1.08)}
+.drplan .btn.drgo:disabled{opacity:.45;cursor:not-allowed}
+.drplan .btn.drgo svg{width:18px;height:18px;flex:none}
+.dpteam{display:grid;gap:12px;margin-top:12px;padding:14px 16px;background:var(--panel);border:1px solid var(--line);border-radius:14px;border-top:3px solid var(--us)}
+.dpteam .sk{margin:2px 0}
+.dpmain{margin:0;font-size:15px;line-height:1.5}
+.dpkv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.dpkv>div{padding:10px 12px;border-radius:10px;background:var(--panel2);border:1px solid var(--line)}
+.dpkv span{display:block;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);margin-bottom:4px}
+.dpkv p{margin:0;font-size:14px;line-height:1.45}
+.dpgrid{display:grid;gap:8px;margin-top:10px}
+.dpp{display:grid;grid-template-columns:220px minmax(0,1fr);grid-template-areas:"who job" "who tips";column-gap:16px;row-gap:6px;align-items:start;min-width:0;padding:12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;border-left:3px solid var(--c,var(--line2))}
+.dpp header{grid-area:who;display:grid;grid-template-columns:26px 54px minmax(0,1fr);align-items:center;gap:8px;height:36px}
+.dpp .dpc{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font:700 15px/1 var(--cond);color:#fff;background:var(--c)}
+.dpp header img{width:54px;height:30px;border-radius:5px;object-fit:cover;box-shadow:0 0 0 1px var(--line2)}
+.dpp .nm{display:grid;line-height:1.2;min-width:0}
+.dpp .nm b,.dpp .nm small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dpp .nm b{font-size:14px}.dpp .nm small{font-size:12px;color:var(--mute)}
+.dpp .job{grid-area:job;margin:0;font-weight:700;font-size:15px;line-height:1.35;color:var(--c)}
+.dpp ul{grid-area:tips;margin:0;padding-left:18px;display:grid;gap:5px;font-size:14px;line-height:1.45}
+.dpp>.sk:first-child{grid-area:who}
+.dpsk{grid-column:2;grid-row:1/3;display:grid;gap:9px;padding-top:2px}
+@media(max-width:700px){.dpkv{grid-template-columns:minmax(0,1fr)}.dpp{grid-template-columns:minmax(0,1fr);grid-template-areas:"who" "job" "tips"}.dpsk{grid-column:1;grid-row:auto}}
 @media(max-width:900px){.drteams{grid-template-columns:minmax(0,1fr)}.drcs{grid-template-columns:repeat(2,minmax(0,1fr))}.drrow{grid-template-columns:minmax(0,1fr)}}
 /* card fixo da seleção: acompanha a rolagem, com a lista de heróis logo abaixo */
 /* transições: entre telas do app e entre os passos do Assistente de Seleção (View Transitions; sem a API, só a entrada anima) */
@@ -2033,10 +2062,37 @@ dict:{
 "do OpenDota, só ranqueadas por padrão": "from OpenDota, ranked only by default",
 "O app olha a lane em que o jogador ficou e quanto ele farmou: com 2,6 ou mais last hits por minuto (ou GPM de 430 ou mais), ele é considerado Core; abaixo disso, suporte.": "The app looks at the player's lane and how much they farmed: with 2.6 or more last hits per minute (or 430+ GPM), they count as Core; below that, support.",
 "O OpenDota não informa a posição de cada partida, só a lane. Por isso, parte das posições é estimada pelo farm.": "OpenDota does not report each match's position, only the lane. So some positions are estimated from farm.",
-"Períodos longos e \"Todas\" refletem melhor o histórico, mas o primeiro cálculo demora mais e o resultado pesa menos o momento atual de cada um. O que vier primeiro, período ou número de partidas, limita a busca. O OpenDota estima a posição de cada partida pela lane e pelo farm.": "Long periods and \"All\" reflect the history better, but the first calculation takes longer and the result weighs each player's current form less. Whichever comes first, period or number of matches, limits the search. OpenDota estimates each match's position from the lane and farm."
+"Períodos longos e \"Todas\" refletem melhor o histórico, mas o primeiro cálculo demora mais e o resultado pesa menos o momento atual de cada um. O que vier primeiro, período ou número de partidas, limita a busca. O OpenDota estima a posição de cada partida pela lane e pelo farm.": "Long periods and \"All\" reflect the history better, but the first calculation takes longer and the result weighs each player's current form less. Whichever comes first, period or number of matches, limits the search. OpenDota estimates each match's position from the lane and farm.",
+"Plano de jogo": "Game plan",
+"Gerando o plano de jogo. Leva até 1 minuto.": "Writing the game plan. It takes up to 1 minute.",
+"O Worker publicado ainda não tem o plano de jogo. Ele é atualizado sozinho quando esta versão entrar na main.": "The published Worker does not have the game plan yet. It updates itself when this version reaches main.",
+"Não foi possível consultar o plano de jogo: {e}": "Could not check the game plan: {e}",
+"escrito pelo Claude · salvo para o grupo": "written by Claude · saved for the group",
+"Como vencer": "How to win",
+"Maior ameaça": "Biggest threat",
+"O plano de jogo ainda não foi configurado: falta a chave da Anthropic no Worker.": "The game plan is not set up yet: the Worker is missing the Anthropic key.",
+"Um plano para esta seleção: o que o time deve buscar e até 3 dicas para cada jogador.": "A plan for this draft: what the team should go for and up to 3 tips for each player.",
+"Gerar plano de jogo: segure para confirmar.": "Generate game plan: hold to confirm.",
+"Gerar plano de jogo": "Generate game plan",
+"Limite de planos novos de hoje atingido. Volta a liberar à meia-noite (UTC).": "Today's limit of new plans was reached. It resets at midnight (UTC).",
+"Usa os créditos do grupo na Anthropic. O plano fica salvo e não gasta de novo para esta seleção.": "Uses the group's Anthropic credits. The plan is saved and costs nothing again for this draft.",
+"Resta {n} plano novo hoje.": "{n} new plan left today.",
+"Restam {n} planos novos hoje.": "{n} new plans left today.",
+"Seleção inválida.": "Invalid draft.",
+"Seleção inválida: são 5 heróis de cada time, sem repetir.": "Invalid draft: 5 heroes per team, no repeats.",
+"O plano de jogo ainda não foi configurado: falta a chave da Anthropic (secret ANTHROPIC_API_KEY) no Worker.": "The game plan is not set up yet: the Worker is missing the Anthropic key (secret ANTHROPIC_API_KEY).",
+"A API da Anthropic não respondeu.": "The Anthropic API did not respond.",
+"A chave da Anthropic no Worker foi recusada. Confira o secret ANTHROPIC_API_KEY.": "The Anthropic key in the Worker was rejected. Check the ANTHROPIC_API_KEY secret.",
+"Limite da API da Anthropic atingido. Tente de novo em alguns minutos.": "Anthropic API limit reached. Try again in a few minutes.",
+"A organização do grupo na Anthropic está sem créditos.": "The group's Anthropic organization is out of credits.",
+"O Claude não gerou o plano desta seleção.": "Claude did not write a plan for this draft.",
+"O plano saiu incompleto. Tente de novo.": "The plan came out incomplete. Try again.",
+"O Claude devolveu um plano em formato inválido.": "Claude returned a plan in an invalid format."
 },
 // Mensagens do Worker com partes variáveis.
 rx:[
+ [/^Limite de (\d+) planos novos por dia atingido\. Volta a liberar à meia-noite \(UTC\)\.$/,m=>`Limit of ${m[1]} new plans per day reached. It resets at midnight (UTC).`],
+ [/^A API da Anthropic respondeu (\d+)\.$/,m=>`The Anthropic API responded ${m[1]}.`],
  [/^respondeu (\d+)$/,m=>`responded ${m[1]}`],
  [/^Limite de (\d+) jogadores atingido\.$/,m=>`Limit of ${m[1]} players reached.`],
  [/^O dota2\.ai respondeu (\d+) sem dados\.$/,m=>`dota2.ai responded ${m[1]} with no data.`],
@@ -2118,7 +2174,7 @@ const DEFAULT_PLAYERS=[
  {name:'Zanadreis',prefs:[2,4,5,3,1],accounts:[{url:'https://steamcommunity.com/id/zanadreis/'}]}
 ];
 // Versão do app: atualizada a cada mudança publicada (MAJOR.MINOR.PATCH) e mostrada no rodapé.
-const APP_VERSION='2.33.4', APP_DATE='2026-12-04';
+const APP_VERSION='2.34.0', APP_DATE='2026-12-04';
 // Configuração (só pelo código-fonte)
 const STEAM_PROXY='https://steam-proxy.alefhmartins.workers.dev'; // Cloudflare Worker em worker/steam-proxy.js
 const OPENDOTA_KEY=''; // opcional; a página é pública, então qualquer chave aqui fica visível
@@ -4155,6 +4211,79 @@ function drBanGrp(){
   const lb=dr.banArm?t('Cancelar o ban'):t('Marcar um herói banido');
   return `<div class="drrd drbg"><div>${list}${dr.bans.length<16?`<button type="button" class="drbadd" data-dr-banarm aria-pressed="${!!dr.banArm}" title="${lb}" aria-label="${lb}">${DR_IC.ban}</button>`:''}</div></div>`;
 }
+// ---------- plano de jogo (Claude, pelo Worker) ----------
+// No fim da seleção: um plano geral do time e até 3 dicas por jogador, escritos pelo Claude com os créditos da organização
+// do grupo na Anthropic. O plano fica guardado no Worker pela chave da seleção; abrir de novo não gasta nada.
+// Só gera depois de segurar o botão, para ninguém gastar créditos sem querer.
+const DRP_IC={spark:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z" opacity=".7"/></svg>'};
+let drp={key:null,st:null,plan:null,err:'',configured:null,left:null,max:null,gen:0};
+// Pedido da seleção atual: seu time na ordem das posições, inimigo na posição estimada; null enquanto faltam dados das contas.
+function drPlanReq(){
+  if(drRound()>=0||!DRD.hs) return null;
+  const ours=drOurs(), theirs=drTheirs(), ePos=drEnemyPos(theirs.map(x=>x.h));
+  const them=ePos?[1,2,3,4,5].map(p=>theirs[ePos.indexOf(p)]):theirs.slice(0,5);
+  if(them.some(x=>!x)) return null;
+  const us=[];
+  for(const pos of [1,2,3,4,5]){
+    const e=ours.find(x=>x.pos===pos); if(!e) return null;
+    const acc=drAccId(pos);
+    if(acc!=null&&(!DRD.ph[acc]||!DRD.rk[acc])){drFetchNeeded();return null} // contas que chegaram depois de abrir a tela
+    if(acc!=null&&(DRD.ph[acc].st==='load'||DRD.rk[acc].st==='load')) return null;
+    const g=acc!=null&&DRD.ph[acc].st==='ok'?DRD.ph[acc].v[e.h]:null;
+    us.push({hero:+e.h,acc:acc!=null?+acc:0,games:g?g[0]:0,wins:g?g[1]:0,rank:acc!=null&&DRD.rk[acc].st==='ok'?DRD.rk[acc].v||0:0});
+  }
+  const lang=LANG==='en'?'en':'pt', bracket=drBracket();
+  return {lang,bracket,us,them:them.map(x=>({hero:+x.h})),key:`${lang}|${us.map(x=>x.hero).join('.')}|${them.map(x=>+x.h).join('.')}|${us.map(x=>x.acc).join('.')}|${bracket}`};
+}
+async function drPlanCall(body,key){
+  const t0=performance.now(); let r,j;
+  try{r=await fetch(WORKER+'/plan'+(body?'':'?k='+encodeURIComponent(key)),body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'});j=await r.json().catch(()=>({}))}
+  catch(e){svcMark('worker','down',0,'sem resposta');throw new Error(t('O Worker não respondeu.'))}
+  finally{callDone(performance.now()-t0)}
+  if('steamid' in j){const e=new Error('old');e.old=true;throw e} // Worker anterior: a rota cai no perfil da Steam
+  svcMark('worker',r.status!==500?'ok':'err',performance.now()-t0,r.ok?'':j.error||`respondeu ${r.status}`);
+  if(!r.ok){const e=new Error(tw(j.error)||t('Worker respondeu {s}',{s:r.status}));e.unconf=j.status==='unconfigured';throw e}
+  return j;
+}
+function drPlanSet(j){drp.configured=j.configured??drp.configured;if(j.status==='ready'){drp.st='ready';drp.plan=j.plan}else{drp.st='none';drp.left=j.left??null;drp.max=j.max??null}}
+function drPlanLoad(req){
+  const g=++drp.gen; drp={...drp,key:req.key,st:'load',plan:null,err:'',gen:g};
+  drPlanCall(null,req.key).then(j=>{if(drp.gen===g)drPlanSet(j)})
+    .catch(e=>{if(drp.gen!==g)return;if(e.old)drp.st='old';else{drp.st='err';drp.err=e.message}})
+    .finally(()=>{if(drp.gen===g)renderDraft()});
+}
+function drPlanGen(){
+  const req=drPlanReq(); if(!req||drp.st==='gen') return;
+  const g=++drp.gen; drp={...drp,key:req.key,st:'gen',err:'',gen:g}; renderDraft();
+  const {key,...body}=req;
+  drPlanCall(body).then(j=>{if(drp.gen===g)drPlanSet(j)})
+    .catch(e=>{if(drp.gen!==g)return;if(e.old)drp.st='old';else{drp.st='none';drp.err=e.message;if(e.unconf)drp.configured=false}})
+    .finally(()=>{if(drp.gen===g)renderDraft()});
+}
+function drPlanHtml(){
+  const req=drPlanReq();
+  const head=(sub)=>`<h2>${t('Plano de jogo')}${sub?` <small>${sub}</small>`:''}</h2>`;
+  const sk=(busy)=>`<section class="drplan" aria-busy="true">${head('')}${busy?`<p class="drmsg" aria-live="polite">${t('Gerando o plano de jogo. Leva até 1 minuto.')}</p>`:''}<div class="dpteam">${SK('100%',14,6,1)}${SK('92%',14,6,1)}${SK('70%',14,6,1)}</div><div class="dpgrid">${[1,2,3,4,5].map(()=>`<div class="dpp">${SK('100%',36,8,1)}<div class="dpsk">${SK('45%',16,6,1)}${SK('100%',13,6,1)}${SK('88%',13,6,1)}${SK('94%',13,6,1)}</div></div>`).join('')}</div></section>`;
+  if(!req) return sk(false); // ainda chegando: heróis, rank e heróis das contas
+  if(drp.key!==req.key&&drp.st!=='gen'){drPlanLoad(req);return sk(false)}
+  if(drp.st==='load') return sk(false);
+  if(drp.st==='gen') return sk(true);
+  if(drp.st==='old') return `<section class="drplan">${head('')}<p class="drmsg">${t('O Worker publicado ainda não tem o plano de jogo. Ele é atualizado sozinho quando esta versão entrar na main.')}</p></section>`;
+  if(drp.st==='err') return `<section class="drplan">${head('')}<p class="drmsg err">${t('Não foi possível consultar o plano de jogo: {e}',{e:esc(drp.err)})}</p><button type="button" class="btn sm" data-dr-planretry>${t('Tentar de novo')}</button></section>`;
+  if(drp.st==='ready'&&drp.plan){
+    const P=drp.plan, ours=drOurs();
+    const cards=[1,2,3,4,5].map(pos=>{const x=P.players.find(y=>y.pos===pos)||{tips:[]}, e=ours.find(y=>y.pos===pos), acc=drPlName(pos);
+      return `<article class="dpp" style="--c:var(--p${pos})"><header><span class="dpc">${pos}</span>${e?drImg(e.h):''}<span class="nm"><b title="${esc(e?drHeroName(e.h):'')}">${esc(e?drHeroName(e.h):'')}</b><small title="${esc(acc)}">${esc(acc)}</small></span></header><p class="job" title="${esc(x.job)}">${esc(x.job)}</p><ul>${x.tips.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></article>`}).join('');
+    return `<section class="drplan">${head(t('escrito pelo Claude · salvo para o grupo'))}<div class="dpteam"><p class="dpmain">${esc(P.team.plan)}</p><div class="dpkv"><div><span>${t('Como vencer')}</span><p>${esc(P.team.win)}</p></div><div><span>${t('Maior ameaça')}</span><p>${esc(P.team.watch)}</p></div></div></div><div class="dpgrid">${cards}</div></section>`;
+  }
+  // nenhum plano guardado para esta seleção
+  if(drp.configured===false) return `<section class="drplan">${head('')}<p class="drmsg">${t('O plano de jogo ainda não foi configurado: falta a chave da Anthropic no Worker.')}</p></section>`;
+  const out=drp.left===0;
+  return `<section class="drplan">${head('')}<p class="dpintro">${t('Um plano para esta seleção: o que o time deve buscar e até 3 dicas para cada jogador.')}</p>
+    ${drp.err?`<p class="drmsg err">${esc(drp.err)}</p>`:''}
+    <button type="button" class="btn drgo" id="drPlanGo" style="--hold:${DR_HOLD_MS}ms" ${out?'disabled':''} aria-label="${t('Gerar plano de jogo: segure para confirmar.')}">${DRP_IC.spark}<span class="hl"><span>${t('Gerar plano de jogo')}</span><span aria-hidden="true">${t('Segurando…')}</span><span aria-hidden="true">${t('Segure até completar')}</span></span><i class="fill" aria-hidden="true"></i></button>
+    <p class="drnote">${out?t('Limite de planos novos de hoje atingido. Volta a liberar à meia-noite (UTC).'):t('Usa os créditos do grupo na Anthropic. O plano fica salvo e não gasta de novo para esta seleção.')}${!out&&drp.left!=null?' '+tn(drp.left,'Resta {n} plano novo hoje.','Restam {n} planos novos hoje.'):''}</p></section>`;
+}
 function renderDraft(){
   const root=$('drRoot'); if(!root||$('view-draft').hidden) return;
   const r=drRound(), side=drSide(), started=dr.seq.length>0||dr.bans.length>0, ours=drOurs(), theirs=drTheirs();
@@ -4221,7 +4350,7 @@ function renderDraft(){
   const more=`<button type="button" class="btn sm drmore" data-dr-more aria-expanded="${drMore}">${drMore?t('Fechar a lista de heróis'):t('Escolher outro herói')}</button>`;
   let html;
   if(ph==='players') html=`<section class="drply drfoc"><h2 tabindex="-1"><span class="drpill" data-s="set">${dr.seq.length?t('Jogadores'):t('Passo 1')}</span>${t('Quem joga em cada posição')}</h2><p>${t('Escolha a conta Steam de quem joga em cada posição, ou “Outro” para quem é de fora do grupo e completa o time de 5. As sugestões usam os heróis e o rank dessa conta.')}</p><div class="drteams">${usPanel}</div>${drEdit?`<button type="button" class="btn drok" data-dr-plok ${full?'':'disabled'}>${t('Pronto')}</button>`:''}</section>`+(dr.seq.length?dock:'');
-  else if(ph==='done') html=dock+teams;
+  else if(ph==='done') html=dock+teams+drPlanHtml();
   else if(gFoc) html=grid+dock;
   else html=drRecHtml()+more+(drMore?grid:'')+dock;
   const swap=()=>{
@@ -4240,6 +4369,7 @@ function renderDraft(){
     drTlCenter();
     if(q&&$('drQ')){$('drQ').value=q;drFilter()}
     if(fsel&&!moved){const el=root.querySelector(fsel);if(el)el.focus({preventScroll:true})}
+    const pg=$('drPlanGo'); if(pg) holdButton(pg,DR_HOLD_MS,drPlanGen);
   };
   drSwap=swap; if(drPend) return; // uma transição já está a caminho e vai usar este desenho, o mais novo
   if(moved){drPend=true;vt(()=>drSwap(),()=>root.querySelector('.drfoc'))} else swap();
@@ -4268,6 +4398,7 @@ $('drRoot').addEventListener('click',e=>{
   else if('drMore' in d){drMore=!drMore;renderDraft();if(drMore){const g=root=>root&&root.getBoundingClientRect().top+scrollY-drHeadH()-12;const el=document.querySelector('#drRoot .drpick');if(el)scrollTo({top:g(el),behavior:drRM()?'auto':'smooth'})}}
   else if('drReset' in d) drReset();
   else if('drRetry' in d){DRD.err=null;drLoadBase();renderDraft()}
+  else if('drPlanretry' in d){drp.key=null;renderDraft()}
   else if('drBanarm' in d){dr.banArm=!dr.banArm;drSave();renderDraft()}
   else if(d.drUnban!=null){dr.bans.splice(Number(d.drUnban),1);drSave();renderDraft()}
 });
