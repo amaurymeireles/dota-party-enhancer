@@ -7,6 +7,13 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.27.1] - 2026-12-04
+
+### Mudanças
+- **Assistente de Seleção só com Ranked All Pick:** o Captains Mode saiu, porque o grupo quase não joga esse modo. A escolha de first pick também saiu.
+- A seleção agora segue os 3 rounds do Ranked All Pick: cada time escolhe 2, 2 e 1 heróis, os dois ao mesmo tempo. No topo, **Adicionar para** indica se o próximo herói vai para o seu time ou para o inimigo, com quantos picks faltam a cada um no round. Os heróis do inimigo podem ser adicionados quando o round termina e eles aparecem no jogo.
+- Antes do primeiro pick, a tela mostra sugestões para a votação de bans, sem os heróis que o seu time deve querer pegar.
+
 ## [2.27.0] - 2026-12-04
 
 ### Novidades
