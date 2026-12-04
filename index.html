@@ -603,8 +603,25 @@ h4+.rdi{border-top:0;padding-top:0}
 .rdwait .msg{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute);margin-bottom:4px}
 .rdwait .msg .spin{width:16px;height:16px;border-color:rgba(255,255,255,.2);border-top-color:var(--mute)}
 .rderr{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.rdtabs{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:8px;margin-top:16px}
+.rdtab{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:4px 10px;min-height:76px;padding:9px 12px 9px 9px;border-radius:12px;background:var(--panel);border:1px solid var(--line);color:var(--mute);text-align:left;font:inherit;cursor:pointer;min-width:0;position:relative;transition:background .15s,border-color .15s,color .15s}
+.rdtab:hover{border-color:var(--line2);color:var(--ink)}
+.rdtab[aria-selected="true"]{background:rgba(79,143,230,.14);border-color:rgba(79,143,230,.6);color:var(--ink)}
+.rdtab[aria-selected="true"]::after{content:"";position:absolute;left:12px;right:12px;bottom:-1px;height:3px;border-radius:3px 3px 0 0;background:rgba(79,143,230,.9)}
+.rdtab .pa{position:relative;width:40px;height:40px;grid-row:span 3}
+.rdtab .pav{width:40px;height:40px;border-radius:10px;object-fit:cover;background:var(--panel2);display:grid;place-items:center;font-family:var(--cond);font-size:18px;color:var(--mute);font-style:normal}
+.rdtab .hi{position:absolute;right:-5px;bottom:-5px;width:20px;height:20px;border-radius:6px;border:2px solid var(--panel);background:var(--panel2);object-fit:cover}
+.rdtab b,.rdtab small,.rdtab .s{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;line-height:1.3}
+.rdtab b{font-size:15px;color:var(--ink)}
+.rdtab small{font-size:12.5px;min-height:16px}
+.rdtab .s{font-size:12px;font-weight:700;min-height:16px;color:var(--mute)}
+.rdtab .s.st::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:6px;vertical-align:1px}
+.rdtab .s.ok{color:var(--good)}.rdtab .s.run{color:var(--warn)}.rdtab .s.bad{color:#ff8a78}
+.rdtab:focus-visible{outline:2px solid rgba(79,143,230,.9);outline-offset:2px}
+.rdlist .rdp{scroll-margin-top:80px}
+@media(prefers-reduced-motion:reduce){.rdtab{transition:none}}
 .rdnote .rdall{color:var(--ink);min-height:32px;margin-left:6px;vertical-align:middle}
-@media(max-width:700px){.rdst{grid-template-columns:repeat(2,minmax(0,1fr))}.rdst div:nth-child(3){border-left:0}.rdst div:nth-child(n+3){border-top:1px solid var(--line)}.rdp{padding:14px}.rdh{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"pa nm" "tg tg"}.rdh .pa{grid-area:pa}.rdh .nm{grid-area:nm}.rdtags{grid-area:tg;justify-content:flex-start}.rdhero{grid-template-columns:minmax(0,1fr);padding:14px 14px 14px 18px}.rdhero h2{font-size:24px}.rdhero .btn{justify-self:start}.rdi{grid-template-columns:minmax(0,1fr)}.rdi .hl{grid-row:auto;max-width:none;display:flex;align-items:baseline;gap:8px;text-align:left;padding:6px 10px}.rdi .hl b{white-space:nowrap;overflow-wrap:normal}.rdi .hl small{margin:0}}
+@media(max-width:700px){.rdtabs{grid-template-columns:repeat(2,minmax(0,1fr))}.rdtab{padding:8px 10px 8px 8px;gap:3px 9px}.rdtab .pa,.rdtab .pav{width:36px;height:36px}.rdtab b{font-size:14px}.rdst{grid-template-columns:repeat(2,minmax(0,1fr))}.rdst div:nth-child(3){border-left:0}.rdst div:nth-child(n+3){border-top:1px solid var(--line)}.rdp{padding:14px}.rdh{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"pa nm" "tg tg"}.rdh .pa{grid-area:pa}.rdh .nm{grid-area:nm}.rdtags{grid-area:tg;justify-content:flex-start}.rdhero{grid-template-columns:minmax(0,1fr);padding:14px 14px 14px 18px}.rdhero h2{font-size:24px}.rdhero .btn{justify-self:start}.rdi{grid-template-columns:minmax(0,1fr)}.rdi .hl{grid-row:auto;max-width:none;display:flex;align-items:baseline;gap:8px;text-align:left;padding:6px 10px}.rdi .hl b{white-space:nowrap;overflow-wrap:normal}.rdi .hl small{margin:0}}
 .vh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
 .sync{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--mute);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 12px}
 .sync i{width:8px;height:8px;border-radius:50%;background:var(--warn)}
@@ -1190,6 +1207,9 @@ dict:{
 "Não foi possível analisar o replay: {e}": "Could not analyze the replay: {e}",
 "{n} jogadores ainda sem relatório. Escolha em cada um ou": "{n} players still without a report. Choose for each one or",
 "Gerar para todos": "Generate for all",
+"Sem herói": "No hero",
+"Pronto": "Ready",
+"Jogadores do grupo na partida": "Group players in the match",
 "Carregando a partida…": "Loading the match…",
 "Herói indisponível": "Hero unavailable",
 "Patrimônio": "Net worth",
@@ -1491,7 +1511,7 @@ const DEFAULT_PLAYERS=[
  {name:'Zanadreis',prefs:[2,4,5,3,1],accounts:[{url:'https://steamcommunity.com/id/zanadreis/'}]}
 ];
 // Versão do app: atualizada a cada mudança publicada (MAJOR.MINOR.PATCH) e mostrada no rodapé.
-const APP_VERSION='2.17.0', APP_DATE='2026-12-04';
+const APP_VERSION='2.18.0', APP_DATE='2026-12-04';
 // Configuração (só pelo código-fonte)
 const STEAM_PROXY='https://steam-proxy.alefhmartins.workers.dev'; // Cloudflare Worker em worker/steam-proxy.js
 const OPENDOTA_KEY=''; // opcional; a página é pública, então qualquer chave aqui fica visível
@@ -2890,6 +2910,8 @@ $('rvRefresh').onclick=refreshReviews;
 // Fluxo no dota2.ai: baixar e analisar o replay (prepare, ~1 min) → um relatório por herói (~2 a 3 min cada).
 const RD_POLL=15e3, RD_PREP_POLL=10e3, RD_LIMIT_WAIT=120;
 var rd={id:null};
+// Jogador aberto no relatório: a última escolha fica salva neste navegador e volta a ser aberta nas próximas partidas.
+const RD_PKEY='dota-roles-report-player';
 const rdNew=id=>({id,sb:null,sbErr:'',old:false,trace:null,parse:null,prepErr:'',prepAsked:false,h:{},timer:null,gen:(rd.gen||0)+1});
 const rdMatch=id=>rvMerge(rv.remote||[],rv.local).find(m=>m[0]===id)||null;
 const rdFmt=t=>esc(t).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>');
@@ -3037,6 +3059,29 @@ function rdTag(p){
   if(st==='limit') return `<span class="rtag st run">${t('Na fila')}</span>`;
   return `<span class="rtag st run">${t('Gerando')}</span>`;
 }
+// Situação curta para a aba do jogador (sempre com texto). Enquanto não se sabe, bloco de carregamento.
+function rdTabTag(p){
+  if(rd.old||rd.sbErr&&!rd.sb) return '';
+  if(!rd.sb) return SK('80px',12);
+  if(!p.hero) return `<span class="s">${t('Sem herói')}</span>`;
+  const st=(rd.h[p.hero]||{st:'check'}).st;
+  if(st==='check') return SK('80px',12);
+  const [c,x]={ready:['ok','Pronto'],error:['bad','Com erro'],idle:['','Sem relatório'],limit:['run','Na fila']}[st]||['run','Gerando'];
+  return `<span class="s st ${c}">${t(x)}</span>`;
+}
+// Escolhe o jogador aberto: o já aberto nesta partida, senão o último escolhido, senão a primeira conta do filtro do
+// Match Review, senão o primeiro da lista.
+function rdPick(pl){
+  const has=a=>pl.some(p=>p.acc===a);
+  if(has(rd.sel)) return rd.sel;
+  const saved=load(RD_PKEY,null), fl=(load(RV_FKEY,{acc:[]}).acc||[]).find(has);
+  return has(saved)?saved:fl!=null?fl:pl[0].acc;
+}
+function rdSelect(acc,focus){
+  rd.sel=acc; try{localStorage.setItem(RD_PKEY,JSON.stringify(acc))}catch(e){}
+  renderReport();
+  if(focus){const b=$('rdView').querySelector('.rdtab[aria-selected="true"]');if(b)b.focus()}
+}
 const RD_IC={
   cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
   clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
@@ -3060,22 +3105,47 @@ function renderReport(){
   else if(rd.prepErr) notes.push(`<span class="err">${t('Não foi possível analisar o replay: {e}',{e:esc(rd.prepErr)})}</span> <button class="btn sm" data-rd-retry="">${t('Tentar de novo')}</button>`);
   const idle=pl.filter(p=>p.hero&&(rd.h[p.hero]||{}).st==='idle').length;
   if(!rd.old&&idle>1) notes.push(`<span>${t('{n} jogadores ainda sem relatório. Escolha em cada um ou',{n:idle})} <button class="btn sm rdall" data-rd-gen="">${t('Gerar para todos')}</button></span>`);
-  const cards=!m?(accsLoading?[0,1].map(()=>`<div class="rdp" aria-hidden="true"><div class="rdh"><div class="pa">${SK('52px',52,12)}</div><div class="nm">${SK('140px',18)}<br>${SK('110px',14)}</div><div class="rdtags">${SK('64px',24,999)}</div></div>${rdWait(t('Carregando a partida…'))}</div>`):[]):pl.map(p=>{
+  const av=(p,nm)=>p.a.avatar?`<img class="pav" src="${esc(p.a.avatar)}" alt="">`:`<i class="pav">${esc(nm.slice(0,1).toUpperCase())}</i>`;
+  const hico=sp=>sp&&sp.hero&&sp.hero.icon?`<img class="hi" src="${esc(sp.hero.icon)}" alt="">`:'';
+  const card=p=>{
     const nm=p.a.persona||p.p.name, sp=p.sp;
     const hero=sp&&sp.hero?esc(sp.hero.name):rd.sb?t('Herói desconhecido'):rd.old||rd.sbErr?t('Herói indisponível'):SK('110px',14);
-    const hi=sp&&sp.hero&&sp.hero.icon?`<img class="hi" src="${esc(sp.hero.icon)}" alt="">`:'';
     const st=[['K/D/A',sp&&sp.kda?sp.kda.join('/'):null],['GPM',sp&&sp.gpm],['XPM',sp&&sp.xpm],[t('Patrimônio'),sp&&sp.net_worth!=null?nf(sp.net_worth):null]];
-    return `<article class="rdp"><div class="rdh"><div class="pa">${p.a.avatar?`<img class="pav" src="${esc(p.a.avatar)}" alt="">`:`<i class="pav">${esc(nm.slice(0,1).toUpperCase())}</i>`}${hi}</div><div class="nm"><b title="${esc(p.p.name)}">${esc(nm)}</b><span>${hero}</span></div><div class="rdtags"><span class="rtag ${p.rad?'rad':'dire'}">${p.rad?'Radiant':'Dire'}</span>${rdTag(p)}</div></div>
+    return `<article class="rdp" id="rdpanel" role="tabpanel" aria-labelledby="rdt-${p.acc}"><div class="rdh"><div class="pa">${av(p,nm)}${hico(sp)}</div><div class="nm"><b title="${esc(p.p.name)}">${esc(nm)}</b><span>${hero}</span></div><div class="rdtags"><span class="rtag ${p.rad?'rad':'dire'}">${p.rad?'Radiant':'Dire'}</span>${rdTag(p)}</div></div>
       <dl class="rdst">${st.map(([k,v])=>`<div><dt>${k}</dt><dd>${v!=null?esc(v):rd.sb||rd.old||rd.sbErr?'—':SK('48px',18)}</dd></div>`).join('')}</dl>
       ${rd.old||rd.sbErr&&!rd.sb?'':`<div class="rdb">${rdBody(p)}</div>`}</article>`;
-  });
+  };
+  // Abas com todos os jogadores do grupo na partida (sem rolar a página para achar alguém) e só o escolhido aberto abaixo.
+  let tabs='', body='';
+  if(!m){
+    if(accsLoading){
+      tabs=`<div class="rdtabs" aria-hidden="true">${[0,1,2].map(()=>`<div class="rdtab"><span class="pa">${SK('40px',40,10)}</span><b>${SK('100px',14)}</b><small>${SK('80px',12)}</small><span class="s">${SK('70px',12)}</span></div>`).join('')}</div>`;
+      body=`<div class="rdp" aria-hidden="true"><div class="rdh"><div class="pa">${SK('52px',52,12)}</div><div class="nm">${SK('140px',18)}<br>${SK('110px',14)}</div><div class="rdtags">${SK('64px',24,999)}</div></div>${rdWait(t('Carregando a partida…'))}</div>`;
+    }
+  }else if(pl.length){
+    const sel=rd.sel=rdPick(pl);
+    if(pl.length>1) tabs=`<div class="rdtabs" role="tablist" aria-label="${t('Jogadores do grupo na partida')}">${pl.map(p=>{
+      const nm=p.a.persona||p.p.name, sp=p.sp, on=p.acc===sel;
+      const sub=sp&&sp.hero?esc(sp.hero.name):rd.sb?t('Herói desconhecido'):rd.old||rd.sbErr?t('Herói indisponível'):SK('90px',12);
+      return `<button type="button" class="rdtab" role="tab" id="rdt-${p.acc}" aria-selected="${on}" aria-controls="rdpanel" tabindex="${on?0:-1}" data-rd-sel="${p.acc}" title="${esc(nm+(nm!==p.p.name?` (${p.p.name})`:''))}"><span class="pa">${av(p,nm)}${hico(sp)}</span><b>${esc(nm)}</b><small>${sub}</small>${rdTabTag(p)||'<span class="s"></span>'}</button>`;
+    }).join('')}</div>`;
+    body=card(pl.find(p=>p.acc===sel));
+  }
+  const ae=document.activeElement, keep=ae&&v.contains(ae)&&ae.classList.contains('rdtab');
   v.innerHTML=`<div class="rdtop"><a class="btn sm" href="#review">← ${t('Voltar à lista')}</a></div>
     <div class="rdhero ${r}"><div>${meta}</div><a class="btn sm" href="https://www.opendota.com/matches/${rd.id}" target="_blank" rel="noopener">${t('Abrir no OpenDota')} ${RD_IC.ext}</a></div>
     <p class="rdnote" aria-live="polite">${notes.join('<br>')}</p>
-    <div class="rdlist">${cards.join('')}</div>
+    ${tabs}<div class="rdlist">${body}</div>
     <p class="rdfoot">${t('Relatórios gerados pelo <a href="https://dota2.ai/" target="_blank" rel="noopener">dota2.ai</a> a partir do replay da partida, em inglês. Escolha para quem gerar; os relatórios prontos ficam salvos para o grupo e você pode sair desta tela enquanto eles são gerados.')}</p>`;
+  if(keep){const b=v.querySelector('.rdtab[aria-selected="true"]');if(b)b.focus({preventScroll:true})}
 }
-$('rdView').addEventListener('click',e=>{const b=e.target.closest('[data-rd-retry]');if(b)rdRetry(b.dataset.rdRetry||null);const g=e.target.closest('[data-rd-gen]');if(g)rdGen(g.dataset.rdGen||null)});
+$('rdView').addEventListener('keydown',e=>{
+  const b=e.target.closest('.rdtab'); if(!b||!/^(ArrowLeft|ArrowRight|ArrowUp|ArrowDown|Home|End)$/.test(e.key)) return;
+  const all=[...$('rdView').querySelectorAll('.rdtab')], i=all.indexOf(b), n=all.length;
+  const k={ArrowLeft:i-1,ArrowUp:i-1,ArrowRight:i+1,ArrowDown:i+1,Home:0,End:n-1}[e.key];
+  e.preventDefault(); rdSelect(Number(all[(k+n)%n].dataset.rdSel),true);
+});
+$('rdView').addEventListener('click',e=>{const s=e.target.closest('[data-rd-sel]');if(s){rdSelect(Number(s.dataset.rdSel));return}const b=e.target.closest('[data-rd-retry]');if(b)rdRetry(b.dataset.rdRetry||null);const g=e.target.closest('[data-rd-gen]');if(g)rdGen(g.dataset.rdGen||null)});
 
 // ---------- Usage ----------
 const LIMITS={steam:100000,req:100000,d1r:5000000,d1w:100000,od:2000,stratz:10000};
