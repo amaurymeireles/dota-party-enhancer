@@ -546,9 +546,9 @@ input[type=range]{padding:0;min-height:28px;accent-color:var(--red);border:0;bac
 .rres::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
 .rres.w{color:var(--good);border-color:rgba(79,191,122,.45);background:rgba(79,191,122,.08)}.rres.l{color:#ff8a78;border-color:rgba(255,138,120,.45);background:rgba(255,138,120,.07)}.rres.x{color:var(--warn);border-color:rgba(224,166,58,.45);background:rgba(224,166,58,.08)}
 .rvc .rvp{grid-area:pl;display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0}
-.rvc .pp{display:grid;justify-items:center;gap:8px;transition:opacity .15s}.rvc .pp.dim{opacity:.4}
-.rvc .pp .av{width:34px;height:34px;border-radius:50%;object-fit:cover;background:var(--panel2);display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:700;color:var(--mute)}
-.rvc .pp .hx{width:34px;height:20px;border-radius:5px;object-fit:cover;background:var(--panel2);display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:700;color:var(--mute);box-shadow:0 0 0 1px var(--line2)}
+.rvc .rvpl{display:grid;justify-items:center;gap:8px;transition:opacity .15s}.rvc .rvpl.dim{opacity:.4}
+.rvc .rvpl .av{width:34px;height:34px;border-radius:50%;object-fit:cover;background:var(--panel2);display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:700;color:var(--mute)}
+.rvc .rvpl .hx{width:34px;height:20px;border-radius:5px;object-fit:cover;background:var(--panel2);display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:700;color:var(--mute);box-shadow:0 0 0 1px var(--line2)}
 .rvc .dt{grid-area:dt;display:grid;font-variant-numeric:tabular-nums;white-space:nowrap}
 .rvc .dt b{font-size:16px}.rvc .dt span{font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis}
 .rvc .avg{grid-area:avg;min-height:36px;display:flex;align-items:center}
@@ -1809,7 +1809,7 @@ const DEFAULT_PLAYERS=[
  {name:'Zanadreis',prefs:[2,4,5,3,1],accounts:[{url:'https://steamcommunity.com/id/zanadreis/'}]}
 ];
 // Versão do app: atualizada a cada mudança publicada (MAJOR.MINOR.PATCH) e mostrada no rodapé.
-const APP_VERSION='2.25.7', APP_DATE='2026-12-04';
+const APP_VERSION='2.25.8', APP_DATE='2026-12-04';
 // Configuração (só pelo código-fonte)
 const STEAM_PROXY='https://steam-proxy.alefhmartins.workers.dev'; // Cloudflare Worker em worker/steam-proxy.js
 const OPENDOTA_KEY=''; // opcional; a página é pública, então qualquer chave aqui fica visível
@@ -3056,7 +3056,7 @@ function rvSumHTML(rows,total){
     <div style="--c:${pct==null?'var(--line2)':pct>=50?'var(--good)':'var(--warn)'}"><dt>${t('Aproveitamento')}</dt><dd>${pct==null?'—':pct+'%'}</dd></div>`;
 }
 function rvSkeleton(){
-  return `<div class="rvday">${SK('70px',16)}</div><div class="rvg">`+Array.from({length:5},()=>`<div class="rvc" aria-hidden="true"><div class="cr">${SK('76px',22,999)}${SK('88px',12)}</div><div class="rvp">${[0,1].map(()=>`<div class="pp">${SK('34px',34,999)}${SK('34px',20,5)}</div>`).join('')}</div><div class="dt">${SK('48px',16)}${SK('60px',12)}</div><div class="avg">${SK('110px',34,8)}</div><div class="act">${SK('118px',38,12)}</div></div>`).join('')+'</div>';
+  return `<div class="rvday">${SK('70px',16)}</div><div class="rvg">`+Array.from({length:5},()=>`<div class="rvc" aria-hidden="true"><div class="cr">${SK('76px',22,999)}${SK('88px',12)}</div><div class="rvp">${[0,1].map(()=>`<div class="rvpl">${SK('34px',34,999)}${SK('34px',20,5)}</div>`).join('')}</div><div class="dt">${SK('48px',16)}${SK('60px',12)}</div><div class="avg">${SK('110px',34,8)}</div><div class="act">${SK('118px',38,12)}</div></div>`).join('')+'</div>';
 }
 // Avatar do jogador com o ícone do herói que ele usou logo abaixo.
 function rvHeroHTML(h){
@@ -3069,7 +3069,7 @@ function rvCard({m,who,r,sel},accs){
   const [id,start,,avg]=m;
   const nm=x=>x.a.persona||x.p.name;
   const ppl=who.map(([acc,,h])=>{const x=accs.get(acc), hn=h!=null&&HEROES.names&&HEROES.names[h]?HEROES.names[h][1]:'';
-    return `<div class="pp${sel&&!sel.has(acc)?' dim':''}" title="${esc(x.p.name+(x.a.persona&&x.a.persona!==x.p.name?` (${x.a.persona})`:'')+(hn?' · '+hn:''))}">${x.a.avatar?`<img class="av" src="${esc(x.a.avatar)}" alt="${esc(nm(x))}" loading="lazy">`:`<i class="av">${esc(nm(x).slice(0,1).toUpperCase())}</i>`}${rvHeroHTML(h)}</div>`}).join('');
+    return `<div class="rvpl${sel&&!sel.has(acc)?' dim':''}" title="${esc(x.p.name+(x.a.persona&&x.a.persona!==x.p.name?` (${x.a.persona})`:'')+(hn?' · '+hn:''))}">${x.a.avatar?`<img class="av" src="${esc(x.a.avatar)}" alt="${esc(nm(x))}" loading="lazy">`:`<i class="av">${esc(nm(x).slice(0,1).toUpperCase())}</i>`}${rvHeroHTML(h)}</div>`}).join('');
   const lvl=avg?medal(avg):`<span class="nod" title="${t('O OpenDota não informou o rank dos jogadores desta partida.')}">${t('Nível médio sem dados')}</span>`;
   return `<article class="rvc ${r}">
     <div class="cr">${rvResChip(r)}<a class="mid" href="https://www.opendota.com/matches/${id}" target="_blank" rel="noopener" title="${t('Abrir a partida no OpenDota')}">#${id}</a></div>

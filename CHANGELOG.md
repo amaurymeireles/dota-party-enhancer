@@ -7,6 +7,11 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.25.8] - 2026-12-04
+
+### Correções
+- **Ícones dos heróis no Match Review:** o ícone do herói abaixo de cada jogador aparecia cortado pela borda do card. Agora ele aparece inteiro, no computador e no celular.
+
 ## [2.25.7] - 2026-12-04
 
 ### Mudanças
