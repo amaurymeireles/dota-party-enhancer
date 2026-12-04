@@ -515,52 +515,106 @@ input[type=range]{padding:0;min-height:28px;accent-color:var(--red);border:0;bac
 .rvf button[aria-pressed="true"] small{color:var(--ink);background:rgba(79,143,230,.25)}
 .rvf button:disabled{opacity:.45;cursor:not-allowed}
 .rvf .hint{flex-basis:100%;font-size:13px;color:var(--mute)}
-.rvsum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:18px}
-.rvsum>div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-width:0;position:relative;overflow:hidden}
-.rvsum>div::after{content:"";position:absolute;left:14px;right:14px;bottom:0;height:2px;border-radius:2px 2px 0 0;background:var(--c,var(--line2));opacity:.8}
-.rvsum dt{font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rvsum dd{margin:2px 0 0;font-family:var(--cond);font-size:32px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums;min-height:36px;display:flex;align-items:center;white-space:nowrap}
-.rvsum dd small{font-family:Barlow,system-ui,sans-serif;font-size:13px;font-weight:600;color:var(--mute);margin-left:6px}
+.rvsum{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:18px}
+.rvbox{--hl:rgba(255,255,255,.035);margin:0;background:linear-gradient(180deg,#1b2029 0%,var(--panel) 100%);border:1px solid var(--line);border-radius:16px;padding:16px 18px;min-width:0;box-shadow:inset 0 1px 0 var(--hl),0 8px 24px -16px rgba(0,0,0,.6)}
+.rvsum>.rvbox:first-child{display:grid;align-content:center}
+.rvbox h4{margin:0 0 12px;font-size:12px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rvwr{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:6px 18px}
+.rvring{--v:0;--wc:var(--good);width:108px;height:108px;border-radius:50%;background:conic-gradient(var(--wc) calc(var(--v)*1%),rgba(255,138,120,.55) 0);display:grid;place-items:center;position:relative;flex:none}
+.rvring.none{background:var(--panel2)}
+.rvring::before{content:"";position:absolute;inset:9px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#222833,#151920)}
+.rvring b{position:relative;font-family:var(--cond);font-size:32px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.rvring b small{font-size:18px;color:var(--mute);margin-left:1px}
+.rvwr dl{margin:0;display:grid;gap:2px;min-width:0}
+.rvwr dt{font-size:12px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--mute)}
+.rvwr dd{margin:0;font-family:var(--cond);font-size:30px;font-weight:700;line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rvwr dd .w{color:var(--good)}.rvwr dd .l{color:#ff8a78}.rvwr dd i{font-style:normal;color:var(--line2);margin:0 6px}
+.rvwr .sub2{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:18px}
+.rvform{grid-column:1/-1;display:flex;align-items:center;gap:10px;margin-top:10px;min-height:24px}
+.rvform>span{font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--mute);white-space:nowrap}
+.rvform ol{display:flex;gap:4px;margin:0;padding:0;list-style:none;min-width:0}
+.rvform li{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font-size:11px;font-weight:800;color:#0d1015}
+.rvform li.w{background:var(--good)}.rvform li.l{background:#ff8a78}.rvform li.x{background:var(--warn)}
+.rvform em{margin-left:auto;font-style:normal;font-size:13px;font-weight:600;color:var(--mute);white-space:nowrap}
+.rvposl{display:grid;gap:9px;margin:0;padding:0;list-style:none}
+.rvposl li{display:grid;grid-template-columns:24px 118px minmax(0,1fr) 40px;align-items:center;gap:10px;min-height:20px}
+.rvposl .n{width:24px;height:22px;border-radius:6px;display:grid;place-items:center;font-family:var(--cond);font-size:15px;font-weight:700;color:#fff;background:var(--c)}
+.rvposl .lb{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rvposl .rvbar{height:8px;border-radius:999px;background:var(--panel2);overflow:hidden;position:relative}
+.rvposl .rvbar i{position:absolute;inset:0 auto 0 0;width:calc(var(--v)*1%);border-radius:inherit;background:linear-gradient(90deg,color-mix(in srgb,var(--bc) 70%,transparent),var(--bc))}
+.rvposl .v{font-size:13px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rvposl .lb small{font-size:12px;font-weight:500;color:var(--mute);margin-left:6px}
+.rvposl li.none .lb,.rvposl li.none .v{color:var(--mute)}
+.rvhl{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.rvhl li{display:grid;grid-template-columns:56px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:32px}
+.rvhl .hx{width:56px;height:32px;border-radius:6px;object-fit:cover;background:var(--panel2);display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700;color:var(--mute);box-shadow:0 0 0 1px var(--line2)}
+.rvhl b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rvhl span{font-size:13px;color:var(--mute);white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.rvhl span b{font-size:13px;color:var(--ink)}
+.rvbox .none2{font-size:13px;color:var(--mute);margin:4px 0 0;line-height:1.45}
 .rvmsg{margin:14px 0 0;font-size:14px;color:var(--mute)}.rvmsg:empty{display:none}
 .rvmsg .err,.rvmsg .warn{font-size:14px}
 .rvl{margin-top:8px}
-.rvday{display:flex;align-items:baseline;gap:10px;margin:22px 0 10px;font-size:15px;font-family:Barlow,system-ui,sans-serif;font-weight:700;letter-spacing:.2px}
-.rvday::after{content:"";flex:1;height:1px;background:var(--line);align-self:center}
+.rvday{display:flex;align-items:baseline;gap:10px;margin:26px 0 10px;font-size:15px;font-family:Barlow,system-ui,sans-serif;font-weight:700;letter-spacing:.2px}
+.rvday::after{content:"";order:2;flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent);align-self:center}
 .rvday span{font-size:13px;font-weight:600;color:var(--mute)}
-.rvg{display:grid;gap:8px}
-.rvc{--rc:var(--line2);display:grid;grid-template-columns:142px minmax(0,1fr) 92px 150px auto;grid-template-areas:"res pl dt avg act";align-items:center;gap:10px 18px;min-height:76px;padding:12px 14px 12px 20px;background:var(--panel);border:1px solid var(--line);border-radius:14px;position:relative;overflow:hidden;transition:border-color .15s,background .15s}
-.rvc::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--rc)}
-.rvc:hover{border-color:var(--line2);background:#1b2028}
+.rvday .rec{order:3;font-size:13px;font-weight:700;color:var(--mute);white-space:nowrap}.rvday .rec .w{color:var(--good)}.rvday .rec .l{color:#ff8a78}
+.rvg{display:grid;gap:10px}
+.rvc{--rc:var(--line2);display:grid;grid-template-columns:150px minmax(0,1fr) 150px 92px auto;grid-template-areas:"res pl avg dt act";align-items:center;gap:12px 20px;padding:14px 16px 14px 22px;background:linear-gradient(100deg,color-mix(in srgb,var(--rc) 9%,#1a1f27) 0%,var(--panel) 38%);border:1px solid var(--line);border-radius:16px;position:relative;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 10px 26px -20px rgba(0,0,0,.8);transition:border-color .15s,transform .15s,box-shadow .15s}
+.rvc::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--rc);box-shadow:0 0 14px var(--rc)}
+.rvc:hover{border-color:var(--line2);transform:translateY(-1px);box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 14px 30px -18px rgba(0,0,0,.9)}
 .rvc.w{--rc:var(--good)}.rvc.l{--rc:#ff8a78}.rvc.x{--rc:var(--warn)}
-.rvc .cr{grid-area:res;display:grid;gap:4px;justify-items:start}
-.rvc .mid{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;color:var(--mute);text-decoration:none;white-space:nowrap}
+.rvc .cr{grid-area:res;display:grid;gap:7px;justify-items:start;min-width:0}
+.rvc .rvmeta{display:flex;align-items:center;gap:8px;min-width:0}
+.rvside{font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;padding:2px 7px;border-radius:5px;white-space:nowrap;background:var(--panel2);color:var(--mute)}
+.rvside.rad{color:#7fd49e;background:rgba(79,191,122,.1)}.rvside.dire{color:#ff9d8f;background:rgba(255,138,120,.1)}
+.rvc .mid{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:var(--mute);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rvc .mid:hover{color:var(--ink);text-decoration:underline}
 .rres{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:13px;padding:2px 10px;border-radius:999px;border:1px solid;white-space:nowrap}
-.rres::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.rres::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor}
 .rres.w{color:var(--good);border-color:rgba(79,191,122,.45);background:rgba(79,191,122,.08)}.rres.l{color:#ff8a78;border-color:rgba(255,138,120,.45);background:rgba(255,138,120,.07)}.rres.x{color:var(--warn);border-color:rgba(224,166,58,.45);background:rgba(224,166,58,.08)}
-.rvc .rvp{grid-area:pl;display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0}
-.rvc .rvpl{display:grid;justify-items:center;gap:8px;transition:opacity .15s}.rvc .rvpl.dim{opacity:.4}
-.rvc .rvpl .av{width:34px;height:34px;border-radius:50%;object-fit:cover;background:var(--panel2);display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:700;color:var(--mute)}
-.rvc .rvpl.ext .av{color:#7d8794;background:var(--panel2);box-shadow:inset 0 0 0 1px var(--line2)}.rvc .rvpl.ext .av svg{width:22px;height:22px;margin-top:4px}
-.rvc .rvpl .hx{width:34px;height:20px;border-radius:5px;object-fit:cover;background:var(--panel2);display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:700;color:var(--mute);box-shadow:0 0 0 1px var(--line2)}
-.rvc .dt{grid-area:dt;display:grid;font-variant-numeric:tabular-nums;white-space:nowrap}
-.rvc .dt b{font-size:16px}.rvc .dt span{font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis}
+.rvc .rvp{grid-area:pl;display:grid;grid-template-columns:repeat(5,76px);gap:10px 8px;min-width:0}
+.rvc .rvpl{display:grid;gap:6px;min-width:0;transition:opacity .15s}.rvc .rvpl.dim{opacity:.38}
+.rvc .rvph{position:relative;aspect-ratio:16/9;border-radius:8px;box-shadow:0 0 0 1px var(--line2);background:var(--panel2)}
+.rvc .rvph::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;border-radius:0 0 8px 8px;background:var(--c,transparent)}
+.rvc .rvph .hx{width:100%;height:100%;border-radius:8px;object-fit:cover;display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:700;color:var(--mute);background:var(--panel2)}
+.rvc .rvph>.sk{width:100%!important;height:100%!important}
+.rvc .rvpos{position:absolute;left:-5px;top:-5px;min-width:20px;height:20px;padding:0 5px;border-radius:6px;display:grid;place-items:center;font-family:var(--cond);font-size:14px;font-weight:700;color:#fff;background:var(--c);box-shadow:0 0 0 2px var(--panel),0 2px 6px rgba(0,0,0,.4)}
+.rvc .rvpl .av{position:absolute;right:-5px;bottom:-6px;width:24px;height:24px;border-radius:50%;object-fit:cover;background:var(--panel2);display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:700;color:var(--mute);box-shadow:0 0 0 2px var(--panel)}
+.rvc .rvpl.ext .av{color:#7d8794}.rvc .rvpl.ext .av svg{width:16px;height:16px;margin-top:3px}
+.rvc .rvnm{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:4px;line-height:1.3}
+.rvc .rvpl.ext .rvnm{color:var(--mute);font-weight:500}
+.rvc .dt{grid-area:dt;display:grid;justify-items:end;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rvc .dt b{font-size:17px}.rvc .dt span{font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis}
 .rvc .avg{grid-area:avg;min-height:36px;display:flex;align-items:center}
 .rvc .medal{flex-direction:row-reverse;gap:8px}.rvc .medal svg{width:34px;height:34px}.rvc .medal .mt{text-align:left}.rvc .medal .stars{justify-content:flex-start}
 .rvc .nod{color:var(--mute);font-size:13px;line-height:1.3}
 .rvc .act{grid-area:act;justify-self:end;color:var(--ink);text-decoration:none;white-space:nowrap}
 .rvc .act svg{width:16px;height:16px;transition:transform .15s}
 .rvc .act:hover svg{transform:translateX(2px)}
+@media(prefers-reduced-motion:reduce){.rvc,.rvc .act svg{transition:none}.rvc:hover{transform:none}.rvc .act:hover svg{transform:none}}
 .rvempty{margin-top:18px;background:var(--panel);border:1px dashed var(--line2);border-radius:14px;padding:32px 18px;text-align:center;color:var(--mute);display:grid;justify-items:center;gap:8px}
 .rvempty svg{width:34px;height:34px;color:var(--line2)}
-@media(max-width:1000px){.rvc{grid-template-columns:142px minmax(0,1fr) auto auto;grid-template-areas:"res pl pl act" "res dt avg act";row-gap:8px}.rvc .dt{grid-template-columns:auto auto;gap:6px;align-items:baseline}.rvc .dt b{font-size:14px}}
+@media(max-width:1100px){
+  .rvsum{grid-template-columns:repeat(2,minmax(0,1fr))}.rvsum>.rvbox:first-child{grid-column:1/-1}
+  .rvc{grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"res avg dt" "pl pl pl" "pl pl act";row-gap:14px}
+  .rvc .cr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+  .rvc .rvp{grid-template-columns:repeat(5,minmax(0,84px))}
+  .rvc .act{align-self:end}
+}
 @media(max-width:700px){
   .rvf button span{max-width:110px}
-  .rvsum{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.rvsum dd{font-size:28px;min-height:32px}
-  .rvc{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"res dt" "pl pl" "avg act";gap:12px;padding:14px 14px 14px 18px}
-  .rvc .cr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
-  .rvc .dt{justify-self:end;text-align:right;grid-template-columns:none;gap:0}
-  .rvc .act{min-height:40px}
+  .rvsum{grid-template-columns:minmax(0,1fr);gap:8px}
+  .rvbox{padding:14px}
+  .rvring{width:92px;height:92px}.rvring b{font-size:28px}
+  .rvwr dd{font-size:26px}
+  .rvform li{width:20px;height:20px}
+  .rvc{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"res dt" "pl pl" "avg act";gap:14px;padding:14px 14px 14px 18px}
+  .rvc .rvp{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px 7px}
+  .rvc .rvpos{left:-4px;top:-4px;min-width:18px;height:18px;font-size:13px}
+  .rvc .rvpl .av{width:20px;height:20px;right:-4px;bottom:-5px}
+  .rvc .rvnm{font-size:11px}
+  .rvc .act{min-height:40px;align-self:center}
 }
 /* Relatório da partida (dota2.ai) */
 .rdtop{display:flex;align-items:center;gap:10px;margin-top:14px}
@@ -1341,7 +1395,7 @@ button.drarm:hover .ph{box-shadow:inset 0 0 0 1px var(--us)}
   <div id="rvList">
   <p class="sub">Partidas ranqueadas dos últimos 14 dias de todos os jogadores do grupo, sem repetir partidas com mais de um jogador do grupo. Use <b>Atualizar</b> para buscar as mais recentes no OpenDota e <b>Relatório</b> para ver a análise de cada jogador. Horários de Brasília.</p>
   <div class="rvf" id="rvFilter" role="group" aria-label="Filtrar partidas por conta da Steam"></div>
-  <dl class="rvsum" id="rvSum"></dl>
+  <div class="rvsum" id="rvSum"></div>
   <p class="rvmsg" id="rvMsg" aria-live="polite"></p>
   <div class="rvl" id="rvRows"></div>
   </div>
@@ -1629,6 +1683,25 @@ dict:{
 "baixa": "low",
 "mínima": "minimal",
 "Aleatório": "Random",
+"Por posição": "By position",
+"Heróis mais jogados": "Most played heroes",
+"V": "W",
+"D": "L",
+"{n} dividida": "{n} split",
+"{n} divididas": "{n} split",
+"{n} de {t} partidas em {d} dias": "{n} of {t} matches in {d} days",
+"{n} partida em {d} dias": "{n} match in {d} days",
+"{n} partidas em {d} dias": "{n} matches in {d} days",
+"Últimas {n}": "Last {n}",
+"{n} vitória seguida": "{n} win in a row",
+"{n} vitórias seguidas": "{n} wins in a row",
+"{n} derrota seguida": "{n} loss in a row",
+"{n} derrotas seguidas": "{n} losses in a row",
+"Cada jogador do grupo conta uma vez por partida. Só partidas que o OpenDota já analisou têm posição.": "Each group player counts once per match. Only matches OpenDota has parsed have a position.",
+"sem jogos": "no games",
+"Nenhum herói para mostrar ainda. Clique em Atualizar para buscar no OpenDota.": "No heroes to show yet. Click Refresh to fetch from OpenDota.",
+"Dois lados": "Both sides",
+"{w} vitórias e {l} derrotas": "{w} wins and {l} losses",
 "Confiança": "Confidence",
 "Preferência": "Preference",
 "Jogos": "Games",
@@ -2292,7 +2365,7 @@ const DEFAULT_PLAYERS=[
  {name:'Zanadreis',prefs:[2,4,5,3,1],accounts:[{url:'https://steamcommunity.com/id/zanadreis/'}]}
 ];
 // Versão do app: atualizada a cada mudança publicada (MAJOR.MINOR.PATCH) e mostrada no rodapé.
-const APP_VERSION='2.38.0', APP_DATE='2026-12-04';
+const APP_VERSION='2.39.0', APP_DATE='2026-12-04';
 // Configuração (só pelo código-fonte)
 const STEAM_PROXY='https://steam-proxy.alefhmartins.workers.dev'; // Cloudflare Worker em worker/steam-proxy.js
 const OPENDOTA_KEY=''; // opcional; a página é pública, então qualquer chave aqui fica visível
@@ -3514,17 +3587,42 @@ function rvAgo(s){
   const h=Math.round(m/60); if(h<24) return t('há {n} h',{n:h});
   const d=Math.round(h/24); return tn(d,'há {n} dia','há {n} dias');
 }
+// Resumo do período: aproveitamento com as últimas partidas, desempenho por posição e heróis mais jogados.
+// Posição e herói contam cada jogador do grupo na partida (com o filtro, só as contas escolhidas).
 function rvSumHTML(rows,total){
-  if(!rows) return ['Partidas','Vitórias','Derrotas','Aproveitamento'].map(k=>`<div><dt>${t(k)}</dt><dd>${SK('56px',26,6)}</dd></div>`).join('');
+  if(!rows) return `<section class="rvbox"><div class="rvwr">${SK('108px',108,999)}<div style="display:grid;gap:8px">${SK('90px',12)}${SK('130px',30,6)}${SK('150px',13)}</div><div class="rvform">${SK('100%',22,6)}</div></div></section>
+    <section class="rvbox"><h4>${t('Por posição')}</h4><div style="display:grid;gap:9px">${[1,2,3,4,5].map(()=>SK('100%',20,6)).join('')}</div></section>
+    <section class="rvbox"><h4>${t('Heróis mais jogados')}</h4><div style="display:grid;gap:8px">${[1,2,3,4].map(()=>SK('100%',32,6)).join('')}</div></section>`;
   const n={w:0,l:0,x:0}; for(const r of rows) n[r.r]++;
   const wl=n.w+n.l, pct=wl?Math.round(n.w/wl*100):null;
-  return `<div><dt>${t('Partidas')}</dt><dd>${rows.length}<small>${total!=null?t('de {t} em {d} dias',{t:total,d:RV_DAYS}):t('em {n} dias',{n:RV_DAYS})}</small></dd></div>
-    <div style="--c:var(--good)"><dt>${t('Vitórias')}</dt><dd>${n.w}</dd></div>
-    <div style="--c:#ff8a78"><dt>${t('Derrotas')}</dt><dd>${n.l}${n.x?`<small title="${t('Partidas com jogadores do grupo em times opostos')}">${tn(n.x,'+{n} dividida','+{n} divididas')}</small>`:''}</dd></div>
-    <div style="--c:${pct==null?'var(--line2)':pct>=50?'var(--good)':'var(--warn)'}"><dt>${t('Aproveitamento')}</dt><dd>${pct==null?'—':pct+'%'}</dd></div>`;
+  // sequência atual (partidas divididas não contam nem quebram)
+  const dec=rows.filter(x=>x.r!=='x'); let st=0; for(const x of dec){if(x.r===dec[0].r)st++;else break}
+  const form=rows.slice(0,10).reverse();
+  const RL={w:t('V'),l:t('D'),x:'½'};
+  const sub=total!=null?t('{n} de {t} partidas em {d} dias',{n:rows.length,t:total,d:RV_DAYS}):tn(rows.length,'{n} partida em {d} dias','{n} partidas em {d} dias',{d:RV_DAYS});
+  const box1=`<section class="rvbox"><div class="rvwr">
+    <div class="rvring${pct==null?' none':''}" style="--v:${pct??0}" role="img" aria-label="${t('Aproveitamento')}: ${pct==null?'—':pct+'%'}"><b>${pct==null?'—':pct+'<small>%</small>'}</b></div>
+    <dl><dt>${t('Aproveitamento')}</dt><dd><span class="w">${n.w}${t('V')}</span><i>·</i><span class="l">${n.l}${t('D')}</span>${n.x?`<i>·</i><span title="${t('Partidas com jogadores do grupo em times opostos')}">${tn(n.x,'{n} dividida','{n} divididas')}</span>`:''}</dd><dd class="sub2">${sub}</dd></dl>
+    ${form.length?`<div class="rvform"><span>${t('Últimas {n}',{n:form.length})}</span><ol>${form.map(x=>`<li class="${x.r}" title="${esc(RV_RES[x.r]+' · '+rvDate(x.m[1]))}">${RL[x.r]}</li>`).join('')}</ol>${st>1?`<em>${tn(st,dec[0].r==='w'?'{n} vitória seguida':'{n} derrota seguida',dec[0].r==='w'?'{n} vitórias seguidas':'{n} derrotas seguidas')}</em>`:''}</div>`:''}
+  </div></section>`;
+  const pos={}, her=new Map();
+  for(const x of rows){
+    const ent=x.sel?x.who.filter(([acc])=>x.sel.has(acc)):x.who;
+    for(const p of ent){const win=p[1]===x.m[2];
+      if(p[3]!=null){const o=pos[p[3]]||(pos[p[3]]={g:0,w:0});o.g++;if(win)o.w++}
+      if(p[2]!=null){const o=her.get(p[2])||{g:0,w:0};o.g++;if(win)o.w++;her.set(p[2],o)}
+    }
+  }
+  const box2=`<section class="rvbox"><h4 title="${t('Cada jogador do grupo conta uma vez por partida. Só partidas que o OpenDota já analisou têm posição.')}">${t('Por posição')}</h4><ol class="rvposl">${[1,2,3,4,5].map(k=>{const o=pos[k], v=o?Math.round(o.w/o.g*100):null;
+    return `<li class="${o?'':'none'}" style="--c:var(--p${k})"><span class="n">${k}</span><span class="lb">${POS[k]}<small>${o?tn(o.g,'{n} jogo','{n} jogos'):t('sem jogos')}</small></span><span class="rvbar" style="--v:${v??0};--bc:${v==null?'transparent':v>=50?'var(--good)':'#ff8a78'}"><i></i></span><span class="v">${v==null?'—':v+'%'}</span></li>`}).join('')}</ol></section>`;
+  const top=[...her.entries()].sort((a,b)=>b[1].g-a[1].g||b[1].w-a[1].w).slice(0,4);
+  const box3=`<section class="rvbox"><h4>${t('Heróis mais jogados')}</h4>${top.length?`<ol class="rvhl">${top.map(([h,o])=>{const nm=HEROES.names&&HEROES.names[h]?HEROES.names[h][1]:t('Herói desconhecido');
+    return `<li>${rvHeroHTML(h)}<b>${esc(nm)}</b><span>${tn(o.g,'{n} jogo','{n} jogos')} · <b>${Math.round(o.w/o.g*100)}%</b></span></li>`}).join('')}</ol>`:`<p class="none2">${t('Nenhum herói para mostrar ainda. Clique em Atualizar para buscar no OpenDota.')}</p>`}</section>`;
+  return box1+box2+box3;
 }
 function rvSkeleton(){
-  return `<div class="rvday">${SK('70px',16)}</div><div class="rvg">`+Array.from({length:5},()=>`<div class="rvc" aria-hidden="true"><div class="cr">${SK('76px',22,999)}${SK('88px',12)}</div><div class="rvp">${[0,1].map(()=>`<div class="rvpl">${SK('34px',34,999)}${SK('34px',20,5)}</div>`).join('')}</div><div class="dt">${SK('48px',16)}${SK('60px',12)}</div><div class="avg">${SK('110px',34,8)}</div><div class="act">${SK('118px',38,12)}</div></div>`).join('')+'</div>';
+  const tile=`<div class="rvpl"><div class="rvph">${SK('100%',43,8,1)}</div>${SK('80%',12)}</div>`;
+  return `<div class="rvday">${SK('70px',16)}</div><div class="rvg">`+Array.from({length:5},()=>`<div class="rvc" aria-hidden="true"><div class="cr">${SK('76px',22,999)}${SK('110px',14)}</div><div class="rvp">${tile.repeat(5)}</div><div class="dt">${SK('48px',16)}${SK('60px',12)}</div><div class="avg">${SK('110px',34,8)}</div><div class="act">${SK('118px',38,12)}</div></div>`).join('')+'</div>';
 }
 // Avatar do jogador com o ícone do herói que ele usou logo abaixo.
 function rvHeroHTML(h){
@@ -3548,15 +3646,17 @@ function rvLineup(m,accs){
 function rvCard({m,who,r,sel},accs){
   const [id,start,,avg]=m;
   const nm=x=>x.a.persona||x.p.name;
-  const ppl=rvLineup(m,accs).map(([acc,,h,pos])=>{const x=accs.get(acc), hn=h!=null&&HEROES.names&&HEROES.names[h]?HEROES.names[h][1]:'', pp=pos!=null?`<span class="pp" style="--c:var(--p${pos})" title="${POS[pos]}">${pos}</span>`:'';
-    if(!x) return `<div class="rvpl ext${sel?' dim':''}" title="${esc(t('Jogador de fora do grupo')+(hn?' · '+hn:''))}"><i class="av" aria-label="${t('Jogador de fora do grupo')}">${RV_USER}</i>${rvHeroHTML(h)}${pp}</div>`;
-    return `<div class="rvpl${sel&&!sel.has(acc)?' dim':''}" title="${esc(x.p.name+(x.a.persona&&x.a.persona!==x.p.name?` (${x.a.persona})`:'')+(hn?' · '+hn:''))}">${x.a.avatar?`<img class="av" src="${esc(x.a.avatar)}" alt="${esc(nm(x))}" loading="lazy">`:`<i class="av">${esc(nm(x).slice(0,1).toUpperCase())}</i>`}${rvHeroHTML(h)}${pp}</div>`}).join('');
+  const ppl=rvLineup(m,accs).map(([acc,,h,pos])=>{const x=accs.get(acc), hn=h!=null&&HEROES.names&&HEROES.names[h]?HEROES.names[h][1]:'';
+    const c=pos!=null?` style="--c:var(--p${pos})"`:'', pp=pos!=null?`<span class="rvpos" title="${POS[pos]}">${pos}</span>`:'';
+    if(!x) return `<div class="rvpl ext${sel?' dim':''}"${c} title="${esc(t('Jogador de fora do grupo')+(hn?' · '+hn:'')+(pos!=null?' · '+POS[pos]:''))}"><div class="rvph">${rvHeroHTML(h)}${pp}<i class="av" aria-label="${t('Jogador de fora do grupo')}">${RV_USER}</i></div><span class="rvnm">${t('Aleatório')}</span></div>`;
+    return `<div class="rvpl${sel&&!sel.has(acc)?' dim':''}"${c} title="${esc(x.p.name+(x.a.persona&&x.a.persona!==x.p.name?` (${x.a.persona})`:'')+(hn?' · '+hn:'')+(pos!=null?' · '+POS[pos]:''))}"><div class="rvph">${rvHeroHTML(h)}${pp}${x.a.avatar?`<img class="av" src="${esc(x.a.avatar)}" alt="${esc(nm(x))}" loading="lazy">`:`<i class="av">${esc(nm(x).slice(0,1).toUpperCase())}</i>`}</div><span class="rvnm">${esc(nm(x))}</span></div>`}).join('');
   const lvl=avg?medal(avg):`<span class="nod" title="${t('O OpenDota não informou o rank dos jogadores desta partida.')}">${t('Nível médio sem dados')}</span>`;
+  const sides=new Set(who.map(p=>p[1])), side=sides.size>1?`<span class="rvside">${t('Dois lados')}</span>`:sides.has(1)?'<span class="rvside rad">Radiant</span>':'<span class="rvside dire">Dire</span>';
   return `<article class="rvc ${r}">
-    <div class="cr">${rvResChip(r)}<a class="mid" href="https://www.opendota.com/matches/${id}" target="_blank" rel="noopener" title="${t('Abrir a partida no OpenDota')}">#${id}</a></div>
+    <div class="cr">${rvResChip(r)}<span class="rvmeta">${side}<a class="mid" href="https://www.opendota.com/matches/${id}" target="_blank" rel="noopener" title="${t('Abrir a partida no OpenDota')}">#${id}</a></span></div>
     <div class="rvp">${ppl}</div>
-    <div class="dt" title="${esc(rvDate(start))} ${t('(Brasília)')}"><b>${rvTime(start)}</b><span>${rvAgo(start)}</span></div>
     <div class="avg">${lvl}</div>
+    <div class="dt" title="${esc(rvDate(start))} ${t('(Brasília)')}"><b>${rvTime(start)}</b><span>${rvAgo(start)}</span></div>
     <a class="btn sm act" href="#review/${id}" title="${t('Relatório de cada jogador do grupo nesta partida, pelo dota2.ai')}">${t('Relatório')} ${RV_ARROW}</a>
   </article>`;
 }
@@ -3613,7 +3713,8 @@ function renderReview(){
   if(!rows.length){$('rvRows').innerHTML=`<div class="rvempty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 10h16M4 15h9M4 20h6"/><circle cx="18" cy="17.5" r="3"/><path d="M20.2 19.7 22 21.5"/></svg><span>${rv.err&&!rv.local.length?t('Sem dados para mostrar.'):t('Nenhuma partida ranqueada nos últimos {d} dias.',{d:RV_DAYS})+' '+t('Clique em <b>Atualizar</b> para buscar no OpenDota.')}</span></div>`;return}
   const days=[];
   for(const x of rows){const d=rvDay(x.m[1]);if(!days.length||days[days.length-1].d!==d)days.push({d,label:rvDayLabel(x.m[1]),list:[]});days[days.length-1].list.push(x)}
-  $('rvRows').innerHTML=days.map(g=>`<h3 class="rvday">${esc(g.label)} <span>${tn(g.list.length,'{n} partida','{n} partidas')}</span></h3><div class="rvg">${g.list.map(x=>rvCard(x,accs)).join('')}</div>`).join('');
+  $('rvRows').innerHTML=days.map(g=>{const w=g.list.filter(x=>x.r==='w').length, l=g.list.filter(x=>x.r==='l').length;
+    return `<h3 class="rvday">${esc(g.label)} <span>${tn(g.list.length,'{n} partida','{n} partidas')}</span><span class="rec" aria-label="${t('{w} vitórias e {l} derrotas',{w,l})}"><span class="w">${w}${t('V')}</span> · <span class="l">${l}${t('D')}</span></span></h3><div class="rvg">${g.list.map(x=>rvCard(x,accs)).join('')}</div>`}).join('');
 }
 async function loadReviews(){
   try{const j=await workerGet('/reviews');
