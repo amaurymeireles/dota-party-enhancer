@@ -1,6 +1,6 @@
 # Dota Tools
 
-Página única que reúne ferramentas para ajudar o grupo no Dota 2. A principal é o **Roles Assistant**, que sugere a melhor distribuição de posições (Pos 1 a 5) para o grupo. O app também tem Match Review, gerenciamento de jogadores e acompanhamento de uso dos serviços.
+Página única que reúne ferramentas para ajudar o grupo no Dota 2. A principal é o **Assistente de Funções** (Roles Assistant, em inglês), que sugere a melhor distribuição de posições (Pos 1 a 5) para o grupo. O app também tem Análise de Partidas, gerenciamento de jogadores e acompanhamento de uso dos serviços.
 
 O repositório e o Worker continuam com o nome antigo (`dota-roles-assistant`), então o endereço não muda.
 
@@ -15,7 +15,7 @@ O repositório e o Worker continuam com o nome antigo (`dota-roles-assistant`), 
 
 ## Idioma
 
-O app funciona em português (padrão) e inglês. O idioma é escolhido em **Ajustes → Idioma** ou no seletor com bandeiras **PT-BR | EN** no canto superior direito e fica salvo no navegador (`dota-roles-lang`). Termos técnicos do Dota (Carry, Mid, Offlane, GPM, XPM, MMR, Skill Rating, ranks, heróis) e os nomes Dota Tools, Roles Assistant, Match Review e Usage não são traduzidos.
+O app funciona em português (padrão) e inglês. O idioma é escolhido em **Configurações → Idioma** ou no seletor com bandeiras **PT-BR | EN** no canto superior direito e fica salvo no navegador (`dota-roles-lang`). Termos técnicos do Dota (Carry, Mid, Offlane, GPM, XPM, MMR, Skill Rating, ranks, heróis) e o nome Dota Tools não são traduzidos. Menus e títulos seguem o idioma: Assistente de Funções / Roles Assistant, Análise de Partidas / Match Review, Configurações / Settings, Jogadores / Players, Consumo / Usage, Sobre / About.
 
 Para traduzir um texto novo: no JavaScript, use `t('texto em português')` (com `{n}` para partes variáveis e `tn(n, singular, plural)` para plurais); no HTML fixo, basta escrever em português. Depois, acrescente a tradução em `I18N_EN` (no primeiro `<script>` de `index.html`), com o texto em português como chave. Mensagens de erro do Worker continuam em português e são traduzidas no navegador pela mesma tabela.
 
@@ -35,22 +35,22 @@ O app mantém três indicadores por jogador e posição:
 
 **Distribuição:** o app testa todas as combinações e escolhe a de maior soma de `Skill + preferência (+ rodízio) (+ sinergia)`, com pesos fixos: preferência ±15 pontos (1ª vs 5ª = 30), rodízio até 15, sinergia ±10 por dupla. Posições vetadas nunca são sugeridas.
 
-**Validação:** em **Ajustes → Validação do modelo**, o app mede, com os jogadores do último cálculo, a estabilidade entre metades do histórico, a correlação com o MMR, a previsão de vitória em partidas separadas para teste e quanto a métrica depende do resultado da partida.
+**Validação:** em **Configurações → Validação do modelo**, o app mede, com os jogadores do último cálculo, a estabilidade entre metades do histórico, a correlação com o MMR, a previsão de vitória em partidas separadas para teste e quanto a métrica depende do resultado da partida.
 
 **Limitações:** as referências por herói misturam todos os ranks e patches, então a nota compara com o jogador típico daquele herói, não com o do mesmo rank. Os pesos dos componentes e da distribuição são escolhas justificadas, não estimados estatisticamente.
 
 ## Fonte dos dados
 
-Em **Ajustes → Dados analisados**, a **Fonte dos dados** pode ser:
+Em **Configurações → Dados analisados**, a **Fonte dos dados** pode ser:
 
 - **OpenDota** (padrão): consultado direto do navegador. A posição de cada partida é estimada pela lane e pelo farm.
 - **STRATZ**: consultado pelo Worker com o secret `STRATZ_TOKEN`. A posição de cada partida vem pronta do STRATZ. Se o STRATZ falhar (fora do ar, limite ou token ausente), o app usa o OpenDota automaticamente naquele cálculo.
 
 Para diagnosticar a integração com o STRATZ, abra `https://steam-proxy.alefhmartins.workers.dev/stratz/raw/<account_id>`, que devolve a resposta bruta de uma consulta. Se o campo `raw` mostrar uma página HTML ("Just a moment…"), é a proteção anti-bot do STRATZ bloqueando o Worker; o Worker tenta de novo uma vez e, se continuar bloqueado, o app usa o OpenDota.
 
-## Match Review
+## Análise de Partidas (Match Review)
 
-A tela **Match Review** lista as partidas ranqueadas dos últimos 14 dias de todas as contas do grupo, sem duplicar partidas com mais de um jogador do grupo. O botão **Atualizar** busca no OpenDota, pelo navegador, as partidas de cada conta (`/players/<id>/matches`, 1 chamada por conta) e envia ao Worker (`POST /reviews`). Quando o OpenDota não traz o nível médio (`average_rank`), o app consulta a partida (`/matches/<id>`, no máximo 10 por atualização) e calcula a média dos ranks visíveis.
+A tela **Análise de Partidas** lista as partidas ranqueadas dos últimos 14 dias de todas as contas do grupo, sem duplicar partidas com mais de um jogador do grupo. O botão **Atualizar** busca no OpenDota, pelo navegador, as partidas de cada conta (`/players/<id>/matches`, 1 chamada por conta) e envia ao Worker (`POST /reviews`). Quando o OpenDota não traz o nível médio (`average_rank`), o app consulta a partida (`/matches/<id>`, no máximo 10 por atualização) e calcula a média dos ranks visíveis.
 
 O Worker guarda tudo no D1 em duas tabelas criadas automaticamente: `review_matches` (Match Id, início, time vencedor, nível médio) e `review_players` (Match Id, ID da conta, lado e herói usado, pelo id do OpenDota; a coluna é adicionada sozinha em bancos antigos). Partidas com mais de 14 dias são apagadas a cada envio (a Valve guarda os replays por cerca de 2 semanas, e sem replay não há relatório completo). Nome e avatar não são guardados: vêm dos perfis já cadastrados no app. `GET /reviews` devolve a lista. Os Match Ids ficam como número puro para serem reaproveitados em ferramentas de análise de partidas.
 
@@ -58,7 +58,7 @@ O Worker guarda tudo no D1 em duas tabelas criadas automaticamente: `review_matc
 
 O botão **Relatório** de cada partida abre a análise de cada jogador do grupo feita pelo [dota2.ai](https://dota2.ai/) ([código aberto](https://github.com/qianhaoq/dota2.ai), licença PolyForm Noncommercial: uso pessoal e sem fins comerciais). O dota2.ai baixa o replay da partida, analisa e escreve, por herói, um resumo, o que foi bem, o que mudar (com tempos e números do replay) e um foco para a próxima partida. Os textos vêm em inglês.
 
-O app usa a API pública e gratuita do site, sem chave. Como o site não libera CORS, o navegador chama o Worker, que repassa ao dota2.ai e só atende partidas que estão no Match Review:
+O app usa a API pública e gratuita do site, sem chave. Como o site não libera CORS, o navegador chama o Worker, que repassa ao dota2.ai e só atende partidas que estão na Análise de Partidas:
 
 - `GET /d2ai/<match>/scoreboard`: placar enxuto (herói, K/D/A, GPM, XPM, patrimônio) para ligar cada conta do grupo ao seu herói.
 - `GET /d2ai/<match>/status` e `POST /d2ai/<match>/prepare`: andamento e pedido da análise do replay (cerca de 1 minuto).
@@ -68,9 +68,9 @@ Ao abrir a partida, o app só mostra relatórios já prontos ou em geração. Pa
 
 Relatórios prontos ficam na tabela `review_reports` do D1 (Match Id, herói, relatório) e são apagados junto com a partida, depois de 14 dias. Quem abrir a mesma partida depois vê o relatório guardado, sem nova análise. O dota2.ai limita cerca de 5 análises a cada 10 minutos; quando o limite é atingido, o app mostra a fila e tenta de novo sozinho.
 
-## Usage
+## Consumo (Usage)
 
-A tela **Usage** mostra o consumo do dia em relação aos limites gratuitos, com histórico de 7 dias e contagem regressiva até o reset diário (00:00 UTC):
+A tela **Consumo** mostra o consumo do dia em relação aos limites gratuitos, com histórico de 7 dias e contagem regressiva até o reset diário (00:00 UTC):
 
 | Serviço | Limite diário | Quem conta |
 |---|---|---|
@@ -113,7 +113,7 @@ O código está em [`worker/steam-proxy.js`](worker/steam-proxy.js). A chave da 
 
 ### Jogadores (compartilhados)
 
-A lista de jogadores fica num banco D1 ligado ao Worker. Cada jogador tem nome, ordem de preferência e uma ou mais contas, informadas só pelo link do perfil da Steam (`steamcommunity.com/id/…` ou `/profiles/…`). O nome exibido é sempre o nome atual na Steam. A preferência é definida arrastando os cards das posições (ou com as setas ← → do teclado), da mais para a menos preferida. Qualquer pessoa com o link pode adicionar, editar ou remover jogadores em **Gerenciar jogadores**, e as mudanças aparecem para todos em poucos segundos (o app verifica a cada 4 s enquanto a aba está aberta).
+A lista de jogadores fica num banco D1 ligado ao Worker. Cada jogador tem nome, ordem de preferência e uma ou mais contas, informadas só pelo link do perfil da Steam (`steamcommunity.com/id/…` ou `/profiles/…`). O nome exibido é sempre o nome atual na Steam. A preferência é definida arrastando os cards das posições (ou com as setas ← → do teclado), da mais para a menos preferida. Qualquer pessoa com o link pode adicionar, editar ou remover jogadores em **Jogadores**, e as mudanças aparecem para todos em poucos segundos (o app verifica a cada 4 s enquanto a aba está aberta).
 
 `DEFAULT_PLAYERS` em `index.html` é a lista padrão de segurança. Se o banco estiver vazio, o app recria a lista a partir dela. Para voltar a essa lista um dia, rode no console do D1 (Cloudflare → Storage & Databases → D1 → seu banco → Console):
 
