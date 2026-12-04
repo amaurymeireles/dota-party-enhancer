@@ -11,7 +11,7 @@ O repositório e o Worker continuam com o nome antigo (`dota-roles-assistant`), 
 1. Marque quem vai jogar (até 5) e confira a conta Steam de cada um.
 2. Se quiser, fixe alguém numa posição. Com menos de 5 jogadores, as posições que sobrarem ficam para os aleatórios do matchmaking.
 3. Clique em **Calcular posições**. O app mostra a composição sugerida, alternativas próximas, a nota de cada jogador por posição e os dados recentes.
-4. **Copiar para o Discord** gera uma linha pronta para colar.
+4. **Copiar** gera o texto pronto para colar, uma posição por linha (por exemplo, `Carry - Nome`).
 
 ## Idioma
 

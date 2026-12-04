@@ -703,7 +703,7 @@ a{color:var(--p2)}
 .tma .btn.cf:not(.ok){background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,0)),var(--panel2);border-color:color-mix(in srgb,var(--good) 45%,var(--line))}
 .tma .btn.cf:not(.ok) svg{color:var(--good)}
 .tma .btn.ok{background:color-mix(in srgb,var(--good) 12%,var(--panel2))}
-.tma #copyMsg{flex-basis:100%;text-align:right;font-size:13px;min-height:1.4em}
+.tma #copyMsg{flex-basis:100%;text-align:right;font-size:13px;min-height:1.4em;white-space:pre-line}
 .tma #copyMsg:empty{display:none}
 /* sinergia das duplas */
 .syn h3{margin:6px 0 10px}
@@ -1238,7 +1238,7 @@ dict:{
 "em {n} jogos juntos": "in {n} games together",
 "sem jogos juntos": "no games together",
 "Skill médio do time": "Team average Skill",
-"Copiar para o Discord": "Copy for Discord",
+"Copiar": "Copy",
 "Composição confirmada ✓": "Lineup confirmed ✓",
 "Confirmar composição": "Confirm lineup",
 "Copiado.": "Copied.",
@@ -2528,7 +2528,8 @@ function renderResult(){
       <div class="tags">${tags}</div></div>`;
   }).join('');
   countUp($('board'));
-  const txt=best.a.map((r,i)=>({r,n:ps[i].name})).sort((a,b)=>a.r-b.r).map(x=>`Pos ${x.r} ${x.n}`).join(' | ');
+  const CP={1:'Carry',2:'Mid',3:'Off',4:'Sup 4',5:'Sup 5'};
+  const txt=best.a.map((r,i)=>({r,n:ps[i].name})).sort((a,b)=>a.r-b.r).map(x=>`${CP[x.r]} - ${x.n}`).join('\n');
   const teamSkill=best.a.reduce((s,r,i)=>s+scores[i][r].skill,0)/ps.length;
   let synHtml='';
   if(last.syn){
@@ -2544,7 +2545,7 @@ function renderResult(){
   const tg=grade(teamSkill), cpI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>', okI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   $('total').innerHTML=`<div class="tm fresh t${tg}" style="--gc:${GRADE_C[tg]};--d:.45s"><div class="tmr"><span class="lbl">${t('Skill médio do time')}</span>
       <div class="rt" title="${t('Média de {v} de 100 · classe {g}',{v:Math.round(teamSkill),g:tg})}"><b data-v="${Math.round(teamSkill)}">${Math.round(teamSkill)}</b>${gradeChip(teamSkill)}</div>${skBar(teamSkill)}</div>
-    <div class="tma"><button class="btn sm" id="copyRes">${cpI}<span>${t('Copiar para o Discord')}</span></button>${state.settings.rot?`<button class="btn sm cf${last.confirmed?' ok':''}" id="confirmRes" ${last.confirmed?'disabled':''}>${okI}<span>${last.confirmed?t('Composição confirmada ✓'):t('Confirmar composição')}</span></button>`:''}<span class="mute" id="copyMsg" aria-live="polite"></span></div></div>${synHtml}`;
+    <div class="tma"><button class="btn sm" id="copyRes">${cpI}<span>${t('Copiar')}</span></button>${state.settings.rot?`<button class="btn sm cf${last.confirmed?' ok':''}" id="confirmRes" ${last.confirmed?'disabled':''}>${okI}<span>${last.confirmed?t('Composição confirmada ✓'):t('Confirmar composição')}</span></button>`:''}<span class="mute" id="copyMsg" aria-live="polite"></span></div></div>${synHtml}`;
   countUp($('total'));
   $('copyRes').onclick=async()=>{try{await navigator.clipboard.writeText(txt);$('copyMsg').textContent=t('Copiado.')}catch(e){$('copyMsg').textContent=txt}};
   if($('confirmRes')) $('confirmRes').onclick=async e=>{
