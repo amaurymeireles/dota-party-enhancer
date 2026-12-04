@@ -2114,7 +2114,7 @@ const DEFAULT_PLAYERS=[
  {name:'Zanadreis',prefs:[2,4,5,3,1],accounts:[{url:'https://steamcommunity.com/id/zanadreis/'}]}
 ];
 // Versão do app: atualizada a cada mudança publicada (MAJOR.MINOR.PATCH) e mostrada no rodapé.
-const APP_VERSION='2.33.1', APP_DATE='2026-12-04';
+const APP_VERSION='2.33.2', APP_DATE='2026-12-04';
 // Configuração (só pelo código-fonte)
 const STEAM_PROXY='https://steam-proxy.alefhmartins.workers.dev'; // Cloudflare Worker em worker/steam-proxy.js
 const OPENDOTA_KEY=''; // opcional; a página é pública, então qualquer chave aqui fica visível
@@ -2785,7 +2785,7 @@ async function run(force){
   const planned=ps.reduce((n,p)=>{const a=activeAcc(p);if(!a)return n;const c=a.accountId!=null&&load(cacheKey('opendota',a.accountId),null);
     return n+(a.accountId==null?2:0)+(force||!c||Date.now()-c.at>=TTL?2:0)},0);
   progStart(planned,t('Preparando…'));
-  skeleton(); toResult(true);
+  skeleton();
   if(ps.some(p=>activeAcc(p)&&activeAcc(p).accountId==null)){progLabel(t('Consultando perfis da Steam…'));await hydrate(false)}
   let i=0;
   for(const p of ps){
@@ -2803,7 +2803,9 @@ async function run(force){
   running=false; progEnd();
   const errs=ps.filter(p=>data[p.id]?.status!=='ok').length;
     setStatus(errs?tn(errs,'{n} jogador sem dados: usando só preferência para ele.','{n} jogadores sem dados: usando só preferência para eles.'):benchMissing?t('Referências de desempenho: {ok} de {n} heróis prontos. O restante está sendo baixado em segundo plano e entra no próximo cálculo; até lá, essas partidas contam só para jogos e vitórias.',{ok:bench.total-benchMissing,n:bench.total}):t('Dados atualizados ({s}).',{s:'OpenDota'}),!!errs);
-  renderRoster(); compute(); toResult(false);
+  renderRoster(); compute();
+  // uma rolagem só, já até a posição final: espera a barra de progresso sumir (ela muda a altura da página) e o layout assentar
+  setTimeout(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>toResult(true))),$('prog').hidden?0:400);
 }
 $('calc').onclick=()=>run(false);
 $('refresh').onclick=()=>run(true);
@@ -2921,12 +2923,7 @@ function toResult(force){
   if(!force&&top>=-4&&top<=innerHeight*.25) return;
   const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
   scrollTo({top:Math.max(0,scrollY+top),behavior:rm?'auto':'smooth'});
-  // o layout ainda muda depois (barra de progresso some, cards ganham altura): corrige uma vez, a não ser que o usuário tenha rolado
-  clearTimeout(trFix); trUser=false;
-  trFix=setTimeout(()=>{if(trUser||sec.hidden)return;const t2=sec.getBoundingClientRect().top-drHeadH()-12;if(Math.abs(t2)>16)scrollTo({top:Math.max(0,scrollY+t2),behavior:rm?'auto':'smooth'})},900);
 }
-let trFix=0, trUser=false;
-['wheel','touchstart','keydown'].forEach(k=>addEventListener(k,()=>{trUser=true},{passive:true}));
 function renderMatrix(){
   const {ps,scores,sol,groupRank}=last; $('matrixSec').hidden=false;
   // maior nota (arredondada, empates incluídos) de cada posição, ignorando quem a vetou

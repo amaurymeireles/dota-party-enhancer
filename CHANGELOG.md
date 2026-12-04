@@ -7,6 +7,11 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.33.2] - 2026-12-04
+
+### Correções
+- Assistente de Funções: ao clicar em **Calcular posições**, a tela agora rola uma vez só, direto para a composição sugerida, depois que os dados aparecem. Antes ela rolava, os cards mudavam de tamanho e a tela fazia um segundo ajuste.
+
 ## [2.33.1] - 2026-12-04
 
 ### Ajustes
