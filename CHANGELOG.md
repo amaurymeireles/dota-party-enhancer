@@ -7,6 +7,16 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.15.0] - 2026-12-04
+
+### Mudanças
+- **Gerenciar jogadores mais limpo:** cada jogador agora aparece como um card recolhido, no mesmo visual dos cards do Draft, com o resumo do que importa: avatares das contas, quantas contas tem, se o STRATZ está ativo (ou se usa só o OpenDota) e a ordem de preferência de posição, com os vetos riscados. Toque no card para abrir a edição.
+- **Edição organizada em seções:** ao abrir um jogador, aparecem Nome, Preferência de posição e Contas da Steam, cada uma com seu título. Salvar fica à direita e Remover jogador à esquerda, no rodapé do card.
+- **Menos campos à vista:** o campo de token do STRATZ só aparece ao clicar em **+ Token STRATZ** na conta, e o campo de link só aparece ao clicar em **+ Adicionar conta**. O × para remover uma conta fica no fim da linha dela.
+- Jogadores com alterações não salvas ficam abertos, com contorno azul e o selo "Não salvo". Um jogador novo já abre pronto para preencher.
+- O texto de instruções foi encurtado; os detalhes estão em **Como funciona**, logo abaixo do título.
+- Com "reduzir movimento" ativado, os cards abrem sem animação.
+
 ## [2.14.0] - 2026-12-03
 
 ### Mudanças

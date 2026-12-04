@@ -378,22 +378,11 @@ input[type=range]{padding:0;min-height:28px;accent-color:var(--red);border:0;bac
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips button{border-color:var(--c);color:var(--c);min-height:38px;padding:6px 12px}
 .chips button.off{opacity:.35;border-style:dashed}
-.edrow{display:grid;grid-template-columns:190px auto minmax(0,1fr) auto;grid-template-areas:"name pref . acts" "accs accs accs accs" "add add add add" "msg msg msg msg";gap:10px 12px;align-items:center;padding:16px 14px;margin:0 -14px;border-radius:14px;border-bottom:1px solid var(--line);position:relative;transition:background-color .3s ease,box-shadow .3s ease,border-color .3s ease}
-.edrow::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:3px;background:var(--p2);opacity:0;transform:scaleY(.4);transition:opacity .3s ease,transform .3s ease}
-.edrow [data-f=name]{grid-area:name;width:100%}
-.edrow .acts{grid-area:acts;display:flex;gap:6px}
-.accs{grid-area:accs;display:grid;gap:8px}
-.accrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
-.accrow .acc{flex:none;width:210px;justify-content:flex-start}.accrow .acc a{flex:1;max-width:none}
-@media(max-width:600px){.accrow .acc{width:100%}}
-.tok{display:flex;flex-wrap:wrap;align-items:center;gap:6px;flex:1 1 300px;min-width:0}
-.tok input{flex:1 1 200px;min-height:36px;padding:6px 12px;font-size:14px;font-family:ui-monospace,monospace;max-width:360px}
 .tok .mask{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)}
 .tok .mask svg{width:15px;height:15px;color:var(--good)}
 .tok .mask b{font-family:ui-monospace,monospace;color:var(--ink);font-weight:600;letter-spacing:.5px}
 .edit-off .tok input,.edit-off .tok button{pointer-events:none;opacity:.55}
 .accs:not(:has(.accrow))::before{content:"Nenhuma conta ainda";font-size:13px;color:var(--mute)}
-.pref{grid-area:pref;display:flex;align-items:center;gap:6px}
 .pref .pcs{display:flex;gap:6px}
 .pref small{font-size:12px;color:var(--mute);white-space:nowrap}
 .pc{--c:var(--p1);width:62px;height:48px;border-radius:10px;background:var(--field);border:1px solid var(--line2);border-top:3px solid var(--c);display:grid;place-content:center;text-align:center;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none;position:relative;transition:box-shadow .15s,background .15s}
@@ -417,14 +406,90 @@ input[type=range]{padding:0;min-height:28px;accent-color:var(--red);border:0;bac
 .acc.pend{border-style:dashed;border-color:var(--warn)}
 .acc button{width:28px;height:28px;min-height:28px;padding:0;border-radius:50%;border:0;background:none;color:var(--mute);font-size:18px;line-height:1}
 .acc button:hover{background:rgba(255,138,120,.15);color:#ff8a78}
-.addacc{grid-area:add;display:flex;gap:6px;width:min(100%,520px)}
 .addacc input{flex:1;min-height:38px;padding:6px 12px;font-size:14px}
-.edrow .btn.go:disabled{opacity:.3;filter:grayscale(.7);box-shadow:none;cursor:default}
-.edrow .rmsg{grid-area:msg;font-size:13px;min-height:0}.edrow .rmsg:empty{display:none}
-.edrow.dirty{background-color:rgba(79,143,230,.07);border-color:transparent;box-shadow:0 0 0 1px rgba(79,143,230,.28),0 12px 28px -18px rgba(79,143,230,.55)}
-.edrow.dirty::before{opacity:1;transform:scaleY(1)}
-.edrow:has(+ .edrow.dirty){border-color:transparent}
+/* gerenciar jogadores (v2.15): cards recolhidos com resumo; a edição abre ao tocar */
+.edhelp{margin-top:10px;font-size:14px;color:var(--mute)}
+.edhelp summary{display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;color:var(--mute);padding:4px 0;list-style:none}
+.edhelp summary::-webkit-details-marker{display:none}
+.edhelp summary::before{content:"";width:6px;height:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .2s}
+.edhelp[open] summary::before{transform:rotate(45deg)}
+.edhelp summary:hover{color:var(--ink)}
+.edhelp ul{margin:6px 0 0;padding:12px 16px 12px 30px;background:var(--panel);border:1px solid var(--line);border-radius:14px;display:grid;gap:6px;line-height:1.5}
+.edhelp b{color:var(--ink);font-weight:600}
+.edlist{margin-top:18px}
+#editor{display:grid;gap:10px}
+.edrow{position:relative;border-radius:16px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0) 46%),var(--panel);box-shadow:inset 0 1px 0 rgba(255,255,255,.04);transition:border-color .2s,box-shadow .2s,background-color .3s}
+.edrow::before{content:"";position:absolute;left:-1px;top:16px;bottom:16px;width:3px;border-radius:0 3px 3px 0;background:var(--p2);opacity:0;transition:opacity .3s}
+.edhead{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto;align-items:center;gap:14px;padding:12px 14px;min-height:66px;background:none;border:0;border-radius:16px;text-align:left;color:inherit}
+.edhead:focus-visible{outline-offset:-3px}
+.edhead .avs{display:flex}
+.edhead .av{width:40px;height:40px;border-radius:12px;font-size:17px;box-shadow:0 0 0 2px var(--panel),0 4px 12px -6px rgba(0,0,0,.8)}
+.edhead .av+.av{margin-left:-12px}
+.edhead .av img{width:100%;height:100%;object-fit:cover}
+.edhead .who{display:grid;gap:2px;min-width:0}
+.edhead .who b{font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.edhead .who small{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden}
+.edhead .tg{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--panel2);color:var(--mute);white-space:nowrap}
+.edhead .tg.on{color:var(--good);background:rgba(79,191,122,.12)}
+.mini{display:flex;gap:4px}
+.mini i{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font:700 15px/1 var(--cond);font-style:normal;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);box-shadow:inset 0 -2px 0 rgba(0,0,0,.2)}
+.mini i.veto{color:var(--mute);background:repeating-linear-gradient(135deg,var(--field) 0 4px,rgba(255,107,87,.16) 4px 8px);text-decoration:line-through;text-decoration-thickness:2px}
+.mini.unset{font-size:12px;font-weight:700;color:var(--warn);background:rgba(224,166,58,.1);border-radius:999px;padding:4px 10px;white-space:nowrap}
+.edhead .ns{display:none;font-size:12px;font-weight:700;color:#8fb8f2;background:rgba(79,143,230,.14);border-radius:999px;padding:3px 9px;white-space:nowrap}
+.edrow.dirty .ns{display:inline-block}
+.edhead .chev{width:20px;height:20px;color:var(--mute);transition:transform .25s}
+.edrow.open .chev{transform:rotate(180deg)}
+@media(hover:hover){.edrow:not(.open):hover{border-color:var(--line2)}.edhead:hover .chev,.edhead:hover .who b{color:#fff}}
+.edrow.open{border-color:var(--line2);box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 16px 34px -22px rgba(0,0,0,.9)}
+.edrow.dirty{border-color:rgba(79,143,230,.45);box-shadow:0 0 0 1px rgba(79,143,230,.2),0 14px 30px -20px rgba(79,143,230,.6)}
+.edrow.dirty::before{opacity:1}
 .edrow.flash{animation:flash 1.4s ease-out}@keyframes flash{from{background-color:rgba(63,181,142,.16)}to{background-color:transparent}}
+.edbody{display:grid;grid-template-rows:0fr;transition:grid-template-rows .28s ease}
+.edrow.open .edbody{grid-template-rows:1fr}
+.edin{overflow:hidden;display:grid;gap:18px;padding:0 14px}
+.edrow.open .edin{padding:4px 14px 14px;border-top:1px solid var(--line);padding-top:16px;margin:0 0}
+.edsec{display:grid;gap:8px;justify-items:start}
+.edsec .lbl{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:color-mix(in srgb,var(--mute) 85%,transparent)}
+.edsec .lbl small{display:block;margin-top:3px;font-size:13px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--mute)}
+.edsec [data-f=name]{width:min(100%,320px)}
+.pref{display:flex;align-items:center;gap:6px}
+.accs{display:grid;gap:6px;width:100%}
+.accrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:6px 6px 6px 8px;border-radius:12px;background:rgba(13,16,21,.5);border:1px solid rgba(255,255,255,.05)}
+.accrow .acc{display:contents}
+.accrow .acc .av{order:0;flex:none}
+.accrow .acc a,.accrow .acc>.sk{order:1;flex:1 1 120px;max-width:none}
+.accrow .tok{order:2}
+.accrow .acc button{order:3;flex:none;width:34px;height:34px;min-height:34px;padding:0;border-radius:10px;background:none;border:0;color:var(--mute);font-size:18px}
+.accrow .acc button:hover{color:#ff8a78;background:rgba(255,107,87,.1)}
+.tok{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px;flex:0 1 auto;min-width:0;margin-left:auto}
+.tok:has(input){flex:1 1 100%}
+.tok input{flex:1 1 200px;min-height:36px;padding:6px 12px;font-size:14px;font-family:ui-monospace,monospace}
+.tok .btn.sm{min-height:34px}
+.tok .addtok svg,.showadd svg{width:15px;height:15px}
+.tok .mask{padding:0 6px}
+.showadd{color:var(--mute)}
+.addacc{display:flex;gap:6px;width:min(100%,520px)}
+.addacc[hidden],.showadd[hidden]{display:none}
+.edrow .rmsg{font-size:13px}.edrow .rmsg:empty{display:none}
+.edrow .acts{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding-top:12px;margin:0 -14px;padding:12px 14px 0}
+.edrow .acts .go{min-width:120px}
+.addpl{margin-top:10px;width:100%;min-height:56px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:16px;border:1px dashed var(--line2);background:none;color:var(--mute);font-weight:700;font-size:15px;transition:color .15s,border-color .15s,background .15s}
+.addpl svg{width:18px;height:18px}
+.addpl:hover{color:var(--ink);border-color:var(--mute);background:rgba(255,255,255,.02)}
+.edit-off .edbody input,.edit-off .edbody .pc,.edit-off .edbody button,.edit-off #addPl{pointer-events:none;opacity:.55}
+@media(max-width:820px){.pc{flex:1;width:auto}.pref .pcs{flex:1 1 100%}.pref{flex-wrap:wrap;width:100%}}
+@media(max-width:600px){
+  .edhead{grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-areas:"av who ns ch" "av mini mini mini";gap:6px 12px}
+  .edhead>.avs,.edhead>.sk{grid-area:av;align-self:start;margin-top:2px}.edhead .who{grid-area:who}.edhead .mini{grid-area:mini;justify-self:start}.edhead .ns{grid-area:ns}.edhead .chev{grid-area:ch}
+  .accrow .tok{flex:1 1 100%;justify-content:flex-start;margin-left:0}
+  .edrow .acts .go{flex:1;order:0;margin-left:0}
+  .edhead .who small{flex-wrap:wrap;row-gap:3px;white-space:normal}
+  .accrow .tok{order:4}
+  .tok .mask .tl{display:none}
+  .tok .btn.sm{padding:0 10px}
+}
+@media(prefers-reduced-motion:reduce){.edbody,.edhead .chev,.edhelp summary::before{transition:none}}
+.edrow .btn.go:disabled{opacity:.3;filter:grayscale(.7);box-shadow:none;cursor:default}
 .btn.danger{color:#ff8a78;border-color:rgba(255,138,120,.5)}
 /* Match Review */
 .rvf{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:18px}.rvf:empty{display:none}
@@ -544,8 +609,6 @@ h4+.rdi{border-top:0;padding-top:0}
 .sync{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--mute);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 12px}
 .sync i{width:8px;height:8px;border-radius:50%;background:var(--warn)}
 .sync.on i{background:var(--good);box-shadow:0 0 8px var(--good)}.sync.off i{background:#ff6b57}
-.edit-off .edrow input,.edit-off .edrow .pc,.edit-off .edrow button,.edit-off #addPl{pointer-events:none;opacity:.55}
-.edrow textarea{min-height:64px}
 .msg{min-height:24px;font-size:14px;margin-top:8px}
 pre{background:var(--field);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:12px;max-height:280px}
 a{color:var(--p2)}
@@ -557,7 +620,7 @@ a{color:var(--p2)}
 @media(max-width:600px){.optx{margin-left:0}}
 @media(max-width:600px){.bar{bottom:8px;gap:8px;padding:10px}.btn.go{flex:1 1 100%;margin-left:0;order:-1}.btn.sec{flex:1;min-height:44px;padding:0 10px;font-size:14px;white-space:nowrap}.btn .lg,.count .lg{display:none}.count{padding:0 2px}}
 @media(prefers-reduced-motion:reduce){.spin,.skel,.sk{animation:none}}
-@media(max-width:820px){.board{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.edrow{grid-template-columns:minmax(0,1fr);grid-template-areas:"name" "pref" "accs" "add" "msg" "acts"}.edrow .acts .btn{flex:1}.pref{flex-wrap:wrap}.pref .pcs{flex:1 1 100%}.pc{flex:1;width:auto}.acc a{max-width:160px}}
+@media(max-width:820px){.board{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.pref{flex-wrap:wrap}.pref .pcs{flex:1 1 100%}.pc{flex:1;width:auto}.acc a{max-width:160px}}
 @media(prefers-reduced-motion:no-preference){.slot.fresh{animation:pop .35s ease-out}@keyframes pop{from{transform:translateY(8px);opacity:.3}}}
 </style>
 </head>
@@ -660,11 +723,17 @@ a{color:var(--p2)}
 
 <div class="wrap view" id="view-jogadores" hidden>
   <div class="vh"><h1>Gerenciar jogadores</h1><span class="sync" id="sync"><i></i><span>Sincronizando…</span></span></div>
-  <p class="sub">Arraste os cards de posição para ordenar a preferência de cada jogador: da esquerda (mais preferida) para a direita (menos preferida). Toque num card para vetar a posição (até 2 por jogador); o app nunca a sugere. Para adicionar uma conta, cole o link do perfil da Steam e clique em <b>Adicionar conta</b>. Para usar o STRATZ, cada conta precisa do token do próprio dono (stratz.com/api), salvo de forma criptografada. Clique em <b>Salvar</b> para confirmar: as alterações valem para todo o grupo e aparecem para todos em poucos segundos.</p>
+  <p class="sub">Toque num jogador para editar nome, preferência de posição e contas. As alterações valem para todo o grupo depois de <b>Salvar</b>.</p>
+  <details class="edhelp"><summary>Como funciona</summary><ul>
+    <li><b>Preferência:</b> arraste os cards de posição, da esquerda (mais preferida) para a direita (menos preferida). Toque num card para vetar a posição, até 2 por jogador; o app nunca a sugere.</li>
+    <li><b>Contas:</b> um jogador pode ter várias contas da Steam. Cole o link do perfil e clique em <b>Adicionar</b>.</li>
+    <li><b>STRATZ (opcional):</b> cada conta precisa do token do próprio dono (stratz.com/api). Ele é salvo de forma criptografada e só os 4 últimos caracteres aparecem. Sem token, o app usa o OpenDota.</li>
+    <li>Depois de <b>Salvar</b>, as alterações aparecem para todos em poucos segundos.</li>
+  </ul></details>
   <p class="err" id="tokWarn" hidden></p>
-  <div class="panel">
+  <div class="edlist">
     <div id="editor"></div>
-    <div class="row"><button class="btn" id="addPl">+ Adicionar jogador</button></div>
+    <button type="button" class="addpl" id="addPl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Adicionar jogador</button>
     <div class="msg" id="edMsg"></div>
   </div>
 </div>
@@ -821,7 +890,7 @@ const DEFAULT_PLAYERS=[
  {name:'Zanadreis',prefs:[2,4,5,3,1],accounts:[{url:'https://steamcommunity.com/id/zanadreis/'}]}
 ];
 // Versão do app: atualizada a cada mudança publicada (MAJOR.MINOR.PATCH) e mostrada no rodapé.
-const APP_VERSION='2.14.0', APP_DATE='2026-12-03';
+const APP_VERSION='2.15.0', APP_DATE='2026-12-04';
 // Configuração (só pelo código-fonte)
 const STEAM_PROXY='https://steam-proxy.alefhmartins.workers.dev'; // Cloudflare Worker em worker/steam-proxy.js
 const OPENDOTA_KEY=''; // opcional; a página é pública, então qualquer chave aqui fica visível
@@ -1772,23 +1841,24 @@ async function loadTokens(){
     if(!Array.isArray(j.tokens)) throw new Error('o Worker publicado ainda não tem a rota de tokens');
     TOKENS_ERR='';TOKENS={};for(const t of j.tokens)TOKENS[normUrl(t.url)]=t.last4;TOKENS_LOADED=true;
     if($('tokWarn'))$('tokWarn').hidden=true;
-    document.querySelectorAll('#editor .tok').forEach(el=>{if(!el.querySelector('input:focus'))el.outerHTML=tokHTML(el.dataset.url)});}
-  catch(e){TOKENS_ERR=e.message;TOKENS_LOADED=true;document.querySelectorAll('#editor .tok').forEach(el=>{el.outerHTML=tokHTML(el.dataset.url)});const w=$('tokWarn');if(w){w.hidden=false;w.textContent=`Tokens do STRATZ indisponíveis: ${e.message}. Publique o código atual de worker/steam-proxy.js no Cloudflare e confira o secret TOKEN_KEY.`}}
+    document.querySelectorAll('#editor .tok').forEach(el=>{if(!el.querySelector('input:focus'))el.outerHTML=tokHTML(el.dataset.url)});refreshHeads();}
+  catch(e){TOKENS_ERR=e.message;TOKENS_LOADED=true;document.querySelectorAll('#editor .tok').forEach(el=>{el.outerHTML=tokHTML(el.dataset.url)});refreshHeads();const w=$('tokWarn');if(w){w.hidden=false;w.textContent=`Tokens do STRATZ indisponíveis: ${e.message}. Publique o código atual de worker/steam-proxy.js no Cloudflare e confira o secret TOKEN_KEY.`}}
 }
 function tokHTML(url,editing){
   if(!TOKENS_LOADED) return `<div class="tok" data-url="${esc(url)}">${SK('min(100%,320px)',36,10)}</div>`;
   const last4=TOKENS[normUrl(url)];
-  if(last4&&!editing) return `<div class="tok" data-url="${esc(url)}"><span class="mask" title="Token salvo e criptografado; só os 4 últimos caracteres são mostrados"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Token STRATZ <b>••••••••${esc(last4)}</b></span><button type="button" class="btn sm ghost" data-tchange>Trocar</button><button type="button" class="btn sm ghost" data-tdel>Remover</button></div>`;
-  return `<div class="tok" data-url="${esc(url)}"><input type="password" data-f="token" autocomplete="off" spellcheck="false" placeholder="${last4?'Novo token do STRATZ':'Token do STRATZ (opcional)'}" aria-label="Token do STRATZ desta conta"><button type="button" class="btn sm" data-tsave>Salvar token</button>${last4?'<button type="button" class="btn sm ghost" data-tcancel>Cancelar</button>':''}</div>`;
+  if(last4&&!editing) return `<div class="tok" data-url="${esc(url)}"><span class="mask" title="Token salvo e criptografado; só os 4 últimos caracteres são mostrados"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span class="tl">STRATZ </span><b>••••${esc(last4)}</b></span><button type="button" class="btn sm ghost" data-tchange>Trocar</button><button type="button" class="btn sm ghost" data-tdel title="Remover o token do STRATZ desta conta">Remover</button></div>`;
+  if(!editing) return `<div class="tok" data-url="${esc(url)}"><button type="button" class="btn sm ghost addtok" data-tchange title="Opcional: com o token do dono da conta, o app usa o STRATZ para saber a posição de cada partida"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Token STRATZ</button></div>`;
+  return `<div class="tok" data-url="${esc(url)}"><input type="password" data-f="token" autocomplete="off" spellcheck="false" placeholder="${last4?'Novo token do STRATZ':'Cole o token do STRATZ'}" aria-label="Token do STRATZ desta conta"><button type="button" class="btn sm" data-tsave>Salvar token</button><button type="button" class="btn sm ghost" data-tcancel>Cancelar</button></div>`;
 }
 const accRow=(url,pending)=>`<div class="accrow" data-url="${esc(url)}">${accChip(url,pending)}${tokHTML(url)}</div>`;
-function refreshChips(url){document.querySelectorAll(`#editor .acc[data-url="${CSS.escape(url)}"]`).forEach(c=>{c.outerHTML=accChip(url,c.classList.contains('pend'))})}
+function refreshChips(url){document.querySelectorAll(`#editor .acc[data-url="${CSS.escape(url)}"]`).forEach(c=>{c.outerHTML=accChip(url,c.classList.contains('pend'))});refreshHeads()}
 function accChip(url,pending){
   const a=state.players.flatMap(p=>p.accounts).find(x=>x.url===url);
   const nm=a?.persona||shortAcc(url);
   if(a&&!accLoaded(a)) return `<span class="acc${pending?' pend':''}" data-url="${esc(url)}" title="${esc(url)}"><span class="av">${SK('100%',28,14,1)}</span>${SK('110px',14)}<button type="button" data-rmacc aria-label="Remover conta">×</button></span>`;
   const av=a?.avatar?`<img src="${esc(a.avatar)}" alt="">`:esc(nm.replace(/^…/,'').slice(0,1).toUpperCase());
-  return `<span class="acc${pending?' pend':''}" data-url="${esc(url)}" title="${esc(url)}"><span class="av">${av}</span><a href="${esc(url)}" target="_blank" rel="noopener">${esc(nm)}</a><button type="button" data-rmacc aria-label="Remover conta">×</button></span>`;
+  return `<span class="acc${pending?' pend':''}" data-url="${esc(url)}" title="${esc(url)}"><span class="av">${av}</span><a href="${esc(url)}" target="_blank" rel="noopener">${esc(nm)}</a><button type="button" data-rmacc aria-label="Remover conta" title="Remover esta conta do jogador">×</button></span>`;
 }
 const PSHORT={1:'Carry',2:'Mid',3:'Off',4:'Sup 4',5:'Sup 5'};
 const LOCK_SVG='<svg class="vx" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M6.5 6.5l11 11"/></svg>';
@@ -1803,16 +1873,46 @@ function toggleVeto(c){
   c.classList.toggle('veto',on); c.setAttribute('aria-pressed',on); c.title=pcTitle(c.dataset.r,on);
   markDirty(row); msg.innerHTML=`<span class="warn">Pos ${c.dataset.r} ${on?'vetada':'liberada'}. Clique em Salvar para confirmar.</span>`;
 }
-function rowHTML(p,isNew){
-  return `<div class="edrow${isNew?' new dirty':''}" data-id="${esc(p.id)}">
-    <input data-f="name" value="${esc(p.name)}" aria-label="Nome" placeholder="Nome">
-    ${prefHTML(p.prefs,p.vetos)}
-    <div class="acts"><button class="btn sm go" data-save ${isNew?'':'disabled'}>Salvar</button><button class="btn sm" data-del>${isNew?'Descartar':'Remover'}</button></div>
-    <div class="accs">${p.accounts.map(a=>accRow(a.url)).join('')}</div>
-    <span class="addacc"><input data-f="newacc" placeholder="Link do perfil da Steam" aria-label="Nova conta Steam"><button type="button" class="btn sm" data-addacc>Adicionar conta</button></span>
-    <div class="rmsg"></div></div>`;
+// Cada jogador é um card recolhido com um resumo (contas, STRATZ e preferência); clicar abre a edição.
+const edOpen=new Set();
+const CHEV='<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+function headHTML(p,isNew){
+  const accs=p.accounts.map(x=>state.players.flatMap(q=>q.accounts).find(a=>a.url===x.url)||x);
+  const loading=accs.some(a=>!accLoaded(a));
+  const avs=loading?SK('40px',40,12,1):accs.length?`<span class="avs">${accs.slice(0,3).map(a=>`<span class="av">${a.avatar?`<img src="${esc(a.avatar)}" alt="">`:esc((a.persona||shortAcc(a.url)).replace(/^…/,'').slice(0,1).toUpperCase())}</span>`).join('')}</span>`:`<span class="avs"><span class="av none">${esc((p.name||'?').slice(0,1).toUpperCase())}</span></span>`;
+  const n=accs.length, withTok=accs.filter(a=>TOKENS[normUrl(a.url)]).length;
+  const tok=!n?'':!TOKENS_LOADED?SK('92px',20,999):TOKENS_ERR?'':`<span class="tg ${withTok?'on':''}">${withTok?`STRATZ ${withTok===n?(n>1?'em todas':'ativo'):`em ${withTok} de ${n}`}`:'Só OpenDota'}</span>`;
+  const vt=p.vetos||[];
+  const mini=p.prefs?`<span class="mini" aria-label="Preferência: ${p.prefs.map(r=>`${r}${vt.includes(r)?' vetada':''}`).join(', ')}">${p.prefs.map(r=>`<i class="${vt.includes(r)?'veto':''}" style="--c:var(--p${r})" title="Pos ${r} · ${POS[r]}${vt.includes(r)?' · vetada':''}">${r}</i>`).join('')}</span>`:'<span class="mini unset">Preferência a definir</span>';
+  return `${avs}<span class="who"><b>${esc(p.name||'Novo jogador')}</b><small>${n?`${n} conta${n>1?'s':''} da Steam`:'Nenhuma conta'}${tok}</small></span>${isNew?'':mini}<span class="ns">Não salvo</span>${CHEV}`;
 }
-const edSkeleton=()=>Array.from({length:4},()=>`<div class="edrow" aria-hidden="true">${SK('100%',44,10,1)}<span style="grid-area:pref;display:flex;gap:6px">${SK('62px',48,10).repeat(5)}</span><span style="grid-area:acts;display:flex;gap:6px">${SK('76px',38,10)}${SK('84px',38,10)}</span><div class="accs sk-accs">${SK('210px',36,999)}</div><span style="grid-area:add">${SK('min(100%,520px)',38,10,1)}</span></div>`).join('');
+function refreshHeads(){
+  for(const row of document.querySelectorAll('#editor .edrow[data-id]:not([aria-hidden])')){
+    const p=state.players.find(x=>x.id===row.dataset.id), h=row.querySelector('.edhead');
+    if(p&&h&&!row.classList.contains('dirty')) h.innerHTML=headHTML(p);
+  }
+}
+function setOpen(row,on){
+  row.classList.toggle('open',on); row.querySelector('.edhead').setAttribute('aria-expanded',on);
+  row.querySelector('.edbody').inert=!on; on?edOpen.add(row.dataset.id):edOpen.delete(row.dataset.id);
+}
+function rowHTML(p,isNew){
+  const open=isNew||edOpen.has(p.id), bid='edb-'+esc(p.id);
+  return `<div class="edrow${isNew?' new dirty':''}${open?' open':''}" data-id="${esc(p.id)}">
+    <button type="button" class="edhead" aria-expanded="${open}" aria-controls="${bid}">${headHTML(p,isNew)}</button>
+    <div class="edbody" id="${bid}"${open?'':' inert'}><div class="edin">
+      <label class="edsec"><span class="lbl">Nome</span><input data-f="name" value="${esc(p.name)}" placeholder="Nome do jogador"></label>
+      <div class="edsec"><span class="lbl">Preferência de posição <small>Arraste para ordenar, da mais para a menos preferida. Toque para vetar (até 2).</small></span>${prefHTML(p.prefs,p.vetos)}</div>
+      <div class="edsec"><span class="lbl">Contas da Steam</span>
+        <div class="accs">${p.accounts.map(a=>accRow(a.url)).join('')}</div>
+        <button type="button" class="btn sm ghost showadd" data-showadd${isNew&&!p.accounts.length?' hidden':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Adicionar conta</button>
+        <span class="addacc"${isNew&&!p.accounts.length?'':' hidden'}><input data-f="newacc" placeholder="Cole o link do perfil da Steam" aria-label="Nova conta Steam"><button type="button" class="btn sm" data-addacc>Adicionar</button></span>
+      </div>
+      <div class="rmsg"></div>
+      <div class="acts"><button class="btn sm ghost" data-del>${isNew?'Descartar':'Remover jogador'}</button><button class="btn sm go" data-save ${isNew?'':'disabled'}>Salvar</button></div>
+    </div></div></div>`;
+}
+const edSkeleton=()=>Array.from({length:5},()=>`<div class="edrow" aria-hidden="true"><div class="edhead">${SK('40px',40,12,1)}<span class="who">${SK('120px',18)}${SK('150px',13)}</span>${SK('152px',26,8)}<span></span></div></div>`).join('');
 function renderEditor(changed){
   const box=$('editor'), keep=new Map();
   if(sync.online===null){box.innerHTML=edSkeleton();$('addPl').disabled=true;return}
@@ -1842,14 +1942,14 @@ function readRow(row){
   const vetos=[...row.querySelectorAll('.pc.veto')].map(c=>Number(c.dataset.r));
   return {errs,data:{name,prefs,vetos,accounts}};
 }
-function markDirty(row){row.classList.add('dirty');row.querySelector('[data-save]').disabled=false;const d=row.querySelector('[data-del]');d.classList.remove('danger');d.textContent='Descartar'}
+function markDirty(row){row.classList.add('dirty');row.querySelector('[data-save]').disabled=false;const d=row.querySelector('[data-del]');d.classList.remove('danger');d.textContent='Descartar alterações'}
 function addAcc(row){
   const inp=row.querySelector('[data-f=newacc]'), msg=row.querySelector('.rmsg'), url=steamUrl(inp.value);
   if(!url){msg.innerHTML='<span class="err">Cole o link de um perfil da Steam, como https://steamcommunity.com/id/nome/ ou /profiles/7656119…</span>';inp.focus();return}
   if([...row.querySelectorAll('.acc')].some(c=>c.dataset.url.toLowerCase()===url.toLowerCase())){msg.innerHTML='<span class="err">Essa conta já está neste jogador.</span>';return}
   const other=state.players.find(p=>p.id!==row.dataset.id&&p.accounts.some(a=>a.url.toLowerCase()===url.toLowerCase()));
   row.querySelector('.accs').insertAdjacentHTML('beforeend',accRow(url,true));
-  inp.value=''; markDirty(row);
+  inp.value=''; markDirty(row); row.querySelector('.addacc').hidden=true; row.querySelector('[data-showadd]').hidden=false;
   msg.innerHTML=other?`<span class="warn">Essa conta também está em ${esc(other.name)}. Clique em Salvar para confirmar.</span>`:'<span class="warn">Clique em Salvar para confirmar.</span>';
 }
 // Ordenação das preferências: arrastar (mouse ou toque) ou setas do teclado.
@@ -1905,12 +2005,15 @@ $('editor').addEventListener('keydown',e=>{
   if(e.key==='ArrowLeft'&&!t) return; if(e.key==='ArrowRight'&&!c.nextElementSibling) return;
   flip(pcs,()=>pcs.insertBefore(c,t)); c.focus(); prefChanged(pcs);
 });
-$('editor').addEventListener('input',e=>{const row=e.target.closest('.edrow');if(!row||e.target.dataset.f==='newacc'||e.target.dataset.f==='token')return;markDirty(row)});
+$('editor').addEventListener('input',e=>{const row=e.target.closest('.edrow');if(!row||e.target.dataset.f==='newacc'||e.target.dataset.f==='token')return;markDirty(row);
+  if(e.target.dataset.f==='name'){const b=row.querySelector('.edhead .who b');if(b)b.textContent=e.target.value.trim()||'Novo jogador'}});
 $('editor').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.f==='newacc'){e.preventDefault();addAcc(e.target.closest('.edrow'))}
   if(e.key==='Enter'&&e.target.dataset.f==='token'){e.preventDefault();e.target.closest('.tok').querySelector('[data-tsave]').click()}});
 $('editor').addEventListener('click',async e=>{
   const row=e.target.closest('.edrow'); if(!row) return;
   const msg=row.querySelector('.rmsg'), id=row.dataset.id;
+  if(e.target.closest('.edhead')){setOpen(row,!row.classList.contains('open'));return}
+  if(e.target.closest('[data-showadd]')){e.target.closest('[data-showadd]').hidden=true;const a=row.querySelector('.addacc');a.hidden=false;a.querySelector('input').focus();return}
   if(e.target.closest('[data-addacc]')){addAcc(row);return}
   const tok=e.target.closest('.tok');
   if(tok){
@@ -1963,16 +2066,16 @@ $('editor').addEventListener('click',async e=>{
       if(!p){row.remove();return}
       row.insertAdjacentHTML('afterend',rowHTML(p,false)); row.remove(); return;
     }
-    if(!del.classList.contains('danger')){del.classList.add('danger');del.textContent='Confirmar remoção';setTimeout(()=>{if(del.isConnected){del.classList.remove('danger');del.textContent='Remover'}},4000);return}
+    if(!del.classList.contains('danger')){del.classList.add('danger');del.textContent='Confirmar remoção';setTimeout(()=>{if(del.isConnected){del.classList.remove('danger');del.textContent='Remover jogador'}},4000);return}
     del.disabled=true; del.textContent='Removendo…';
-    try{const r=await req('DELETE','/'+encodeURIComponent(id));row.remove();applyRows([r],false)}
-    catch(err){del.disabled=false;del.textContent='Remover';msg.innerHTML=`<span class="err">${esc(err.message)}</span>`}
+    try{const r=await req('DELETE','/'+encodeURIComponent(id));row.remove();edOpen.delete(id);applyRows([r],false)}
+    catch(err){del.disabled=false;del.textContent='Remover jogador';msg.innerHTML=`<span class="err">${esc(err.message)}</span>`}
   }
 });
 $('addPl').onclick=()=>{
   const id='p-'+uid();
   $('editor').insertAdjacentHTML('beforeend',rowHTML({id,name:'',prefs:null,accounts:[]},true));
-  $('editor').lastElementChild.querySelector('input').focus();
+  const nr=$('editor').lastElementChild; edOpen.add(id); nr.querySelector('[data-f=name]').focus(); nr.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
 };
 
 // ---------- Match Review ----------
