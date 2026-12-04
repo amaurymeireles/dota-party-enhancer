@@ -7,6 +7,12 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.25.1] - 2026-12-04
+
+### Mudanças
+- **Botão Copiar com confirmação no próprio botão:** ao clicar em **Copiar**, o botão pulsa, fica verde e desenha um check, no lugar do texto "Copiado". Depois de pouco mais de um segundo ele volta ao normal e pode ser clicado de novo.
+- Com a opção do sistema de reduzir movimento, o botão só troca para o check, sem pulso.
+
 ## [2.25.0] - 2026-12-04
 
 ### Mudanças
