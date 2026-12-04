@@ -11,6 +11,7 @@ Numeração `MAJOR.MINOR.PATCH`:
 
 ### Mudanças
 - **Botão Copiar mostra "Copiado":** enquanto a animação com o check roda, o texto do botão muda para **Copiado** (em inglês, **Copied**) e depois volta para **Copiar**. O botão não muda de largura na troca.
+- **Cores das classes S–F sem confusão com as posições:** as classes passaram a usar uma escala do dourado ao cinza (S dourado brilhante, A dourado, B creme, C prata, D cinza, F cinza escuro). Antes, B, C e D usavam o mesmo verde, azul e roxo das posições 4, 2 e 5. Na pontuação por jogador e posição, agora só as posições escolhidas aparecem coloridas, na cor da posição. A mudança vale para todo o app: cards da composição, painel do time, barras de rating, dados recentes e a escala nas configurações.
 
 ## [2.25.1] - 2026-12-04
 

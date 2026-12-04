@@ -2204,7 +2204,8 @@ function robust(a){
 }
 const toScale=m=>Math.max(0,Math.min(100,50+(m-.5)*125)); // percentil médio .5 → 50, .7 → 75, .82 → 90
 function grade(n){return n>=90?'S':n>=80?'A':n>=70?'B':n>=60?'C':n>=50?'D':'F'}
-const GRADE_C={S:'#d1a93a',A:'#4fbf7a',B:'#3fb58e',C:'#4f8fe6',D:'#a77be0',F:'#8f9bad'};
+// Escala das classes em dourado → cinza: brilho indica a nota e nenhum tom repete as cores das posições (--p1..--p5).
+const GRADE_C={S:'#ffd447',A:'#e6b84f',B:'#d8cdaa',C:'#b4bdc9',D:'#8d97a5',F:'#6c7583'};
 const SHRINK_K=8, NEW_POS_PENALTY=.04, CONF_K=10, WR_K=10;
 // Gera os três indicadores por posição (Skill Rating, Confidence, Win Contribution) e o radar.
 function rate(an){
