@@ -895,7 +895,9 @@ a{color:var(--p2)}
 .drh .ph{display:grid;place-items:center;font-size:12px;color:var(--mute);box-shadow:inset 0 0 0 1px var(--line2)}
 .drh b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .drh .wait{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-button.drs{width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer}
+button.drarm{width:100%;min-height:44px;padding:0 4px;margin:0;background:none;border:0;border-radius:8px;text-align:left;color:inherit;font:inherit;cursor:pointer}
+button.drarm:hover .wait{color:var(--ink)}
+button.drarm:hover .ph{box-shadow:inset 0 0 0 1px var(--us)}
 .drs.arm{border-color:var(--us);box-shadow:0 0 0 1px var(--us);background:color-mix(in srgb,var(--us) 8%,var(--panel2))}
 .drs.arm .wait{color:var(--us);font-weight:600}
 .drs.them{grid-template-columns:30px minmax(0,1fr)}
@@ -1069,6 +1071,7 @@ button.drs{width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer}
   .drs .sel select{height:40px;padding:0 30px 0 9px}
   .drs .sel::after{right:12px}
   .drh{gap:7px}.drh img,.drh .ph{width:44px;height:25px}
+  .drh .ph{width:30px}button.drarm{padding:0}
   .drh .wait{font-size:12.5px;white-space:normal;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
   .drh b{font-size:13px}
   .drcs{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
@@ -1912,6 +1915,7 @@ dict:{
 "Sugestões de ban": "Ban suggestions",
 "Toque de novo em “+ Ban” para voltar aos picks.": "Tap “+ Ban” again to go back to picks.",
 "Toque para escolher": "Tap to pick",
+"Próximo pick na Pos {p}": "Next pick in Pos {p}",
 "composição do Assistente de Funções": "lineup from Roles Assistant",
 "escolha quem joga em cada posição": "choose who plays each position",
 "nunca jogou": "never played",
@@ -2020,7 +2024,7 @@ const DEFAULT_PLAYERS=[
  {name:'Zanadreis',prefs:[2,4,5,3,1],accounts:[{url:'https://steamcommunity.com/id/zanadreis/'}]}
 ];
 // Versão do app: atualizada a cada mudança publicada (MAJOR.MINOR.PATCH) e mostrada no rodapé.
-const APP_VERSION='2.27.1', APP_DATE='2026-12-04';
+const APP_VERSION='2.27.2', APP_DATE='2026-12-04';
 // Configuração (só pelo código-fonte)
 const STEAM_PROXY='https://steam-proxy.alefhmartins.workers.dev'; // Cloudflare Worker em worker/steam-proxy.js
 const OPENDOTA_KEY=''; // opcional; a página é pública, então qualquer chave aqui fica visível
@@ -4003,9 +4007,11 @@ function renderDraft(){
   const opts=pos=>`<option value="">${t('Sem jogador')}</option>`+[...state.players].sort(byName).map(p=>`<option value="${esc(p.id)}"${dr.comp[pos]===p.id?' selected':''}>${esc(p.name)}</option>`).join('');
   const usRows=[1,2,3,4,5].map(pos=>{
     const e=ours.find(x=>x.pos===pos), armed=!e&&dr.arm===pos;
-    const hero=e?`<span class="drh">${drImg(e.h)}<b>${esc(drHeroName(e.h))}</b></span>`:`<span class="drh"><span class="ph">?</span><span class="wait">${armed?t('Próximo pick vai aqui'):ourTurn?t('Toque para escolher'):t('Aguardando pick')}</span></span>`;
+    // só a área do herói escolhe a posição do próximo pick; o seletor de jogador fica fora dela
+    const wait=`<span class="ph">?</span><span class="wait">${armed?t('Próximo pick vai aqui'):ourTurn?t('Toque para escolher'):t('Aguardando pick')}</span>`;
+    const hero=e?`<span class="drh">${drImg(e.h)}<b>${esc(drHeroName(e.h))}</b></span>`:ourTurn?`<button type="button" class="drh drarm" data-dr-arm="${pos}" aria-pressed="${armed}" aria-label="${t('Próximo pick na Pos {p}',{p:pos})}">${wait}</button>`:`<span class="drh">${wait}</span>`;
     const sel=`<label class="sel"><select data-dr-pl="${pos}" aria-label="${t('Jogador na Pos {p}',{p:pos})}">${opts(pos)}</select></label>`;
-    return `<div class="drs us${armed?' arm':''}" ${!e&&ourTurn?`data-dr-arm="${pos}" role="button" tabindex="0" aria-pressed="${armed}"`:''}><span class="dpc" style="--c:var(--p${pos})" title="Pos ${pos} · ${esc(POS[pos])}">${pos}</span>${sel}${hero}</div>`;
+    return `<div class="drs us${armed?' arm':''}"><span class="dpc" style="--c:var(--p${pos})" title="Pos ${pos} · ${esc(POS[pos])}">${pos}</span>${sel}${hero}</div>`;
   }).join('');
   const themRows=[0,1,2,3,4].map(k=>{const e=theirs[k];
     return `<div class="drs them"><span class="dpc">${k+1}</span>${e?`<span class="drh">${drImg(e.h)}<b>${esc(drHeroName(e.h))}</b></span>`:`<span class="drh"><span class="ph">?</span><span class="wait">${theirTurn&&k===theirs.length?t('Escolha o herói do inimigo'):t('Aguardando pick')}</span></span>`}</div>`}).join('');
@@ -4036,7 +4042,8 @@ function drFilter(){
 }
 function drShow(){drLoadBase();drFetchNeeded();renderDraft()}
 $('drRoot').addEventListener('click',e=>{
-  const el=e.target.closest('button,[data-dr-arm]'); if(!el||el.disabled) return;
+  if(e.target.closest('select,.sel')) return;
+  const el=e.target.closest('button'); if(!el||el.disabled) return;
   const d=el.dataset;
   if(d.drHero) drAdd(d.drHero);
   else if(d.drRec) drAdd(d.drRec,Number(d.pos)||null,'us');
@@ -4049,7 +4056,7 @@ $('drRoot').addEventListener('click',e=>{
   else if('drBanarm' in d){dr.banArm=!dr.banArm;drSave();renderDraft();if(dr.banArm)$('drQ')?.focus()}
   else if(d.drUnban!=null){dr.bans.splice(Number(d.drUnban),1);drSave();renderDraft()}
 });
-$('drRoot').addEventListener('keydown',e=>{const a=e.target.closest('[data-dr-arm]');if(a&&(e.key==='Enter'||e.key===' ')&&e.target===a){e.preventDefault();a.click()}
+$('drRoot').addEventListener('keydown',e=>{
   if(e.target.id==='drQ'&&e.key==='Enter'){const b=[...document.querySelectorAll('#drGrid .drhx')].find(b=>!b.hidden&&!b.disabled);if(b)drAdd(b.dataset.drHero)}});
 $('drRoot').addEventListener('input',e=>{if(e.target.id==='drQ')drFilter()});
 $('drRoot').addEventListener('change',e=>{const s=e.target.closest('[data-dr-pl]');if(!s)return;const pos=Number(s.dataset.drPl);
