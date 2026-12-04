@@ -5,6 +5,7 @@ Regras para qualquer mudança no Roles Assistant.
 ## Versão e histórico
 - Toda mudança publicada sobe `APP_VERSION` e `APP_DATE` em `index.html` (correção → PATCH, recurso novo → MINOR, mudança grande → MAJOR).
 - Toda mudança publicada ganha uma entrada em `CHANGELOG.md`, em português, com o que mudou para quem usa o app.
+- A versão vem sempre no início, nunca no final: título do PR (`v2.37.0: o que mudou`), mensagem do commit, entrada do CHANGELOG (`## [2.37.0] - data`), nome e descrição do Release (começam por `v2.37.0`).
 
 ## Interface
 - Textos da interface em português do Brasil, em frases completas e diretas.
