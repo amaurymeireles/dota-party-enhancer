@@ -42,7 +42,7 @@ O app mantém três indicadores por jogador e posição:
 Em **Configurações → Dados analisados**, a **Fonte dos dados** pode ser:
 
 - **OpenDota** (padrão): consultado direto do navegador. A posição de cada partida é estimada pela lane e pelo farm.
-- **STRATZ**: consultado pelo Worker com o secret `STRATZ_TOKEN`. A posição de cada partida vem pronta do STRATZ. Se o STRATZ falhar (fora do ar, limite ou token ausente), o app usa o OpenDota automaticamente naquele cálculo.
+- **STRATZ**: consultado pelo Worker com um único token para todo o grupo: o secret `STRATZ_TOKEN` ou, sem ele, o token salvo há mais tempo em Jogadores. O STRATZ recusa (403 "You can only use one Steam Account.") quando o mesmo endereço usa tokens de contas Steam diferentes. A posição de cada partida vem pronta do STRATZ. Se o STRATZ falhar (fora do ar, limite ou token ausente), o app usa o OpenDota automaticamente naquele cálculo.
 
 Para diagnosticar a integração com o STRATZ, abra `https://steam-proxy.alefhmartins.workers.dev/stratz/raw/<account_id>`, que devolve a resposta bruta de uma consulta. Se o campo `raw` mostrar uma página HTML ("Just a moment…"), é a proteção anti-bot do STRATZ bloqueando o Worker; o Worker tenta de novo uma vez e, se continuar bloqueado, o app usa o OpenDota.
 

@@ -7,6 +7,15 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.25.6] - 2026-12-04
+
+### Correções
+- **STRATZ voltando a responder:** o aviso "STRATZ respondeu 403 sem JSON" não era a proteção anti-bot. O STRATZ passou a recusar qualquer consulta quando o mesmo servidor usa tokens de contas Steam diferentes ("You can only use one Steam Account."), e o Worker usava um token por jogador. Agora todas as consultas usam um único token do grupo (o secret `STRATZ_TOKEN` ou, sem ele, o token salvo há mais tempo).
+- Quando o STRATZ recusa o servidor por esse motivo, a mensagem diz isso com clareza e o app vai direto ao OpenDota para os outros jogadores.
+
+### Mudanças
+- **Aviso mais discreto:** se o STRATZ falhar mas o OpenDota trouxer os dados de todos, a mensagem aparece em cinza ("Dados atualizados pelo OpenDota. O STRATZ não respondeu: …"), sem a cor de erro. A cor de erro fica para quando algum jogador ficar sem dados.
+
 ## [2.25.5] - 2026-12-04
 
 ### Mudanças
