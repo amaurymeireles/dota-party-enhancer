@@ -971,14 +971,14 @@ button.drarm:hover .ph{box-shadow:inset 0 0 0 1px var(--us)}
 /* card fixo da seleção: acompanha a rolagem, com a lista de heróis logo abaixo */
 /* transições: entre telas do app e entre os passos do Assistente de Seleção (View Transitions; sem a API, só a entrada anima) */
 @media(prefers-reduced-motion:no-preference){
-  ::view-transition-old(root){animation:vtOut .16s ease-in both}
-  ::view-transition-new(root){animation:vtIn .34s cubic-bezier(.2,.7,.2,1) both}
-  ::view-transition-group(drdock){animation-duration:.34s;animation-timing-function:cubic-bezier(.2,.7,.2,1)}
+  ::view-transition-old(root){animation:vtOut .3s ease-in both}
+  ::view-transition-new(root){animation:vtIn .6s cubic-bezier(.2,.7,.2,1) .12s both}
+  ::view-transition-group(drdock){animation-duration:.6s;animation-timing-function:cubic-bezier(.2,.7,.2,1)}
   .side{view-transition-name:appside}
   .drdock{view-transition-name:drdock}
-  .vin{animation:vtIn .34s cubic-bezier(.2,.7,.2,1)}
-  @keyframes vtOut{to{opacity:0;transform:translateY(-10px)}}
-  @keyframes vtIn{from{opacity:0;transform:translateY(16px)}}
+  .vin{animation:vtIn .6s cubic-bezier(.2,.7,.2,1)}
+  @keyframes vtOut{to{opacity:0;transform:translateY(-16px)}}
+  @keyframes vtIn{from{opacity:0;transform:translateY(28px)}}
 }
 @media(max-width:700px) and (prefers-reduced-motion:no-preference){.nav{view-transition-name:apptabs}}
 /* card de picks suspenso na parte inferior (acompanha a rolagem até o fim da seleção) */
@@ -2080,7 +2080,7 @@ const DEFAULT_PLAYERS=[
  {name:'Zanadreis',prefs:[2,4,5,3,1],accounts:[{url:'https://steamcommunity.com/id/zanadreis/'}]}
 ];
 // Versão do app: atualizada a cada mudança publicada (MAJOR.MINOR.PATCH) e mostrada no rodapé.
-const APP_VERSION='2.31.0', APP_DATE='2026-12-04';
+const APP_VERSION='2.31.1', APP_DATE='2026-12-04';
 // Configuração (só pelo código-fonte)
 const STEAM_PROXY='https://steam-proxy.alefhmartins.workers.dev'; // Cloudflare Worker em worker/steam-proxy.js
 const OPENDOTA_KEY=''; // opcional; a página é pública, então qualquer chave aqui fica visível
@@ -4113,7 +4113,7 @@ function renderDraft(){
     if(moved){
       const f=root.querySelector('.drfoc')||root.firstElementChild;
       const top=Math.max(0,root.getBoundingClientRect().top+scrollY-drHeadH()-12);
-      drScr={top,until:performance.now()+700};
+      drScr={top,until:performance.now()+1000};
       // com View Transitions a rolagem é instantânea: a própria transição anima a troca
       scrollTo({top,behavior:drRM()||document.startViewTransition?'auto':'smooth'});
       f?.querySelector('h2')?.focus({preventScroll:true});
