@@ -7,6 +7,14 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.31.0] - 2026-12-04
+
+### Novidades
+- Transições animadas ao trocar de tela no app, inclusive ao segurar **Escolher composição** e passar do Assistente de Funções para o Assistente de Seleção.
+- Assistente de Seleção: a troca de passo também é animada, e cada passo mostra só a sua seção. Na vez do seu time, aparecem só as sugestões, com **Escolher outro herói** para abrir a lista completa. Na vez do inimigo, aparece só a lista de heróis. O card de picks continua suspenso embaixo em todos os passos.
+- O card de picks ganhou os bans (**+ Ban**, um herói por vez) e o botão **Jogadores**, para trocar quem joga em cada posição no meio da seleção.
+- Com animações reduzidas no sistema, as trocas são instantâneas.
+
 ## [2.30.1] - 2026-12-04
 
 ### Ajustes
