@@ -7,6 +7,16 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.18.0] - 2026-12-04
+
+### Mudanças
+- **Menus e títulos em português:** no PT-BR, as telas agora se chamam **Assistente de Funções**, **Análise de Partidas**, **Configurações**, **Jogadores**, **Consumo** e **Sobre**. No inglês, continuam Roles Assistant, Match Review, Settings, Players, Usage e About. Os textos que citam essas telas acompanham o idioma. O nome do app, Dota Tools, não muda.
+- No celular, o menu mostra versões curtas (Funções, Análise, Config., Jogadores, Consumo, Sobre) e continua cabendo na tela de 360 px sem rolar.
+- **Seletor de idioma no canto superior direito:** o PT-BR | EN saiu do rodapé do menu e agora fica no topo da página, à direita, em todas as telas. No celular, aparece logo abaixo do menu.
+- **Bandeiras em cada idioma:** a do Brasil para PT-BR e a dos Estados Unidos para EN, ao lado da sigla. O idioma escolhido fica destacado.
+- A opção em **Configurações → Idioma** continua disponível.
+- Duas mensagens do Worker passaram a citar os novos nomes (Análise de Partidas e Jogadores). Com o Worker anterior, as mensagens antigas continuam aparecendo normalmente.
+
 ## [2.17.0] - 2026-12-04
 
 ### Novo
