@@ -7,6 +7,14 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.25.0] - 2026-12-04
+
+### Mudanças
+- **Alternativas próximas selecionáveis:** clique (ou toque) em uma alternativa para usá-la como composição sugerida. Os cards de posição, o Skill médio do time (com a animação), a sinergia das duplas e a pontuação por jogador e posição são atualizados na hora.
+- **A composição anterior vai para a lista:** quem estava na tela passa a aparecer entre as alternativas próximas, e quem muda e a diferença em pontos são recalculados em relação à nova composição. Alternativas melhores que a atual aparecem com sinal de mais, em verde, e a de maior pontuação ganha o selo "melhor pontuação".
+- **Botão Copiar:** o antigo **Copiar para o Discord** agora se chama só **Copiar** e copia uma posição por linha, no formato `Carry - Nome`, `Mid - Nome`, `Off - Nome`, `Sup 4 - Nome` e `Sup 5 - Nome`. O texto copiado é sempre o da composição que está na tela, inclusive depois de escolher uma alternativa.
+- Ao trocar a composição, o botão **Confirmar composição** volta a valer para a nova escolha.
+
 ## [2.24.0] - 2026-12-04
 
 ### Mudanças
