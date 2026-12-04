@@ -7,6 +7,16 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.27.0] - 2026-12-04
+
+### Novidades
+- **Assistente de Seleção (Draft Assistant):** menu novo que indica os melhores heróis para cada posição durante a seleção. Escolha o modo (**Ranked All Pick** ou **Captains Mode**) e quem tem o first pick, e adicione cada herói escolhido ou banido pelo seu time e pelo inimigo, na ordem de rounds do Dota. A cada escolha, as indicações são refeitas.
+- As indicações somam a força do herói na faixa de rank do time, a vantagem contra os heróis inimigos, o equilíbrio do time, os heróis que cada jogador mais joga e vence e o encaixe na posição. Passe o mouse ou segure um card para ver a conta.
+- Na vez do seu time, o bloco **Peguem agora** mostra os picks do round. No Captains Mode, a vez de banir mostra sugestões de ban.
+- **Escolher composição:** no Assistente de Funções, ao lado de **Copiar**, um botão novo leva a composição sugerida para o Assistente de Seleção. Para não apagar uma seleção em andamento por engano, é preciso segurar o botão até a barra encher.
+- Pelo menu, o Assistente de Seleção abre com a última seleção; a composição também pode ser montada à mão, escolhendo o jogador de cada posição.
+- No celular, o menu inferior ganhou o item **Seleção**.
+
 ## [2.26.0] - 2026-12-04
 
 ### Novidades
