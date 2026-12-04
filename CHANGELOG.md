@@ -7,6 +7,11 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.34.1] - 2026-12-04
+
+### Correções
+- **Plano de jogo:** quando a API da Anthropic recusa o pedido (erro 400), o Worker tenta de novo sozinho de formas mais simples antes de desistir: primeiro sem o fallback automático de modelo e, depois, pedindo o plano só pelas instruções. Se ainda assim falhar, a mensagem de erro mostra o motivo dado pela API, e não só o código.
+
 ## [2.34.0] - 2026-12-04
 
 ### Novidades
