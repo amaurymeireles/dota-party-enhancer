@@ -7,6 +7,11 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.25.7] - 2026-12-04
+
+### Mudanças
+- **Rodapé mais limpo:** o texto "Estatísticas: OpenDota. Nomes e IDs: Steam." saiu do rodapé, no computador, no celular e no menu Mais. A versão do app continua aparecendo.
+
 ## [2.25.6] - 2026-12-04
 
 ### Correções
