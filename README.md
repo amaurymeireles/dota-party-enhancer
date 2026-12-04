@@ -1,6 +1,8 @@
-# Dota Roles Assistant
+# Dota Tools
 
-Página única que sugere a melhor distribuição de posições (Pos 1 a 5) para o grupo no Dota 2.
+Página única que reúne ferramentas para ajudar o grupo no Dota 2. A principal é o **Roles Assistant**, que sugere a melhor distribuição de posições (Pos 1 a 5) para o grupo. O app também tem Match Review, gerenciamento de jogadores e acompanhamento de uso dos serviços.
+
+O repositório e o Worker continuam com o nome antigo (`dota-roles-assistant`), então o endereço não muda.
 
 **Acesse:** https://henriquemsa.github.io/dota-roles-assistant/
 
