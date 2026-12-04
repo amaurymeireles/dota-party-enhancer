@@ -1,11 +1,18 @@
 # Histórico de versões
 
-Todas as mudanças publicadas do Roles Assistant. A versão em uso aparece no rodapé do app (`APP_VERSION` em `index.html`).
+Todas as mudanças publicadas do Dota Tools (antes Roles Assistant). A versão em uso aparece no rodapé do app (`APP_VERSION` em `index.html`).
 
 Numeração `MAJOR.MINOR.PATCH`:
 - **PATCH** (1.0.**1**): correções e ajustes pequenos.
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
+
+## [2.16.0] - 2026-12-04
+
+### Mudanças
+- **O app agora se chama Dota Tools.** A ideia é reunir várias ferramentas para ajudar o grupo no Dota. O Roles Assistant continua com o mesmo nome, como uma das ferramentas.
+- **Logo novo:** um hexágono escuro com contorno vermelho e, dentro, um ponto central ligado a cinco pontos nas cores das posições 1 a 5. Ele representa o app como central que conecta as ferramentas do grupo. O mesmo desenho virou o ícone da aba do navegador.
+- O endereço do app e os dados salvos no navegador não mudam.
 
 ## [2.15.0] - 2026-12-04
 
