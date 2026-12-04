@@ -7,6 +7,13 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.21.0] - 2026-12-04
+
+### Mudanças
+- **Telas alinhadas:** ao trocar de tela, o conteúdo não pula mais para o lado. Antes, telas longas como o Assistente de Funções ganhavam barra de rolagem e ficavam alguns pixels deslocadas em relação às telas curtas; agora o espaço da barra fica sempre reservado.
+- **Configurações mais enxutas:** as seções **Validação do modelo** e **Como a nota é calculada** saíram. A explicação completa do cálculo continua na tela **Sobre**.
+- **Idioma no fim das Configurações:** a seção de idioma agora é a última da tela. O seletor PT-BR | EN no canto superior direito continua no mesmo lugar.
+
 ## [2.20.0] - 2026-12-04
 
 ### Mudanças
