@@ -7,6 +7,16 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.33.2] - 2026-12-04
+
+### Correções
+- Assistente de Funções: ao clicar em **Calcular posições**, a tela agora rola uma vez só, direto para a composição sugerida, depois que os dados aparecem. Antes ela rolava, os cards mudavam de tamanho e a tela fazia um segundo ajuste.
+
+## [2.33.1] - 2026-12-04
+
+### Ajustes
+- Assistente de Seleção: o card de picks suspenso ficou bem menor, com uma linha só. As fotos dos heróis ficaram maiores, e saíram os textos da vez, "Round 1 · 2 + 2", "Pick" e "Banidos". Agora cada round é marcado por um número, a vaga atual pulsa na cor do time e o ban aparece como um ícone. Jogadores, Desfazer e Recomeçar viraram botões só de ícone, com o nome ao passar o mouse.
+
 ## [2.33.0] - 2026-12-04
 
 ### Novidades
