@@ -7,6 +7,12 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.38.0] - 2026-12-04
+
+### Novidades
+- **Jogadores em ordem de posição na Análise de Partidas:** nas partidas que o OpenDota já analisou, os jogadores de cada card aparecem na ordem das posições, do 1 ao 5. As partidas ainda sem análise mantêm a ordem de antes. As abas do relatório da partida seguem a mesma ordem.
+- **Quem jogou com o grupo sem ser do grupo:** quando o time teve jogadores aleatórios, eles aparecem no card com um ícone genérico de perfil, o herói que usaram e a posição. O app não guarda a conta dessas pessoas, só o herói, o lado e a posição. As partidas já salvas ganham esses jogadores aos poucos, até 10 por clique em Atualizar.
+
 ## [2.37.0] - 2026-12-04
 
 ### Novidades

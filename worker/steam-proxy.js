@@ -12,7 +12,7 @@
 //   GET    /history?days=14                    composições confirmadas (rodízio)
 //   POST   /history                            confirma uma composição {players: [{id, pos}]}
 //   GET    /reviews                            partidas ranqueadas dos últimos 14 dias (Match Review), sem duplicar
-//   POST   /reviews                            guarda partidas buscadas pelo navegador {matches: [[match_id, início (s), radiant venceu 0/1, nível médio | null, [[account_id, radiant 0/1, hero_id | null, posição 1-5 | null], ...]], ...]}
+//   POST   /reviews                            guarda partidas buscadas pelo navegador {matches: [[match_id, início (s), radiant venceu 0/1, nível médio | null, [[account_id (ou -1 a -10 para quem é de fora do grupo), radiant 0/1, hero_id | null, posição 1-5 | null], ...]], ...]}
 //   GET    /d2ai/<match>/scoreboard            placar da partida pelo dota2.ai (herói, K/D/A, GPM...) — só partidas do Match Review
 //   GET    /d2ai/<match>/status                se o replay já foi analisado pelo dota2.ai (trace) e o andamento da análise
 //   POST   /d2ai/<match>/prepare               pede ao dota2.ai para baixar e analisar o replay
@@ -210,7 +210,8 @@ async function history(req, env, url, u) {
 // ---------- Match Review: partidas ranqueadas recentes do grupo ----------
 // O navegador busca as partidas no OpenDota e envia para cá. Cada partida é guardada uma vez só (por Match Id),
 // com os jogadores do grupo que estavam nela. Guarda só o necessário: início, vencedor, nível médio e,
-// por jogador do grupo, o ID da conta, o lado, o herói (id do OpenDota) e a posição 1-5 (estimada pelo OpenDota). Nome e avatar vêm dos perfis no próprio app.
+// por jogador do grupo, o ID da conta, o lado, o herói (id do OpenDota) e a posição 1-5 (estimada pelo OpenDota).
+// Quem completou o time sem ser do grupo entra com ID negativo (-1 a -10, pelo slot), só com lado, herói e posição. Nome e avatar vêm dos perfis no próprio app.
 const REVIEW_DAYS = 14, REVIEW_MAX = 1000; // a Valve guarda os replays por cerca de 2 semanas
 const isInt = (x, min, max) => Number.isInteger(x) && x >= min && x <= max;
 async function reviews(req, env, url, u) {
@@ -224,7 +225,8 @@ async function reviews(req, env, url, u) {
       if (!Array.isArray(m)) continue;
       const [id, start, rw, avg, pl] = m;
       if (!isInt(id, 1, 1e13) || !isInt(start, cut, now + 3600) || !(rw === 0 || rw === 1) || !Array.isArray(pl)) continue;
-      const players = pl.slice(0, 10).filter(p => Array.isArray(p) && isInt(p[0], 1, 4294967295) && (p[1] === 0 || p[1] === 1));
+      // conta do grupo (ID da Steam) ou jogador de fora do grupo (-1 a -10, o slot na partida; a conta dele não é guardada)
+      const players = pl.slice(0, 10).filter(p => Array.isArray(p) && (isInt(p[0], 1, 4294967295) || isInt(p[0], -10, -1)) && (p[1] === 0 || p[1] === 1));
       if (!players.length) continue;
       ms.push([id, start, rw, isInt(avg, 10, 99) ? avg : null]);
       for (const p of players) ps.push([id, p[0], p[1], isInt(p[2], 1, 1000) ? p[2] : null, isInt(p[3], 1, 5) ? p[3] : null]);
