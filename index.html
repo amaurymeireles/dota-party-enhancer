@@ -847,15 +847,9 @@ a{color:var(--p2)}
 .drseg button[aria-pressed=true]{background:var(--panel2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line2)}
 .drseg button:disabled{cursor:not-allowed}
 .drseg button:disabled:not([aria-pressed=true]){opacity:.45}
-.drseg.drside button{display:grid;justify-items:center;gap:1px;line-height:1.15;min-height:44px;padding:4px 16px}
-.drseg.drside button small{font-size:11.5px;font-weight:600;color:var(--mute)}
-.drseg.drside button[data-dr-side=us][aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--us)}
-.drseg.drside button[data-dr-side=them][aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--them)}
 .drvs{font-style:normal;font-size:11px;font-weight:700;color:var(--mute);align-self:center;padding:0 3px}
 .drrd.on>span{color:var(--ink)}
 .drtl{gap:18px}
-.drlbl{font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;margin-right:2px}
-.drctl{display:inline-flex;align-items:center;gap:8px}
 .drbar .sp{flex:1}
 .drbar .btn svg{width:17px;height:17px;flex:none}
 .drlock{flex-basis:100%;margin:0;font-size:13px;color:var(--mute)}
@@ -982,7 +976,7 @@ button.drarm:hover .ph{box-shadow:inset 0 0 0 1px var(--us)}
 .drdock .drturn{flex:1 1 260px;margin:0;min-height:0;padding:0;background:none;border:0;font-weight:600}
 .drdock .drturn>span{display:grid;line-height:1.25;min-width:0}
 .drdock .drturn b{font-size:15px}
-.drdock .drturn small{display:none}
+.drdock .drturn small{margin:0;text-align:left;font-size:12.5px;color:var(--mute);font-weight:500}
 .drbtns{display:inline-flex;gap:6px}
 .drbtns .btn{min-height:44px}
 .drdock .drtl{margin:0;padding:0 0 2px;background:none;border:0;border-radius:0;gap:14px}
@@ -1086,8 +1080,6 @@ button.drarm:hover .ph{box-shadow:inset 0 0 0 1px var(--us)}
 /* Assistente de Seleção no celular */
 @media(max-width:700px){
   .drbar{gap:8px}
-  .drctl{width:100%;justify-content:space-between}
-  .drctl .drseg{flex:1;display:grid;grid-template-columns:1fr 1fr}
   .drseg button{min-height:40px;padding:0 8px;font-size:13.5px}
   .drbar .sp{display:none}
   .drbar>.btn{flex:1 1 0;min-height:44px}
@@ -1121,12 +1113,9 @@ button.drarm:hover .ph{box-shadow:inset 0 0 0 1px var(--us)}
   .drpick input[type=search]{max-width:none}
   .drdock{bottom:calc(var(--tabh) + 6px + env(safe-area-inset-bottom));padding:8px 10px;gap:6px;border-radius:12px}
   .drsa{gap:6px 8px}
-  .drdock:not(.end) .drturn{display:none} /* no celular o card fica compacto: o título da seção já diz o passo */
-  .drdock .drturn{flex-basis:100%}
+  .drdock .drturn{flex:1 1 0}
+  .drdock .drbtns .btn{min-height:40px;width:40px}
   .drdock .drturn b{font-size:14px}
-  .drsa .drctl{flex:1;width:auto}
-  .drsa .drctl .drlbl{display:none}
-  .drsa .drseg.drside button{min-height:40px;padding:2px 8px}
   .drdock .drtl{margin:0;padding:0 0 2px;border:0}
   .drdock .drst{width:32px;height:32px;font-size:9px}
 }
@@ -1897,6 +1886,9 @@ dict:{
 "Jogadores": "Players",
 "Consumo": "Usage",
 "Mais": "More",
+"Round {n} de 3": "Round {n} of 3",
+"falta {n} herói": "{n} hero left",
+"faltam {n} heróis": "{n} heroes left",
 "Outro": "Other",
 "Escolher jogador": "Choose player",
 "Sua vez": "Your turn",
@@ -1910,16 +1902,8 @@ dict:{
 "Herói banido": "Banned hero",
 "Todos os heróis": "All heroes",
 "Para escolher um herói que não está nas sugestões.": "To choose a hero that is not in the suggestions.",
-"Adicionar para": "Add to",
-"Adicionar herói para": "Add hero to",
-"falta {n}": "{n} left",
-"faltam {n}": "{n} left",
 "completo": "done",
 "Round {n}": "Round {n}",
-"Round {r} de 3: cada time escolhe {n} herói ao mesmo tempo.": "Round {r} of 3: each team picks {n} hero at the same time.",
-"Round {r} de 3: cada time escolhe {n} heróis ao mesmo tempo.": "Round {r} of 3: each team picks {n} heroes at the same time.",
-"Adicione os heróis do inimigo quando o round terminar e eles forem revelados.": "Add the enemy's heroes when the round ends and they are revealed.",
-"Escolham os seus pela lista ou pelos cards de sugestão. Os do inimigo aparecem no fim do round.": "Pick yours from the list or the suggestion cards. The enemy's appear at the end of the round.",
 "revelados no fim de cada round": "revealed at the end of each round",
 "prévia para o próximo round": "preview for the next round",
 "Mid e Offlane costumam ficar para os últimos rounds, quando já dá para ver mais heróis do inimigo.": "Mid and Offlane are usually left for the later rounds, when more enemy heroes are visible.",
@@ -2074,7 +2058,7 @@ const DEFAULT_PLAYERS=[
  {name:'Zanadreis',prefs:[2,4,5,3,1],accounts:[{url:'https://steamcommunity.com/id/zanadreis/'}]}
 ];
 // Versão do app: atualizada a cada mudança publicada (MAJOR.MINOR.PATCH) e mostrada no rodapé.
-const APP_VERSION='2.30.0', APP_DATE='2026-12-04';
+const APP_VERSION='2.30.1', APP_DATE='2026-12-04';
 // Configuração (só pelo código-fonte)
 const STEAM_PROXY='https://steam-proxy.alefhmartins.workers.dev'; // Cloudflare Worker em worker/steam-proxy.js
 const OPENDOTA_KEY=''; // opcional; a página é pública, então qualquer chave aqui fica visível
@@ -3774,7 +3758,7 @@ renderAbout();
 const DR_ROUNDS=[2,2,1];
 const DR_KEY='dota-roles-draft', HS_KEY='dota-roles-hstats', LN_KEY='dota-roles-lanes', MU_KEY='dota-roles-mu';
 const HS_TTL=24*3600e3, MU_TTL=7*864e5, PH_TTL=6*3600e3, RK_TTL=24*3600e3, DR_HOLD_MS=1200;
-const drNew=k=>({v:2,comp:k?.comp||{1:null,2:null,3:null,4:null,5:null},src:k?.src||'hand',seq:[],bans:[],arm:null,banArm:false,side:null});
+const drNew=k=>({v:2,comp:k?.comp||{1:null,2:null,3:null,4:null,5:null},src:k?.src||'hand',seq:[],bans:[],arm:null,banArm:false});
 let dr=load(DR_KEY,null);
 if(!dr||!dr.comp||!Array.isArray(dr.seq)) dr=drNew();
 if(dr.v!==2) dr=drNew(dr); // seleção salva no formato antigo (com Captains Mode): recomeça, mantendo a composição
@@ -3799,8 +3783,8 @@ function drRound(){const u=drOurs().length,t=drTheirs().length;for(let r=0;r<DR_
 const drLeft=side=>{const r=drRound();return r<0?0:Math.max(0,drCum(r)-(side==='us'?drOurs():drTheirs()).length)};
 const drLeftInRound=()=>drLeft('us');
 const drEnemyPicksLeft=()=>5-drTheirs().length;
-// Para quem vai o próximo herói escolhido na lista: o time escolhido pelo usuário ou, se ele não escolheu, o que ainda tem pick.
-const drSide=()=>{if(dr.side&&drLeft(dr.side))return dr.side;return drLeft('us')?'us':drLeft('them')?'them':null};
+// Para quem vai o próximo herói: o fluxo é fixo, primeiro os picks do seu time no round e depois os do inimigo.
+const drSide=()=>drLeft('us')?'us':drLeft('them')?'them':null;
 
 // ---------- dados (OpenDota) ----------
 // heroStats: vitórias por faixa de rank; scenarios/laneRoles: em que lane cada herói é jogado; heroes/{id}/matchups: confrontos;
@@ -3959,7 +3943,7 @@ function drAdd(h,pos,side){
   side=side||drSide(); if(!side||!drLeft(side)) return;
   const e={h,k:'p',s:side};
   if(side==='us'){const open=drOpenPos();e.pos=open.includes(pos)?pos:open.includes(dr.arm)?dr.arm:drBestPos(h,open);dr.arm=null}
-  dr.seq.push(e); if(dr.side&&!drLeft(dr.side)) dr.side=null; drSave(); drFetchNeeded();
+  dr.seq.push(e); drSave(); drFetchNeeded();
   const q=$('drQ'); if(q&&q.value){q.value='';drFilter()}
   renderDraft();
 }
@@ -4032,9 +4016,7 @@ function drRecHtml(){
 function renderDraft(){
   const root=$('drRoot'); if(!root||$('view-draft').hidden) return;
   const r=drRound(), side=drSide(), started=dr.seq.length>0||dr.bans.length>0, ours=drOurs(), theirs=drTheirs();
-  const segB=(v,l,n)=>`<button type="button" data-dr-side="${v}" aria-pressed="${side===v&&!dr.banArm}" ${n?'':'disabled'}>${l}<small>${n?tn(n,'falta {n}','faltam {n}'):t('completo')}</small></button>`;
-  const bar=`<span class="drctl"><span class="drlbl">${t('Adicionar para')}</span><span class="drseg drside" role="group" aria-label="${t('Adicionar herói para')}">${segB('us',t('Seu time'),drLeft('us'))}${segB('them',t('Inimigo'),drLeft('them'))}</span></span>
-    <span class="drbtns"><button type="button" class="btn sm" data-dr-undo ${dr.seq.length?'':'disabled'} title="${t('Desfazer')}">${DR_IC.undo}<span>${t('Desfazer')}</span></button>
+  const bar=`<span class="drbtns"><button type="button" class="btn sm" data-dr-undo ${dr.seq.length?'':'disabled'} title="${t('Desfazer')}">${DR_IC.undo}<span>${t('Desfazer')}</span></button>
     <button type="button" class="btn sm" data-dr-reset ${started?'':'disabled'} title="${t('Recomeçar')}">${DR_IC.reset}<span>${t('Recomeçar')}</span></button></span>`;
   // linha do tempo: 3 rounds, com os picks dos dois times lado a lado (são feitos ao mesmo tempo)
   const chip=(sd,e,cur)=>{const lab=`${t(sd==='us'?'Seu time':'Inimigo')} · Pick${e?': '+drHeroName(e.h):''}`;
@@ -4046,7 +4028,7 @@ function renderDraft(){
   const tb=(st,b,sm)=>`<div class="drturn"${st?` data-s="${st}"`:''}><i></i><span><b>${b}</b><small>${sm}</small></span></div>`;
   if(dr.banArm) turn=tb('them',t('Escolha o herói banido.'),t('Toque de novo em “+ Ban” para voltar aos picks.'));
   else if(r<0) turn=tb('',t('Seleção concluída.'),t('Boa partida!'));
-  else turn=tb(side||'us',tn(DR_ROUNDS[r],'Round {r} de 3: cada time escolhe {n} herói ao mesmo tempo.','Round {r} de 3: cada time escolhe {n} heróis ao mesmo tempo.',{r:r+1}),side==='them'?t('Adicione os heróis do inimigo quando o round terminar e eles forem revelados.'):t('Escolham os seus pela lista ou pelos cards de sugestão. Os do inimigo aparecem no fim do round.'));
+  else turn=tb(side||'us',`${t('Round {n} de 3',{n:r+1})} · ${side==='them'?t('Vez do inimigo'):t('Sua vez')}`,tn(drLeft(side||'us'),'falta {n} herói','faltam {n} heróis'));
   const cur=side, ourTurn=side==='us'&&!dr.banArm&&drPhase()!=='players', theirTurn=side==='them'&&!dr.banArm;
   const opts=pos=>(dr.comp[pos]?'':`<option value="" selected disabled hidden>${t('Escolher jogador')}</option>`)+[...state.players].sort(byName).map(p=>`<option value="${esc(p.id)}"${dr.comp[pos]===p.id?' selected':''}>${esc(p.name)}</option>`).join('')+`<option value="${DR_OTHER}"${dr.comp[pos]===DR_OTHER?' selected':''}>${t('Outro')}</option>`;
   const usRows=[1,2,3,4,5].map(pos=>{
@@ -4120,7 +4102,6 @@ $('drRoot').addEventListener('click',e=>{
   const d=el.dataset;
   if(d.drHero) drAdd(d.drHero);
   else if(d.drRec) drAdd(d.drRec,Number(d.pos)||null,'us');
-  else if(d.drSide){dr.side=d.drSide;dr.banArm=false;drSave();renderDraft()}
   else if(d.drArm){const p=Number(d.drArm);dr.arm=dr.arm===p?null:p;drSave();renderDraft()}
   else if('drUndo' in d) drUndo();
   else if('drReset' in d) drReset();
