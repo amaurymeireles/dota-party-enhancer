@@ -7,6 +7,15 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.23.0] - 2026-12-04
+
+### Mudanças
+- **Sequência de derrotas nos cards:** o Assistente de Funções agora mostra também quando a conta selecionada no card perdeu 2 ou mais partidas seguidas. No lugar do foguinho aparece uma nuvem de tempestade com o número de derrotas, no mesmo lugar à direita das preferências de posição.
+- **Tempestade que piora com a sequência:** 2 derrotas deixam a nuvem cinza; 3 e 4, azul; 5 e 6, índigo com raio amarelo; 7 a 9, violeta; 10 ou mais, roxo elétrico com brilho forte. O raio pisca mais rápido nas sequências longas.
+- **Borda de tempestade:** ao passar o mouse e enquanto o card estiver selecionado, o contorno gira no sentido contrário ao do fogo e solta clarões de relâmpago de tempos em tempos.
+- A sequência de derrotas usa a mesma consulta ao OpenDota da sequência de vitórias, sem chamadas extras, e segue o ajuste **só ranqueadas**. Na primeira abertura depois da atualização, as sequências são consultadas de novo uma vez.
+- Com a opção do sistema de reduzir movimento, a nuvem e a borda aparecem paradas.
+
 ## [2.22.0] - 2026-12-04
 
 ### Mudanças
