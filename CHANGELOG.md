@@ -7,6 +7,12 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.20.0] - 2026-12-04
+
+### Mudanças
+- **Gerar para todos virou um card ao lado dos jogadores:** no relatório da partida, o texto "N jogadores ainda sem relatório…" saiu. No lugar, aparece um card **Gerar para todos** do mesmo tamanho das abas dos jogadores, mostrando quantos ainda estão sem relatório.
+- **Segure para confirmar:** para não gastar análises do dota2.ai com um clique sem querer, é preciso segurar o card (mouse, dedo no celular, Enter ou Espaço) até a barra encher (cerca de 1 segundo). Soltar antes cancela e o card avisa para segurar até completar.
+
 ## [2.19.1] - 2026-12-04
 
 ### Mudanças
