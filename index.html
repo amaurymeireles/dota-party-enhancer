@@ -982,8 +982,30 @@ button.drarm:hover .ph{box-shadow:inset 0 0 0 1px var(--us)}
   @keyframes vtIn{from{opacity:0;transform:translateY(28px)}}
 }
 @media(max-width:700px) and (prefers-reduced-motion:no-preference){.nav{view-transition-name:apptabs}}
+/* card de picks compacto: uma linha só, com as fotos dos heróis em destaque e botões de ícone */
+.drdock{align-items:center}
+.drdock .drtl{flex:1;min-width:0;display:flex;align-items:center;gap:12px;margin:0;padding:3px 2px;background:none;border:0;border-radius:0;overflow-x:auto;scrollbar-width:none}
+.drdock .drtl::-webkit-scrollbar{display:none}
+.drdock .drrd{display:flex;align-items:center;gap:6px}
+.drdock .drrd>div{display:flex;align-items:center;gap:4px}
+.drdock .rn{flex:none;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font:700 11px/1 var(--cond);color:var(--mute);background:var(--panel2);box-shadow:inset 0 0 0 1px var(--line2)}
+.drdock .drrd.on .rn{color:#0d1015;background:var(--ink);box-shadow:none}
+.drdock .drvs{width:1px;height:22px;padding:0;margin:0 3px;background:var(--line2)}
+.drdock .drst{width:58px;height:33px;border-radius:7px;font-size:0}
+.drdock .drst:not(.f){background:transparent;border:1px dashed var(--line2)}
+.drdock .drst:not(.f)::after{opacity:.55}
+.drdock .drst.cur{border-style:solid}
+.drdock .drst::after{height:2px}
+.drdock .drbg>div{gap:4px}
+.drdock .drban{width:46px;height:26px;border-radius:6px}
+.drdock .drbadd{width:30px;height:30px;min-height:0;padding:0;display:grid;place-items:center;border-radius:50%;border:1px dashed var(--line2);color:var(--mute);background:transparent}
+.drdock .drbadd svg{width:16px;height:16px}
+.drdock .drbadd[aria-pressed=true]{color:var(--them);border:1px solid var(--them);background:color-mix(in srgb,var(--them) 14%,transparent)}
+.drdock .drbtns{flex:none;gap:4px;padding-left:10px;border-left:1px solid var(--line)}
+.drdock .drbtns .btn{width:38px;height:38px;min-height:0;padding:0;justify-content:center;border-radius:10px}
+.drdock .drbtns .btn svg{width:18px;height:18px}
 /* card de picks suspenso na parte inferior (acompanha a rolagem até o fim da seleção) */
-.drdock{position:sticky;bottom:10px;z-index:8;margin-top:22px;display:grid;gap:8px;padding:10px 12px;background:rgba(24,28,35,.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line2);border-radius:14px;box-shadow:0 -14px 30px -16px rgba(0,0,0,.9)}
+.drdock{position:sticky;bottom:10px;z-index:8;margin-top:22px;display:flex;gap:10px;padding:8px 10px;background:rgba(24,28,35,.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line2);border-radius:14px;box-shadow:0 -14px 30px -16px rgba(0,0,0,.9)}
 .drdock.end{position:static;box-shadow:none}
 .drsa{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
 .drdock .drturn{flex:1 1 260px;margin:0;min-height:0;padding:0;background:none;border:0;font-weight:600}
@@ -1018,7 +1040,7 @@ button.drarm:hover .ph{box-shadow:inset 0 0 0 1px var(--us)}
 .drteams{margin-top:22px}
 .drply .drteams{grid-template-columns:minmax(0,640px);margin-top:12px}
 .drply>p{color:var(--mute);margin-top:4px}
-@media(max-width:1100px){.drbtns .btn>span{display:none}.drbtns .btn{width:44px;padding:0}}
+
 /* ---------- Celular (até 700 px): cabeçalho compacto, menu inferior e folha "Mais" ---------- */
 .mlang,.nav .more,.msheet{display:none}
 @media(max-width:700px){
@@ -1130,14 +1152,17 @@ button.drarm:hover .ph{box-shadow:inset 0 0 0 1px var(--us)}
   .drnow .drc{max-width:none}
   .drgrp>div{grid-template-columns:repeat(auto-fill,minmax(60px,1fr))}
   .drpick input[type=search]{max-width:none}
-  .drdock{bottom:calc(var(--tabh) + 6px + env(safe-area-inset-bottom));padding:8px 10px;gap:6px;border-radius:12px}
+  .drdock{bottom:calc(var(--tabh) + 6px + env(safe-area-inset-bottom));padding:6px 8px;gap:6px;border-radius:12px}
+  .drdock .drtl{gap:9px}
+  .drdock .drbtns{padding-left:5px;gap:2px}
+  .drdock .drbtns .btn{width:31px;height:34px;border-radius:9px}
+  .drdock .drbtns .btn svg{width:16px;height:16px}
   .drsa{gap:6px 8px}
   .drdock .drturn{flex:1 1 0}
-  .drdock .drbtns .btn{min-height:40px;width:40px}
   .drdock .drturn b{font-size:14px}
   .drdock .drtl{margin:0;padding:0 0 2px;border:0}
-  .drdock .drst{width:32px;height:32px;font-size:9px}
-  .drdock .drban{width:40px;height:32px}.drdock .drbadd{min-height:32px}
+  .drdock .drst{width:46px;height:26px;font-size:0}
+  .drdock .drban{width:40px;height:23px}.drdock .drbadd{width:28px;height:28px}
 }
 @media(max-width:380px){.brand{font-size:19px}.mlang .lsw button{padding:0 8px}.bar .dots{display:none}}
 </style>
@@ -1906,6 +1931,11 @@ dict:{
 "Jogadores": "Players",
 "Consumo": "Usage",
 "Mais": "More",
+"Desfazer o último herói": "Undo the last hero",
+"Recomeçar a seleção": "Restart the draft",
+"Cancelar o ban": "Cancel the ban",
+"Marcar um herói banido": "Mark a banned hero",
+"Picks da seleção": "Draft picks",
 "Escolher conta": "Choose account",
 "conta {n}": "account {n}",
 "Pos {p} estimada · {n}": "Estimated Pos {p} · {n}",
@@ -2084,7 +2114,7 @@ const DEFAULT_PLAYERS=[
  {name:'Zanadreis',prefs:[2,4,5,3,1],accounts:[{url:'https://steamcommunity.com/id/zanadreis/'}]}
 ];
 // Versão do app: atualizada a cada mudança publicada (MAJOR.MINOR.PATCH) e mostrada no rodapé.
-const APP_VERSION='2.33.0', APP_DATE='2026-12-04';
+const APP_VERSION='2.33.1', APP_DATE='2026-12-04';
 // Configuração (só pelo código-fonte)
 const STEAM_PROXY='https://steam-proxy.alefhmartins.workers.dev'; // Cloudflare Worker em worker/steam-proxy.js
 const OPENDOTA_KEY=''; // opcional; a página é pública, então qualquer chave aqui fica visível
@@ -4026,6 +4056,7 @@ const drHeroSlug=h=>DRD.hs?.[h]?.s||HEROES.names?.[h]?.[0]||'';
 const drImg=(h,cls='')=>`<img${cls?` class="${cls}"`:''} src="${heroIcon(drHeroSlug(h))}" alt="" loading="lazy">`;
 const drNum=v=>(v>=0?'+':'−')+Math.abs(v).toLocaleString(LOC(),{minimumFractionDigits:1,maximumFractionDigits:1});
 const DR_IC={
+  ban:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></svg>',
   users:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 20a6.5 6.5 0 0 0-2.5-5.1"/></svg>',
   undo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>',
   reset:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.3-5.7"/><path d="M4 4v5h5"/></svg>'
@@ -4077,19 +4108,21 @@ function drRecHtml(){
 }
 function drBanGrp(){
   const list=dr.bans.map((x,k)=>`<button type="button" class="drban" data-dr-unban="${k}" title="${esc(t('{h} banido. Toque para remover.',{h:drHeroName(x.h)}))}" aria-label="${esc(t('{h} banido. Toque para remover.',{h:drHeroName(x.h)}))}">${drImg(x.h)}</button>`).join('');
-  return `<div class="drrd drbg"><span>${t('Banidos')}</span><div>${list}${dr.bans.length<16?`<button type="button" class="drbadd" data-dr-banarm aria-pressed="${!!dr.banArm}">${dr.banArm?t('Cancelar'):t('+ Ban')}</button>`:''}</div></div>`;
+  const lb=dr.banArm?t('Cancelar o ban'):t('Marcar um herói banido');
+  return `<div class="drrd drbg"><div>${list}${dr.bans.length<16?`<button type="button" class="drbadd" data-dr-banarm aria-pressed="${!!dr.banArm}" title="${lb}" aria-label="${lb}">${DR_IC.ban}</button>`:''}</div></div>`;
 }
 function renderDraft(){
   const root=$('drRoot'); if(!root||$('view-draft').hidden) return;
   const r=drRound(), side=drSide(), started=dr.seq.length>0||dr.bans.length>0, ours=drOurs(), theirs=drTheirs();
-  const bar=`<span class="drbtns">${drPhase()==='players'?'':`<button type="button" class="btn sm" data-dr-players title="${t('Jogadores')}" aria-label="${t('Rever quem joga em cada posição')}">${DR_IC.users}<span>${t('Jogadores')}</span></button>`}<button type="button" class="btn sm" data-dr-undo ${dr.seq.length?'':'disabled'} title="${t('Desfazer')}">${DR_IC.undo}<span>${t('Desfazer')}</span></button>
-    <button type="button" class="btn sm" data-dr-reset ${started?'':'disabled'} title="${t('Recomeçar')}">${DR_IC.reset}<span>${t('Recomeçar')}</span></button></span>`;
+  const bar=`<span class="drbtns">${drPhase()==='players'?'':`<button type="button" class="btn sm" data-dr-players title="${t('Rever quem joga em cada posição')}" aria-label="${t('Rever quem joga em cada posição')}">${DR_IC.users}</button>`}<button type="button" class="btn sm" data-dr-undo ${dr.seq.length?'':'disabled'} title="${t('Desfazer o último herói')}" aria-label="${t('Desfazer o último herói')}">${DR_IC.undo}</button>
+    <button type="button" class="btn sm" data-dr-reset ${started?'':'disabled'} title="${t('Recomeçar a seleção')}" aria-label="${t('Recomeçar a seleção')}">${DR_IC.reset}</button></span>`;
   // linha do tempo: 3 rounds, com os picks dos dois times lado a lado (são feitos ao mesmo tempo)
   const chip=(sd,e,cur)=>{const lab=`${t(sd==='us'?'Seu time':'Inimigo')} · Pick${e?': '+drHeroName(e.h):''}`;
-    return `<span class="drst p${e?' f':''}${cur?' cur':''}" data-s="${sd}" title="${esc(lab)}" role="img" aria-label="${esc(lab)}">${e?drImg(e.h):'Pick'}</span>`};
+    return `<span class="drst p${e?' f':''}${cur?' cur':''}" data-s="${sd}" title="${esc(lab)}" role="img" aria-label="${esc(lab)}">${e?drImg(e.h):''}</span>`};
   const tl=`<div class="drtl" id="drTl" aria-label="${t('Ordem de seleção')}">${DR_ROUNDS.map((n,k)=>{const c0=drCum(k)-n;
     const row=(sd,list)=>Array.from({length:n},(_,j)=>chip(sd,list[c0+j],k===r&&side===sd&&!dr.banArm&&c0+j===list.length)).join('');
-    return `<div class="drrd${k===r?' on':''}"><span>${t('Round {n}',{n:k+1})} · ${n} + ${n}</span><div>${row('us',ours)}<i class="drvs">vs</i>${row('them',theirs)}</div></div>`}).join('')}${drBanGrp()}</div>`;
+    const rl=`${t('Round {n}',{n:k+1})} · ${n} + ${n}`;
+    return `<div class="drrd${k===r?' on':''}"><span class="rn" title="${esc(rl)}" aria-label="${esc(rl)}">${k+1}</span><div>${row('us',ours)}<i class="drvs" aria-hidden="true"></i>${row('them',theirs)}</div></div>`}).join('')}${drBanGrp()}</div>`;
   let turn;
   const tb=(st,b,sm)=>`<div class="drturn"${st?` data-s="${st}"`:''}><i></i><span><b>${b}</b><small>${sm}</small></span></div>`;
   if(dr.banArm) turn=tb('them',t('Escolha o herói banido.'),t('Toque de novo em “+ Ban” para voltar aos picks.'));
@@ -4131,7 +4164,7 @@ function renderDraft(){
   const fsel=focus?.tagName==='H2'?'.drfoc h2':focus?.id==='drQ'?'#drQ':focus?.dataset?.drHero?`[data-dr-hero="${focus.dataset.drHero}"]`:null;
   // fluxo: a seção do passo atual fica no topo e o card de picks fica suspenso na parte inferior até o fim da seleção
   const ph=drPhase(), step=ph+':'+r, moved=drPend||drStep!=null&&drStep!==step; if(drStep!==step)drMore=false; drStep=step;
-  const dock=`<div class="drdock${ph==='done'?' end':''}" id="drDock"><div class="drsa">${turn}${bar}</div>${tl}</div>`;
+  const dock=`<div class="drdock${ph==='done'?' end':''}" id="drDock" role="region" aria-label="${esc(t('Picks da seleção'))}">${tl}${bar}</div>`;
   const gHead={them:[t('Heróis do inimigo'),t('Escolha os heróis que o inimigo pegou neste round, quando forem revelados.'),'them',t('Vez do inimigo')],
     ban:[t('Herói banido'),t('Toque de novo em “+ Ban” para voltar aos picks.'),'them',t('Ban')],
     us:[t('Todos os heróis'),t('Para escolher um herói que não está nas sugestões.'),'',''] }[ph]||[t('Todos os heróis'),'','',''];
