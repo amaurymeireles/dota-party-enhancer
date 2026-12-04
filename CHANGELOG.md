@@ -7,6 +7,12 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.25.4] - 2026-12-04
+
+### Mudanças
+- **Selos das classes com acabamento novo:** S agora é um diamante, com facetas em branco, azul-gelo e lilás e um brilho que passa de tempos em tempos. A tem o mesmo estilo sólido, em ouro metálico. B (dourado) e C (prata) ganharam bordas metálicas. D passou a ter o mesmo desenho de C, em cobre. F continua tracejado.
+- Com a opção do sistema de reduzir movimento, o brilho dos selos S e A fica parado.
+
 ## [2.25.3] - 2026-12-04
 
 ### Mudanças

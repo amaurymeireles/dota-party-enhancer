@@ -317,11 +317,19 @@ main{min-width:0}
 .optx label{display:grid;gap:2px;font-size:14px}.optx .wt{display:flex;justify-content:space-between;font-weight:600}.optx small{color:var(--mute)}
 .gr{display:inline-grid;place-items:center;min-width:22px;height:20px;padding:0 5px;border-radius:6px;font:700 12px/1 Barlow,system-ui,sans-serif;color:#0d1015;background:var(--gc);vertical-align:middle}
 /* estilo por classe: sólido (S, A), contorno (B, C), apagado (D, F) */
-.gr.gB,.gr.gC{background:color-mix(in srgb,var(--gc) 10%,transparent);color:var(--gc);border:1.5px solid var(--gc);box-shadow:none!important}
-.gr.gD{background:#3b4350;color:#c3cad4;box-shadow:none!important}
+.gr.gB,.gr.gC,.gr.gD{--gf:#1b2028;color:var(--gc);border:1.5px solid transparent;background:linear-gradient(180deg,color-mix(in srgb,var(--gc) 16%,var(--gf)),color-mix(in srgb,var(--gc) 6%,var(--gf))) padding-box,var(--gm) border-box;box-shadow:none!important}
+/* bordas metálicas: claro → escuro → claro em diagonal */
+.gr.gB{--gm:linear-gradient(135deg,#fff3b8,#e2b52c 30%,#8a6a12 55%,#ffe58a 78%,#b8901e)}
+.gr.gC{--gm:linear-gradient(135deg,#ffffff,#c4ccd6 30%,#6c7684 55%,#eef2f6 78%,#8d97a5)}
+.gr.gD{--gm:linear-gradient(135deg,#ffd2b0,#c47a4a 30%,#6e3a1c 55%,#f0b080 78%,#9a5a32)}
 .gr.gF{background:transparent;color:var(--gc);border:1.5px dashed color-mix(in srgb,var(--gc) 80%,transparent);box-shadow:none!important}
-.gr.gA{box-shadow:none!important}
-.gr.gS{box-shadow:0 0 10px color-mix(in srgb,var(--gc) 55%,transparent)}
+/* A: ouro metálico sólido · S: diamante facetado com brilho que passa */
+.gr.gA,.gr.gS{position:relative;overflow:hidden;color:#14110a;text-shadow:0 1px 0 rgba(255,255,255,.45)}
+.gr.gA{background:linear-gradient(135deg,#fff6c4 0%,#f7cf4a 24%,#b98b14 48%,#ffe58a 66%,#d4a52a 84%,#8f6a10 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -1px 0 rgba(0,0,0,.35)}
+.gr.gS{color:#0b1830;background:conic-gradient(from 210deg at 35% 30%,#ffffff,#bfefff 12%,#7fd2f2 22%,#f2fbff 34%,#c9c4ff 46%,#ffffff 56%,#9fe6ff 68%,#e8d8ff 80%,#ffffff 92%),#e8f8ff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.8),inset 0 -2px 3px rgba(60,120,180,.35),0 0 10px color-mix(in srgb,var(--gc) 70%,transparent)}
+.gr.gS::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 0 30%,rgba(255,255,255,.55) 31% 38%,transparent 39% 62%,rgba(255,255,255,.35) 63% 66%,transparent 67%);pointer-events:none}
+.gr.gA::after,.gr.gS::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.75) 50%,transparent 70%);transform:translateX(-120%);pointer-events:none}
+@media(prefers-reduced-motion:no-preference){.gr.gS::after{animation:grShine 3.2s ease-in-out infinite}.gr.gA::after{animation:grShine 5s ease-in-out 1s infinite}@keyframes grShine{0%,60%{transform:translateX(-120%)}85%,100%{transform:translateX(120%)}}}
 .conf{display:inline-flex;gap:2px;vertical-align:middle}.conf i{width:6px;height:10px;border-radius:2px;background:var(--line2)}.conf i.on{background:var(--ink)}
 .stbody{display:grid;gap:10px}
 .radar svg{max-width:300px;margin:0 auto}
@@ -1803,7 +1811,7 @@ const DEFAULT_PLAYERS=[
  {name:'Zanadreis',prefs:[2,4,5,3,1],accounts:[{url:'https://steamcommunity.com/id/zanadreis/'}]}
 ];
 // Versão do app: atualizada a cada mudança publicada (MAJOR.MINOR.PATCH) e mostrada no rodapé.
-const APP_VERSION='2.25.3', APP_DATE='2026-12-04';
+const APP_VERSION='2.25.4', APP_DATE='2026-12-04';
 // Configuração (só pelo código-fonte)
 const STEAM_PROXY='https://steam-proxy.alefhmartins.workers.dev'; // Cloudflare Worker em worker/steam-proxy.js
 const OPENDOTA_KEY=''; // opcional; a página é pública, então qualquer chave aqui fica visível
@@ -2215,8 +2223,8 @@ function robust(a){
 const toScale=m=>Math.max(0,Math.min(100,50+(m-.5)*125)); // percentil médio .5 → 50, .7 → 75, .82 → 90
 function grade(n){return n>=90?'S':n>=80?'A':n>=70?'B':n>=60?'C':n>=50?'D':'F'}
 // Classes: cor + estilo do selo (classe .g{X}), sem repetir as cores das posições (--p1..--p5).
-// S amarelo sólido com brilho · A branco sólido · B contorno amarelo · C contorno prata · D cinza chapado · F tracejado.
-const GRADE_C={S:'#ffe04a',A:'#f1f4f8',B:'#f0c93c',C:'#b9c3cf',D:'#8d97a5',F:'#7d8695'};
+// S diamante · A ouro metálico · B contorno dourado metálico · C contorno prata metálico · D contorno cobre metálico · F tracejado.
+const GRADE_C={S:'#a8e6ff',A:'#f2c53d',B:'#f0c93c',C:'#c4ccd6',D:'#d98c5f',F:'#7d8695'};
 const SHRINK_K=8, NEW_POS_PENALTY=.04, CONF_K=10, WR_K=10;
 // Gera os três indicadores por posição (Skill Rating, Confidence, Win Contribution) e o radar.
 function rate(an){
