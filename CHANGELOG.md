@@ -7,9 +7,10 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
-## [2.28.1] - 2026-12-04
+## [2.29.0] - 2026-12-04
 
-### Ajustes
+### Mudanças
+- Assistente de Seleção: a seção **Sugestões de ban** saiu, porque hoje cada jogador já pré-define 4 heróis para banir antes de entrar na partida. Os bans ainda podem ser marcados pelo botão **+ Ban** para tirar esses heróis das recomendações.
 - Assistente de Funções: o botão **Escolher composição** agora fica à direita do **Copiar**.
 
 ## [2.28.0] - 2026-12-04
