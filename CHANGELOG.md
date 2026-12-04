@@ -7,6 +7,11 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.35.1] - 2026-12-04
+
+### Correções
+- **Roles Assistant:** "Calcular posições" voltava a falhar com a mensagem "O cálculo falhou: t is not a function", e a seção Dados recentes não aparecia, quando algum jogador selecionado estava sem rank no OpenDota (ou era Immortal com posição no ranking). O cálculo e os Dados recentes voltam a funcionar, e o card mostra "Sem rank" para esse jogador.
+
 ## [2.35.0] - 2026-12-04
 
 ### Novidades
