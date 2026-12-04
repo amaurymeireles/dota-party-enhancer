@@ -7,6 +7,13 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.17.1] - 2026-12-04
+
+### Mudanças
+- **Seletor de idioma no canto superior direito:** o PT-BR | EN saiu do rodapé do menu e agora fica no topo da página, à direita, em todas as telas. No celular, aparece logo abaixo do menu.
+- **Bandeiras em cada idioma:** a do Brasil para PT-BR e a dos Estados Unidos para EN, ao lado da sigla. O idioma escolhido fica destacado.
+- A opção em **Ajustes → Idioma** continua disponível.
+
 ## [2.17.0] - 2026-12-04
 
 ### Novo
