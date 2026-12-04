@@ -61,7 +61,7 @@ A cada herói adicionado, a recomendação é refeita. A nota de cada herói, em
 - **Conforto do jogador:** jogos e vitórias do jogador da posição com o herói (`GET /players/<id>/heroes`, cache de 6 horas) e, se o Assistente de Funções já calculou, as partidas recentes com o herói naquela posição.
 - **Encaixe na posição:** lanes em que o herói é jogado (`GET /scenarios/laneRoles`, 4 chamadas, cache de 7 dias) combinadas com os papéis Carry/Support, mais um ajuste manual para suportes que o OpenDota não marca como Support (`DR_CORE`).
 
-Na vez do seu time, **Peguem agora** indica os picks do round em posições diferentes; enquanto o inimigo ainda tem picks, Mid e Offlane ficam um pouco para os últimos rounds. Antes do primeiro pick, aparecem sugestões para a votação de bans: heróis fortes na faixa de rank, sem os que o próprio time deve querer pegar. O OpenDota não tem dados públicos de sinergia entre heróis aliados, então a parte do time usa só os papéis. A seleção em andamento fica salva no navegador (`dota-roles-draft`).
+Na vez do seu time, **Peguem agora** indica os picks do round em posições diferentes; enquanto o inimigo ainda tem picks, Mid e Offlane ficam um pouco para os últimos rounds. Não há sugestões de ban: cada jogador já deixa 4 heróis pré-definidos para banir antes de entrar na partida. O OpenDota não tem dados públicos de sinergia entre heróis aliados, então a parte do time usa só os papéis. A seleção em andamento fica salva no navegador (`dota-roles-draft`).
 
 ## Análise de Partidas (Match Review)
 
