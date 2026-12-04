@@ -7,6 +7,17 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.22.0] - 2026-12-04
+
+### Mudanças
+- **Celular com menu embaixo:** em telas de até 700 px, o menu de texto apertado no topo deu lugar a uma barra fixa na parte de baixo, com ícone e nome: **Funções**, **Análise**, **Jogadores**, **Config.** e **Mais**. Fica ao alcance do polegar e mostra claramente em que tela você está.
+- **Folha "Mais":** o botão **Mais** abre um painel que sobe da parte de baixo com **Consumo**, **Sobre**, o status dos serviços e a versão do app. Fecha tocando fora, no X ou com Esc.
+- **Cabeçalho compacto no celular:** o topo mostra o logo, o nome Dota Tools e o seletor PT-BR | EN na mesma linha, sem a faixa extra acima do título.
+- **Configurações no celular:** os interruptores ficam à direita do texto, maiores e fáceis de tocar com o polegar. Fonte dos dados, período e máximo de partidas viraram linhas com o nome à esquerda e a escolha à direita.
+- **Barra de ações do Assistente de Funções mais baixa no celular:** contador, **Limpar** e **Atualizar** (só com ícone) e **Calcular posições** cabem numa linha só, deixando mais espaço para os cards dos jogadores.
+- **Filtro de contas da Análise de Partidas no celular:** as contas ficam numa linha que rola para o lado, em vez de ocupar várias linhas antes da lista de partidas.
+- O computador e telas a partir de 701 px continuam iguais.
+
 ## [2.21.0] - 2026-12-04
 
 ### Mudanças
