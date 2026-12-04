@@ -896,6 +896,7 @@ button.drarm:hover .ph{box-shadow:inset 0 0 0 1px var(--us)}
 .drs.arm .wait{color:var(--us);font-weight:600}
 .drs.them{grid-template-columns:30px minmax(0,1fr)}
 .drs.them .dpc{background:var(--field);color:var(--mute);font-size:15px;box-shadow:inset 0 0 0 1px var(--line2)}
+.drs.them.est .dpc{background:var(--c);color:#fff;box-shadow:none}
 .drbans{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px;min-height:44px}
 .drbans>span{font-size:12px;font-weight:700;color:var(--mute);margin-right:4px}
 .drban{position:relative;width:54px;height:32px;padding:0;min-height:0;border-radius:6px;overflow:hidden;border:1px solid var(--line)}
@@ -1905,6 +1906,10 @@ dict:{
 "Jogadores": "Players",
 "Consumo": "Usage",
 "Mais": "More",
+"Escolher conta": "Choose account",
+"conta {n}": "account {n}",
+"Pos {p} estimada · {n}": "Estimated Pos {p} · {n}",
+"posições estimadas pelas lanes e papéis de cada herói": "positions estimated from each hero's lanes and roles",
 "Rever quem joga em cada posição": "Review who plays each position",
 "Escolher outro herói": "Choose another hero",
 "Fechar a lista de heróis": "Close the hero list",
@@ -1912,13 +1917,12 @@ dict:{
 "falta {n} herói": "{n} hero left",
 "faltam {n} heróis": "{n} heroes left",
 "Outro": "Other",
-"Escolher jogador": "Choose player",
 "Sua vez": "Your turn",
 "Vez do inimigo": "Enemy's turn",
 "Ban": "Ban",
 "Passo 1": "Step 1",
 "Quem joga em cada posição": "Who plays each position",
-"Escolha um jogador do grupo para cada posição, ou “Outro” para quem é de fora e completa o time de 5. Depois disso, o app mostra os melhores picks.": "Choose a group player for each position, or “Other” for someone outside the group who completes the team of 5. Then the app shows the best picks.",
+"Escolha a conta Steam de quem joga em cada posição, ou “Outro” para quem é de fora do grupo e completa o time de 5. As sugestões usam os heróis e o rank dessa conta.": "Choose the Steam account of who plays each position, or “Other” for someone outside the group who completes the team of 5. Suggestions use that account's heroes and rank.",
 "Heróis do inimigo": "Enemy heroes",
 "Escolha os heróis que o inimigo pegou neste round, quando forem revelados.": "Choose the heroes the enemy picked this round, once they are revealed.",
 "Herói banido": "Banned hero",
@@ -1950,7 +1954,7 @@ dict:{
 "Escolha o herói do inimigo": "Choose the enemy's hero",
 "Heróis": "Heroes",
 "Inimigo": "Enemy",
-"Jogador na Pos {p}": "Player in Pos {p}",
+"Conta Steam na Pos {p}": "Steam account in Pos {p}",
 "Melhores picks por posição": "Best picks by position",
 "Melhores picks": "Best picks",
 "Meta na faixa de rank: {v}": "Meta in the rank bracket: {v}",
@@ -2080,7 +2084,7 @@ const DEFAULT_PLAYERS=[
  {name:'Zanadreis',prefs:[2,4,5,3,1],accounts:[{url:'https://steamcommunity.com/id/zanadreis/'}]}
 ];
 // Versão do app: atualizada a cada mudança publicada (MAJOR.MINOR.PATCH) e mostrada no rodapé.
-const APP_VERSION='2.31.1', APP_DATE='2026-12-04';
+const APP_VERSION='2.33.0', APP_DATE='2026-12-04';
 // Configuração (só pelo código-fonte)
 const STEAM_PROXY='https://steam-proxy.alefhmartins.workers.dev'; // Cloudflare Worker em worker/steam-proxy.js
 const OPENDOTA_KEY=''; // opcional; a página é pública, então qualquer chave aqui fica visível
@@ -2751,7 +2755,7 @@ async function run(force){
   const planned=ps.reduce((n,p)=>{const a=activeAcc(p);if(!a)return n;const c=a.accountId!=null&&load(cacheKey('opendota',a.accountId),null);
     return n+(a.accountId==null?2:0)+(force||!c||Date.now()-c.at>=TTL?2:0)},0);
   progStart(planned,t('Preparando…'));
-  skeleton();
+  skeleton(); toResult(true);
   if(ps.some(p=>activeAcc(p)&&activeAcc(p).accountId==null)){progLabel(t('Consultando perfis da Steam…'));await hydrate(false)}
   let i=0;
   for(const p of ps){
@@ -2769,7 +2773,7 @@ async function run(force){
   running=false; progEnd();
   const errs=ps.filter(p=>data[p.id]?.status!=='ok').length;
     setStatus(errs?tn(errs,'{n} jogador sem dados: usando só preferência para ele.','{n} jogadores sem dados: usando só preferência para eles.'):benchMissing?t('Referências de desempenho: {ok} de {n} heróis prontos. O restante está sendo baixado em segundo plano e entra no próximo cálculo; até lá, essas partidas contam só para jogos e vitórias.',{ok:bench.total-benchMissing,n:bench.total}):t('Dados atualizados ({s}).',{s:'OpenDota'}),!!errs);
-  renderRoster(); compute();
+  renderRoster(); compute(); toResult(false);
 }
 $('calc').onclick=()=>run(false);
 $('refresh').onclick=()=>run(true);
@@ -2877,9 +2881,22 @@ function pickAlt(k){
   if(!last||!last.sol[k]||k===last.pick) return;
   last.pick=k; last.confirmed=false;
   renderResult(); renderMatrix();
-  const sec=$('resultSec'), top=sec.getBoundingClientRect().top;
-  if(top<0||top>innerHeight*.4) sec.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+  toResult(false);
 }
+// Leva a tela até a composição sugerida com rolagem suave (instantânea com animações reduzidas), descontando o cabeçalho fixo do celular.
+// force=false: só rola se a composição não estiver já no alto da tela (o usuário pode ter rolado durante o cálculo).
+function toResult(force){
+  const sec=$('resultSec'); if(!sec||sec.hidden) return;
+  const off=drHeadH()+12, top=sec.getBoundingClientRect().top-off;
+  if(!force&&top>=-4&&top<=innerHeight*.25) return;
+  const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  scrollTo({top:Math.max(0,scrollY+top),behavior:rm?'auto':'smooth'});
+  // o layout ainda muda depois (barra de progresso some, cards ganham altura): corrige uma vez, a não ser que o usuário tenha rolado
+  clearTimeout(trFix); trUser=false;
+  trFix=setTimeout(()=>{if(trUser||sec.hidden)return;const t2=sec.getBoundingClientRect().top-drHeadH()-12;if(Math.abs(t2)>16)scrollTo({top:Math.max(0,scrollY+t2),behavior:rm?'auto':'smooth'})},900);
+}
+let trFix=0, trUser=false;
+['wheel','touchstart','keydown'].forEach(k=>addEventListener(k,()=>{trUser=true},{passive:true}));
 function renderMatrix(){
   const {ps,scores,sol,groupRank}=last; $('matrixSec').hidden=false;
   // maior nota (arredondada, empates incluídos) de cada posição, ignorando quem a vetou
@@ -3792,12 +3809,16 @@ const drTheirs=()=>dr.seq.filter(x=>x.s==='them');
 const drOpenPos=()=>{const o=drOurs();return [1,2,3,4,5].filter(p=>!o.some(x=>x.pos===p))};
 // "Outro": alguém de fora do grupo que completa o time de 5 (sem dados de jogador).
 const DR_OTHER='~outro';
-const drPl=pos=>{const id=dr.comp[pos];return id&&id!==DR_OTHER?state.players.find(p=>p.id===id)||null:null};
-const drPlName=pos=>dr.comp[pos]===DR_OTHER?t('Outro'):drPl(pos)?.name||'';
+// Cada posição guarda a conta Steam escolhida: "idDoJogador#índiceDaConta" (seleções antigas, só com o id, usam a conta ativa do jogador).
+const drSel=pos=>{const v=dr.comp[pos];if(!v||v===DR_OTHER)return null;const [id,k]=String(v).split('#');const p=state.players.find(x=>x.id===id);if(!p)return null;
+  const i=k!=null&&p.accounts[+k]?+k:accIdx(p);return {p,a:p.accounts[i],k:`${p.id}#${i}`}};
+const drPl=pos=>drSel(pos)?.p||null;
+const drAccId=pos=>{const a=drSel(pos)?.a;return a&&a.accountId!=null?a.accountId:null};
+const drAccLabel=(p,a,i)=>a?.persona||(p.accounts.length>1?`${p.name} · ${t('conta {n}',{n:i+1})}`:p.name);
+const drPlName=pos=>{if(dr.comp[pos]===DR_OTHER)return t('Outro');const x=drSel(pos);return x?drAccLabel(x.p,x.a,+x.k.split('#')[1]):''};
 // Etapa atual do fluxo: jogadores → (nossos picks do round → picks do inimigo no round) × 3 → fim.
 function drPhase(){if(drEdit||[1,2,3,4,5].some(p=>!dr.comp[p]))return 'players';if(drRound()<0)return 'done';if(dr.banArm)return 'ban';return drSide()==='them'?'them':'us'}
 let drStep=null, drScr=null, drEdit=false, drMore=false, drPend=false, drSwap=null; // drEdit: revendo os jogadores; drMore: lista completa aberta na vez do seu time // etapa da última tela desenhada: ao mudar, a seção da nova etapa vai para o topo
-const drAccOf=p=>{const a=p&&activeAcc(p);return a&&a.accountId!=null?a.accountId:null};
 const drCum=r=>DR_ROUNDS.slice(0,r+1).reduce((a,b)=>a+b,0);
 // Round atual (0, 1 ou 2): o primeiro em que algum time ainda não completou os picks; -1 = seleção concluída.
 function drRound(){const u=drOurs().length,t=drTheirs().length;for(let r=0;r<DR_ROUNDS.length;r++)if(u<drCum(r)||t<drCum(r))return r;return -1}
@@ -3843,8 +3864,19 @@ async function drLoadBase(){
 const DR_CORE={9:.4,14:.4,33:.4,45:.4,51:.4,62:.2,65:.45,71:.3,88:.15,96:.7,97:.5,98:.75,100:.2,103:.2,105:.2,107:.25,128:.3,137:.7};
 // Encaixe 0–1 de cada herói em cada posição: lanes mais jogadas (OpenDota) × quanto o herói é core ou suporte (papéis),
 // misturado com as posições em que o próprio grupo joga o herói, quando há partidas suficientes.
+// Posição provável de cada herói do inimigo: a combinação de posições, sem repetir, com o maior encaixe somado
+// (lanes em que o herói é jogado hoje no OpenDota × papéis core/suporte). Até 5 heróis: no máximo 120 combinações.
+function drEnemyPos(hs){
+  const F=DRD.fitPub; if(!F||!hs.length) return null;
+  let best=null, bs=-Infinity;
+  const go=(i,used,acc,sc)=>{
+    if(i===hs.length){if(sc>bs){bs=sc;best=acc.slice()}return}
+    for(const p of [1,2,3,4,5]) if(!used.has(p)){used.add(p);acc.push(p);go(i+1,used,acc,sc+Math.log((F[hs[i]]?.[p]??.2)+.05));acc.pop();used.delete(p)}
+  };
+  go(0,new Set(),[],0); return best;
+}
 function drFitCalc(){
-  const fit={}, grp={};
+  const fit={}, grp={}, pub={};
   for(const d of Object.values(data)) for(const r of d?.an?.recs||[]) if(r.pos){(grp[r.hero]=grp[r.hero]||{1:0,2:0,3:0,4:0,5:0,n:0})[r.pos]++;grp[r.hero].n++}
   let sp=Array(8).fill(0), sw=Array(8).fill(0), pp=0, pw=0;
   for(const [id,h] of Object.entries(DRD.hs)){
@@ -3854,10 +3886,11 @@ function drFitCalc(){
     const [l1,l2,l3]=tot>=30?[(L[0]+L[3]*.5)/tot,L[1]/tot,(L[2]+L[3]*.5)/tot]:[.4,.2,.4];
     const f={1:l1*core,2:l2*core,3:l3*core,4:l3*(1-core)+l2*(1-core)*.5,5:l1*(1-core)};
     const mx=Math.max(...Object.values(f))||1, o={};
+    pub[id]=Object.fromEntries([1,2,3,4,5].map(p=>[p,f[p]/mx])); // só dados públicos: usado para estimar as posições do inimigo
     for(const p of [1,2,3,4,5]){o[p]=f[p]/mx;const g=grp[id];if(g&&g.n>=5)o[p]=.5*o[p]+.5*g[p]/Math.max(...[1,2,3,4,5].map(q=>g[q]))}
     fit[id]=o;
   }
-  DRD.fit=fit; DRD.avg=sp.map((p,k)=>p?sw[k]/p:.5); DRD.avgPub=pp?pw/pp:.5;
+  DRD.fit=fit; DRD.fitPub=pub; DRD.avg=sp.map((p,k)=>p?sw[k]/p:.5); DRD.avgPub=pp?pw/pp:.5;
 }
 // Carrega em segundo plano o que a recomendação precisa: confrontos dos heróis escolhidos, heróis e rank de cada jogador.
 function drCached(store,key,ttl,fetcher,id){
@@ -3872,7 +3905,7 @@ function drFetchNeeded(){
     const m={}; let g=0,w=0; for(const y of await api(`/heroes/${x.h}/matchups`)||[]){m[y.hero_id]=[y.games_played,y.wins];g+=y.games_played;w+=y.wins}
     return {m,base:g?w/g:.5}},x.h);
   for(const pos of [1,2,3,4,5]){
-    const p=drPl(pos), acc=drAccOf(p); if(acc==null) continue;
+    const p=drPl(pos), acc=drAccId(pos); if(acc==null) continue;
     const rk=data[p.id]?.accId===acc?data[p.id].raw?.rank_tier:load(cacheKey('opendota',acc),null)?.rank_tier;
     if(rk!=null&&!DRD.rk[acc]) DRD.rk[acc]={st:'ok',v:rk};
     drCached(DRD.rk,`${CACHE}rk:${acc}`,RK_TTL,async()=>(await api(`/players/${acc}`)).rank_tier??0,acc);
@@ -3884,7 +3917,7 @@ function drFetchNeeded(){
 }
 // Faixa de rank do time (mediana das medalhas conhecidas; 0 = sem rank conhecido, usa todas as faixas).
 function drBracket(){
-  const v=[1,2,3,4,5].map(p=>drAccOf(drPl(p))).filter(a=>a!=null).map(a=>DRD.rk[a]).filter(x=>x&&x.st==='ok'&&x.v).map(x=>Math.min(8,Math.floor(x.v/10))).sort((a,b)=>a-b);
+  const v=[1,2,3,4,5].map(drAccId).filter(a=>a!=null).map(a=>DRD.rk[a]).filter(x=>x&&x.st==='ok'&&x.v).map(x=>Math.min(8,Math.floor(x.v/10))).sort((a,b)=>a-b);
   return v.length?v[Math.floor((v.length-1)/2)]:0;
 }
 
@@ -3916,7 +3949,7 @@ function drBalance(h,allies){
   return {v:Math.min(v,2.4)*Math.min(1,allies.length/3),fills};
 }
 function drComfort(h,pos,p){
-  const acc=drAccOf(p); if(acc==null) return null;
+  const acc=drAccId(pos); if(acc==null||!p) return null;
   const ph=DRD.ph[acc], [g,w]=ph&&ph.st==='ok'&&ph.v[h]?ph.v[h]:[0,0];
   let gp=0,wp=0; const an=data[p.id]?.accId===acc?data[p.id].an:null;
   if(an) for(const r of an.recs) if(r.hero==h&&r.pos===pos){gp++;wp+=r.win}
@@ -3975,7 +4008,7 @@ function drReset(){dr=drNew(dr);drSave();renderDraft()}
 function drFromRoles(){
   if(!last) return;
   const best=last.sol[last.pick||0], comp={1:null,2:null,3:null,4:null,5:null};
-  best.a.forEach((r,i)=>comp[r]=last.ps[i].id);
+  best.a.forEach((r,i)=>{const p=last.ps[i];comp[r]=`${p.id}#${accIdx(p)}`});
   for(const k of [1,2,3,4,5]) if(!comp[k]) comp[k]=DR_OTHER;
   dr={...drNew(dr),comp,src:'roles'}; drSave();
   location.hash='#draft';
@@ -4019,14 +4052,14 @@ function drRecHtml(){
   const open=drOpenPos(), skRows=n=>Array.from({length:n},()=>`<div class="drrow"><div class="who">${SK('30px',30,8)}${SK('60%',14)}</div><div class="drcs">${Array.from({length:4},()=>SK('100%',76,11,1)).join('')}</div></div>`).join('');
   // espera o que falta: dados base, confrontos dos heróis escolhidos e dados dos jogadores
   const picked=dr.seq.filter(x=>x.k==='p').map(x=>x.h);
-  const accs=[1,2,3,4,5].map(p=>drAccOf(drPl(p))).filter(a=>a!=null);
+  const accs=[1,2,3,4,5].map(drAccId).filter(a=>a!=null);
   const loading=!DRD.hs||picked.some(h=>!DRD.mu[h]||DRD.mu[h].st==='load')||accs.some(a=>!DRD.ph[a]||DRD.ph[a].st==='load'||!DRD.rk[a]||DRD.rk[a].st==='load');
   const foc=drPhase()==='us', pill=foc?`<span class="drpill" data-s="us">${t('Sua vez')}</span>`:'';
   const head=(h,sub)=>`<h2 tabindex="-1">${pill}${h}${sub?` <small>${sub}</small>`:''}</h2>`;
   if(!open.length) return '';
   if(loading) return `<section class="drrec${foc?' drfoc':''}" aria-busy="true">${head(t('Melhores picks'))}<div class="drnow" aria-hidden="true">${SK('180px',22)}${SK('100%',76,11,1)}</div><div class="drrows">${skRows(open.length)}</div></section>`;
   const ctx=drCtx(), taken=drTaken(), b=ctx.b;
-  const fails=[...picked.filter(h=>DRD.mu[h]?.st==='err').map(h=>drHeroName(h)),...[1,2,3,4,5].map(drPl).filter(p=>p&&DRD.ph[drAccOf(p)]?.st==='err').map(p=>p.name)];
+  const fails=[...picked.filter(h=>DRD.mu[h]?.st==='err').map(h=>drHeroName(h)),...[1,2,3,4,5].filter(p=>drAccId(p)!=null&&DRD.ph[drAccId(p)]?.st==='err').map(drPlName)];
   const rows=open.map(pos=>({pos,list:drCands(pos,ctx,taken)}));
   const ourTurn=drLeft('us')>0;
   const nowP=ourTurn?drNowPicks(rows,Math.min(drLeftInRound(),open.length),drEnemyPicksLeft()>0):[];
@@ -4063,22 +4096,27 @@ function renderDraft(){
   else if(r<0) turn=tb('',t('Seleção concluída.'),t('Boa partida!'));
   else turn=tb(side||'us',`${t('Round {n} de 3',{n:r+1})} · ${side==='them'?t('Vez do inimigo'):t('Sua vez')}`,tn(drLeft(side||'us'),'falta {n} herói','faltam {n} heróis'));
   const cur=side, ourTurn=side==='us'&&!dr.banArm&&drPhase()!=='players', theirTurn=side==='them'&&!dr.banArm;
-  const opts=pos=>(dr.comp[pos]?'':`<option value="" selected disabled hidden>${t('Escolher jogador')}</option>`)+[...state.players].sort(byName).map(p=>`<option value="${esc(p.id)}"${dr.comp[pos]===p.id?' selected':''}>${esc(p.name)}</option>`).join('')+`<option value="${DR_OTHER}"${dr.comp[pos]===DR_OTHER?' selected':''}>${t('Outro')}</option>`;
+  const accOpts=state.players.flatMap(p=>p.accounts.map((a,i)=>({k:`${p.id}#${i}`,l:drAccLabel(p,a,i)}))).sort((a,b)=>a.l.localeCompare(b.l,undefined,{sensitivity:'base'}));
+  const opts=pos=>{const cur=drSel(pos)?.k;return (dr.comp[pos]?'':`<option value="" selected disabled hidden>${t('Escolher conta')}</option>`)+accOpts.map(o=>`<option value="${esc(o.k)}"${cur===o.k?' selected':''}>${esc(o.l)}</option>`).join('')+`<option value="${DR_OTHER}"${dr.comp[pos]===DR_OTHER?' selected':''}>${t('Outro')}</option>`};
   const usRows=[1,2,3,4,5].map(pos=>{
     const e=ours.find(x=>x.pos===pos), armed=!e&&dr.arm===pos;
     // só a área do herói escolhe a posição do próximo pick; o seletor de jogador fica fora dela
     const wait=`<span class="ph">?</span><span class="wait">${armed?t('Próximo pick vai aqui'):ourTurn?t('Toque para escolher'):t('Aguardando pick')}</span>`;
     const hero=e?`<span class="drh">${drImg(e.h)}<b>${esc(drHeroName(e.h))}</b></span>`:ourTurn?`<button type="button" class="drh drarm" data-dr-arm="${pos}" aria-pressed="${armed}" aria-label="${t('Próximo pick na Pos {p}',{p:pos})}">${wait}</button>`:`<span class="drh">${wait}</span>`;
-    const sel=`<label class="sel"><select data-dr-pl="${pos}" aria-label="${t('Jogador na Pos {p}',{p:pos})}">${opts(pos)}</select></label>`;
+    const sel=`<label class="sel"><select data-dr-pl="${pos}" aria-label="${t('Conta Steam na Pos {p}',{p:pos})}">${opts(pos)}</select></label>`;
     return `<div class="drs us${armed?' arm':''}"><span class="dpc" style="--c:var(--p${pos})" title="Pos ${pos} · ${esc(POS[pos])}">${pos}</span>${sel}${hero}</div>`;
   }).join('');
-  const themRows=[0,1,2,3,4].map(k=>{const e=theirs[k];
+  // inimigo: cada herói na posição mais provável (estimada); sem os dados de lane, na ordem em que foi escolhido
+  const ePos=drEnemyPos(theirs.map(x=>x.h));
+  const themRows=ePos?[1,2,3,4,5].map(p=>{const k=ePos.indexOf(p), e=k>=0?theirs[k]:null;
+    return `<div class="drs them est"><span class="dpc" style="--c:var(--p${p})" title="${esc(t('Pos {p} estimada · {n}',{p,n:POS[p]}))}">${p}</span>${e?`<span class="drh">${drImg(e.h)}<b>${esc(drHeroName(e.h))}</b></span>`:`<span class="drh"><span class="ph">?</span><span class="wait">${t('Aguardando pick')}</span></span>`}</div>`}).join('')
+   :[0,1,2,3,4].map(k=>{const e=theirs[k];
     return `<div class="drs them"><span class="dpc">${k+1}</span>${e?`<span class="drh">${drImg(e.h)}<b>${esc(drHeroName(e.h))}</b></span>`:`<span class="drh"><span class="ph">?</span><span class="wait">${theirTurn&&k===theirs.length?t('Escolha o herói do inimigo'):t('Aguardando pick')}</span></span>`}</div>`}).join('');
   const banList=dr.bans.map((x,k)=>`<button type="button" class="drban" data-dr-unban="${k}" title="${esc(t('{h} banido. Toque para remover.',{h:drHeroName(x.h)}))}" aria-label="${esc(t('{h} banido. Toque para remover.',{h:drHeroName(x.h)}))}">${drImg(x.h)}</button>`).join('');
   const bans=`<div class="drbans"><span>${t('Banidos')}</span>${banList}</div>`;
   const usPanel=`<div class="drtm us"><h3>${t('Seu time')}<small>${dr.src==='roles'?t('composição do Assistente de Funções'):t('escolha quem joga em cada posição')}</small></h3><div class="drsl">${usRows}</div></div>`;
   const teams=`<div class="drteams">${usPanel}
-    <div class="drtm them"><h3>${t('Inimigo')}<small>${t('revelados no fim de cada round')}</small></h3><div class="drsl">${themRows}</div>${bans}</div></div>`;
+    <div class="drtm them"><h3>${t('Inimigo')}<small>${ePos?t('posições estimadas pelas lanes e papéis de cada herói'):t('revelados no fim de cada round')}</small></h3><div class="drsl">${themRows}</div>${bans}</div></div>`;
   // lista de heróis (só é refeita quando muda o que está ocupado ou o idioma)
   const taken=drTaken(), recSet=new Set();
   let pick;
@@ -4102,7 +4140,7 @@ function renderDraft(){
   const full=[1,2,3,4,5].every(p=>dr.comp[p]);
   const more=`<button type="button" class="btn sm drmore" data-dr-more aria-expanded="${drMore}">${drMore?t('Fechar a lista de heróis'):t('Escolher outro herói')}</button>`;
   let html;
-  if(ph==='players') html=`<section class="drply drfoc"><h2 tabindex="-1"><span class="drpill" data-s="set">${dr.seq.length?t('Jogadores'):t('Passo 1')}</span>${t('Quem joga em cada posição')}</h2><p>${t('Escolha um jogador do grupo para cada posição, ou “Outro” para quem é de fora e completa o time de 5. Depois disso, o app mostra os melhores picks.')}</p><div class="drteams">${usPanel}</div>${drEdit?`<button type="button" class="btn drok" data-dr-plok ${full?'':'disabled'}>${t('Pronto')}</button>`:''}</section>`+(dr.seq.length?dock:'');
+  if(ph==='players') html=`<section class="drply drfoc"><h2 tabindex="-1"><span class="drpill" data-s="set">${dr.seq.length?t('Jogadores'):t('Passo 1')}</span>${t('Quem joga em cada posição')}</h2><p>${t('Escolha a conta Steam de quem joga em cada posição, ou “Outro” para quem é de fora do grupo e completa o time de 5. As sugestões usam os heróis e o rank dessa conta.')}</p><div class="drteams">${usPanel}</div>${drEdit?`<button type="button" class="btn drok" data-dr-plok ${full?'':'disabled'}>${t('Pronto')}</button>`:''}</section>`+(dr.seq.length?dock:'');
   else if(ph==='done') html=dock+teams;
   else if(gFoc) html=grid+dock;
   else html=drRecHtml()+more+(drMore?grid:'')+dock;
@@ -4158,7 +4196,8 @@ $('drRoot').addEventListener('keydown',e=>{
 $('drRoot').addEventListener('input',e=>{if(e.target.id==='drQ')drFilter()});
 $('drRoot').addEventListener('change',e=>{const s=e.target.closest('[data-dr-pl]');if(!s)return;const pos=Number(s.dataset.drPl);
   // um jogador por posição: se ele já estava em outra, troca de lugar
-  const prev=dr.comp[pos], v=s.value||null; for(const k of [1,2,3,4,5]) if(k!==pos&&v&&v!==DR_OTHER&&dr.comp[k]===v) dr.comp[k]=prev;
+  const prev=dr.comp[pos], v=s.value||null, who=x=>x&&x!==DR_OTHER?String(x).split('#')[0]:null;
+  for(const k of [1,2,3,4,5]) if(k!==pos&&who(v)&&who(dr.comp[k])===who(v)) dr.comp[k]=prev;
   dr.comp[pos]=v; dr.src='hand'; drSave(); drFetchNeeded(); renderDraft()});
 
 // Botão que só age depois de segurado (mouse, toque, Enter ou Espaço) até a barra encher; soltar antes cancela.

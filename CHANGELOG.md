@@ -7,6 +7,13 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.33.0] - 2026-12-04
+
+### Novidades
+- Assistente de Funções: ao clicar em **Calcular posições** (ou **Atualizar**), a tela rola suavemente até a composição sugerida, no computador e no celular. Com animações reduzidas no sistema, ela vai direto, sem animação.
+- Assistente de Seleção: cada posição agora mostra a conta Steam (apelido da conta), e não o nome do jogador. Quem tem mais de uma conta escolhe qual está jogando, e as sugestões usam os heróis e o rank dessa conta. Vindo do Assistente de Funções, a conta usada no cálculo já vem escolhida. A opção **Outro** continua.
+- Assistente de Seleção: na seleção concluída, os heróis do inimigo aparecem na posição mais provável (Pos 1 a 5), estimada pelas lanes em que cada herói é jogado hoje (OpenDota) e pelos papéis de core ou suporte, e não mais na ordem em que foram escolhidos.
+
 ## [2.31.1] - 2026-12-04
 
 ### Ajustes
