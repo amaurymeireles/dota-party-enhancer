@@ -7,6 +7,11 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.37.0] - 2026-12-04
+
+### Novidades
+- **Posição de cada conta na Análise de Partidas:** sob o ícone do herói, cada jogador do grupo mostra a posição em que jogou (1–5, na cor da posição), estimada pelo OpenDota. Para partidas que o OpenDota ainda não analisou, o app confere o `od_data`, pede a análise (`POST /request`) e a posição aparece na próxima visita.
+
 ## [2.36.0] - 2026-12-04
 
 ### Novidades

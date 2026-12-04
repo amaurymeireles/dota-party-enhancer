@@ -1784,6 +1784,7 @@ dict:{
 "Conferindo as contas da Steam…": "Checking Steam accounts…",
 "Buscando partidas no OpenDota: conta {i} de {n}…": "Fetching matches from OpenDota: account {i} of {n}…",
 "Calculando o nível médio: partida {i} de {n}…": "Calculating the average rank: match {i} of {n}…",
+"Conferindo posições: partida {i} de {n}…": "Checking positions: match {i} of {n}…",
 "Não consegui buscar as partidas de: {list}. Tente de novo em um minuto.": "Could not fetch matches for: {list}. Try again in a minute.",
 "As partidas novas não foram salvas no histórico do grupo: {e}": "The new matches were not saved to the group history: {e}",
 "O Worker não respondeu.": "The Worker did not respond.",
@@ -2289,7 +2290,7 @@ const DEFAULT_PLAYERS=[
  {name:'Zanadreis',prefs:[2,4,5,3,1],accounts:[{url:'https://steamcommunity.com/id/zanadreis/'}]}
 ];
 // Versão do app: atualizada a cada mudança publicada (MAJOR.MINOR.PATCH) e mostrada no rodapé.
-const APP_VERSION='2.36.0', APP_DATE='2026-12-04';
+const APP_VERSION='2.37.0', APP_DATE='2026-12-04';
 // Configuração (só pelo código-fonte)
 const STEAM_PROXY='https://steam-proxy.alefhmartins.workers.dev'; // Cloudflare Worker em worker/steam-proxy.js
 const OPENDOTA_KEY=''; // opcional; a página é pública, então qualquer chave aqui fica visível
@@ -3458,8 +3459,8 @@ $('addPl').onclick=()=>{
 // Partidas ranqueadas dos últimos 14 dias de todas as contas do grupo (a Valve guarda os replays por cerca de 2 semanas), sem duplicar (chave: Match Id).
 // O navegador busca no OpenDota (1 chamada por conta) e envia ao Worker, que guarda o histórico do grupo no D1.
 // Formato de cada partida (igual ao do Worker): [match_id, início (s), radiant venceu 0/1, nível médio (rank_tier) | null, [[account_id, radiant 0/1, hero_id | null], ...]]
-const RV_DAYS=14, RV_KEY='dota-roles-review', RV_AVG_PER_RUN=10;
-var rv={remote:null,local:[],err:'',old:false,busy:false,msg:'',at:0,avgTried:new Set()};
+const RV_DAYS=14, RV_KEY='dota-roles-review', RV_AVG_PER_RUN=10, RV_POS_PER_RUN=5;
+var rv={remote:null,local:[],err:'',old:false,busy:false,msg:'',at:0,avgTried:new Set(),req:new Set()};
 const rvCut=()=>Math.floor(Date.now()/1e3)-RV_DAYS*86400;
 const rvFresh=list=>(list||[]).filter(m=>Array.isArray(m)&&m[1]>=rvCut());
 rv.local=rvFresh(load(RV_KEY,[]));
@@ -3472,7 +3473,7 @@ function rvMerge(...lists){
     const o=by.get(m[0]);
     if(!o){by.set(m[0],[m[0],m[1],m[2],m[3]??null,m[4].map(p=>p.slice())]);continue}
     if(o[3]==null&&m[3]!=null) o[3]=m[3];
-    for(const p of m[4]){const x=o[4].find(x=>x[0]===p[0]); if(!x) o[4].push(p.slice()); else if(x[2]==null&&p[2]!=null) x[2]=p[2]}
+    for(const p of m[4]){const x=o[4].find(x=>x[0]===p[0]); if(!x) o[4].push(p.slice()); else{if(x[2]==null&&p[2]!=null) x[2]=p[2]; if(x[3]==null&&p[3]!=null) x[3]=p[3]}}
   }
   return [...by.values()].sort((a,b)=>b[1]-a[1]||a[0]-b[0]);
 }
@@ -3532,8 +3533,8 @@ function rvHeroHTML(h){
 function rvCard({m,who,r,sel},accs){
   const [id,start,,avg]=m;
   const nm=x=>x.a.persona||x.p.name;
-  const ppl=who.map(([acc,,h])=>{const x=accs.get(acc), hn=h!=null&&HEROES.names&&HEROES.names[h]?HEROES.names[h][1]:'';
-    return `<div class="rvpl${sel&&!sel.has(acc)?' dim':''}" title="${esc(x.p.name+(x.a.persona&&x.a.persona!==x.p.name?` (${x.a.persona})`:'')+(hn?' · '+hn:''))}">${x.a.avatar?`<img class="av" src="${esc(x.a.avatar)}" alt="${esc(nm(x))}" loading="lazy">`:`<i class="av">${esc(nm(x).slice(0,1).toUpperCase())}</i>`}${rvHeroHTML(h)}</div>`}).join('');
+  const ppl=who.map(([acc,,h,pos])=>{const x=accs.get(acc), hn=h!=null&&HEROES.names&&HEROES.names[h]?HEROES.names[h][1]:'';
+    return `<div class="rvpl${sel&&!sel.has(acc)?' dim':''}" title="${esc(x.p.name+(x.a.persona&&x.a.persona!==x.p.name?` (${x.a.persona})`:'')+(hn?' · '+hn:''))}">${x.a.avatar?`<img class="av" src="${esc(x.a.avatar)}" alt="${esc(nm(x))}" loading="lazy">`:`<i class="av">${esc(nm(x).slice(0,1).toUpperCase())}</i>`}${rvHeroHTML(h)}${pos!=null?`<span class="pp" style="--c:var(--p${pos})" title="${POS[pos]}">${pos}</span>`:''}</div>`}).join('');
   const lvl=avg?medal(avg):`<span class="nod" title="${t('O OpenDota não informou o rank dos jogadores desta partida.')}">${t('Nível médio sem dados')}</span>`;
   return `<article class="rvc ${r}">
     <div class="cr">${rvResChip(r)}<a class="mid" href="https://www.opendota.com/matches/${id}" target="_blank" rel="noopener" title="${t('Abrir a partida no OpenDota')}">#${id}</a></div>
@@ -3635,10 +3636,38 @@ async function refreshReviews(){
         if(t){m[3]=t;const g=got.find(x=>x[0]===m[0]);if(g)g[3]=t;else got.push([m[0],m[1],m[2],t,m[4].slice(0,1)])}
       }catch(e){if(e.rate)break}
     }
+    // Posição de cada conta (OpenDota position_est): confere o od_data só das 5 partidas mais
+    // recentes ainda sem posição (as que já estão guardadas com posição ficam de fora). Se não
+    // analisada (has_parsed !== true), pede a análise (POST /request); a posição aparece na próxima visita.
+    const fresh=rvMerge(got).filter(m=>m[1]>=rvCut());
+    const done=new Set(all.filter(m=>m[4].every(p=>p[3]!=null)).map(m=>m[0]));
+    const needPos=fresh.filter(m=>!done.has(m[0])).slice(0,RV_POS_PER_RUN);
+    let np=0;
+    for(const m of needPos){
+      say(t('Conferindo posições: partida {i} de {n}…',{i:++np,n:needPos.length}));
+      try{
+        const d=await api(`/matches/${m[0]}`);
+        const od=d&&d.od_data;
+        if(od&&od.has_parsed===true){
+          const byAcc=new Map((d.players||[]).filter(p=>p.account_id!=null).map(p=>[p.account_id,p]));
+          for(const p of m[4]){
+            if(p[3]!=null) continue;
+            const pp=byAcc.get(p[0]);
+            const pos=pp!=null&&Number.isInteger(pp.position_est)&&pp.position_est>=1&&pp.position_est<=5?pp.position_est:null;
+            if(pos!=null) p[3]=pos;
+          }
+        }else if(!rv.req.has(m[0])){
+          // não analisada: pede a análise e marca como pedida nesta sessão para não repetir
+          const t0=performance.now();
+          try{await fetch(`${API}/request/${m[0]}`,{method:'POST'})}catch(e){}
+          callDone(performance.now()-t0); odCount(); rv.req.add(m[0]);
+        }
+      }catch(e){if(e.rate)break}
+    }
     // envia ao Worker só o que é novo ou mudou
     const known=new Map((rv.remote||[]).map(m=>[m[0],m]));
-    const send=rvMerge(got).filter(m=>{const o=known.get(m[0]);return !o||(m[3]!=null&&o[3]==null)||m[4].some(p=>{const x=o[4].find(x=>x[0]===p[0]);return !x||(p[2]!=null&&x[2]==null)})});
-    rv.local=rvMerge(rv.local,got).filter(m=>m[1]>=rvCut()); save(RV_KEY,rv.local);
+    const send=fresh.filter(m=>{const o=known.get(m[0]);return !o||(m[3]!=null&&o[3]==null)||m[4].some(p=>{const x=o[4].find(x=>x[0]===p[0]);return !x||(p[2]!=null&&x[2]==null)||(p[3]!=null&&x[3]==null)})});
+    rv.local=rvMerge(rv.local,fresh).filter(m=>m[1]>=rvCut()); save(RV_KEY,rv.local);
     let saveErr='';
     if(send.length&&!rv.old){
       try{const t0=performance.now(); let r,j;
