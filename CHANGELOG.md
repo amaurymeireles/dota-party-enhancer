@@ -7,6 +7,17 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.24.0] - 2026-12-04
+
+### Mudanças
+- **Resultado do Assistente de Funções redesenhado:** tudo o que aparece abaixo da composição sugerida ganhou o mesmo acabamento dos cards de posição e de jogador, com superfícies em gradiente, cantos arredondados e brilho na cor da classe.
+- **Painel do time:** o Skill médio do time agora fica num painel próprio, com número grande que conta até o valor, selo da classe e barra com os divisores de patamar. Os botões **Copiar para o Discord** e **Confirmar composição** ganharam ícones e, no celular, ocupam a largura toda.
+- **Sinergia das duplas em cards:** safe lane (Pos 1 + 5) e off lane (Pos 3 + 4) aparecem em cards separados, com a taxa de vitórias em destaque, a indicação "boa" ou "fraca" em texto e uma barra com a marca de 50%.
+- **Alternativas próximas mais claras:** cada alternativa mostra só quem muda, de qual posição para qual (por exemplo, Henrique 2 → 3), e quanto perde em pontos por jogador.
+- **Pontuação por jogador e posição:** as células passaram a ser blocos arredondados tingidos pela cor da classe, a posição escolhida brilha na cor da posição e, no celular, o nome do jogador fica fixo ao rolar a tabela para o lado.
+- **Dados recentes:** os cards de cada jogador ganharam avatar, links em formato de botão, resumo em selos (partidas, avaliadas, % de vitórias), tabela de posições com faixa colorida, barrinha de Skill e estrela na melhor posição, e radar com preenchimento em gradiente.
+- Com a opção do sistema de reduzir movimento, nada disso é animado.
+
 ## [2.23.0] - 2026-12-04
 
 ### Mudanças

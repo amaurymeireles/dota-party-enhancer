@@ -315,21 +315,15 @@ main{min-width:0}
 .optx{margin:12px 0 0 58px;display:grid;gap:10px;max-width:520px}
 .optx:empty{display:none}
 .optx label{display:grid;gap:2px;font-size:14px}.optx .wt{display:flex;justify-content:space-between;font-weight:600}.optx small{color:var(--mute)}
-.syn{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--mute);margin-top:10px}
-.total .syn{flex-basis:100%}
 .gr{display:inline-grid;place-items:center;min-width:22px;height:20px;padding:0 5px;border-radius:6px;font:700 12px/1 Barlow,system-ui,sans-serif;color:#0d1015;background:var(--gc);vertical-align:middle}
 .conf{display:inline-flex;gap:2px;vertical-align:middle}.conf i{width:6px;height:10px;border-radius:2px;background:var(--line2)}.conf i.on{background:var(--ink)}
 .stbody{display:grid;gap:10px}
-.radar{border-top:1px solid var(--line);padding-top:10px;text-align:center}
 .radar svg{max-width:300px;margin:0 auto}
 .radar svg{width:100%;height:auto;display:block}
 .radar text.rv{font:700 20px Barlow,system-ui,sans-serif;fill:var(--ink);font-variant-numeric:tabular-nums}
 .radar text.rn{font:600 12px Barlow,system-ui,sans-serif;fill:var(--mute)}
 .radar .na text{fill:#5b6573}
 .radar small{display:block;font-size:11px;color:var(--mute);line-height:1.35;margin-top:4px}
-#matrix td .gr{margin-left:6px}
-.total .syn b{color:var(--ink);font:600 14px/1.4 Barlow,system-ui,sans-serif}
-.syn .up{color:var(--good)}.syn .dn{color:#ff8a78}
 .btn.ok{color:var(--good);border-color:rgba(79,191,122,.5)}
 .phead{display:flex;justify-content:space-between;align-items:center;gap:10px}.phead h3{margin:0}
 .btn.sm{min-height:38px;padding:0 12px;font-size:14px}.weights small.def{color:var(--mute)}
@@ -364,21 +358,12 @@ main{min-width:0}
 .slot .tags span{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--panel2);color:var(--mute);white-space:nowrap}
 .slot .tags span.rot{color:var(--p4)}
 .slot.empty{border-top-color:var(--line2)}.slot.empty .who,.slot.empty .rt b{color:var(--mute);text-shadow:none}.slot.empty .pos{color:var(--c);opacity:.6}
-.total{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;margin:14px 0 0}
-.total b{font-family:var(--cond);font-size:32px;line-height:1;vertical-align:middle;margin:0 4px}
-.alts{display:grid;gap:8px;margin-top:14px}
-.alt{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:15px}
-.alt .d{color:var(--warn);font-weight:600;margin-left:auto;white-space:nowrap}
-.tag{display:inline-flex;gap:5px;align-items:center;white-space:nowrap}.tag i{font-style:normal;font-weight:700;color:var(--c)}
 .scroll,pre{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
 th:first-child,td:first-child{text-align:left}
 th{color:var(--mute);font-weight:600;font-size:13px}
-td.best{outline:2px solid var(--ink);outline-offset:-3px;border-radius:4px;font-weight:700}
 .stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px}
-.st h3{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
-.st h3{align-items:center}
 .medal{display:inline-flex;align-items:center;gap:10px;font-family:Barlow,system-ui,sans-serif}
 .medal svg{width:46px;height:46px;flex:none;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5))}
 .medal .mt{display:grid;gap:3px;text-align:right}
@@ -387,9 +372,6 @@ td.best{outline:2px solid var(--ink);outline-offset:-3px;border-radius:4px;font-
 .medal .stars i{width:7px;height:7px;border-radius:50%;background:var(--line2)}
 .medal .stars i.on{background:var(--mc)}
 .medal small{font-size:12px;color:var(--mute);line-height:1}
-.st .meta{font-size:13px;color:var(--mute);margin:4px 0 8px}
-.st table{font-size:14px}.st td,.st th{padding:4px 6px}
-.links{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px}
 .err{color:#ff8a78;font-size:14px}.warn{color:var(--warn)}.ok{color:var(--good)}.mute{color:var(--mute);font-size:14px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
 .row input{flex:1;min-width:160px}
@@ -696,6 +678,122 @@ a{color:var(--p2)}
 @media(max-width:900px){.topbar{padding-top:10px}.topbar .lsw button{min-height:32px;padding:0 9px;font-size:12px}}
 @media(prefers-reduced-motion:reduce){.lsw .flag{transition:none}}
 .lang-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+/* ---------- resultado abaixo da composição (v2.24): mesmo acabamento dos cards de posição e de jogador ---------- */
+.tm,.duo,.alt,.mx,.st{border-radius:16px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0) 46%),var(--panel);box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+.pp{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:7px;font:700 13px/1 var(--cond);font-style:normal;color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 45%,transparent)}
+#resultSec h3,#alts h3{font-size:20px}
+/* painel do time */
+.total{display:grid;gap:12px;margin-top:12px}
+.total:empty{display:none}
+.tm{position:relative;overflow:hidden;display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;padding:16px 18px;
+  background:radial-gradient(120% 140% at 0% 0%,color-mix(in srgb,var(--gc) 16%,transparent),transparent 55%),linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0) 46%),var(--panel);border-color:color-mix(in srgb,var(--gc) 30%,var(--line))}
+.tm::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,var(--p1),var(--p2),var(--p3),var(--p4),var(--p5))}
+.tmr{flex:1 1 260px;display:grid;gap:8px;max-width:420px}
+.tm .lbl{font-size:13px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.tm .rt{display:flex;align-items:center;gap:10px;height:44px}
+.tm .rt b{font-family:var(--cond);font-size:46px;line-height:1;font-variant-numeric:tabular-nums;min-width:2ch;text-shadow:0 0 22px color-mix(in srgb,var(--gc) 50%,transparent)}
+.tm .rt .gr{height:26px;min-width:28px;font-size:15px;border-radius:7px;box-shadow:0 0 14px color-mix(in srgb,var(--gc) 60%,transparent)}
+.tm .skbar{position:relative;height:10px;border-radius:10px;background:var(--field);overflow:hidden}
+.tm .skbar i{position:absolute;inset:0 auto 0 0;width:var(--v,0%);border-radius:10px;overflow:hidden;background:linear-gradient(90deg,color-mix(in srgb,var(--gc) 35%,transparent),var(--gc));box-shadow:0 0 12px color-mix(in srgb,var(--gc) 60%,transparent)}
+.tm .skbar i::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 20%,rgba(255,255,255,.45) 50%,transparent 80%);transform:translateX(-110%)}
+.tm .skbar s{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--panel);z-index:1}
+.tma{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-left:auto}
+.tma .btn{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 14px;border-radius:11px;font-weight:600}
+.tma .btn svg{width:17px;height:17px;flex:none}
+.tma .btn.cf:not(.ok){background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,0)),var(--panel2);border-color:color-mix(in srgb,var(--good) 45%,var(--line))}
+.tma .btn.cf:not(.ok) svg{color:var(--good)}
+.tma .btn.ok{background:color-mix(in srgb,var(--good) 12%,var(--panel2))}
+.tma #copyMsg{flex-basis:100%;text-align:right;font-size:13px;min-height:1.4em}
+.tma #copyMsg:empty{display:none}
+/* sinergia das duplas */
+.syn h3{margin:6px 0 10px}
+.duos{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.duo{--sc:var(--line2);display:grid;gap:6px;padding:12px 14px 14px;min-width:0}
+.duo.up{--sc:var(--good)}.duo.dn{--sc:#ff8a78}
+.duo .dh{display:flex;align-items:center;gap:6px;height:22px}
+.duo .lane{font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;margin-left:4px;white-space:nowrap}
+.duo .ds{margin-left:auto;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;color:var(--sc);background:color-mix(in srgb,var(--sc) 14%,transparent);white-space:nowrap}
+.duo .dnm{font:700 20px/1.15 var(--cond);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.duo .dw{display:flex;align-items:baseline;gap:8px;height:26px;white-space:nowrap;overflow:hidden}
+.duo .dw b{font:700 24px/1 var(--cond);color:var(--sc);font-variant-numeric:tabular-nums;text-shadow:0 0 14px color-mix(in srgb,var(--sc) 40%,transparent)}
+.duo .dw span{font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis}
+.duo .dw .mute{font-size:13px;align-self:center}
+.wbar{position:relative;height:6px;border-radius:6px;background:var(--field);overflow:hidden}
+.wbar i{position:absolute;inset:0 auto 0 0;width:var(--v);border-radius:6px;background:linear-gradient(90deg,color-mix(in srgb,var(--sc) 30%,transparent),var(--sc));box-shadow:0 0 8px color-mix(in srgb,var(--sc) 55%,transparent)}
+.wbar s{position:absolute;top:0;bottom:0;left:50%;width:2px;margin-left:-1px;background:var(--panel)}
+/* alternativas */
+.alts{display:grid;gap:8px;margin-top:22px}
+.alts:empty{display:none}
+.alh{display:grid;gap:2px;margin-bottom:4px}.alh p{margin:0}
+.alt{display:flex;align-items:center;gap:12px;padding:10px 14px;min-height:56px}
+.alt .ak{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--panel2);font:700 15px/1 var(--cond);color:var(--mute);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+.alt .mvs{flex:1;display:flex;flex-wrap:wrap;gap:6px 8px;min-width:0}
+.mv{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px 0 12px;border-radius:999px;background:var(--field);border:1px solid var(--line);white-space:nowrap;max-width:100%}
+.mv b{font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;margin-right:2px}
+.mv svg{width:14px;height:14px;flex:none;color:var(--mute)}
+.alt .d{flex:none;margin-left:auto;font:700 18px/1 var(--cond);color:var(--warn);padding:6px 10px;border-radius:9px;background:color-mix(in srgb,var(--warn) 12%,transparent);font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(hover:hover){.alt,.duo{transition:border-color .15s}.alt:hover,.duo:hover{border-color:var(--line2)}}
+/* matriz */
+.mx{overflow-x:auto;padding:8px}
+#matrix{border-collapse:separate;border-spacing:4px;font-size:15px;min-width:560px;table-layout:fixed}
+#matrix thead th:first-child{width:22%}
+#matrix th,#matrix td{border:0;padding:0;white-space:nowrap}
+#matrix thead th{padding:6px 4px 8px;font-size:13px;color:var(--mute);text-align:center}
+#matrix thead th:first-child{text-align:left;padding-left:8px}
+#matrix thead th span{display:inline-flex;align-items:center;gap:6px;color:var(--c);font-weight:700}
+#matrix thead th i{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;font:700 12px/1 var(--cond);font-style:normal;color:#0d1015;background:var(--c)}
+#matrix tbody th{text-align:left;padding:0 10px 0 8px;font:700 18px/1.1 var(--cond);color:var(--ink);max-width:140px;overflow:hidden;text-overflow:ellipsis;position:sticky;left:0;z-index:1}
+#matrix td{height:44px;border-radius:10px;text-align:center;background:linear-gradient(180deg,color-mix(in srgb,var(--gc) var(--a),transparent),color-mix(in srgb,var(--gc) calc(var(--a) * .55),transparent));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--gc) 18%,transparent)}
+#matrix .mc{display:inline-flex;align-items:center;gap:6px}
+#matrix .mc b{font:700 19px/1 var(--cond);font-variant-numeric:tabular-nums;min-width:2ch;text-align:right}
+#matrix td.best{box-shadow:inset 0 0 0 2px var(--c),0 0 16px -3px var(--c);background:linear-gradient(180deg,color-mix(in srgb,var(--c) 26%,transparent),color-mix(in srgb,var(--c) 10%,transparent))}
+#matrix td.best .mc b{text-shadow:0 0 12px color-mix(in srgb,var(--c) 70%,transparent)}
+#matrix td.vt{background:repeating-linear-gradient(135deg,rgba(255,255,255,.03) 0 6px,transparent 6px 12px);box-shadow:inset 0 0 0 1px var(--line);color:var(--mute);font-size:13px}
+/* dados por jogador */
+.st{padding:16px;display:flex;flex-direction:column;gap:10px}
+.sth{display:flex;align-items:center;gap:12px;min-height:48px}
+.sth .av{border-radius:12px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),0 4px 12px -6px rgba(0,0,0,.8)}
+.sth .medal{margin-left:auto}
+.links{display:flex;flex-wrap:wrap;gap:6px}
+.links a{display:inline-flex;align-items:center;height:28px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;color:var(--ink);text-decoration:none;background:var(--panel2);border:1px solid var(--line)}
+.links a:hover{border-color:var(--line2);color:#fff}
+.facts{display:flex;flex-wrap:wrap;gap:6px}
+.facts span{font-size:13px;color:var(--mute);padding:4px 10px;border-radius:9px;background:var(--field);border:1px solid var(--line);white-space:nowrap}
+.facts b{color:var(--ink);font-weight:700}
+.facts .up{color:var(--good);border-color:color-mix(in srgb,var(--good) 35%,var(--line))}.facts .dn{color:#ff8a78;border-color:color-mix(in srgb,#ff8a78 30%,var(--line))}
+.st .meta{font-size:12px;color:var(--mute);margin:0;line-height:1.4}
+.st .meta:empty{display:none}
+.st table{font-size:14px;border-collapse:separate;border-spacing:0 3px}
+.st td,.st th{padding:5px 6px;border:0}
+.st th{font-size:12px}
+.pt td{background:rgba(255,255,255,.02)}
+.pt td:first-child{border-radius:8px 0 0 8px;box-shadow:inset 3px 0 0 var(--c)}.pt td:last-child{border-radius:0 8px 8px 0}
+.pt .pn{color:var(--c);font-weight:600;padding-left:4px}
+.pt tr.top td{background:color-mix(in srgb,var(--c) 12%,transparent)}
+.pt tr.top .pn::after{content:"★";margin-left:5px;font-size:11px;color:var(--c)}
+.pt .sv{position:relative;display:inline-flex;align-items:center;gap:5px;padding-bottom:4px;font-variant-numeric:tabular-nums}
+.pt .sv b{font-weight:700}
+.pt .sv i{position:absolute;left:0;right:0;bottom:0;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--gc) var(--v),var(--line) var(--v))}
+.radar{border-top:1px solid var(--line);padding-top:10px;text-align:center;margin-top:auto}
+.radar .rp{filter:drop-shadow(0 0 6px rgba(79,143,230,.45))}
+@media(prefers-reduced-motion:no-preference){
+  .tm.fresh{animation:pop .35s ease-out .3s both}
+  .tm.fresh .skbar i{animation:skFill .9s cubic-bezier(.22,1,.36,1) var(--d,0s) both}
+  .tm.fresh .skbar i::after{animation:skSheen 5s ease-in-out calc(var(--d,0s) + .8s) infinite}
+  .tm.fresh .rt .gr{animation:grIn .45s cubic-bezier(.34,1.56,.64,1) calc(var(--d,0s) + .6s) both}
+  .duo,.alt{animation:pop .35s ease-out .45s both}
+}
+@media(max-width:700px){
+  .tm{padding:14px 14px 14px 16px;gap:12px}
+  .tmr{flex-basis:100%;max-width:none}
+  .tma{margin-left:0;width:100%}
+  .tma .btn{flex:1 1 100%;justify-content:center;min-height:44px;padding:0 12px;white-space:nowrap}
+  .tma #copyMsg{text-align:center}
+  .duos{grid-template-columns:1fr}
+  #matrix{min-width:520px}#matrix thead th:first-child{width:96px}#matrix tbody th{background:var(--panel);font-size:16px}
+  .alt{align-items:flex-start;padding:10px 12px;gap:10px}
+  .alt .d{align-self:center}
+}
 /* ---------- Celular (até 700 px): cabeçalho compacto, menu inferior e folha "Mais" ---------- */
 .mlang,.nav .more,.msheet{display:none}
 @media(max-width:700px){
@@ -823,7 +921,7 @@ a{color:var(--p2)}
   <section id="matrixSec" hidden>
     <h2>Pontuação por jogador e posição</h2>
     <p class="mute" style="margin-top:-6px">0–100. O contorno marca a posição escolhida. Passe o mouse para ver a composição da nota.</p>
-    <div class="card scroll"><table id="matrix"></table></div>
+    <div class="mx"><table id="matrix"></table></div>
   </section>
 
   <section id="statsSec" hidden>
@@ -1137,6 +1235,22 @@ dict:{
 "Registrada para o rodízio.": "Saved for the rotation.",
 "Não foi possível confirmar: {e}": "Could not confirm: {e}",
 "Alternativas próximas (diferença na pontuação da distribuição)": "Close alternatives (difference in lineup score)",
+"Alternativas próximas": "Close alternatives",
+"Só o que muda em relação à sugerida. O número é quanto cada uma perde, em pontos por jogador.": "Only what changes from the suggestion. The number is how much each one loses, in points per player.",
+"{n} sai da Pos {a} e vai para a Pos {b}": "{n} moves from Pos {a} to Pos {b}",
+"{v} pontos por jogador": "{v} points per player",
+"Sinergia das duplas": "Lane pair synergy",
+"Safe lane": "Safe lane",
+"Off lane": "Off lane",
+"{p}% de vitórias": "{p}% wins",
+"boa": "good",
+"fraca": "weak",
+"Média de {v} de 100 · classe {g}": "Average {v} out of 100 · grade {g}",
+"Melhor posição": "Best position",
+"partida": "match",
+"partidas": "matches",
+"avaliada": "rated",
+"avaliadas": "rated",
 "Jogador": "Player",
 "Posição vetada por {n}": "Position vetoed by {n}",
 "vetada": "vetoed",
@@ -1641,7 +1755,7 @@ const DEFAULT_PLAYERS=[
  {name:'Zanadreis',prefs:[2,4,5,3,1],accounts:[{url:'https://steamcommunity.com/id/zanadreis/'}]}
 ];
 // Versão do app: atualizada a cada mudança publicada (MAJOR.MINOR.PATCH) e mostrada no rodapé.
-const APP_VERSION='2.23.0', APP_DATE='2026-12-04';
+const APP_VERSION='2.24.0', APP_DATE='2026-12-04';
 // Configuração (só pelo código-fonte)
 const STEAM_PROXY='https://steam-proxy.alefhmartins.workers.dev'; // Cloudflare Worker em worker/steam-proxy.js
 const OPENDOTA_KEY=''; // opcional; a página é pública, então qualquer chave aqui fica visível
@@ -2372,7 +2486,7 @@ const skBar=v=>`<div class="skbar"${v==null?'':` style="--v:${Math.round(v)}%"`}
 function countUp(root){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   root.querySelectorAll('.rt b[data-v]').forEach(el=>{
-    const v=+el.dataset.v, delay=parseFloat(getComputedStyle(el.closest('.slot')).getPropertyValue('--d'))*1000||0, dur=900;
+    const v=+el.dataset.v, delay=parseFloat(getComputedStyle(el.closest('.slot,.tm')||el).getPropertyValue('--d'))*1000||0, dur=900;
     el.textContent='0';let t0=null;
     const step=t=>{if(t0==null)t0=t+delay;const k=Math.min(1,Math.max(0,(t-t0)/dur));el.textContent=Math.round(v*(1-Math.pow(1-k,4)));if(k<1)requestAnimationFrame(step)};
     requestAnimationFrame(step);
@@ -2405,34 +2519,44 @@ function renderResult(){
   let synHtml='';
   if(last.syn){
     const at={};best.a.forEach((r,k)=>at[r]=k);
-    synHtml=`<div class="syn"><span>${t('Sinergia das duplas:')}</span>`+[[1,5],[3,4]].map(([x,y])=>{const a=at[x],b=at[y];if(a==null||b==null)return '';const v=last.syn[a][b];
-      return `<span><b>${esc(ps[a].name)} + ${esc(ps[b].name)}</b> ${v.g?`<span class="${v.wr>=.5?'up':'dn'}">${Math.round(v.wr*100)}%</span> ${tn(v.g,'em {n} jogo juntos','em {n} jogos juntos')}`:t('sem jogos juntos')}</span>`}).join('')+`</div>`;
+    const duos=[[1,5,'Safe lane'],[3,4,'Off lane']].map(([x,y,lane])=>{const a=at[x],b=at[y];if(a==null||b==null)return '';const v=last.syn[a][b], wr=v.g?Math.round(v.wr*100):null;
+      const st=wr==null?'':wr>=50?'up':'dn';
+      return `<div class="duo ${st}"><div class="dh"><span class="pp" style="--c:var(--p${x})">${x}</span><span class="pp" style="--c:var(--p${y})">${y}</span><span class="lane">${t(lane)}</span>${wr==null?'':`<span class="ds">${t(wr>=50?'boa':'fraca')}</span>`}</div>
+        <b class="dnm" title="${esc(ps[a].name)} + ${esc(ps[b].name)}">${esc(ps[a].name)} + ${esc(ps[b].name)}</b>
+        <div class="dw">${wr==null?`<span class="mute">${t('sem jogos juntos')}</span>`:`<b>${wr}%</b><span>${tn(v.g,'em {n} jogo juntos','em {n} jogos juntos')}</span>`}</div>
+        <div class="wbar" role="img" aria-label="${wr==null?t('sem jogos juntos'):t('{p}% de vitórias',{p:wr})}">${wr==null?'':`<i style="--v:${wr}%"></i>`}<s></s></div></div>`}).join('');
+    if(duos) synHtml=`<div class="syn"><h3>${t('Sinergia das duplas')}</h3><div class="duos">${duos}</div></div>`;
   }
-  $('total').innerHTML=`<span>${t('Skill médio do time')} <b>${Math.round(teamSkill)}</b> ${gradeChip(teamSkill)}</span><button class="btn sm" id="copyRes">${t('Copiar para o Discord')}</button>${state.settings.rot?`<button class="btn sm${last.confirmed?' ok':''}" id="confirmRes" ${last.confirmed?'disabled':''}>${last.confirmed?t('Composição confirmada ✓'):t('Confirmar composição')}</button>`:''}<span class="mute" id="copyMsg"></span>${synHtml}`;
+  const tg=grade(teamSkill), cpI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>', okI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  $('total').innerHTML=`<div class="tm fresh t${tg}" style="--gc:${GRADE_C[tg]};--d:.45s"><div class="tmr"><span class="lbl">${t('Skill médio do time')}</span>
+      <div class="rt" title="${t('Média de {v} de 100 · classe {g}',{v:Math.round(teamSkill),g:tg})}"><b data-v="${Math.round(teamSkill)}">${Math.round(teamSkill)}</b>${gradeChip(teamSkill)}</div>${skBar(teamSkill)}</div>
+    <div class="tma"><button class="btn sm" id="copyRes">${cpI}<span>${t('Copiar para o Discord')}</span></button>${state.settings.rot?`<button class="btn sm cf${last.confirmed?' ok':''}" id="confirmRes" ${last.confirmed?'disabled':''}>${okI}<span>${last.confirmed?t('Composição confirmada ✓'):t('Confirmar composição')}</span></button>`:''}<span class="mute" id="copyMsg" aria-live="polite"></span></div></div>${synHtml}`;
+  countUp($('total'));
   $('copyRes').onclick=async()=>{try{await navigator.clipboard.writeText(txt);$('copyMsg').textContent=t('Copiado.')}catch(e){$('copyMsg').textContent=txt}};
   if($('confirmRes')) $('confirmRes').onclick=async e=>{
-    const b=e.currentTarget; b.disabled=true; b.textContent=t('Confirmando…');
+    const b=e.currentTarget, bl=b.lastElementChild; b.disabled=true; bl.textContent=t('Confirmando…');
     try{
       const t0=performance.now(); let r;
       try{r=await fetch(WORKER+'/history',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({players:best.a.map((pos,k)=>({id:ps[k].id,pos}))})})}finally{callDone(performance.now()-t0)}
       if(!r.ok) throw new Error(tw((await r.json().catch(()=>({}))).error)||t('Worker respondeu {s}',{s:r.status}));
-      last.confirmed=true; histCache.at=0; b.textContent=t('Composição confirmada ✓'); b.classList.add('ok');
+      last.confirmed=true; histCache.at=0; bl.textContent=t('Composição confirmada ✓'); b.classList.add('ok');
       $('copyMsg').textContent=t('Registrada para o rodízio.');
-    }catch(err){b.disabled=false;b.textContent=t('Confirmar composição');$('copyMsg').textContent=t('Não foi possível confirmar: {e}',{e:err.message})}
+    }catch(err){b.disabled=false;bl.textContent=t('Confirmar composição');$('copyMsg').textContent=t('Não foi possível confirmar: {e}',{e:err.message})}
   };
   const alts=sol.slice(1,4);
-  $('alts').innerHTML=alts.length?`<p class="mute" style="margin:0">${t('Alternativas próximas (diferença na pontuação da distribuição)')}</p>`+alts.map(s=>{
-    const diff=s.a.map((r,i)=>({r,i})).filter(x=>best.a[x.i]!==x.r).map(x=>`<span class="tag" style="--c:var(--p${x.r})">${esc(ps[x.i].name)} <i>${x.r}</i></span>`).join('');
-    return `<div class="alt">${diff}<span class="d">−${((best.s-s.s)/ps.length).toFixed(1)}</span></div>`}).join(''):'';
+  $('alts').innerHTML=alts.length?`<div class="alh"><h3>${t('Alternativas próximas')}</h3><p class="mute">${t('Só o que muda em relação à sugerida. O número é quanto cada uma perde, em pontos por jogador.')}</p></div>`+alts.map((s,k)=>{
+    const diff=s.a.map((r,i)=>({r,i})).filter(x=>best.a[x.i]!==x.r).map(x=>`<span class="mv" title="${t('{n} sai da Pos {a} e vai para a Pos {b}',{n:esc(ps[x.i].name),a:best.a[x.i],b:x.r})}"><b>${esc(ps[x.i].name)}</b><i class="pp" style="--c:var(--p${best.a[x.i]})">${best.a[x.i]}</i><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M9 4.5 12.5 8 9 11.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><i class="pp" style="--c:var(--p${x.r})">${x.r}</i></span>`).join('');
+    const d=((best.s-s.s)/ps.length).toFixed(1);
+    return `<div class="alt"><span class="ak">#${k+2}</span><div class="mvs">${diff}</div><span class="d" title="${t('{v} pontos por jogador',{v:'−'+d})}">−${d}</span></div>`}).join(''):'';
 }
-const heat=v=>`hsl(${Math.round(v*1.2)} 45% ${18+v*0.12}%)`;
 function renderMatrix(){
   const {ps,scores,sol,groupRank}=last; $('matrixSec').hidden=false;
-  $('matrix').innerHTML=`<tr><th>${t('Jogador')}</th>${[1,2,3,4,5].map(r=>`<th style="color:var(--p${r})">${r} ${POS[r]}</th>`).join('')}</tr>`+
-  ps.map((p,i)=>`<tr><td>${esc(p.name)}</td>${[1,2,3,4,5].map(r=>{const s=scores[i][r];
-    if(p.vetos?.includes(r)) return `<td class="mute" title="${t('Posição vetada por {n}',{n:esc(p.name)})}">${t('vetada')}</td>`;
+  $('matrix').innerHTML=`<thead><tr><th>${t('Jogador')}</th>${[1,2,3,4,5].map(r=>`<th style="--c:var(--p${r})"><span><i>${r}</i>${POS[r]}</span></th>`).join('')}</tr></thead><tbody>`+
+  ps.map((p,i)=>`<tr><th scope="row" title="${esc(p.name)}">${esc(p.name)}</th>${[1,2,3,4,5].map(r=>{const s=scores[i][r];
+    if(p.vetos?.includes(r)) return `<td class="vt" title="${t('Posição vetada por {n}',{n:esc(p.name)})}">${t('vetada')}</td>`;
     const tip=t('Skill {s} ({g}) · {r} no grupo · Confiança {c}% ({n} partidas avaliadas) · Preferência {p}',{s:Math.round(s.skill),g:grade(s.skill),r:ord(groupRank[i][r],'m'),c:Math.round(s.conf*100),n:s.n,p:(s.prefPts>=0?'+':'')+Math.round(s.prefPts)})+(s.rotPts?' · '+t('Rodízio +{v}',{v:Math.round(s.rotPts)}):'')+' · '+t('Pontuação na distribuição {v}',{v:Math.round(s.total)});
-    return `<td class="${sol[0].a[i]===r?'best':''}" style="background:${heat(s.skill)}" title="${tip}">${Math.round(s.skill)}${gradeChip(s.skill)}</td>`}).join('')}</tr>`).join('');
+    const g=grade(s.skill);
+    return `<td class="${sol[0].a[i]===r?'best':''}" style="--gc:${GRADE_C[g]};--a:${Math.round(6+s.skill*.2)}%;--c:var(--p${r})" title="${tip}"><span class="mc"><b>${Math.round(s.skill)}</b>${gradeChip(s.skill)}</span></td>`}).join('')}</tr>`).join('')+'</tbody>';
 }
 // Radar com as 5 dimensões; dimensões sem dados aparecem como "sem dados", nunca preenchidas.
 function radarSVG(rd){
@@ -2453,8 +2577,9 @@ function radarSVG(rd){
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${t('Perfil')}: ${keys.map((k,i)=>`${k} ${vals[i]??t('sem dados')}`).join(', ')}">
     ${[.25,.5,.75,1].map(f=>`<polygon points="${ring(f)}" fill="none" stroke="var(--line)" stroke-width="1"/>`).join('')}
     ${keys.map((_,k)=>{const [x,y]=pt(k,1);return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--line)" stroke-width="1" ${vals[k]==null?'stroke-dasharray="3 3"':''}/>`}).join('')}
-    <polygon points="${poly}" fill="rgba(79,143,230,.22)" stroke="var(--p2)" stroke-width="2" stroke-linejoin="round"/>
-    ${vals.map((v,k)=>v==null?'':`<circle cx="${pt(k,v/100)[0].toFixed(1)}" cy="${pt(k,v/100)[1].toFixed(1)}" r="3" fill="var(--p2)"/>`).join('')}
+    <defs><linearGradient id="rdg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f8fe6" stop-opacity=".42"/><stop offset="1" stop-color="#a77be0" stop-opacity=".3"/></linearGradient></defs>
+    <polygon class="rp" points="${poly}" fill="url(#rdg)" stroke="var(--p2)" stroke-width="2" stroke-linejoin="round"/>
+    ${vals.map((v,k)=>v==null?'':`<circle cx="${pt(k,v/100)[0].toFixed(1)}" cy="${pt(k,v/100)[1].toFixed(1)}" r="3.4" fill="var(--p2)" stroke="#e9ecf1" stroke-width="1"/>`).join('')}
     ${labels}</svg>`;
 }
 function renderStats(){
@@ -2470,12 +2595,17 @@ function renderStats(){
     }else if(d.status==='err') body=`<p class="err">${esc(d.msg)}</p>`;
     else if(d.status==='ok'){
       const an=d.an, raw=d.raw, rt=d.rt;
-      const meta=`<p class="meta">${tn(an.tot,'{n} partida','{n} partidas')} ${periodTxt()} · ${tn(rt.scoredN,'{n} avaliada','{n} avaliadas')} · ${t('{p}% vitórias',{p:Math.round(an.wr*100)})}${an.unk?' · '+(raw.source==='stratz'?t('{n} sem posição definida',{n:an.unk}):t('{n} sem lane (posição estimada)',{n:an.unk})):''}${raw.source==='recent'?' · '+t('só últimas 20'):''}${raw.truncated?' · '+t('limitado às 3.000 mais recentes'):''} · ${t('fonte')}: ${raw.source==='stratz'?'STRATZ':'OpenDota'}${d.fallback?' '+t('(STRATZ falhou)'):''}</p>`;
-      const table=an.tot?`<table><tr><th>Pos</th><th>${t('Jogos')}</th><th title="${t('Skill Rating: 0–100 contra quem joga o mesmo herói (50 = típico)')}">Skill</th><th title="${t('Confiança da nota, pelo número de partidas avaliadas')}">${t('Conf.')}</th><th title="${t('Contribuição para vitórias: taxa de vitória ajustada para poucas partidas')}">${t('Vit. aj.')}</th></tr>${[1,2,3,4,5].map(r=>{const s=rt.pos[r];return `<tr><td style="color:var(--p${r})">${POS[r]}</td><td>${nf(s.g)}</td><td>${Math.round(s.skill)} ${gradeChip(s.skill)}</td><td>${confBars(s.conf)}</td><td>${Math.round(s.winc*100)}%</td></tr>`}).join('')}</table>`:`<p class="mute">${t('Sem partidas no período (perfil privado ou inativo). Skill fica em 50 com confiança zero.')}</p>`;
+      const wrp=Math.round(an.wr*100);
+      const facts=[`<span><b>${nf(an.tot)}</b> ${tn(an.tot,'partida','partidas')} ${periodTxt()}</span>`,`<span><b>${nf(rt.scoredN)}</b> ${tn(rt.scoredN,'avaliada','avaliadas')}</span>`,an.tot?`<span class="${wrp>=50?'up':'dn'}">${t('{p}% vitórias',{p:wrp})}</span>`:''].join('');
+      const notes=[an.unk?(raw.source==='stratz'?t('{n} sem posição definida',{n:an.unk}):t('{n} sem lane (posição estimada)',{n:an.unk})):'',raw.source==='recent'?t('só últimas 20'):'',raw.truncated?t('limitado às 3.000 mais recentes'):'',`${t('fonte')}: ${raw.source==='stratz'?'STRATZ':'OpenDota'}${d.fallback?' '+t('(STRATZ falhou)'):''}`].filter(Boolean).join(' · ');
+      const meta=`<div class="facts">${facts}</div><p class="meta">${notes}</p>`;
+      const bestR=an.tot?[1,2,3,4,5].reduce((b,r)=>rt.pos[r].skill>rt.pos[b].skill?r:b,1):0;
+      const table=an.tot?`<table class="pt"><tr><th>Pos</th><th>${t('Jogos')}</th><th title="${t('Skill Rating: 0–100 contra quem joga o mesmo herói (50 = típico)')}">Skill</th><th title="${t('Confiança da nota, pelo número de partidas avaliadas')}">${t('Conf.')}</th><th title="${t('Contribuição para vitórias: taxa de vitória ajustada para poucas partidas')}">${t('Vit. aj.')}</th></tr>${[1,2,3,4,5].map(r=>{const s=rt.pos[r];return `<tr style="--c:var(--p${r});--gc:${GRADE_C[grade(s.skill)]}"${r===bestR?` class="top" title="${t('Melhor posição')}"`:''}><td><span class="pn">${POS[r]}</span></td><td>${nf(s.g)}</td><td><span class="sv"><b>${Math.round(s.skill)}</b>${gradeChip(s.skill)}<i style="--v:${Math.round(s.skill)}%"></i></span></td><td>${confBars(s.conf)}</td><td>${Math.round(s.winc*100)}%</td></tr>`}).join('')}</table>`:`<p class="mute">${t('Sem partidas no período (perfil privado ou inativo). Skill fica em 50 com confiança zero.')}</p>`;
       const radar=rt.scoredN?`<div class="radar">${radarSVG(rt.radar)}<small>${t('Perfil em todas as partidas avaliadas.')} ${rt.radar.Supporting==null?t('Supporting: sem dados suficientes (visão não está disponível; só cura é medida).'):t('Supporting mede só cura.')}</small></div>`:'';
       body=meta+`<div class="stbody"><div>${table}</div>${radar}</div>`;
     }
-    return `<div class="card st"><h3>${esc(p.name)} ${d.raw&&d.accId===a?.accountId?medal(d.raw.rank_tier,d.raw.leaderboard):''}</h3><p class="meta">${esc(a?.persona||'')}</p><div class="links">${links}</div>${body}</div>`;
+    const av=a?.avatar?`<img src="${esc(a.avatar)}" alt="" loading="lazy">`:esc(p.name.slice(0,1).toUpperCase());
+    return `<div class="card st"><div class="sth"><span class="av">${av}</span><div class="nm"><b title="${esc(p.name)}">${esc(p.name)}</b><small>${esc(a?.persona||'')}</small></div>${d.raw&&d.accId===a?.accountId?medal(d.raw.rank_tier,d.raw.leaderboard):''}</div><div class="links">${links}</div>${body}</div>`;
   }).join('');
 }
 
