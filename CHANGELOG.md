@@ -7,6 +7,18 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.36.0] - 2026-12-04
+
+### Novidades
+- **Chance de vitória pela composição:** na seleção concluída, uma barra acima dos times mostra a chance estimada de cada time. Ela soma a força de cada herói no lado dele, a sinergia dos pares e os confrontos.
+- **"?" na posição do inimigo:** quando não dá para saber com segurança onde um herói do inimigo vai jogar (por exemplo, dois heróis que só jogam de carry), o card mostra "?" no lugar do número.
+
+### Ajustes
+- **Vantagem mais clara ao passar o mouse:** os outros cards mostram os valores do ponto de vista do herói em foco. Nos inimigos aparece "vantagem" ou "desvantagem" dele contra aquele herói, e nos aliados "combina" ou "não combina". A legenda abaixo dos times explica o que o verde e o vermelho significam.
+
+### Correções
+- **Sinergia indisponível:** a consulta ao OpenDota Explorer falhava sempre. Agora o Worker coleta partidas ranqueadas All Pick do OpenDota a cada minuto e calcula a sinergia e a vantagem por lado. Nas primeiras horas, enquanto junta as 2.000 partidas mínimas, a tela mostra quantas já foram coletadas e usa os confrontos gerais.
+
 ## [2.35.0] - 2026-12-04
 
 ### Novidades
