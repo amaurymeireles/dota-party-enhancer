@@ -7,6 +7,13 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.34.0] - 2026-12-04
+
+### Novidades
+- **Plano de jogo no Assistente de Seleção:** quando a seleção termina, aparece abaixo dos times um plano curto para a partida, escrito pelo Claude: o plano geral do time, como vencer, a maior ameaça do inimigo e, para cada posição, a função principal na partida com até 3 dicas. Ele leva em conta os 10 heróis, as posições, a faixa de rank do time, quantas partidas cada um tem com o herói e os confrontos de rota do dota2.ai.
+- Para gerar, segure **Gerar plano de jogo** até a barra encher. O plano fica salvo para o grupo: quem abrir a mesma seleção vê o plano pronto, sem gastar de novo. O texto sai no idioma escolhido no app.
+- Os planos usam os créditos da organização do grupo na Anthropic, com um teto de 30 planos novos por dia. Enquanto a chave não estiver no Worker, o app avisa que o plano ainda não foi configurado.
+
 ## [2.33.4] - 2026-12-04
 
 ### Correções

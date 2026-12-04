@@ -2,7 +2,7 @@
 # A cada push na main que altere worker/, o GitHub Actions roda `wrangler deploy` com este arquivo.
 #
 # Os bindings daqui substituem os do painel da Cloudflare. Por isso o D1 precisa estar aqui.
-# Os secrets (STEAM_KEY, TOKEN_KEY, STRATZ_TOKEN) não ficam neste arquivo: continuam no painel
+# Os secrets (STEAM_KEY, ANTHROPIC_API_KEY, TOKEN_KEY, STRATZ_TOKEN) não ficam neste arquivo: continuam no painel
 # e não são apagados pela publicação.
 
 name = "steam-proxy"

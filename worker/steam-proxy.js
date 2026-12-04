@@ -18,12 +18,16 @@
 //   POST   /d2ai/<match>/prepare               pede ao dota2.ai para baixar e analisar o replay
 //   GET    /d2ai/<match>/review?hero=<slug>    relatório de um herói: primeiro o guardado no D1, senão o andamento no dota2.ai
 //   POST   /d2ai/<match>/review {hero}         pede ao dota2.ai o relatório de um herói (em inglês)
+//   GET    /plan?k=<seleção>                   plano de jogo guardado da seleção (status ready) ou status none, se a chave da Anthropic está configurada e quantos planos novos restam hoje
+//   POST   /plan {lang, bracket, us: [{hero, acc, games, wins, rank}] (Pos 1→5), them: [{hero}] (Pos estimada 1→5)}
+//                                               gera o plano de jogo com o Claude (ou devolve o guardado) — usa o secret ANTHROPIC_API_KEY
 //
 // Publicação: automática pelo GitHub Actions a cada push na main que altere worker/
 // (.github/workflows/deploy-worker.yml, configuração em worker/wrangler.toml).
 //
 // Secrets no painel da Cloudflare (Settings → Variables and Secrets); o D1 fica em wrangler.toml:
-//   STEAM_KEY  secret com a chave da Steam Web API
+//   STEAM_KEY          secret com a chave da Steam Web API
+//   ANTHROPIC_API_KEY  secret com a chave da API da Anthropic (plano de jogo do Assistente de Seleção; opcional)
 //   DB         banco D1 (a tabela é criada automaticamente)
 //
 // Para voltar à lista padrão do código (DEFAULT_PLAYERS em index.html),
@@ -65,6 +69,7 @@ async function init(env, u) {
   try { await q(env, u, 'ALTER TABLE review_players ADD COLUMN hero INTEGER'); } catch (e) { /* coluna já existe */ }
   await q(env, u, 'CREATE INDEX IF NOT EXISTS review_matches_start ON review_matches (start)');
   await q(env, u, 'CREATE TABLE IF NOT EXISTS review_reports (match_id INTEGER NOT NULL, hero TEXT NOT NULL, data TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (match_id, hero))');
+  await q(env, u, 'CREATE TABLE IF NOT EXISTS plans (key TEXT PRIMARY KEY, data TEXT NOT NULL, at INTEGER NOT NULL)');
   tableReady = true;
 }
 const today = () => new Date().toISOString().slice(0, 10);
@@ -311,6 +316,192 @@ async function d2ai(req, env, url, u, id, op) {
   return json({ error: 'Método não suportado.' }, 405);
 }
 
+// ---------- Plano de jogo (Claude) ----------
+// Quando o Assistente de Seleção termina, o app pede um plano curto para a partida: um plano geral do time e até 3
+// dicas por jogador. O texto é escrito pelo Claude (API da Anthropic), com a chave do grupo guardada no secret
+// ANTHROPIC_API_KEY (organização compartilhada no Console da Anthropic; os créditos são de todos).
+// Contexto enviado ao modelo: os 10 heróis (nomes e papéis do OpenDota), as posições (as do inimigo são estimadas), os
+// confrontos de rota do dota2.ai (/api/agent/matchup, gratuito e sem IA) e quantas partidas cada jogador tem com o herói.
+// Cada plano fica guardado no D1 (tabela plans) pela chave da seleção: a mesma seleção, no mesmo idioma, não gasta de novo.
+// O Worker não tem login, então há um teto de planos novos por dia (PLAN_DAY_MAX) para limitar o gasto se alguém abusar.
+const PLAN_MODEL = 'claude-opus-5-5';
+const PLAN_DAY_MAX = 30;
+const PLAN_DAYS = 30; // planos guardados por 30 dias
+const PLAN_KEY_RX = /^(pt|en)\|\d{1,3}(?:\.\d{1,3}){4}\|\d{1,3}(?:\.\d{1,3}){4}\|\d{1,12}(?:\.\d{1,12}){4}\|[0-8]$/;
+const RANK_GRP = ['', 'hg', 'hg', 'ca', 'ca', 'la', 'la', 'di', 'di'];
+const PLAN_SCHEMA = {
+  type: 'object',
+  properties: {
+    team: {
+      type: 'object',
+      properties: {
+        plan: { type: 'string', description: 'Team game plan, at most 3 short sentences.' },
+        win: { type: 'string', description: 'How this draft wins the game, one short sentence.' },
+        watch: { type: 'string', description: 'The main enemy threat and how to answer it, one short sentence.' }
+      },
+      required: ['plan', 'win', 'watch'], additionalProperties: false
+    },
+    players: {
+      type: 'array',
+      description: 'Exactly one entry per position 1 to 5 of our team.',
+      items: {
+        type: 'object',
+        properties: {
+          pos: { type: 'integer', description: 'Position 1 to 5.' },
+          job: { type: 'string', description: 'Main job in this match, at most 6 words (e.g. farm and carry late, fight early, pressure the enemy mid).' },
+          tips: { type: 'array', items: { type: 'string' }, description: '1 to 3 tips, each at most 25 words, specific to this matchup.' }
+        },
+        required: ['pos', 'job', 'tips'], additionalProperties: false
+      }
+    }
+  },
+  required: ['team', 'players'], additionalProperties: false
+};
+
+// Chave da seleção: idioma | heróis do seu time (Pos 1→5) | heróis do inimigo (Pos estimada 1→5) | contas (0 = Outro) | faixa de rank (0 = desconhecida)
+function planParse(body) {
+  if (!body || typeof body !== 'object') return null;
+  const lang = body.lang === 'en' ? 'en' : 'pt';
+  const hero = v => Number.isInteger(v) && v > 0 && v < 1000 ? v : null;
+  const us = Array.isArray(body.us) ? body.us : [], them = Array.isArray(body.them) ? body.them : [];
+  if (us.length !== 5 || them.length !== 5) return null;
+  const uh = us.map(x => hero(x && x.hero)), th = them.map(x => hero(x && x.hero));
+  if (uh.includes(null) || th.includes(null) || new Set([...uh, ...th]).size !== 10) return null;
+  const acc = us.map(x => (x && Number.isInteger(x.acc) && x.acc > 0 && x.acc < 1e12) ? x.acc : 0);
+  const num = (v, max) => Number.isInteger(v) && v >= 0 && v <= max ? v : 0;
+  const players = us.map((x, i) => ({ pos: i + 1, hero: uh[i], acc: acc[i], games: num(x.games, 1e5), wins: Math.min(num(x.wins, 1e5), num(x.games, 1e5)), rank: num(x.rank, 99) }));
+  const bracket = num(body.bracket, 8);
+  const key = `${lang}|${uh.join('.')}|${th.join('.')}|${acc.join('.')}|${bracket}`;
+  return { lang, key, players, them: th, bracket };
+}
+
+let heroConst = null;
+async function planHeroes() {
+  if (heroConst) return heroConst;
+  try {
+    const r = await fetch('https://api.opendota.com/api/constants/heroes', { cf: { cacheTtl: 86400 } });
+    const j = r.ok ? await r.json() : null;
+    if (j) { heroConst = {}; for (const h of Object.values(j)) if (h && h.id) heroConst[h.id] = { name: h.localized_name, slug: String(h.name || '').replace('npc_dota_hero_', ''), roles: h.roles || [], attack: h.attack_type || '' }; }
+  } catch (e) { /* sem a lista, o plano usa só os ids */ }
+  return heroConst || {};
+}
+
+// Confrontos de rota do dota2.ai: cada herói nosso contra os heróis da rota em frente (Pos estimadas do inimigo).
+// Safe lane (1+5) x offlane deles (3+4); Mid x Mid; offlane (3+4) x safe lane deles (1+5). São 10 consultas estáticas.
+const PLAN_LANES = [[1, [3, 4]], [5, [3, 4]], [2, [2]], [3, [1, 5]], [4, [1, 5]]];
+async function planMatchups(u, H, p) {
+  const rank = RANK_GRP[p.bracket] || '';
+  const jobs = [];
+  for (const [mine, vs] of PLAN_LANES) for (const v of vs) {
+    const a = H[p.players[mine - 1].hero], b = H[p.them[v - 1]];
+    if (!a || !b || !a.slug || !b.slug) continue;
+    jobs.push((async () => {
+      u.d2ai++;
+      try {
+        const r = await fetch(`${D2AI}matchup?hero=${a.slug}&vs=${b.slug}${rank ? '&rank=' + rank : ''}`, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(8000), cf: { cacheTtl: 86400 } });
+        if (r.status === 429) u.d2lim++;
+        const j = r.ok ? await r.json() : null;
+        const lines = j && j.lines && Array.isArray(j.lines.en) ? j.lines.en : null;
+        return lines ? `Our Pos ${mine} ${a.name} vs their Pos ${v} ${b.name}:\n` + lines.slice(0, 16).map(s => '  ' + String(s).slice(0, 220)).join('\n') : null;
+      } catch (e) { return null; }
+    })());
+  }
+  return (await Promise.all(jobs)).filter(Boolean);
+}
+
+function planPrompt(p, H, mu) {
+  const POS = { 1: 'Carry (safe lane)', 2: 'Mid', 3: 'Offlane', 4: 'Soft support (offlane)', 5: 'Hard support (safe lane)' };
+  const hd = id => { const h = H[id]; return h ? `${h.name} (${h.attack}; ${h.roles.join(', ')})` : `hero id ${id}`; };
+  const rank = RANK_GRP[p.bracket] ? ['', 'Herald–Guardian', 'Herald–Guardian', 'Crusader–Archon', 'Crusader–Archon', 'Legend–Ancient', 'Legend–Ancient', 'Divine–Immortal', 'Divine–Immortal'][p.bracket] : 'unknown';
+  const us = p.players.map(x => `- Pos ${x.pos} ${POS[x.pos]}: ${hd(x.hero)}. ` + (x.acc ? (x.games ? `This player has ${x.games} public matches on this hero (${Math.round(x.wins / x.games * 100)}% won).` : 'This player has never played this hero in public matches.') : 'Player from outside the group, no data.')).join('\n');
+  const them = p.them.map((h, i) => `- Pos ${i + 1} (estimated): ${hd(h)}`).join('\n');
+  return `Ranked All Pick, Dota 2 pub match. Our team's rank bracket: ${rank}.
+
+Our team (positions are certain):
+${us}
+
+Enemy team (positions estimated from where each hero is usually played):
+${them}
+
+Lane matchup data from dota2.ai (public and pro match statistics, not this match):
+${mu.length ? mu.join('\n') : '(unavailable for this draft)'}
+
+Write the game plan for our team.`;
+}
+
+async function planClaude(env, p, prompt) {
+  const lang = p.lang === 'en' ? 'English' : 'Brazilian Portuguese';
+  const system = `You are a Dota 2 coach writing a short pre-game plan for a 5-stack of friends right after the draft, read on a phone while the match loads.
+Write every text field in ${lang}. Keep Dota terms in English as players use them (hero, item and ability names, Carry, Mid, Offlane, Support, gank, farm, push, Roshan, BKB, smoke, Tormentor).
+Be concrete and specific to these 10 heroes: name the enemy heroes, the items or timings that matter and who to focus or avoid. Use the matchup data when it is relevant; never invent statistics or percentages that are not in it.
+Enemy positions are estimates; if a hero could be played elsewhere, plan for the likely case.
+Team: a plan of at most 3 short sentences, the win condition in one sentence, and the main enemy threat with its answer in one sentence.
+Players: one entry per position 1 to 5. A job of at most 6 words saying what this player must focus on in this match, then up to 3 tips of at most 25 words each. No generic advice that applies to every game.`;
+  let r;
+  try {
+    r = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2026-10-21', 'anthropic-beta': 'server-side-fallback-2026-07-01' },
+      body: JSON.stringify({
+        model: PLAN_MODEL, max_tokens: 16000, system,
+        output_config: { effort: 'low', format: { type: 'json_schema', schema: PLAN_SCHEMA } },
+        fallbacks: 'default',
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+  } catch (e) { return { status: 502, body: { error: 'A API da Anthropic não respondeu.' } }; }
+  const j = await r.json().catch(() => null);
+  if (!r.ok) {
+    const msg = j && j.error && j.error.message || '';
+    if (r.status === 401 || r.status === 403) return { status: 502, body: { error: 'A chave da Anthropic no Worker foi recusada. Confira o secret ANTHROPIC_API_KEY.' } };
+    if (r.status === 429) return { status: 429, body: { error: 'Limite da API da Anthropic atingido. Tente de novo em alguns minutos.' } };
+    if (/credit balance/i.test(msg)) return { status: 402, body: { error: 'A organização do grupo na Anthropic está sem créditos.' } };
+    return { status: 502, body: { error: `A API da Anthropic respondeu ${r.status}.` } };
+  }
+  if (!j || j.stop_reason === 'refusal') return { status: 502, body: { error: 'O Claude não gerou o plano desta seleção.' } };
+  if (j.stop_reason === 'max_tokens') return { status: 502, body: { error: 'O plano saiu incompleto. Tente de novo.' } };
+  const text = (j.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
+  let plan; try { plan = JSON.parse(text); } catch (e) { return { status: 502, body: { error: 'O Claude devolveu um plano em formato inválido.' } }; }
+  const s = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
+  const players = [1, 2, 3, 4, 5].map(pos => {
+    const x = (Array.isArray(plan.players) ? plan.players : []).find(y => y && y.pos === pos) || {};
+    return { pos, job: s(x.job, 80), tips: (Array.isArray(x.tips) ? x.tips : []).map(t => s(t, 240)).filter(Boolean).slice(0, 3) };
+  });
+  const tm = plan.team || {};
+  return { status: 200, body: { team: { plan: s(tm.plan, 600), win: s(tm.win, 240), watch: s(tm.watch, 240) }, players, model: j.model || PLAN_MODEL, usage: { in: j.usage?.input_tokens || 0, out: j.usage?.output_tokens || 0 } } };
+}
+
+async function plan(req, env, url, u) {
+  if (!env.DB) return json({ error: 'Banco D1 não configurado (binding DB).' }, 503);
+  await init(env, u);
+  const configured = !!env.ANTHROPIC_API_KEY;
+  const dayStart = new Date(); dayStart.setUTCHours(0, 0, 0, 0);
+  const left = async () => Math.max(0, PLAN_DAY_MAX - (await q(env, u, 'SELECT COUNT(*) AS n FROM plans WHERE at >= ?', dayStart.getTime()))[0].n);
+  if (req.method === 'GET') {
+    const key = url.searchParams.get('k') || '';
+    if (!PLAN_KEY_RX.test(key)) return json({ error: 'Seleção inválida.' }, 400);
+    const saved = await q(env, u, 'SELECT data, at FROM plans WHERE key = ?', key);
+    if (saved.length) return json({ status: 'ready', saved: saved[0].at, plan: JSON.parse(saved[0].data), configured });
+    return json({ status: 'none', configured, left: await left(), max: PLAN_DAY_MAX });
+  }
+  if (req.method !== 'POST') return json({ error: 'Método não suportado.' }, 405);
+  const p = planParse(await req.json().catch(() => null));
+  if (!p) return json({ error: 'Seleção inválida: são 5 heróis de cada time, sem repetir.' }, 400);
+  const saved = await q(env, u, 'SELECT data, at FROM plans WHERE key = ?', p.key);
+  if (saved.length) return json({ status: 'ready', saved: saved[0].at, plan: JSON.parse(saved[0].data), configured });
+  if (!configured) return json({ error: 'O plano de jogo ainda não foi configurado: falta a chave da Anthropic (secret ANTHROPIC_API_KEY) no Worker.', status: 'unconfigured' }, 503);
+  if (!(await left())) return json({ error: `Limite de ${PLAN_DAY_MAX} planos novos por dia atingido. Volta a liberar à meia-noite (UTC).` }, 429);
+  const H = await planHeroes();
+  const mu = await planMatchups(u, H, p);
+  const { status, body } = await planClaude(env, p, planPrompt(p, H, mu));
+  if (status !== 200) return json(body, status);
+  body.matchups = mu.length;
+  const now = Date.now();
+  await q(env, u, 'INSERT OR REPLACE INTO plans (key, data, at) VALUES (?, ?, ?)', p.key, JSON.stringify(body), now);
+  await q(env, u, 'DELETE FROM plans WHERE at < ?', now - PLAN_DAYS * 864e5);
+  return json({ status: 'ready', saved: now, plan: body, configured });
+}
+
 // ---------- Disponibilidade do Dota 2 ----------
 // IGCVersion_570/GetServerVersion é uma rota oficial da Valve, sem chave, respondida pelo Game Coordinator do
 // Dota 2 (o servidor que forma as partidas). Sem CORS, por isso passa pelo Worker. gc: true (respondeu com
@@ -361,6 +552,7 @@ export default {
       if (/^\/bench\/?$/.test(url.pathname)) return done(await bench(req, env, url, u));
       if (/^\/history\/?$/.test(url.pathname)) return done(await history(req, env, url, u));
       if (/^\/reviews\/?$/.test(url.pathname)) return done(await reviews(req, env, url, u));
+      if (/^\/plan\/?$/.test(url.pathname)) return done(await plan(req, env, url, u));
       const dm = url.pathname.match(/^\/d2ai\/(\d{1,13})\/(scoreboard|status|prepare|review)\/?$/);
       if (dm) return done(await d2ai(req, env, url, u, Number(dm[1]), dm[2]));
       return done(await steam(url, env, u));
