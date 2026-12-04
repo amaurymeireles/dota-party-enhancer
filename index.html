@@ -632,7 +632,20 @@ h4+.rdi{border-top:0;padding-top:0}
 .rdgo.sm{min-height:36px;padding:0 14px;font-size:14px;border-radius:10px}
 @media(prefers-reduced-motion:no-preference){.rdgo::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.28) 50%,transparent 70%);transform:translateX(-120%);transition:transform .6s ease}.rdgo:hover::after{transform:translateX(120%)}}
 @media(prefers-reduced-motion:reduce){.rdgo{transition:none}.rdgo:hover{transform:none}}
-.rdnote .rdall{color:var(--ink);min-height:32px;margin-left:6px;vertical-align:middle}
+.rdtl{display:contents}
+.rdall{overflow:hidden;color:rgba(255,255,255,.88);border:0;background:linear-gradient(135deg,#f0643f,#c73a20 60%,#a92e7a);box-shadow:0 10px 24px -12px rgba(217,71,43,.95),inset 0 1px 0 rgba(255,255,255,.22);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.rdall:hover{color:#fff;filter:brightness(1.08)}
+.rdtab.rdall{grid-template-columns:minmax(0,1fr);padding:9px 14px}
+.rdall .ic{position:absolute;right:-8px;bottom:-12px;width:64px;height:64px;color:#fff;opacity:.18;pointer-events:none}
+.rdall .ic svg{width:100%;height:100%}
+.rdall b{color:#fff}.rdall small,.rdall .s{color:rgba(255,255,255,.85)}
+.rdall .fill{position:absolute;inset:0;background:rgba(255,255,255,.24);transform:scaleX(0);transform-origin:left;pointer-events:none}
+.rdall.holding .fill{animation:rdfill var(--hold) linear var(--hold-d) forwards}
+.rdall.holding{filter:brightness(1.05)}
+.rdall:focus-visible{outline:2px solid #ff9a7f;outline-offset:2px}
+.rdall>b,.rdall>small,.rdall>.s{position:relative;z-index:1}
+@keyframes rdfill{to{transform:scaleX(1)}}
+@media(prefers-reduced-motion:reduce){.rdall.holding .fill{animation-timing-function:steps(4,end)}}
 @media(max-width:700px){.rdcta{grid-template-columns:auto minmax(0,1fr)}.rdcta .rdgo{grid-column:1/-1;width:100%}.rdtabs{grid-template-columns:repeat(2,minmax(0,1fr))}.rdtab{padding:8px 10px 8px 8px;gap:3px 9px}.rdtab .pa,.rdtab .pav{width:36px;height:36px}.rdtab b{font-size:14px}.rdst{grid-template-columns:repeat(2,minmax(0,1fr))}.rdst div:nth-child(3){border-left:0}.rdst div:nth-child(n+3){border-top:1px solid var(--line)}.rdp{padding:14px}.rdh{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"pa nm" "tg tg"}.rdh .pa{grid-area:pa}.rdh .nm{grid-area:nm}.rdtags{grid-area:tg;justify-content:flex-start}.rdhero{grid-template-columns:minmax(0,1fr);padding:14px 14px 14px 18px}.rdhero h2{font-size:24px}.rdhero .btn{justify-self:start}.rdi{grid-template-columns:minmax(0,1fr)}.rdi .hl{grid-row:auto;width:auto;display:flex;align-items:baseline;gap:8px;text-align:left;padding:6px 10px}.rdi .hl b{white-space:nowrap;overflow-wrap:normal}.rdi .hl small{margin:0}}
 .vh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
 .sync{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--mute);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 12px}
@@ -1223,7 +1236,11 @@ dict:{
 "O Worker publicado ainda não tem o relatório do dota2.ai. Ele fica disponível assim que a nova versão do Worker for publicada (automático no merge).": "The deployed Worker does not have the dota2.ai report yet. It becomes available as soon as the new Worker version is deployed (automatic on merge).",
 "Não foi possível buscar a partida no dota2.ai: {e}": "Could not fetch the match from dota2.ai: {e}",
 "Não foi possível analisar o replay: {e}": "Could not analyze the replay: {e}",
-"{n} jogadores ainda sem relatório. Escolha em cada um ou": "{n} players still without a report. Choose for each one or",
+"{n} sem relatório": "{n} without a report",
+"Segure para confirmar": "Hold to confirm",
+"Segurando…": "Holding…",
+"Segure até completar": "Hold until it fills",
+"Gerar relatório para {n} jogadores. Segure para confirmar.": "Generate a report for {n} players. Hold to confirm.",
 "Gerar para todos": "Generate for all",
 "Relatório ainda não gerado": "Report not generated yet",
 "Leva cerca de 3 minutos e conta no limite de análises do dota2.ai.": "It takes about 3 minutes and counts toward the dota2.ai analysis limit.",
@@ -1542,7 +1559,7 @@ const DEFAULT_PLAYERS=[
  {name:'Zanadreis',prefs:[2,4,5,3,1],accounts:[{url:'https://steamcommunity.com/id/zanadreis/'}]}
 ];
 // Versão do app: atualizada a cada mudança publicada (MAJOR.MINOR.PATCH) e mostrada no rodapé.
-const APP_VERSION='2.19.1', APP_DATE='2026-12-04';
+const APP_VERSION='2.20.0', APP_DATE='2026-12-04';
 // Configuração (só pelo código-fonte)
 const STEAM_PROXY='https://steam-proxy.alefhmartins.workers.dev'; // Cloudflare Worker em worker/steam-proxy.js
 const OPENDOTA_KEY=''; // opcional; a página é pública, então qualquer chave aqui fica visível
@@ -3136,7 +3153,6 @@ function renderReport(){
   else if(rd.sbErr) notes.push(`<span class="err">${t('Não foi possível buscar a partida no dota2.ai: {e}',{e:esc(rd.sbErr)})}</span> <button class="btn sm" data-rd-retry="">${t('Tentar de novo')}</button>`);
   else if(rd.prepErr) notes.push(`<span class="err">${t('Não foi possível analisar o replay: {e}',{e:esc(rd.prepErr)})}</span> <button class="btn sm" data-rd-retry="">${t('Tentar de novo')}</button>`);
   const idle=pl.filter(p=>p.hero&&(rd.h[p.hero]||{}).st==='idle').length;
-  if(!rd.old&&idle>1) notes.push(`<span>${t('{n} jogadores ainda sem relatório. Escolha em cada um ou',{n:idle})} <button type="button" class="rdgo sm rdall" data-rd-gen="">${RD_IC.spark}${t('Gerar para todos')}</button></span>`);
   const av=(p,nm)=>p.a.avatar?`<img class="pav" src="${esc(p.a.avatar)}" alt="">`:`<i class="pav">${esc(nm.slice(0,1).toUpperCase())}</i>`;
   const hico=sp=>sp&&sp.hero&&sp.hero.icon?`<img class="hi" src="${esc(sp.hero.icon)}" alt="">`:'';
   const card=p=>{
@@ -3156,24 +3172,48 @@ function renderReport(){
     }
   }else if(pl.length){
     const sel=rd.sel=rdPick(pl);
-    if(pl.length>1) tabs=`<div class="rdtabs" role="tablist" aria-label="${t('Jogadores do grupo na partida')}">${pl.map(p=>{
+    if(pl.length>1) tabs=`<div class="rdtabs"><div class="rdtl" role="tablist" aria-label="${t('Jogadores do grupo na partida')}">${pl.map(p=>{
       const nm=p.a.persona||p.p.name, sp=p.sp, on=p.acc===sel;
       const sub=sp&&sp.hero?esc(sp.hero.name):rd.sb?t('Herói desconhecido'):rd.old||rd.sbErr?t('Herói indisponível'):SK('90px',12);
       return `<button type="button" class="rdtab" role="tab" id="rdt-${p.acc}" aria-selected="${on}" aria-controls="rdpanel" tabindex="${on?0:-1}" data-rd-sel="${p.acc}" title="${esc(nm+(nm!==p.p.name?` (${p.p.name})`:''))}"><span class="pa">${av(p,nm)}${hico(sp)}</span><b>${esc(nm)}</b><small>${sub}</small>${rdTabTag(p)||'<span class="s"></span>'}</button>`;
-    }).join('')}</div>`;
+    }).join('')}</div>${!rd.old&&idle>1?rdAllCard(idle):''}</div>`;
     body=card(pl.find(p=>p.acc===sel));
   }
-  const ae=document.activeElement, keep=ae&&v.contains(ae)&&ae.classList.contains('rdtab');
+  const ae=document.activeElement, keep=ae&&v.contains(ae)&&(ae.classList.contains('rdtab')?'.rdtab[aria-selected="true"]':ae.classList.contains('rdall')?'.rdall':'');
   v.innerHTML=`<div class="rdtop"><a class="btn sm" href="#review">← ${t('Voltar à lista')}</a></div>
     <div class="rdhero ${r}"><div>${meta}</div><a class="btn sm" href="https://www.opendota.com/matches/${rd.id}" target="_blank" rel="noopener">${t('Abrir no OpenDota')} ${RD_IC.ext}</a></div>
     <p class="rdnote" aria-live="polite">${notes.join('<br>')}</p>
     ${tabs}<div class="rdlist">${body}</div>
     <p class="rdfoot">${t('Relatórios gerados pelo <a href="https://dota2.ai/" target="_blank" rel="noopener">dota2.ai</a> a partir do replay da partida, em inglês. Escolha para quem gerar; os relatórios prontos ficam salvos para o grupo e você pode sair desta tela enquanto eles são gerados.')}</p>`;
-  if(keep){const b=v.querySelector('.rdtab[aria-selected="true"]');if(b)b.focus({preventScroll:true})}
+  if(keep){const b=v.querySelector(keep);if(b)b.focus({preventScroll:true})}
 }
+// "Gerar para todos" é um card do mesmo tamanho das abas. Para não gastar análises do dota2.ai com um clique sem querer,
+// só gera depois de segurar (mouse, toque, Enter ou Espaço) até a barra encher. Soltar antes cancela.
+const RD_HOLD_MS=1200, rdHold={t0:0,timer:0,hint:0};
+function rdAllCard(n){
+  const on=rdHold.t0>0, el=on?Math.min(RD_HOLD_MS,Date.now()-rdHold.t0):0;
+  const s=on?t('Segurando…'):rdHold.hint>Date.now()?t('Segure até completar'):t('Segure para confirmar');
+  return `<button type="button" class="rdtab rdall${on?' holding':''}" style="--hold:${RD_HOLD_MS}ms;--hold-d:-${el}ms" aria-label="${t('Gerar relatório para {n} jogadores. Segure para confirmar.',{n})}"><span class="ic" aria-hidden="true">${RD_IC.spark}</span><b>${t('Gerar para todos')}</b><small>${t('{n} sem relatório',{n})}</small><span class="s" aria-live="polite">${s}</span><i class="fill" aria-hidden="true"></i></button>`;
+}
+function rdHoldStart(){
+  if(rdHold.t0) return;
+  rdHold.t0=Date.now(); rdHold.hint=0; renderReport();
+  rdHold.timer=setTimeout(()=>{rdHold.t0=0;try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}rdGen(null)},RD_HOLD_MS);
+}
+function rdHoldEnd(){
+  if(!rdHold.t0) return;
+  clearTimeout(rdHold.timer); rdHold.t0=0; rdHold.hint=Date.now()+2500; renderReport();
+  setTimeout(()=>{if(rdHold.hint&&rdHold.hint<=Date.now()){rdHold.hint=0;renderReport()}},2600);
+}
+$('rdView').addEventListener('pointerdown',e=>{if(e.button>0||!e.target.closest('.rdall'))return;e.preventDefault();rdHoldStart()});
+$('rdView').addEventListener('contextmenu',e=>{if(e.target.closest('.rdall'))e.preventDefault()});
+$('rdView').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('.rdall')){e.preventDefault();if(!e.repeat)rdHoldStart()}});
+['pointerup','pointercancel','blur'].forEach(k=>window.addEventListener(k,rdHoldEnd));
+window.addEventListener('keyup',e=>{if(e.key==='Enter'||e.key===' ')rdHoldEnd()});
+document.addEventListener('pointerout',e=>{if(rdHold.t0&&e.target.closest&&e.target.closest('.rdall')&&!(e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest('.rdall')))rdHoldEnd()});
 $('rdView').addEventListener('keydown',e=>{
-  const b=e.target.closest('.rdtab'); if(!b||!/^(ArrowLeft|ArrowRight|ArrowUp|ArrowDown|Home|End)$/.test(e.key)) return;
-  const all=[...$('rdView').querySelectorAll('.rdtab')], i=all.indexOf(b), n=all.length;
+  const b=e.target.closest('.rdtab[role="tab"]'); if(!b||!/^(ArrowLeft|ArrowRight|ArrowUp|ArrowDown|Home|End)$/.test(e.key)) return;
+  const all=[...$('rdView').querySelectorAll('.rdtab[role="tab"]')], i=all.indexOf(b), n=all.length;
   const k={ArrowLeft:i-1,ArrowUp:i-1,ArrowRight:i+1,ArrowDown:i+1,Home:0,End:n-1}[e.key];
   e.preventDefault(); rdSelect(Number(all[(k+n)%n].dataset.rdSel),true);
 });
