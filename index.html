@@ -76,8 +76,21 @@ textarea{width:100%;min-height:140px;font-family:ui-monospace,monospace;font-siz
 .stk[data-t="3"] svg,.stk[data-t="4"] svg{filter:drop-shadow(0 0 3px var(--fc))}
 .stk[data-t="5"] svg{filter:drop-shadow(0 0 4px var(--fc)) drop-shadow(0 0 1px #fff)}
 .stk.ld{padding:0;border:0;background:none}
+/* nuvem de tempestade da sequência de derrotas: cinza → azul → índigo com raio → violeta → roxo elétrico (10+) */
+.pl[data-fire="l1"],.stk[data-t="l1"]{--fc:#8a93a3;--fi:#d3d9e2}
+.pl[data-fire="l2"],.stk[data-t="l2"]{--fc:#6f8fbf;--fi:#d6e6fa}
+.pl[data-fire="l3"],.stk[data-t="l3"]{--fc:#6272e0;--fi:#ffe066}
+.pl[data-fire="l4"],.stk[data-t="l4"]{--fc:#9a5cf5;--fi:#fff07a}
+.pl[data-fire="l5"],.stk[data-t="l5"]{--fc:#c24dff;--fi:#ffffff}
+.stk[data-t^="l"] .fi{opacity:.85}
+.stk[data-t="l1"] .fi,.stk[data-t="l2"] .fi{opacity:.65}
+.stk[data-t="l3"]{box-shadow:0 0 8px -2px var(--fc)}
+.stk[data-t="l4"]{box-shadow:0 0 10px -1px var(--fc)}
+.stk[data-t="l5"]{box-shadow:0 0 12px 0 var(--fc)}
+.stk[data-t="l3"] svg,.stk[data-t="l4"] svg{filter:drop-shadow(0 0 3px var(--fc))}
+.stk[data-t="l5"] svg{filter:drop-shadow(0 0 4px var(--fc)) drop-shadow(0 0 1px #fff)}
 .stk.err{--fc:var(--line2);color:var(--mute);padding:0 9px;font-family:inherit;font-size:12px}
-/* cards: leve elevação no mouse over; com sequência de vitórias, o contorno "pega fogo" no hover e enquanto o card está selecionado */
+/* cards: leve elevação no mouse over; com sequência de vitórias o contorno "pega fogo" (e com derrotas vira tempestade) no hover e enquanto o card está selecionado */
 @property --fa{syntax:'<angle>';inherits:false;initial-value:0deg}
 .pl{position:relative}
 .pl::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;pointer-events:none;z-index:2;opacity:0;transition:opacity .25s;
@@ -97,6 +110,17 @@ textarea{width:100%;min-height:140px;font-family:ui-monospace,monospace;font-siz
   .stk[data-t="3"] svg{animation:flk 1.1s ease-in-out infinite}
   .stk[data-t="4"] svg,.stk[data-t="5"] svg{animation:flk .8s ease-in-out infinite}
   .stk.new{animation:stkIn .45s cubic-bezier(.3,1.6,.5,1)}
+  /* derrotas: o contorno gira ao contrário e solta "relâmpagos" de tempos em tempos */
+  .pl[data-fire^="l"]:hover::before,.pl[data-fire^="l"].on::before{animation:fspin 4.2s linear infinite reverse}
+  .pl[data-fire="l4"]:hover::before,.pl[data-fire="l4"].on::before,.pl[data-fire="l5"]:hover::before,.pl[data-fire="l5"].on::before{animation-duration:2.8s}
+  .pl[data-fire^="l"]:hover,.pl[data-fire^="l"].on{animation:lflash 3.4s linear infinite}
+  .pl[data-fire="l4"]:hover,.pl[data-fire="l4"].on,.pl[data-fire="l5"]:hover,.pl[data-fire="l5"].on{animation-duration:2.3s}
+  .stk[data-t^="l"] svg .fo{animation:cld 3s ease-in-out infinite}
+  .stk[data-t="l3"] svg .fi,.stk[data-t="l4"] svg .fi,.stk[data-t="l5"] svg .fi{animation:bolt 2.4s linear infinite}
+  .stk[data-t="l4"] svg .fi,.stk[data-t="l5"] svg .fi{animation-duration:1.5s}
+  @keyframes lflash{0%,84%,100%{box-shadow:0 0 0 1px color-mix(in srgb,var(--fc) 35%,transparent),0 0 12px -5px var(--fc)}87%{box-shadow:0 0 0 1px var(--fi),0 0 22px -2px var(--fc)}90%{box-shadow:0 0 0 1px color-mix(in srgb,var(--fc) 40%,transparent),0 0 12px -5px var(--fc)}93%{box-shadow:0 0 0 1px var(--fi),0 0 26px 0 var(--fc)}}
+  @keyframes cld{0%,100%{transform:translateX(-.6px)}50%{transform:translateX(.6px)}}
+  @keyframes bolt{0%,70%,100%{opacity:.7}74%,80%{opacity:1}77%{opacity:.55}}
   @keyframes fspin{to{--fa:360deg}}
   @keyframes fglow{0%,100%{box-shadow:0 0 0 1px color-mix(in srgb,var(--fc) 35%,transparent),0 0 12px -5px var(--fc)}50%{box-shadow:0 0 0 1px color-mix(in srgb,var(--fc) 55%,transparent),0 0 20px -3px var(--fc)}}
   @keyframes flk{0%,100%{transform:scale(1) rotate(-3deg)}50%{transform:scale(1.07,1.14) rotate(3deg)}}
@@ -1034,12 +1058,15 @@ dict:{
 "#{lb} no ranking": "#{lb} on the leaderboard",
 "Sem conta": "No account",
 "Perfil não resolvido": "Profile not resolved",
-"Não consegui consultar a sequência de vitórias desta conta no OpenDota. Tento de novo na próxima atualização.": "Could not get this account's win streak from OpenDota. I will try again on the next update.",
-"Sequência de vitórias indisponível": "Win streak unavailable",
+"Não consegui consultar a sequência de vitórias e derrotas desta conta no OpenDota. Tento de novo na próxima atualização.": "Could not get this account's win or loss streak from OpenDota. I will try again on the next update.",
+"Sequência de vitórias e derrotas indisponível": "Win and loss streak unavailable",
 "A última foi em {d}.": "The last one was on {d}.",
 "{n} vitórias seguidas nas últimas partidas ranqueadas desta conta.": "{n} wins in a row in this account's latest ranked matches.",
 "{n} vitórias seguidas nas últimas partidas desta conta.": "{n} wins in a row in this account's latest matches.",
 "{n} vitórias seguidas": "{n} wins in a row",
+"{n} derrotas seguidas nas últimas partidas ranqueadas desta conta.": "{n} losses in a row in this account's latest ranked matches.",
+"{n} derrotas seguidas nas últimas partidas desta conta.": "{n} losses in a row in this account's latest matches.",
+"{n} derrotas seguidas": "{n} losses in a row",
 "Pos {x} vetada": "Pos {x} vetoed",
 "a definir · veta {list}": "not set · vetoes {list}",
 " e ": " and ",
@@ -1614,7 +1641,7 @@ const DEFAULT_PLAYERS=[
  {name:'Zanadreis',prefs:[2,4,5,3,1],accounts:[{url:'https://steamcommunity.com/id/zanadreis/'}]}
 ];
 // Versão do app: atualizada a cada mudança publicada (MAJOR.MINOR.PATCH) e mostrada no rodapé.
-const APP_VERSION='2.22.0', APP_DATE='2026-12-04';
+const APP_VERSION='2.23.0', APP_DATE='2026-12-04';
 // Configuração (só pelo código-fonte)
 const STEAM_PROXY='https://steam-proxy.alefhmartins.workers.dev'; // Cloudflare Worker em worker/steam-proxy.js
 const OPENDOTA_KEY=''; // opcional; a página é pública, então qualquer chave aqui fica visível
@@ -2147,35 +2174,43 @@ function accName(a,list){
   if(a.persona&&list.filter(x=>x.persona===a.persona).length>1) n+=` (${shortAcc(a.url)})`;
   return n;
 }
-// ---------- sequência de vitórias (foguinho no card) ----------
+// ---------- sequência de vitórias (foguinho) e de derrotas (nuvem de tempestade) no card ----------
 // Vale só a conta selecionada no card. Uma chamada leve ao OpenDota por conta (últimas STREAK_N partidas),
 // guardada no navegador por STREAK_TTL. Segue o ajuste "só ranqueadas".
 const STREAK_KEY='dota-roles-streak', STREAK_TTL=20*60e3, STREAK_SHOW=12*3600e3, STREAK_N=20, STREAK_MIN=2;
 let STREAK=load(STREAK_KEY,{});
+for(const k of Object.keys(STREAK)) if(STREAK[k]?.l==null) delete STREAK[k]; // cache de versões antigas não tem as derrotas: consulta de novo
 const stkState={}, stkSeen=new Set(); // chave → 'wait' | 'fail'; chaves cujo selo já apareceu (anima só a 1ª vez)
 const stkKey=a=>a&&a.accountId!=null?`${a.accountId}:${state.settings.ranked?'r':'a'}`:null;
 const stkTier=n=>n>=10?5:n>=7?4:n>=5?3:n>=3?2:1;
+const STORM_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path class="fo" d="M6.4 15.6h11.2a4.1 4.1 0 0 0 .5-8.17A5.6 5.6 0 0 0 7.3 6.2a4.7 4.7 0 0 0-.9 9.4z"/><path class="fi" d="M13.3 12.8 9 18.6h3l-1.4 4.6 4.9-6.3h-3l1.9-4.1z"/></svg>';
 const FLAME_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path class="fo" d="M13.2 1.8c.5 3.3-1.4 5.1-3 6.9C8.6 10.5 6.5 12.6 6.5 16c0 3.6 2.6 6.2 5.8 6.2 3.4 0 5.9-2.7 5.9-6.2 0-2.6-1.2-4.5-2.6-6-.1 1.5-.7 2.6-1.7 3.2.5-4.1-.4-8.2-.7-11.4z"/><path class="fi" d="M12.4 12.6c.3 1.6-.5 2.4-1.2 3.2-.5.6-.9 1.2-.9 2.1 0 1.4 1 2.5 2.1 2.5 1.2 0 2.1-1.1 2.1-2.5 0-1.8-1.1-3.3-2.1-5.3z"/></svg>';
 function streakBadge(a){
   const k=stkKey(a); if(!k) return '';
   const c=STREAK[k];
   if(!c||Date.now()-c.at>=STREAK_SHOW){
-    if(stkState[k]==='fail') return `<span class="stk err" role="img" title="${t('Não consegui consultar a sequência de vitórias desta conta no OpenDota. Tento de novo na próxima atualização.')}" aria-label="${t('Sequência de vitórias indisponível')}">!</span>`;
+    if(stkState[k]==='fail') return `<span class="stk err" role="img" title="${t('Não consegui consultar a sequência de vitórias e derrotas desta conta no OpenDota. Tento de novo na próxima atualização.')}" aria-label="${t('Sequência de vitórias e derrotas indisponível')}">!</span>`;
     return `<span class="stk ld" aria-hidden="true">${SK('40px',24,999)}</span>`;
   }
-  if(c.n<STREAK_MIN) return '';
-  const tier=stkTier(c.n), txt=c.more?`${c.n}+`:c.n, nw=!stkSeen.has(k)&&!c.cached; stkSeen.add(k);
+  const loss=c.l>=STREAK_MIN, n=loss?c.l:c.n;
+  if(n<STREAK_MIN) return '';
+  const tier=(loss?'l':'')+stkTier(n), txt=c.more?`${n}+`:n, nw=!stkSeen.has(k)&&!c.cached; stkSeen.add(k);
   const when=c.last?' '+t('A última foi em {d}.',{d:new Date(c.last*1e3).toLocaleDateString(LOC(),{day:'2-digit',month:'2-digit'})}):'';
-  const tip=t(c.r?'{n} vitórias seguidas nas últimas partidas ranqueadas desta conta.':'{n} vitórias seguidas nas últimas partidas desta conta.',{n:txt})+when;
-  return `<span class="stk${nw?' new':''}" data-t="${tier}" role="img" title="${tip}" aria-label="${t('{n} vitórias seguidas',{n:txt})}">${FLAME_SVG}${txt}</span>`;
+  const tip=(loss?t(c.r?'{n} derrotas seguidas nas últimas partidas ranqueadas desta conta.':'{n} derrotas seguidas nas últimas partidas desta conta.',{n:txt})
+    :t(c.r?'{n} vitórias seguidas nas últimas partidas ranqueadas desta conta.':'{n} vitórias seguidas nas últimas partidas desta conta.',{n:txt}))+when;
+  return `<span class="stk${nw?' new':''}" data-t="${tier}" role="img" title="${tip}" aria-label="${t(loss?'{n} derrotas seguidas':'{n} vitórias seguidas',{n:txt})}">${loss?STORM_SVG:FLAME_SVG}${txt}</span>`;
 }
-function streakTier(a){const c=STREAK[stkKey(a)];return c&&c.n>=STREAK_MIN&&Date.now()-c.at<STREAK_SHOW?stkTier(c.n):0}
+// '' sem sequência; 1–5 vitórias; 'l1'–'l5' derrotas (vira data-fire do card)
+function streakTier(a){const c=STREAK[stkKey(a)];if(!c||Date.now()-c.at>=STREAK_SHOW) return '';return c.n>=STREAK_MIN?String(stkTier(c.n)):c.l>=STREAK_MIN?'l'+stkTier(c.l):''}
 async function fetchStreak(a){
   const k=stkKey(a), ranked=!!state.settings.ranked;
   const prm={limit:STREAK_N,project:['start_time','radiant_win','player_slot']}; if(ranked) prm.lobby_type=7;
   const list=(await api(`/players/${a.accountId}/matches`,prm)).sort((x,y)=>y.start_time-x.start_time);
-  let n=0; for(const m of list){if(m.radiant_win==null||(m.player_slot<128)!==m.radiant_win) break; n++}
-  STREAK[k]={at:Date.now(),n,more:n>=STREAK_N&&list.length>=STREAK_N,last:list[0]?.start_time||null,r:ranked};
+  // conta a sequência a partir da partida mais recente: vitórias (n) ou derrotas (l); só uma delas passa de 0
+  const won=m=>m.radiant_win==null?null:(m.player_slot<128)===m.radiant_win, first=list.length?won(list[0]):null;
+  let s=0; if(first!=null) for(const m of list){if(won(m)!==first) break; s++}
+  const n=first===true?s:0, l=first===false?s:0;
+  STREAK[k]={at:Date.now(),n,l,more:s>=STREAK_N&&list.length>=STREAK_N,last:list[0]?.start_time||null,r:ranked};
 }
 // Busca as contas selecionadas nos cards cujo dado venceu, 2 por vez, sem passar de STREAK_N partidas cada.
 function loadStreaks(){ // contas já em consulta ('wait') ficam de fora, então chamadas seguidas não duplicam pedidos
@@ -2205,7 +2240,7 @@ function renderRoster(){
     const opts=p.accounts.length?p.accounts.map((x,i)=>`<option value="${i}" ${i===accIdx(p)?'selected':''}>${esc(accName(x,p.accounts))}</option>`).join(''):`<option>${t('Sem conta cadastrada')}</option>`;
     const op=on&&expanded.has(p.id);
     const xp=op?'':lock?`<span class="lkb" style="--c:var(--p${lock})">Pos ${lock}</span>`:t('Fixar');
-    const ft=ld?streakTier(a):0;
+    const ft=ld?streakTier(a):'';
     return `<div class="pl ${on?'on':''} ${op?'open':''}"${ft?` data-fire="${ft}"`:''} data-id="${esc(p.id)}">
       <div class="head">
         <button class="hb" data-act="main" aria-pressed="${on}" ${on?`aria-expanded="${op}"`:''} title="${on?(op?t('Clique para recolher'):t('Clique de novo para fixar uma posição')):t('Clique para selecionar')}">
