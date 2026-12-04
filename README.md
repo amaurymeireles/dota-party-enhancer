@@ -51,6 +51,8 @@ Indica os melhores heróis para cada posição durante a seleção. A composiç�
 
 A tela segue o **Ranked All Pick** (`DR_ROUNDS` em `index.html`): 3 rounds de picks, 2-2-1 para cada time. Em cada round os dois times escolhem ao mesmo tempo e os heróis do inimigo só aparecem quando o round termina, então não existe first pick. No topo, **Adicionar para** escolhe se o próximo herói da lista vai para o seu time ou para o inimigo (por padrão, o time que ainda tem pick no round). Os bans (16 por partida, entre votação e bans automáticos) são opcionais, pelo botão **+ Ban**. O Captains Mode saiu na v2.27.1 porque o grupo quase não joga esse modo.
 
+O card do topo fica fixo enquanto a página rola (no celular, logo abaixo do cabeçalho): ele mostra a vez, **Adicionar para**, Desfazer, Recomeçar, os picks dos dois times por round e a busca. Logo abaixo vem a lista de heróis, então dá para escolher sem rolar até o fim da tela. Ao adicionar um herói, a página continua na mesma posição.
+
 A cada herói adicionado, a recomendação é refeita. A nota de cada herói, em pontos percentuais estimados de chance de vitória, soma:
 
 - **Meta:** taxa de vitória do herói na faixa de rank do time (mediana das medalhas dos jogadores), de `GET /heroStats`.
