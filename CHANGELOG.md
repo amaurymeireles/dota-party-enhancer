@@ -7,6 +7,12 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.28.0] - 2026-12-04
+
+### Novidades
+- Assistente de Seleção: a lista de heróis agora fica no topo da tela, logo abaixo de um card fixo que acompanha a rolagem. O card mostra a vez, para qual time vai o próximo herói, Desfazer, Recomeçar, os picks dos dois times em cada round e a busca de heróis. Não é mais preciso rolar até o fim da página para escolher um herói, no computador e no celular.
+- Ao adicionar um herói, a página fica na mesma posição em vez de pular.
+
 ## [2.27.2] - 2026-12-04
 
 ### Correções
