@@ -7,6 +7,16 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.17.0] - 2026-12-04
+
+### Novo
+- **App em português ou inglês:** escolha o idioma em **Ajustes → Idioma** ou no seletor **PT-BR | EN** no rodapé do menu (no celular, no fim da página). O português continua sendo o padrão, e a escolha fica salva neste navegador.
+- A troca vale na hora para todas as telas: menu, Roles Assistant, Match Review, Ajustes, Gerenciar jogadores, Usage e Sobre, incluindo avisos, mensagens de erro (também as que vêm do Worker), datas e números.
+- Termos técnicos do Dota ficam em inglês nos dois idiomas: Carry, Mid, Offlane, Core, GPM, XPM, MMR, Skill Rating, nomes de rank e de heróis, além dos nomes Dota Tools, Roles Assistant, Match Review e Usage. Os relatórios do dota2.ai continuam em inglês.
+
+### Mudanças
+- **O menu Draft agora se chama Roles Assistant.** O nome Draft fica reservado para uma futura seção de ajuda na escolha de heróis. Os textos que falavam em "Draft" passaram a dizer Roles Assistant, e links antigos para `#draft` continuam abrindo a tela.
+
 ## [2.16.0] - 2026-12-04
 
 ### Mudanças
