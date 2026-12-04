@@ -49,10 +49,7 @@ Acima da lista de serviços, o rodapé mostra se o **Dota 2** está no ar. O Wor
 
 Indica os melhores heróis para cada posição durante a seleção. A composição (jogador por posição) vem do botão **Escolher composição** do Assistente de Funções (segurar 1,2 s para confirmar) ou é montada à mão nos seletores de cada posição.
 
-A tela segue a ordem de seleção do Dota (`DR_SEQ` em `index.html`):
-
-- **Ranked All Pick:** picks em rounds 1-2-2-2-2-1, a partir de quem tem o first pick. Os bans são opcionais (botão **+ Ban**).
-- **Captains Mode** (patch 7.34 em diante): 24 etapas; bans 3-2-2 para o first pick e 4-1-2 para o outro time, picks 1-3-1 para os dois.
+A tela segue o **Ranked All Pick** (`DR_ROUNDS` em `index.html`): 3 rounds de picks, 2-2-1 para cada time. Em cada round os dois times escolhem ao mesmo tempo e os heróis do inimigo só aparecem quando o round termina, então não existe first pick. No topo, **Adicionar para** escolhe se o próximo herói da lista vai para o seu time ou para o inimigo (por padrão, o time que ainda tem pick no round). Os bans (16 por partida, entre votação e bans automáticos) são opcionais, pelo botão **+ Ban**. O Captains Mode saiu na v2.27.1 porque o grupo quase não joga esse modo.
 
 A cada herói adicionado, a recomendação é refeita. A nota de cada herói, em pontos percentuais estimados de chance de vitória, soma:
 
@@ -62,7 +59,7 @@ A cada herói adicionado, a recomendação é refeita. A nota de cada herói, em
 - **Conforto do jogador:** jogos e vitórias do jogador da posição com o herói (`GET /players/<id>/heroes`, cache de 6 horas) e, se o Assistente de Funções já calculou, as partidas recentes com o herói naquela posição.
 - **Encaixe na posição:** lanes em que o herói é jogado (`GET /scenarios/laneRoles`, 4 chamadas, cache de 7 dias) combinadas com os papéis Carry/Support, mais um ajuste manual para suportes que o OpenDota não marca como Support (`DR_CORE`).
 
-Na vez do seu time, **Peguem agora** indica os picks do round em posições diferentes; enquanto o inimigo ainda tem picks, Mid e Offlane ficam um pouco para depois. Na vez de banir (Captains Mode), aparecem sugestões de ban: heróis fortes na faixa de rank e contra os heróis que o time já escolheu. O OpenDota não tem dados públicos de sinergia entre heróis aliados, então a parte do time usa só os papéis. A seleção em andamento fica salva no navegador (`dota-roles-draft`).
+Na vez do seu time, **Peguem agora** indica os picks do round em posições diferentes; enquanto o inimigo ainda tem picks, Mid e Offlane ficam um pouco para os últimos rounds. Antes do primeiro pick, aparecem sugestões para a votação de bans: heróis fortes na faixa de rank, sem os que o próprio time deve querer pegar. O OpenDota não tem dados públicos de sinergia entre heróis aliados, então a parte do time usa só os papéis. A seleção em andamento fica salva no navegador (`dota-roles-draft`).
 
 ## Análise de Partidas (Match Review)
 
