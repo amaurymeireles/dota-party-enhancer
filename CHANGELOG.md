@@ -7,6 +7,12 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.33.3] - 2026-12-04
+
+### Ajustes
+- Assistente de Seleção: no painel **Seu time** da seleção concluída, cada posição mostra a conta Steam (avatar e apelido) como texto fixo, sem a lista de seleção, já que as posições estão definidas. A lista aparece só no passo de escolher os jogadores (ou pelo botão Jogadores). O painel do inimigo esconde a linha de banidos quando não há nenhum.
+- As contas nunca mais aparecem com o nome do jogador: sem o apelido da Steam, aparecem com o nome do link do perfil ou com o Friend ID.
+
 ## [2.33.2] - 2026-12-04
 
 ### Correções

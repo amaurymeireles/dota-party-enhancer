@@ -881,6 +881,7 @@ a{color:var(--p2)}
 .drs{display:grid;grid-template-columns:30px minmax(0,1fr) minmax(0,1.1fr);align-items:center;gap:10px;height:56px;padding:0 8px 0 6px;border-radius:11px;background:var(--panel2);border:1px solid var(--line)}
 .drs .dpc{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-family:var(--cond);font-size:17px;font-weight:700;color:#fff;background:var(--c)}
 .drs .sel select{height:38px;font-size:14px;padding-left:10px}
+.dracc{display:flex;align-items:center;gap:8px;min-width:0}.dracc img{width:26px;height:26px;border-radius:6px;flex:none}.dracc b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .drs .nm{display:grid;line-height:1.2;min-width:0}
 .drs .nm b,.drs .nm small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .drs .nm small{font-size:12px;color:var(--mute)}
@@ -1937,7 +1938,8 @@ dict:{
 "Marcar um herói banido": "Mark a banned hero",
 "Picks da seleção": "Draft picks",
 "Escolher conta": "Choose account",
-"conta {n}": "account {n}",
+"Conta {n}": "Account {n}",
+"conta Steam de cada posição": "Steam account in each position",
 "Pos {p} estimada · {n}": "Estimated Pos {p} · {n}",
 "posições estimadas pelas lanes e papéis de cada herói": "positions estimated from each hero's lanes and roles",
 "Rever quem joga em cada posição": "Review who plays each position",
@@ -2114,7 +2116,7 @@ const DEFAULT_PLAYERS=[
  {name:'Zanadreis',prefs:[2,4,5,3,1],accounts:[{url:'https://steamcommunity.com/id/zanadreis/'}]}
 ];
 // Versão do app: atualizada a cada mudança publicada (MAJOR.MINOR.PATCH) e mostrada no rodapé.
-const APP_VERSION='2.33.2', APP_DATE='2026-12-04';
+const APP_VERSION='2.33.3', APP_DATE='2026-12-04';
 // Configuração (só pelo código-fonte)
 const STEAM_PROXY='https://steam-proxy.alefhmartins.workers.dev'; // Cloudflare Worker em worker/steam-proxy.js
 const OPENDOTA_KEY=''; // opcional; a página é pública, então qualquer chave aqui fica visível
@@ -3841,7 +3843,8 @@ const drSel=pos=>{const v=dr.comp[pos];if(!v||v===DR_OTHER)return null;const [id
   const i=k!=null&&p.accounts[+k]?+k:accIdx(p);return {p,a:p.accounts[i],k:`${p.id}#${i}`}};
 const drPl=pos=>drSel(pos)?.p||null;
 const drAccId=pos=>{const a=drSel(pos)?.a;return a&&a.accountId!=null?a.accountId:null};
-const drAccLabel=(p,a,i)=>a?.persona||(p.accounts.length>1?`${p.name} · ${t('conta {n}',{n:i+1})}`:p.name);
+// Rótulo da conta, nunca o nome do jogador: apelido na Steam; sem ele, o nome do link (/id/...) ou o Friend ID.
+const drAccLabel=(p,a,i)=>a?.persona||(a?.url||'').match(/\/id\/([^/?#]+)/)?.[1]||(a?.accountId!=null?`ID ${a.accountId}`:t('Conta {n}',{n:i+1}));
 const drPlName=pos=>{if(dr.comp[pos]===DR_OTHER)return t('Outro');const x=drSel(pos);return x?drAccLabel(x.p,x.a,+x.k.split('#')[1]):''};
 // Etapa atual do fluxo: jogadores → (nossos picks do round → picks do inimigo no round) × 3 → fim.
 function drPhase(){if(drEdit||[1,2,3,4,5].some(p=>!dr.comp[p]))return 'players';if(drRound()<0)return 'done';if(dr.banArm)return 'ban';return drSide()==='them'?'them':'us'}
@@ -4133,7 +4136,10 @@ function renderDraft(){
     // só a área do herói escolhe a posição do próximo pick; o seletor de jogador fica fora dela
     const wait=`<span class="ph">?</span><span class="wait">${armed?t('Próximo pick vai aqui'):ourTurn?t('Toque para escolher'):t('Aguardando pick')}</span>`;
     const hero=e?`<span class="drh">${drImg(e.h)}<b>${esc(drHeroName(e.h))}</b></span>`:ourTurn?`<button type="button" class="drh drarm" data-dr-arm="${pos}" aria-pressed="${armed}" aria-label="${t('Próximo pick na Pos {p}',{p:pos})}">${wait}</button>`:`<span class="drh">${wait}</span>`;
-    const sel=`<label class="sel"><select data-dr-pl="${pos}" aria-label="${t('Conta Steam na Pos {p}',{p:pos})}">${opts(pos)}</select></label>`;
+    // seletor só no passo dos jogadores; depois as posições já estão definidas e a conta aparece como texto, com o avatar
+    const cur=drSel(pos), lbl=drPlName(pos);
+    const sel=drPhase()==='players'?`<label class="sel"><select data-dr-pl="${pos}" aria-label="${t('Conta Steam na Pos {p}',{p:pos})}">${opts(pos)}</select></label>`
+      :`<span class="dracc" title="${esc(lbl)}">${cur?.a?.avatar?`<img src="${esc(cur.a.avatar)}" alt="" loading="lazy">`:''}<b>${esc(lbl)}</b></span>`;
     return `<div class="drs us${armed?' arm':''}"><span class="dpc" style="--c:var(--p${pos})" title="Pos ${pos} · ${esc(POS[pos])}">${pos}</span>${sel}${hero}</div>`;
   }).join('');
   // inimigo: cada herói na posição mais provável (estimada); sem os dados de lane, na ordem em que foi escolhido
@@ -4143,8 +4149,8 @@ function renderDraft(){
    :[0,1,2,3,4].map(k=>{const e=theirs[k];
     return `<div class="drs them"><span class="dpc">${k+1}</span>${e?`<span class="drh">${drImg(e.h)}<b>${esc(drHeroName(e.h))}</b></span>`:`<span class="drh"><span class="ph">?</span><span class="wait">${theirTurn&&k===theirs.length?t('Escolha o herói do inimigo'):t('Aguardando pick')}</span></span>`}</div>`}).join('');
   const banList=dr.bans.map((x,k)=>`<button type="button" class="drban" data-dr-unban="${k}" title="${esc(t('{h} banido. Toque para remover.',{h:drHeroName(x.h)}))}" aria-label="${esc(t('{h} banido. Toque para remover.',{h:drHeroName(x.h)}))}">${drImg(x.h)}</button>`).join('');
-  const bans=`<div class="drbans"><span>${t('Banidos')}</span>${banList}</div>`;
-  const usPanel=`<div class="drtm us"><h3>${t('Seu time')}<small>${dr.src==='roles'?t('composição do Assistente de Funções'):t('escolha quem joga em cada posição')}</small></h3><div class="drsl">${usRows}</div></div>`;
+  const bans=dr.bans.length?`<div class="drbans"><span>${t('Banidos')}</span>${banList}</div>`:'';
+  const usPanel=`<div class="drtm us"><h3>${t('Seu time')}<small>${drPhase()!=='players'?t('conta Steam de cada posição'):dr.src==='roles'?t('composição do Assistente de Funções'):t('escolha quem joga em cada posição')}</small></h3><div class="drsl">${usRows}</div></div>`;
   const teams=`<div class="drteams">${usPanel}
     <div class="drtm them"><h3>${t('Inimigo')}<small>${ePos?t('posições estimadas pelas lanes e papéis de cada herói'):t('revelados no fim de cada round')}</small></h3><div class="drsl">${themRows}</div>${bans}</div></div>`;
   // lista de heróis (só é refeita quando muda o que está ocupado ou o idioma)
