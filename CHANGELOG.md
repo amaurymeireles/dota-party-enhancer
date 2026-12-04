@@ -19,6 +19,11 @@ Numeração `MAJOR.MINOR.PATCH`:
 ### Correções
 - **Sinergia indisponível:** a consulta ao OpenDota Explorer falhava sempre. Agora o Worker coleta partidas ranqueadas All Pick do OpenDota a cada minuto e calcula a sinergia e a vantagem por lado. Nas primeiras horas, enquanto junta as 2.000 partidas mínimas, a tela mostra quantas já foram coletadas e usa os confrontos gerais.
 
+## [2.35.1] - 2026-12-04
+
+### Correções
+- **Roles Assistant:** "Calcular posições" voltava a falhar com a mensagem "O cálculo falhou: t is not a function", e a seção Dados recentes não aparecia, quando algum jogador selecionado estava sem rank no OpenDota (ou era Immortal com posição no ranking). O cálculo e os Dados recentes voltam a funcionar, e o card mostra "Sem rank" para esse jogador.
+
 ## [2.35.0] - 2026-12-04
 
 ### Novidades
