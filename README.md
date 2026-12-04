@@ -2,9 +2,9 @@
 
 Página única que reúne ferramentas para ajudar o grupo no Dota 2. A principal é o **Assistente de Funções** (Roles Assistant, em inglês), que sugere a melhor distribuição de posições (Pos 1 a 5) para o grupo. O app também tem Análise de Partidas, gerenciamento de jogadores e acompanhamento de uso dos serviços.
 
-O repositório e o Worker continuam com o nome antigo (`dota-roles-assistant`), então o endereço não muda.
+O repositório agora se chama `dota-tools` (antes `dota-roles-assistant`). O Worker continua com o nome antigo. O endereço antigo do site deixou de funcionar; use o novo.
 
-**Acesse:** https://henriquemsa.github.io/dota-roles-assistant/
+**Acesse:** https://henriquemsa.github.io/dota-tools/
 
 ## Como usar
 
