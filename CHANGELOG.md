@@ -7,6 +7,17 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.30.0] - 2026-12-04
+
+### Novidades
+- Assistente de Seleção segue o passo a passo da seleção, com a seção do passo atual sempre no topo da tela:
+  1. Se faltar definir quem joga em alguma posição, a escolha dos jogadores vem primeiro.
+  2. Na vez do seu time, aparecem os **Melhores picks por posição**.
+  3. Depois dos picks do seu time no round, o app passa para o inimigo e mostra a lista de heróis para marcar os picks dele.
+  Os passos 2 e 3 se repetem nos 3 rounds.
+- O card com os picks dos dois times agora fica suspenso na parte inferior da tela até o fim da seleção, com Desfazer, Recomeçar e para qual time vai o próximo herói.
+- Os seletores de jogador ganharam a opção **Outro**, para quem é de fora do grupo e completa o time de 5. Ela substitui "Sem jogador".
+
 ## [2.29.0] - 2026-12-04
 
 ### Mudanças
