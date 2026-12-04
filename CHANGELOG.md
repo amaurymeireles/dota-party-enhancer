@@ -7,6 +7,13 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.25.3] - 2026-12-04
+
+### Mudanças
+- **Classes S–F fáceis de distinguir:** cada classe ganhou um selo com estilo próprio, além da cor. S é amarelo sólido com brilho, A é branco sólido, B tem contorno amarelo, C tem contorno prata, D é cinza chapado e F é tracejado. Nenhuma delas usa as cores das posições.
+- **Pontuação por jogador e posição mais limpa:** as células agora têm fundo neutro, que clareia conforme a nota. Só as posições escolhidas aparecem coloridas, na cor da posição.
+- **Estrela na maior nota de cada posição:** uma estrela marca quem tem a maior nota em cada posição. Quem vetou a posição fica de fora: se o maior rating está vetado, a estrela vai para o segundo, e assim por diante. A colocação "no grupo" da dica também passou a ignorar quem vetou.
+
 ## [2.25.2] - 2026-12-04
 
 ### Mudanças
