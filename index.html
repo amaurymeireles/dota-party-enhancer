@@ -2093,6 +2093,7 @@ dict:{
 rx:[
  [/^Limite de (\d+) planos novos por dia atingido\. Volta a liberar à meia-noite \(UTC\)\.$/,m=>`Limit of ${m[1]} new plans per day reached. It resets at midnight (UTC).`],
  [/^A API da Anthropic respondeu (\d+)\.$/,m=>`The Anthropic API responded ${m[1]}.`],
+ [/^A API da Anthropic respondeu (\d+): ([\s\S]*)$/,m=>`The Anthropic API responded ${m[1]}: ${m[2]}`],
  [/^respondeu (\d+)$/,m=>`responded ${m[1]}`],
  [/^Limite de (\d+) jogadores atingido\.$/,m=>`Limit of ${m[1]} players reached.`],
  [/^O dota2\.ai respondeu (\d+) sem dados\.$/,m=>`dota2.ai responded ${m[1]} with no data.`],
@@ -2174,7 +2175,7 @@ const DEFAULT_PLAYERS=[
  {name:'Zanadreis',prefs:[2,4,5,3,1],accounts:[{url:'https://steamcommunity.com/id/zanadreis/'}]}
 ];
 // Versão do app: atualizada a cada mudança publicada (MAJOR.MINOR.PATCH) e mostrada no rodapé.
-const APP_VERSION='2.34.0', APP_DATE='2026-12-04';
+const APP_VERSION='2.34.1', APP_DATE='2026-12-04';
 // Configuração (só pelo código-fonte)
 const STEAM_PROXY='https://steam-proxy.alefhmartins.workers.dev'; // Cloudflare Worker em worker/steam-proxy.js
 const OPENDOTA_KEY=''; // opcional; a página é pública, então qualquer chave aqui fica visível

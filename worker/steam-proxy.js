@@ -437,38 +437,46 @@ Be concrete and specific to these 10 heroes: name the enemy heroes, the items or
 Enemy positions are estimates; if a hero could be played elsewhere, plan for the likely case.
 Team: a plan of at most 3 short sentences, the win condition in one sentence, and the main enemy threat with its answer in one sentence.
 Players: one entry per position 1 to 5. A job of at most 6 words saying what this player must focus on in this match, then up to 3 tips of at most 25 words each. No generic advice that applies to every game.`;
-  let r;
-  try {
-    r = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2026-10-21', 'anthropic-beta': 'server-side-fallback-2026-07-01' },
-      body: JSON.stringify({
-        model: PLAN_MODEL, max_tokens: 16000, system,
-        output_config: { effort: 'low', format: { type: 'json_schema', schema: PLAN_SCHEMA } },
-        fallbacks: 'default',
-        messages: [{ role: 'user', content: prompt }]
-      })
-    });
-  } catch (e) { return { status: 502, body: { error: 'A API da Anthropic não respondeu.' } }; }
-  const j = await r.json().catch(() => null);
-  if (!r.ok) {
-    const msg = j && j.error && j.error.message || '';
+  // Tentativas em ordem: a primeira usa saída estruturada e fallback do servidor; se a API recusar o pedido (400), tenta de
+  // novo sem o fallback e, por fim, pedindo o JSON só pelas instruções. Assim um recurso que a API não aceite para esta
+  // conta ou modelo não derruba o plano, e o erro devolvido traz a mensagem da própria API.
+  const fmt = { type: 'json_schema', schema: PLAN_SCHEMA };
+  const tries = [
+    { beta: 'server-side-fallback-2026-07-01', extra: { fallbacks: 'default' }, oc: { effort: 'low', format: fmt } },
+    { oc: { effort: 'low', format: fmt } },
+    { oc: { effort: 'low' }, sys: `\nReply with only one JSON object, no other text, that follows this JSON schema:\n${JSON.stringify(PLAN_SCHEMA)}` }
+  ];
+  let r, j, msgs = [];
+  for (let i = 0; i < tries.length; i++) {
+    const t = tries[i];
+    try {
+      r = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2026-10-21', ...(t.beta ? { 'anthropic-beta': t.beta } : {}) },
+        body: JSON.stringify({ model: PLAN_MODEL, max_tokens: 16000, system: system + (t.sys || ''), output_config: t.oc, ...(t.extra || {}), messages: [{ role: 'user', content: prompt }] })
+      });
+    } catch (e) { return { status: 502, body: { error: 'A API da Anthropic não respondeu.' } }; }
+    j = await r.json().catch(() => null);
+    if (r.ok) { j.attempt = i + 1; break; }
+    const msg = String(j && j.error && j.error.message || '').slice(0, 300);
+    console.log(`plan: tentativa ${i + 1} -> ${r.status} ${msg}`);
+    if (r.status === 400 && !/credit balance/i.test(msg) && i < tries.length - 1) { msgs.push(msg); continue; }
     if (r.status === 401 || r.status === 403) return { status: 502, body: { error: 'A chave da Anthropic no Worker foi recusada. Confira o secret ANTHROPIC_API_KEY.' } };
     if (r.status === 429) return { status: 429, body: { error: 'Limite da API da Anthropic atingido. Tente de novo em alguns minutos.' } };
     if (/credit balance/i.test(msg)) return { status: 402, body: { error: 'A organização do grupo na Anthropic está sem créditos.' } };
-    return { status: 502, body: { error: `A API da Anthropic respondeu ${r.status}.` } };
+    return { status: 502, body: { error: msg ? `A API da Anthropic respondeu ${r.status}: ${msg}` : `A API da Anthropic respondeu ${r.status}.`, details: msgs } };
   }
   if (!j || j.stop_reason === 'refusal') return { status: 502, body: { error: 'O Claude não gerou o plano desta seleção.' } };
   if (j.stop_reason === 'max_tokens') return { status: 502, body: { error: 'O plano saiu incompleto. Tente de novo.' } };
   const text = (j.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
-  let plan; try { plan = JSON.parse(text); } catch (e) { return { status: 502, body: { error: 'O Claude devolveu um plano em formato inválido.' } }; }
+  let plan; try { plan = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)); } catch (e) { return { status: 502, body: { error: 'O Claude devolveu um plano em formato inválido.' } }; }
   const s = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
   const players = [1, 2, 3, 4, 5].map(pos => {
     const x = (Array.isArray(plan.players) ? plan.players : []).find(y => y && y.pos === pos) || {};
     return { pos, job: s(x.job, 80), tips: (Array.isArray(x.tips) ? x.tips : []).map(t => s(t, 240)).filter(Boolean).slice(0, 3) };
   });
   const tm = plan.team || {};
-  return { status: 200, body: { team: { plan: s(tm.plan, 600), win: s(tm.win, 240), watch: s(tm.watch, 240) }, players, model: j.model || PLAN_MODEL, usage: { in: j.usage?.input_tokens || 0, out: j.usage?.output_tokens || 0 } } };
+  return { status: 200, body: { team: { plan: s(tm.plan, 600), win: s(tm.win, 240), watch: s(tm.watch, 240) }, players, model: j.model || PLAN_MODEL, attempt: j.attempt, usage: { in: j.usage?.input_tokens || 0, out: j.usage?.output_tokens || 0 } } };
 }
 
 async function plan(req, env, url, u) {
