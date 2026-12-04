@@ -725,14 +725,22 @@ a{color:var(--p2)}
 .alts{display:grid;gap:8px;margin-top:22px}
 .alts:empty{display:none}
 .alh{display:grid;gap:2px;margin-bottom:4px}.alh p{margin:0}
-.alt{display:flex;align-items:center;gap:12px;padding:10px 14px;min-height:56px}
+.alt{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px 10px 14px;min-height:56px;font:inherit;color:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:border-color .15s,transform .12s,background-color .15s}
+.alt:active{transform:scale(.99);border-color:var(--line2)}
+.alt:focus-visible{outline:2px solid var(--p2);outline-offset:2px}
+.alt .top{align-self:center;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;color:var(--good);background:color-mix(in srgb,var(--good) 14%,transparent);white-space:nowrap}
+.alt .d.up{color:var(--good);background:color-mix(in srgb,var(--good) 12%,transparent)}
+.alt .go{flex:none;display:inline-flex;align-items:center;gap:4px;height:34px;padding:0 8px 0 12px;border-radius:10px;font-size:13px;font-weight:700;color:var(--mute);background:var(--panel2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);transition:color .15s,background-color .15s}
+.alt .go svg{width:15px;height:15px;transition:transform .15s}
 .alt .ak{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--panel2);font:700 15px/1 var(--cond);color:var(--mute);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
 .alt .mvs{flex:1;display:flex;flex-wrap:wrap;gap:6px 8px;min-width:0}
 .mv{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px 0 12px;border-radius:999px;background:var(--field);border:1px solid var(--line);white-space:nowrap;max-width:100%}
 .mv b{font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;margin-right:2px}
 .mv svg{width:14px;height:14px;flex:none;color:var(--mute)}
 .alt .d{flex:none;margin-left:auto;font:700 18px/1 var(--cond);color:var(--warn);padding:6px 10px;border-radius:9px;background:color-mix(in srgb,var(--warn) 12%,transparent);font-variant-numeric:tabular-nums;white-space:nowrap}
-@media(hover:hover){.alt,.duo{transition:border-color .15s}.alt:hover,.duo:hover{border-color:var(--line2)}}
+@media(hover:hover){.duo{transition:border-color .15s}.duo:hover{border-color:var(--line2)}
+  .alt:hover{border-color:color-mix(in srgb,var(--p2) 55%,var(--line2))}.alt:hover .ak{color:var(--ink)}.alt:hover .go{color:var(--ink);background:color-mix(in srgb,var(--p2) 22%,var(--panel2))}.alt:hover .go svg{transform:translateX(2px)}}
+@media(prefers-reduced-motion:reduce){.alt,.alt .go,.alt .go svg{transition:none}.alt:active{transform:none}}
 /* matriz */
 .mx{overflow-x:auto;padding:8px}
 #matrix{border-collapse:separate;border-spacing:4px;font-size:15px;min-width:560px;table-layout:fixed}
@@ -791,8 +799,11 @@ a{color:var(--p2)}
   .tma #copyMsg{text-align:center}
   .duos{grid-template-columns:1fr}
   #matrix{min-width:520px}#matrix thead th:first-child{width:96px}#matrix tbody th{background:var(--panel);font-size:16px}
-  .alt{align-items:flex-start;padding:10px 12px;gap:10px}
-  .alt .d{align-self:center}
+  .alt{align-items:flex-start;padding:10px 10px 10px 12px;gap:8px}
+  .alt .d{align-self:center;font-size:16px;padding:6px 8px}
+  .alt .go{align-self:center;width:26px;height:40px;padding:0;justify-content:center;border-radius:8px}.alt .go span{display:none}
+  .alt .ak{width:30px;height:30px;font-size:14px}
+  .alt .mv{gap:4px;padding:0 8px 0 10px}.alt .mv b{font-size:14px}
 }
 /* ---------- Celular (até 700 px): cabeçalho compacto, menu inferior e folha "Mais" ---------- */
 .mlang,.nav .more,.msheet{display:none}
@@ -1236,7 +1247,10 @@ dict:{
 "Não foi possível confirmar: {e}": "Could not confirm: {e}",
 "Alternativas próximas (diferença na pontuação da distribuição)": "Close alternatives (difference in lineup score)",
 "Alternativas próximas": "Close alternatives",
-"Só o que muda em relação à sugerida. O número é quanto cada uma perde, em pontos por jogador.": "Only what changes from the suggestion. The number is how much each one loses, in points per player.",
+"Toque em uma para usá-la como composição sugerida. Os chips mostram só quem muda em relação à atual, e o número é a diferença em pontos por jogador.": "Tap one to make it the suggested lineup. The chips show only who changes from the current one, and the number is the difference in points per player.",
+"Usar a alternativa #{k} como composição sugerida": "Use alternative #{k} as the suggested lineup",
+"melhor pontuação": "best score",
+"Usar": "Use",
 "{n} sai da Pos {a} e vai para a Pos {b}": "{n} moves from Pos {a} to Pos {b}",
 "{v} pontos por jogador": "{v} points per player",
 "Sinergia das duplas": "Lane pair synergy",
@@ -1755,7 +1769,7 @@ const DEFAULT_PLAYERS=[
  {name:'Zanadreis',prefs:[2,4,5,3,1],accounts:[{url:'https://steamcommunity.com/id/zanadreis/'}]}
 ];
 // Versão do app: atualizada a cada mudança publicada (MAJOR.MINOR.PATCH) e mostrada no rodapé.
-const APP_VERSION='2.24.0', APP_DATE='2026-12-04';
+const APP_VERSION='2.25.0', APP_DATE='2026-12-04';
 // Configuração (só pelo código-fonte)
 const STEAM_PROXY='https://steam-proxy.alefhmartins.workers.dev'; // Cloudflare Worker em worker/steam-proxy.js
 const OPENDOTA_KEY=''; // opcional; a página é pública, então qualquer chave aqui fica visível
@@ -2474,7 +2488,7 @@ function compute(){
   // Posição de cada jogador no grupo selecionado, por posição (contexto de grupo)
   const groupRank={};
   for(const r of [1,2,3,4,5]){const ord=ps.map((p,i)=>[i,scores[i][r].skill]).sort((a,b)=>b[1]-a[1]);ord.forEach(([i],k)=>{(groupRank[i]=groupRank[i]||{})[r]=k+1})}
-  last={ps,scores,sol,syn,def,rts,groupRank,confirmed:false};
+  last={ps,scores,sol,syn,def,rts,groupRank,pick:0,confirmed:false};
   renderResult();renderMatrix();renderStats();
 }
 const gradeChip=n=>{const g=grade(n);return `<span class="gr" style="--gc:${GRADE_C[g]}">${g}</span>`};
@@ -2494,7 +2508,7 @@ function countUp(root){
 }
 
 function renderResult(){
-  const {ps,scores,sol}=last, best=sol[0], byPos={};
+  const {ps,scores,sol}=last, best=sol[last.pick||0], byPos={};
   best.a.forEach((r,i)=>byPos[r]=i);
   $('resultSec').hidden=false;
   const confShort=c=>t(c>=.75?'alta':c>=.5?'média':c>=.25?'baixa':'mínima');
@@ -2543,11 +2557,22 @@ function renderResult(){
       $('copyMsg').textContent=t('Registrada para o rodízio.');
     }catch(err){b.disabled=false;bl.textContent=t('Confirmar composição');$('copyMsg').textContent=t('Não foi possível confirmar: {e}',{e:err.message})}
   };
-  const alts=sol.slice(1,4);
-  $('alts').innerHTML=alts.length?`<div class="alh"><h3>${t('Alternativas próximas')}</h3><p class="mute">${t('Só o que muda em relação à sugerida. O número é quanto cada uma perde, em pontos por jogador.')}</p></div>`+alts.map((s,k)=>{
-    const diff=s.a.map((r,i)=>({r,i})).filter(x=>best.a[x.i]!==x.r).map(x=>`<span class="mv" title="${t('{n} sai da Pos {a} e vai para a Pos {b}',{n:esc(ps[x.i].name),a:best.a[x.i],b:x.r})}"><b>${esc(ps[x.i].name)}</b><i class="pp" style="--c:var(--p${best.a[x.i]})">${best.a[x.i]}</i><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M9 4.5 12.5 8 9 11.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><i class="pp" style="--c:var(--p${x.r})">${x.r}</i></span>`).join('');
-    const d=((best.s-s.s)/ps.length).toFixed(1);
-    return `<div class="alt"><span class="ak">#${k+2}</span><div class="mvs">${diff}</div><span class="d" title="${t('{v} pontos por jogador',{v:'−'+d})}">−${d}</span></div>`}).join(''):'';
+  // Alternativas = as 4 melhores distribuições menos a que está na tela; a diferença é sempre em relação à atual.
+  const cur=last.pick||0, alts=sol.slice(0,Math.max(4,cur+1)).map((s,k)=>({s,k})).filter(x=>x.k!==cur).slice(0,3);
+  const arw='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M9 4.5 12.5 8 9 11.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  $('alts').innerHTML=alts.length?`<div class="alh"><h3>${t('Alternativas próximas')}</h3><p class="mute">${t('Toque em uma para usá-la como composição sugerida. Os chips mostram só quem muda em relação à atual, e o número é a diferença em pontos por jogador.')}</p></div>`+alts.map(({s,k})=>{
+    const diff=s.a.map((r,i)=>({r,i})).filter(x=>best.a[x.i]!==x.r).map(x=>`<span class="mv" title="${t('{n} sai da Pos {a} e vai para a Pos {b}',{n:esc(ps[x.i].name),a:best.a[x.i],b:x.r})}"><b>${esc(ps[x.i].name)}</b><i class="pp" style="--c:var(--p${best.a[x.i]})">${best.a[x.i]}</i>${arw}<i class="pp" style="--c:var(--p${x.r})">${x.r}</i></span>`).join('');
+    const dv=(s.s-best.s)/ps.length, up=dv>0.05, dt=(up?'+':'−')+Math.abs(dv).toFixed(1);
+    return `<button type="button" class="alt" data-k="${k}" aria-label="${t('Usar a alternativa #{k} como composição sugerida',{k:k+1})}"><span class="ak">#${k+1}</span><div class="mvs">${diff}${k===0?`<span class="top">${t('melhor pontuação')}</span>`:''}</div><span class="d${up?' up':''}" title="${t('{v} pontos por jogador',{v:dt})}">${dt}</span><span class="go" aria-hidden="true"><span>${t('Usar')}</span><svg viewBox="0 0 16 16"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>`}).join(''):'';
+  $('alts').querySelectorAll('.alt').forEach(b=>b.onclick=()=>pickAlt(+b.dataset.k));
+}
+// Troca a composição sugerida por uma alternativa: refaz cards, painel do time, sinergia, alternativas e matriz.
+function pickAlt(k){
+  if(!last||!last.sol[k]||k===last.pick) return;
+  last.pick=k; last.confirmed=false;
+  renderResult(); renderMatrix();
+  const sec=$('resultSec'), top=sec.getBoundingClientRect().top;
+  if(top<0||top>innerHeight*.4) sec.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
 }
 function renderMatrix(){
   const {ps,scores,sol,groupRank}=last; $('matrixSec').hidden=false;
@@ -2556,7 +2581,7 @@ function renderMatrix(){
     if(p.vetos?.includes(r)) return `<td class="vt" title="${t('Posição vetada por {n}',{n:esc(p.name)})}">${t('vetada')}</td>`;
     const tip=t('Skill {s} ({g}) · {r} no grupo · Confiança {c}% ({n} partidas avaliadas) · Preferência {p}',{s:Math.round(s.skill),g:grade(s.skill),r:ord(groupRank[i][r],'m'),c:Math.round(s.conf*100),n:s.n,p:(s.prefPts>=0?'+':'')+Math.round(s.prefPts)})+(s.rotPts?' · '+t('Rodízio +{v}',{v:Math.round(s.rotPts)}):'')+' · '+t('Pontuação na distribuição {v}',{v:Math.round(s.total)});
     const g=grade(s.skill);
-    return `<td class="${sol[0].a[i]===r?'best':''}" style="--gc:${GRADE_C[g]};--a:${Math.round(6+s.skill*.2)}%;--c:var(--p${r})" title="${tip}"><span class="mc"><b>${Math.round(s.skill)}</b>${gradeChip(s.skill)}</span></td>`}).join('')}</tr>`).join('')+'</tbody>';
+    return `<td class="${sol[last.pick||0].a[i]===r?'best':''}" style="--gc:${GRADE_C[g]};--a:${Math.round(6+s.skill*.2)}%;--c:var(--p${r})" title="${tip}"><span class="mc"><b>${Math.round(s.skill)}</b>${gradeChip(s.skill)}</span></td>`}).join('')}</tr>`).join('')+'</tbody>';
 }
 // Radar com as 5 dimensões; dimensões sem dados aparecem como "sem dados", nunca preenchidas.
 function radarSVG(rd){
