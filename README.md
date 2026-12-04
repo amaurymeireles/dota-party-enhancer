@@ -13,6 +13,12 @@ O repositório e o Worker continuam com o nome antigo (`dota-roles-assistant`), 
 3. Clique em **Calcular posições**. O app mostra a composição sugerida, alternativas próximas, a nota de cada jogador por posição e os dados recentes.
 4. **Copiar para o Discord** gera uma linha pronta para colar.
 
+## Idioma
+
+O app funciona em português (padrão) e inglês. O idioma é escolhido em **Ajustes → Idioma** ou no seletor **PT-BR | EN** do rodapé e fica salvo no navegador (`dota-roles-lang`). Termos técnicos do Dota (Carry, Mid, Offlane, GPM, XPM, MMR, Skill Rating, ranks, heróis) e os nomes Dota Tools, Roles Assistant, Match Review e Usage não são traduzidos.
+
+Para traduzir um texto novo: no JavaScript, use `t('texto em português')` (com `{n}` para partes variáveis e `tn(n, singular, plural)` para plurais); no HTML fixo, basta escrever em português. Depois, acrescente a tradução em `I18N_EN` (no primeiro `<script>` de `index.html`), com o texto em português como chave. Mensagens de erro do Worker continuam em português e são traduzidas no navegador pela mesma tabela.
+
 ## Como a nota é calculada
 
 O app mantém três indicadores por jogador e posição:

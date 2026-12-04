@@ -622,6 +622,13 @@ a{color:var(--p2)}
 @media(prefers-reduced-motion:reduce){.spin,.skel,.sk{animation:none}}
 @media(max-width:820px){.board{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.pref{flex-wrap:wrap}.pref .pcs{flex:1 1 100%}.pc{flex:1;width:auto}.acc a{max-width:160px}}
 @media(prefers-reduced-motion:no-preference){.slot.fresh{animation:pop .35s ease-out}@keyframes pop{from{transform:translateY(8px);opacity:.3}}}
+/* seletor de idioma */
+.lsw{display:inline-flex;background:var(--field);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
+.lsw button{min-height:34px;padding:0 14px;border:0;border-radius:7px;background:none;font-size:13px;font-weight:700;color:var(--mute)}
+.lsw button:hover{color:var(--ink)}
+.lsw button[aria-pressed=true]{background:var(--panel2);color:var(--ink);box-shadow:inset 0 -2px 0 var(--red)}
+.foot>[data-lang]{display:block}.foot .lsw,.mfoot .lsw{margin-bottom:10px}.foot .lsw button,.mfoot .lsw button{min-height:28px;padding:0 10px;font-size:12px}
+.lang-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
 </style>
 </head>
 <body>
@@ -629,7 +636,7 @@ a{color:var(--p2)}
 <aside class="side">
   <div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg-dt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#262d38"/><stop offset="1" stop-color="#141820"/></linearGradient></defs><path d="M16 1.9 28.3 9v14L16 30.1 3.7 23V9Z" fill="url(#lg-dt)" stroke="#d9472b" stroke-width="1.8" stroke-linejoin="round"/><path d="M16 9.3 22.9 14.3 20.2 22.4H11.8L9.1 14.3Z" fill="none" stroke="#3a4350" stroke-width="1" stroke-linejoin="round"/><g stroke-width="1.6" stroke-linecap="round"><path d="M16 16v-6.7" stroke="#e2564a"/><path d="M16 16l6.9-1.7" stroke="#4f8fe6"/><path d="M16 16l4.2 6.4" stroke="#e39a3b"/><path d="M16 16l-4.2 6.4" stroke="#3fb58e"/><path d="M16 16l-6.9-1.7" stroke="#a77be0"/></g><circle cx="16" cy="9.3" r="2.3" fill="#e2564a"/><circle cx="22.9" cy="14.3" r="2.3" fill="#4f8fe6"/><circle cx="20.2" cy="22.4" r="2.3" fill="#e39a3b"/><circle cx="11.8" cy="22.4" r="2.3" fill="#3fb58e"/><circle cx="9.1" cy="14.3" r="2.3" fill="#a77be0"/><circle cx="16" cy="16" r="3.1" fill="#e9ecf1" stroke="#141820" stroke-width="1.2"/></svg><span>Dota Tools</span></div>
   <nav class="nav" id="nav">
-    <a href="#draft" data-v="draft"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 4v16M13 4v16M18 4v16" opacity=".6"/></svg>Draft</a>
+    <a href="#roles" data-v="roles"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 4v16M13 4v16M18 4v16" opacity=".6"/></svg><span>Roles<span class="lg"> Assistant</span></span></a>
     <a href="#review" data-v="review"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16M4 10h16M4 15h9M4 20h6"/><circle cx="18" cy="17.5" r="3"/><path d="M20.2 19.7 22 21.5"/></svg><span><span class="lg">Match </span>Review</span></a>
     <a href="#ajustes" data-v="ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>Ajustes</span></a>
     <a href="#jogadores" data-v="jogadores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14.5c2.3 0 4 1.5 4.5 4"/></svg><span><span class="lg">Gerenciar </span><span class="sm">J</span><span class="lg">j</span>ogadores</span></a>
@@ -637,10 +644,10 @@ a{color:var(--p2)}
     <a href="#sobre" data-v="sobre"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.5" r=".6" fill="currentColor"/></svg><span>Sobre</span></a>
   </nav>
   <div class="svc" data-svc></div>
-  <p class="foot">Estatísticas: OpenDota. Nomes e IDs: Steam.<span class="ver" data-ver></span></p>
+  <p class="foot"><span data-lang></span><span>Estatísticas: OpenDota. Nomes e IDs: Steam.</span><span class="ver" data-ver></span></p>
 </aside>
 <main>
-<div class="wrap view" id="view-draft">
+<div class="wrap view" id="view-roles">
   <h1>Roles Assistant</h1>
   <p class="sub">Marque quem vai jogar e clique em <b>Calcular posições</b>. A sugestão combina preferência, desempenho recente e rank.</p>
 
@@ -693,6 +700,9 @@ a{color:var(--p2)}
 <div class="wrap view" id="view-ajustes" hidden>
   <h1>Ajustes</h1>
   <p class="sub">As mudanças valem na hora para o resultado atual e ficam salvas neste navegador.</p>
+  <div class="panel"><h3>Idioma</h3>
+    <div class="lang-row"><span data-lang></span><span class="mute">Termos técnicos do Dota, como Carry, Mid, GPM e os nomes dos heróis, ficam em inglês nos dois idiomas.</span></div>
+  </div>
   <div class="panel"><h3>Como a nota é calculada</h3>
     <p class="mute" style="margin:0">Cada jogador recebe um <b>Skill Rating</b> de 0 a 100 por posição, comparando farm, experiência, luta e push de cada partida com quem jogou o mesmo herói (50 = típico daquele herói). A <b>Confiança</b> mostra quanto dá para confiar na nota, pelo número de partidas avaliadas. A <b>Contribuição para vitórias</b> é a taxa de vitória ajustada, só como referência. A distribuição soma Skill, preferência e, se ativados, rodízio e sinergia, com pesos fixos.</p>
   </div>
@@ -707,7 +717,7 @@ a{color:var(--p2)}
   </div>
   <div class="panel"><h3>Opções de cálculo</h3>
     <div class="opt">
-      <label class="switch"><input type="checkbox" id="optRot"><span class="sw"></span><span class="swt"><b>Calcular com rodízio</b><small>Quem jogou longe das posições preferidas nos últimos 14 dias ganha prioridade nas próximas composições. Para funcionar, confirme a composição no Draft quando o grupo for jogar com ela.</small></span></label>
+      <label class="switch"><input type="checkbox" id="optRot"><span class="sw"></span><span class="swt"><b>Calcular com rodízio</b><small>Quem jogou longe das posições preferidas nos últimos 14 dias ganha prioridade nas próximas composições. Para funcionar, confirme a composição no Roles Assistant quando o grupo for jogar com ela.</small></span></label>
       <div class="optx" id="rotX"></div>
     </div>
     <div class="opt">
@@ -716,7 +726,7 @@ a{color:var(--p2)}
     </div>
   </div>
   <div class="panel"><div class="phead"><h3>Validação do modelo</h3><button class="btn sm" id="valRun">Rodar validação</button></div>
-    <p class="mute" style="margin:0">Testa o modelo com os jogadores do último cálculo no Draft: estabilidade da nota entre metades do histórico, correlação com o MMR e previsão de vitória em partidas separadas para teste. Para resultados mais confiáveis, calcule antes com 5 jogadores e um período longo.</p>
+    <p class="mute" style="margin:0">Testa o modelo com os jogadores do último cálculo no Roles Assistant: estabilidade da nota entre metades do histórico, correlação com o MMR e previsão de vitória em partidas separadas para teste. Para resultados mais confiáveis, calcule antes com 5 jogadores e um período longo.</p>
     <div id="valOut"></div>
   </div>
 </div>
@@ -831,7 +841,7 @@ a{color:var(--p2)}
     <div class="cw" id="abPref"></div>
     <ul>
       <li><b>Vetos:</b> uma posição vetada nunca é sugerida, e o jogador não pode ser fixado nela.</li>
-      <li><b>Rodízio (opcional):</b> quem jogou longe das preferências nos últimos 14 dias ganha até <span data-ab="rot"></span> pontos nas posições que prefere. Só conta composições confirmadas no Draft.</li>
+      <li><b>Rodízio (opcional):</b> quem jogou longe das preferências nos últimos 14 dias ganha até <span data-ab="rot"></span> pontos nas posições que prefere. Só conta composições confirmadas no Roles Assistant.</li>
       <li><b>Sinergia (opcional):</b> duplas de lane (Carry + Suporte 5 e Offlane + Suporte 4) ganham ou perdem até <span data-ab="syn"></span> pontos conforme a taxa de vitória jogando juntas.</li>
     </ul>
     <figure class="figc">
@@ -855,13 +865,604 @@ a{color:var(--p2)}
     </ul>
   </section>
 </div>
-<footer class="mfoot"><div class="svc" data-svc></div>Estatísticas: OpenDota. Nomes e IDs: Steam. <span class="ver" data-ver></span></footer>
+<footer class="mfoot"><div class="svc" data-svc></div><div data-lang></div><span>Estatísticas: OpenDota. Nomes e IDs: Steam.</span> <span class="ver" data-ver></span></footer>
 </main>
 </div>
 
 <script>
+// Traduções para o inglês (EN). A chave é o texto em português, exatamente como aparece no código ou no HTML.
+// Para traduzir um texto novo: use t('texto') no JavaScript (ou deixe no HTML fixo) e acrescente a linha aqui.
+// Não traduza termos técnicos do Dota nem nomes: Dota Tools, Roles Assistant, Match Review, Usage, Skill Rating,
+// Carry, Mid, Offlane, Core, GPM, XPM, MMR, ranks e heróis.
+const I18N_EN={
+dict:{
+"{n} partida": "{n} match",
+"{n} partidas": "{n} matches",
+"Verificando.": "Checking.",
+"O app ainda não precisou deste serviço nesta visita.": "The app has not needed this service during this visit yet.",
+"Última verificação às {h}": "Last checked at {h}",
+", em {ms} ms": ", in {ms} ms",
+"Serviços": "Services",
+"quase lá…": "almost there…",
+"≈ {s} s restantes": "≈ {s} s left",
+"finalizando…": "finishing…",
+"Calculando…": "Calculating…",
+"Calcular posições": "Calculate positions",
+"Limite de chamadas do OpenDota atingido. Espere um minuto.": "OpenDota rate limit reached. Wait a minute.",
+"OpenDota respondeu {s}": "OpenDota responded {s}",
+"Atualizando perfis da Steam…": "Updating Steam profiles…",
+"Consultando Steam: {v}…": "Looking up Steam: {v}…",
+"Não consegui resolver: {list}. Selecione e calcule para tentar de novo ou vincular manualmente.": "Could not resolve: {list}. Select and calculate to try again or link manually.",
+"Worker desatualizado: publique o código novo de worker/steam-proxy.js": "Outdated Worker: deploy the new worker/steam-proxy.js code",
+"Worker respondeu {s}": "Worker responded {s}",
+"no histórico todo": "across the whole history",
+"em 6 meses": "in 6 months",
+"em {n} ano": "in {n} year",
+"em {n} anos": "in {n} years",
+"em {n} dias": "in {n} days",
+"Carregando referências de desempenho…": "Loading performance benchmarks…",
+"Baixando referências de heróis do OpenDota ({i}/{n})…": "Downloading hero benchmarks from OpenDota ({i}/{n})…",
+"Sem rank": "Unranked",
+"#{lb} no ranking": "#{lb} on the leaderboard",
+"Sem conta": "No account",
+"Perfil não resolvido": "Profile not resolved",
+"Não consegui consultar a sequência de vitórias desta conta no OpenDota. Tento de novo na próxima atualização.": "Could not get this account's win streak from OpenDota. I will try again on the next update.",
+"Sequência de vitórias indisponível": "Win streak unavailable",
+"A última foi em {d}.": "The last one was on {d}.",
+"{n} vitórias seguidas nas últimas partidas ranqueadas desta conta.": "{n} wins in a row in this account's latest ranked matches.",
+"{n} vitórias seguidas nas últimas partidas desta conta.": "{n} wins in a row in this account's latest matches.",
+"{n} vitórias seguidas": "{n} wins in a row",
+"Pos {x} vetada": "Pos {x} vetoed",
+"a definir · veta {list}": "not set · vetoes {list}",
+" e ": " and ",
+"preferência a definir": "preference not set",
+"Sem conta cadastrada": "No account added",
+"Fixar": "Lock",
+"Clique para recolher": "Click to collapse",
+"Clique de novo para fixar uma posição": "Click again to lock a position",
+"Clique para selecionar": "Click to select",
+"{n} conta Steam": "{n} Steam account",
+"{n} contas Steam": "{n} Steam accounts",
+"Tirar {n} da seleção": "Remove {n} from the selection",
+"Colocar {n} na seleção": "Add {n} to the selection",
+"Tirar da seleção": "Remove from selection",
+"Selecionar": "Select",
+"Preferência, da maior para a menor": "Preference, from most to least preferred",
+"Conta Steam": "Steam account",
+"Não consegui obter o ID desta conta. Calcule para tentar de novo ou vincular manualmente.": "Could not get this account's ID. Calculate to try again or link it manually.",
+"Fixar posição": "Lock position",
+"Livre": "Free",
+"(vetada)": "(vetoed)",
+"jogando": "playing",
+"Máximo de 5 jogadores.": "Up to 5 players.",
+"Não foi possível ler o histórico ({e}).": "Could not read the history ({e}).",
+"{n} composição confirmada nos últimos {d} dias.": "{n} lineup confirmed in the last {d} days.",
+"{n} composições confirmadas nos últimos {d} dias.": "{n} lineups confirmed in the last {d} days.",
+"Selecione pelo menos um jogador.": "Select at least one player.",
+"Preparando…": "Preparing…",
+"Consultando perfis da Steam…": "Looking up Steam profiles…",
+"Buscando estatísticas de {n} ({i}/{t})": "Fetching stats for {n} ({i}/{t})",
+"Falha de rede": "Network error",
+"STRATZ falhou para {n}; usando OpenDota…": "STRATZ failed for {n}; using OpenDota…",
+"Buscando parceiros de {n}…": "Fetching teammates of {n}…",
+"Lendo o histórico do rodízio…": "Reading the rotation history…",
+"{n} jogador sem dados: usando só preferência para ele.": "{n} player without data: using only their preference.",
+"{n} jogadores sem dados: usando só preferência para eles.": "{n} players without data: using only their preferences.",
+"Referências de desempenho: {ok} de {n} heróis prontos. O restante está sendo baixado em segundo plano e entra no próximo cálculo; até lá, essas partidas contam só para jogos e vitórias.": "Performance benchmarks: {ok} of {n} heroes ready. The rest is downloading in the background and will be used in the next calculation; until then, those matches only count toward games and wins.",
+"STRATZ indisponível para {list} ({e}). Usado o OpenDota.": "STRATZ unavailable for {list} ({e}). Used OpenDota instead.",
+"Dados atualizados ({s}).": "Data updated ({s}).",
+"Nenhuma combinação possível: os vetos e as posições fixadas dos jogadores selecionados se chocam. Ajuste uma fixação ou um veto.": "No possible lineup: the vetoes and locked positions of the selected players conflict. Change a lock or a veto.",
+"Confiança {p}%": "Confidence {p}%",
+"Sem nota": "No rating",
+"Skill Rating {v} de 100": "Skill Rating {v} out of 100",
+"alta": "high",
+"média": "medium",
+"baixa": "low",
+"mínima": "minimal",
+"Aleatório": "Random",
+"Confiança": "Confidence",
+"Preferência": "Preference",
+"Jogos": "Games",
+"completada no matchmaking": "filled by matchmaking",
+"fixado": "locked",
+"prioridade de rodízio": "rotation priority",
+"Skill Rating {v} de 100 · classe {g}": "Skill Rating {v} out of 100 · grade {g}",
+"a definir": "not set",
+"nenhum": "none",
+"Sinergia das duplas:": "Lane pair synergy:",
+"em {n} jogo juntos": "in {n} game together",
+"em {n} jogos juntos": "in {n} games together",
+"sem jogos juntos": "no games together",
+"Skill médio do time": "Team average Skill",
+"Copiar para o Discord": "Copy for Discord",
+"Composição confirmada ✓": "Lineup confirmed ✓",
+"Confirmar composição": "Confirm lineup",
+"Copiado.": "Copied.",
+"Confirmando…": "Confirming…",
+"Registrada para o rodízio.": "Saved for the rotation.",
+"Não foi possível confirmar: {e}": "Could not confirm: {e}",
+"Alternativas próximas (diferença na pontuação da distribuição)": "Close alternatives (difference in lineup score)",
+"Jogador": "Player",
+"Posição vetada por {n}": "Position vetoed by {n}",
+"vetada": "vetoed",
+"Skill {s} ({g}) · {r} no grupo · Confiança {c}% ({n} partidas avaliadas) · Preferência {p}": "Skill {s} ({g}) · {r} in the group · Confidence {c}% ({n} rated matches) · Preference {p}",
+"Rodízio +{v}": "Rotation +{v}",
+"Pontuação na distribuição {v}": "Lineup score {v}",
+"Perfil": "Profile",
+"sem dados": "no data",
+"Não consegui obter o ID numérico desta conta pela Steam.": "Could not get this account's numeric ID from Steam.",
+"Tentar de novo": "Try again",
+"ou cole o Friend ID / link do Dotabuff": "or paste the Friend ID / Dotabuff link",
+"Vincular": "Link",
+"{n} avaliada": "{n} rated",
+"{n} avaliadas": "{n} rated",
+"{p}% vitórias": "{p}% wins",
+"{n} sem posição definida": "{n} without a defined position",
+"{n} sem lane (posição estimada)": "{n} without a lane (estimated position)",
+"só últimas 20": "latest 20 only",
+"limitado às 3.000 mais recentes": "limited to the 3,000 most recent",
+"fonte": "source",
+"(STRATZ falhou)": "(STRATZ failed)",
+"Skill Rating: 0–100 contra quem joga o mesmo herói (50 = típico)": "Skill Rating: 0–100 against players of the same hero (50 = typical)",
+"Confiança da nota, pelo número de partidas avaliadas": "Rating confidence, based on the number of rated matches",
+"Contribuição para vitórias: taxa de vitória ajustada para poucas partidas": "Win contribution: win rate adjusted for few matches",
+"Vit. aj.": "Adj. WR",
+"Sem partidas no período (perfil privado ou inativo). Skill fica em 50 com confiança zero.": "No matches in the period (private or inactive profile). Skill stays at 50 with zero confidence.",
+"Perfil em todas as partidas avaliadas.": "Profile across all rated matches.",
+"Supporting: sem dados suficientes (visão não está disponível; só cura é medida).": "Supporting: not enough data (vision is not available; only healing is measured).",
+"Supporting mede só cura.": "Supporting measures healing only.",
+"Calcule uma composição no Roles Assistant primeiro. A validação usa os jogadores do último cálculo.": "Calculate a lineup in Roles Assistant first. The validation uses the players from the last calculation.",
+"dados insuficientes": "not enough data",
+"boa": "good",
+"moderada": "moderate",
+"fraca": "weak",
+"Estabilidade entre metades do histórico": "Stability between history halves",
+"{n} combinações jogador × posição com 10+ partidas. Diferença média entre as duas metades: {d}. Estabilidade {v} (r ≥ 0,6 boa; 0,35–0,6 moderada).": "{n} player × position pairs with 10+ matches. Average difference between the two halves: {d}. {v} stability (r ≥ 0.6 good; 0.35–0.6 moderate).",
+"{v} pontos": "{v} points",
+"Correlação com o MMR": "Correlation with MMR",
+"{n} jogadores com rank e 10+ partidas avaliadas.": "{n} players with a rank and 10+ rated matches.",
+"Poucos jogadores para concluir algo.": "Too few players to conclude anything.",
+"Com tão poucos jogadores, o resultado é só um indício.": "With so few players, the result is only a hint.",
+"Como a nota compara cada jogador com todos os ranks, espera-se correlação positiva (ρ ≥ 0,4).": "Since the rating compares each player against all ranks, a positive correlation is expected (ρ ≥ 0.4).",
+"Previsão de vitória fora da amostra": "Out-of-sample win prediction",
+"Nota calculada com as 70% partidas mais antigas e testada em {n} partidas mais recentes. 0,50 = sem poder de previsão. Em partidas públicas, valores entre 0,52 e 0,60 já indicam sinal real, porque o resultado depende de outros 9 jogadores.": "Rating calculated with the oldest 70% of matches and tested on {n} more recent matches. 0.50 = no predictive power. In public matches, values between 0.52 and 0.60 already show a real signal, because the result depends on 9 other players.",
+"Dependência entre desempenho e resultado": "Dependence between performance and result",
+"Quanto a métrica de uma partida \"adivinha\" se ela foi vencida. Acima de 0,80, a nota estaria medindo mais o resultado do time do que o jogador; entre 0,60 e 0,80 é o esperado (quem vence farma mais).": "How much a match's metric \"guesses\" whether it was won. Above 0.80, the rating would be measuring the team's result more than the player; between 0.60 and 0.80 is expected (winners farm more).",
+"Resultado com {n} jogador do último cálculo.": "Result with {n} player from the last calculation.",
+"Resultado com {n} jogadores do último cálculo.": "Result with {n} players from the last calculation.",
+"Estes números testam o modelo nos dados de vocês; não são garantia de precisão.": "These numbers test the model on your group's data; they do not guarantee accuracy.",
+"Servidor respondeu {s}": "Server responded {s}",
+"Não foi possível falar com o servidor ({e}). Mostrando a última lista conhecida; edição desativada até a conexão voltar.": "Could not reach the server ({e}). Showing the last known list; editing is disabled until the connection is back.",
+"Sincronizado": "Synced",
+"Sincronizando…": "Syncing…",
+"Banco não configurado": "Database not configured",
+"Sem conexão": "Offline",
+"o Worker publicado ainda não tem a rota de tokens": "the deployed Worker does not have the tokens route yet",
+"Tokens do STRATZ indisponíveis: {e}. Publique o código atual de worker/steam-proxy.js no Cloudflare e confira o secret TOKEN_KEY.": "STRATZ tokens unavailable: {e}. Deploy the current worker/steam-proxy.js code to Cloudflare and check the TOKEN_KEY secret.",
+"Token salvo e criptografado; só os 4 últimos caracteres são mostrados": "Token saved and encrypted; only the last 4 characters are shown",
+"Trocar": "Change",
+"Remover o token do STRATZ desta conta": "Remove this account's STRATZ token",
+"Remover": "Remove",
+"Opcional: com o token do dono da conta, o app usa o STRATZ para saber a posição de cada partida": "Optional: with the account owner's token, the app uses STRATZ to get the position of each match",
+"Novo token do STRATZ": "New STRATZ token",
+"Cole o token do STRATZ": "Paste the STRATZ token",
+"Token do STRATZ desta conta": "STRATZ token for this account",
+"Salvar token": "Save token",
+"Cancelar": "Cancel",
+"Remover conta": "Remove account",
+"Remover esta conta do jogador": "Remove this account from the player",
+"VETADA": "VETOED",
+"(arraste para ordenar, toque para tirar o veto)": "(drag to reorder, tap to remove the veto)",
+"(arraste para ordenar, toque para vetar)": "(drag to reorder, tap to veto)",
+"Ordem de preferência": "Preference order",
+"Cada jogador pode vetar no máximo 2 posições.": "Each player can veto up to 2 positions.",
+"Pos {r} vetada. Clique em Salvar para confirmar.": "Pos {r} vetoed. Click Save to confirm.",
+"Pos {r} liberada. Clique em Salvar para confirmar.": "Pos {r} allowed again. Click Save to confirm.",
+"em todas": "on all",
+"ativo": "on",
+"em {a} de {n}": "on {a} of {n}",
+"Só OpenDota": "OpenDota only",
+"Preferência a definir": "Preference not set",
+"Novo jogador": "New player",
+"{n} conta da Steam": "{n} Steam account",
+"{n} contas da Steam": "{n} Steam accounts",
+"Nenhuma conta": "No accounts",
+"Não salvo": "Not saved",
+"Nome": "Name",
+"Nome do jogador": "Player name",
+"Preferência de posição": "Position preference",
+"Arraste para ordenar, da mais para a menos preferida. Toque para vetar (até 2).": "Drag to reorder, from most to least preferred. Tap to veto (up to 2).",
+"Contas da Steam": "Steam accounts",
+"Adicionar conta": "Add account",
+"Cole o link do perfil da Steam": "Paste the Steam profile link",
+"Nova conta Steam": "New Steam account",
+"Adicionar": "Add",
+"Descartar": "Discard",
+"Remover jogador": "Remove player",
+"Salvar": "Save",
+"Outra pessoa alterou este jogador. Salvar vai sobrescrever com a sua versão.": "Someone else changed this player. Saving will overwrite it with your version.",
+"Outra pessoa removeu este jogador. Salvar vai recriá-lo.": "Someone else removed this player. Saving will recreate it.",
+"Informe o nome.": "Enter the name.",
+"Há um link no campo de nova conta: clique em \"Adicionar conta\" ou apague o campo.": "There is a link in the new account field: click \"Add account\" or clear the field.",
+"Descartar alterações": "Discard changes",
+"Cole o link de um perfil da Steam, como https://steamcommunity.com/id/nome/ ou /profiles/7656119…": "Paste a Steam profile link, like https://steamcommunity.com/id/name/ or /profiles/7656119…",
+"Essa conta já está neste jogador.": "This account is already on this player.",
+"Essa conta também está em {n}. Clique em Salvar para confirmar.": "This account is also on {n}. Click Save to confirm.",
+"Clique em Salvar para confirmar.": "Click Save to confirm.",
+"Cole o token do STRATZ desta conta.": "Paste this account's STRATZ token.",
+"Salvando…": "Saving…",
+"O Worker não confirmou o salvamento: o código publicado no Cloudflare está desatualizado. Publique o worker/steam-proxy.js atual e crie o secret TOKEN_KEY.": "The Worker did not confirm the save: the code deployed to Cloudflare is outdated. Deploy the current worker/steam-proxy.js and create the TOKEN_KEY secret.",
+"Token salvo e criptografado. Só os 4 últimos caracteres ficam visíveis.": "Token saved and encrypted. Only the last 4 characters are visible.",
+"Confirmar": "Confirm",
+"O Worker não confirmou a remoção: o código publicado no Cloudflare está desatualizado.": "The Worker did not confirm the removal: the code deployed to Cloudflare is outdated.",
+"Token removido.": "Token removed.",
+"Salvo para todos.": "Saved for everyone.",
+"Confirmar remoção": "Confirm removal",
+"Removendo…": "Removing…",
+"Jogadores do grupo em times opostos": "Group players on opposite teams",
+"Hoje": "Today",
+"Ontem": "Yesterday",
+"agora há pouco": "just now",
+"há {n} min": "{n} min ago",
+"há {n} h": "{n} h ago",
+"há {n} dia": "{n} day ago",
+"há {n} dias": "{n} days ago",
+"Partidas": "Matches",
+"de {t} em {d} dias": "of {t} in {d} days",
+"Vitórias": "Wins",
+"Derrotas": "Losses",
+"Partidas com jogadores do grupo em times opostos": "Matches with group players on opposite teams",
+"+{n} dividida": "+{n} split",
+"+{n} divididas": "+{n} split",
+"Aproveitamento": "Win rate",
+"Herói ainda não buscado. Clique em Atualizar.": "Hero not fetched yet. Click Update.",
+"Herói desconhecido": "Unknown hero",
+"O OpenDota não informou o rank dos jogadores desta partida.": "OpenDota did not report the ranks of the players in this match.",
+"Nível médio sem dados": "No average rank data",
+"Abrir a partida no OpenDota": "Open the match on OpenDota",
+"(Brasília)": "(Brasília time)",
+"Relatório de cada jogador do grupo nesta partida, pelo dota2.ai": "Report for each group player in this match, by dota2.ai",
+"Relatório": "Report",
+"{n} partida nos últimos {d} dias": "{n} match in the last {d} days",
+"{n} partidas nos últimos {d} dias": "{n} matches in the last {d} days",
+"Mostrando só as partidas em que todas as contas escolhidas jogaram juntas.": "Showing only matches where all the selected accounts played together.",
+"Contas": "Accounts",
+"Todas": "All",
+"Atualizando…": "Updating…",
+"Atualizar": "Update",
+"O Worker publicado ainda não tem o Match Review. A lista mostra só as partidas que este navegador buscou e ainda não é compartilhada com o grupo.": "The deployed Worker does not have Match Review yet. The list only shows matches this browser fetched and is not shared with the group yet.",
+"Não foi possível carregar o histórico do grupo: {e}": "Could not load the group history: {e}",
+"A lista mostra só as partidas que este navegador já buscou.": "The list only shows matches this browser has already fetched.",
+"Atualizado às {h}.": "Updated at {h}.",
+"Nenhuma partida dos últimos {d} dias com todas as contas escolhidas juntas.": "No matches in the last {d} days with all the selected accounts together.",
+"Nenhuma partida dos últimos {d} dias com a conta escolhida.": "No matches in the last {d} days with the selected account.",
+"Mostrar todas as contas": "Show all accounts",
+"Sem dados para mostrar.": "No data to show.",
+"Nenhuma partida ranqueada nos últimos {d} dias.": "No ranked matches in the last {d} days.",
+"Clique em <b>Atualizar<\/b> para buscar no OpenDota.": "Click <b>Update<\/b> to fetch from OpenDota.",
+"Conferindo as contas da Steam…": "Checking Steam accounts…",
+"Nenhuma conta do grupo tem ID da Steam resolvido. Confira os links em Gerenciar jogadores.": "No group account has a resolved Steam ID. Check the links in Manage players.",
+"Buscando partidas no OpenDota: conta {i} de {n}…": "Fetching matches from OpenDota: account {i} of {n}…",
+"Calculando o nível médio: partida {i} de {n}…": "Calculating the average rank: match {i} of {n}…",
+"Não consegui buscar as partidas de: {list}. Tente de novo em um minuto.": "Could not fetch matches for: {list}. Try again in a minute.",
+"As partidas novas não foram salvas no histórico do grupo: {e}": "The new matches were not saved to the group history: {e}",
+"O Worker não respondeu.": "The Worker did not respond.",
+"Limite do dota2.ai atingido.": "dota2.ai limit reached.",
+"o dota2.ai não encontrou este herói na partida.": "dota2.ai did not find this hero in the match.",
+"o replay da partida ainda não foi analisado.": "the match replay has not been analyzed yet.",
+"a análise falhou no dota2.ai.": "the analysis failed on dota2.ai.",
+"o dota2.ai respondeu \"{s}\".": "dota2.ai responded \"{s}\".",
+"sem status": "no status",
+"O dota2.ai não conseguiu analisar o replay desta partida.": "dota2.ai could not analyze this match's replay.",
+"Como corrigir:": "How to fix:",
+"Resumo": "Summary",
+"O que foi bem": "What went well",
+"O que mudar": "What to change",
+"Foco para a próxima partida": "Focus for the next match",
+"Quando:": "When:",
+"O que fazer:": "What to do:",
+"Por quê:": "Why:",
+"Análise por fase do jogo": "Analysis by game phase",
+"O que o replay não mostra": "What the replay does not show",
+"Abrir o relatório completo no dota2.ai": "Open the full report on dota2.ai",
+"Buscando o placar da partida…": "Fetching the match scoreboard…",
+"O placar não mostra o herói deste jogador (perfil do Dota com dados privados). Sem o herói não dá para gerar o relatório.": "The scoreboard does not show this player's hero (Dota profile with private data). Without the hero, the report cannot be generated.",
+"Não foi possível gerar o relatório: {e}": "Could not generate the report: {e}",
+"O relatório depende da análise do replay.": "The report depends on the replay analysis.",
+"Na fila: o dota2.ai permite cerca de 5 análises a cada 10 minutos. Tentando de novo às {h}.": "Queued: dota2.ai allows about 5 analyses every 10 minutes. Trying again at {h}.",
+"Procurando um relatório já gerado…": "Looking for an existing report…",
+"O relatório deste jogador ainda não foi gerado. Leva cerca de 3 minutos e conta no limite de análises do dota2.ai.": "This player's report has not been generated yet. It takes about 3 minutes and counts toward the dota2.ai analysis limit.",
+"Gerar relatório": "Generate report",
+"Na fila: limite de análises do dota2.ai. Tentando de novo em 2 minutos.": "Queued: dota2.ai analysis limit. Trying again in 2 minutes.",
+"Baixando e analisando o replay da partida no dota2.ai (cerca de 1 minuto)…": "Downloading and analyzing the match replay on dota2.ai (about 1 minute)…",
+"Gerando o relatório (cerca de 3 minutos)…": "Generating the report (about 3 minutes)…",
+"Relatório pronto": "Report ready",
+"Com erro": "Error",
+"Sem relatório": "No report",
+"Na fila": "Queued",
+"Gerando": "Generating",
+"{t} de jogo": "{t} game time",
+"Partida": "Match",
+"Nível médio": "Average rank",
+"Esta partida não está no Match Review dos últimos 14 dias.": "This match is not in the Match Review for the last 14 days.",
+"O Worker publicado ainda não tem o relatório do dota2.ai. Ele fica disponível assim que a nova versão do Worker for publicada (automático no merge).": "The deployed Worker does not have the dota2.ai report yet. It becomes available as soon as the new Worker version is deployed (automatic on merge).",
+"Não foi possível buscar a partida no dota2.ai: {e}": "Could not fetch the match from dota2.ai: {e}",
+"Não foi possível analisar o replay: {e}": "Could not analyze the replay: {e}",
+"{n} jogadores ainda sem relatório. Escolha em cada um ou": "{n} players still without a report. Choose for each one or",
+"Gerar para todos": "Generate for all",
+"Carregando a partida…": "Loading the match…",
+"Herói indisponível": "Hero unavailable",
+"Patrimônio": "Net worth",
+"Voltar à lista": "Back to the list",
+"Abrir no OpenDota": "Open on OpenDota",
+"Relatórios gerados pelo <a href=\"https://dota2.ai/\" target=\"_blank\" rel=\"noopener\">dota2.ai<\/a> a partir do replay da partida, em inglês. Escolha para quem gerar; os relatórios prontos ficam salvos para o grupo e você pode sair desta tela enquanto eles são gerados.": "Reports generated by <a href=\"https://dota2.ai/\" target=\"_blank\" rel=\"noopener\">dota2.ai<\/a> from the match replay, in English. Choose who to generate them for; finished reports are saved for the group and you can leave this screen while they are generated.",
+"Indisponível": "Unavailable",
+"Tranquilo": "OK",
+"Atenção": "Warning",
+"Crítico": "Critical",
+"de {n} {u}": "of {n} {u}",
+"Últimos 7 dias": "Last 7 days",
+"hoje": "today",
+"Relatórios do Match Review": "Match Review reports",
+"API pública e gratuita, sem chave. O site limita os pedidos por IP em intervalos curtos (cerca de 5 relatórios a cada 10 minutos, segundo terceiros) e não publica limite diário. Relatórios guardados não chamam o dota2.ai de novo.": "Free public API, no key. The site limits requests per IP over short intervals (about 5 reports every 10 minutes, according to third parties) and does not publish a daily limit. Saved reports do not call dota2.ai again.",
+"O Worker publicado ainda não conta o uso do dota2.ai. A contagem começa quando a nova versão do Worker for publicada.": "The deployed Worker does not count dota2.ai usage yet. Counting starts when the new Worker version is deployed.",
+"Limite atingido": "Limit reached",
+"Hoje (UTC), pelo Worker do grupo": "Today (UTC), through the group's Worker",
+"Chamadas feitas pelo Worker": "Calls made by the Worker",
+"Limite dos termos de uso da Steam: 100.000 chamadas por dia, por chave.": "Steam terms of use limit: 100,000 calls per day, per key.",
+"Requisições ao Worker": "Requests to the Worker",
+"Plano gratuito: 100.000 requisições por dia, zeradas às 00:00 UTC.": "Free plan: 100,000 requests per day, reset at 00:00 UTC.",
+"Banco da lista de jogadores": "Player list database",
+"Plano gratuito: 100.000 linhas gravadas e 5 milhões lidas por dia.": "Free plan: 100,000 rows written and 5 million read per day.",
+"Token padrão: 10.000 chamadas por dia, 2.000 por hora e 250 por minuto, compartilhadas pelo grupo. Cada jogador consome 1 chamada a cada 100 partidas.": "Default token: 10,000 calls per day, 2,000 per hour and 250 per minute, shared by the group. Each player uses 1 call per 100 matches.",
+"Chamadas deste navegador": "Calls from this browser",
+"O OpenDota informa {n} chamadas restantes hoje.": "OpenDota reports {n} calls left today.",
+"Sem chave, o limite é de 2.000 chamadas por dia e 60 por minuto, contados por IP. Cada pessoa tem o próprio limite, então o número é deste navegador.": "Without a key, the limit is 2,000 calls per day and 60 per minute, counted per IP. Each person has their own limit, so the number is for this browser.",
+"Dados do Worker atualizados às {h}. Atualiza sozinho a cada 30 s.": "Worker data updated at {h}. Refreshes automatically every 30 s.",
+"às {h} no seu horário": "at {h} your time",
+"{p}% do dia": "{p}% of the day",
+"Sem dados do Worker: {e}": "No Worker data: {e}",
+"{n} partidas → {p}%": "{n} matches → {p}%",
+"partidas avaliadas": "rated matches",
+"Versão {v} · {d}": "Version {v} · {d}",
+"Idioma": "Language",
+"{d}/{m}": "{m}/{d}",
+"Suporte 4": "Support 4",
+"Suporte 5": "Support 5",
+"Funcionando": "Working",
+"Lento": "Slow",
+"Fora do ar": "Down",
+"Não usado": "Not used",
+"Vitória": "Win",
+"Derrota": "Loss",
+"Vitória e derrota": "Win and loss",
+"Fase de rotas": "Laning",
+"Habilidades e itens": "Skills and items",
+"Visão e macro": "Vision and macro",
+"Meio de jogo": "Midgame",
+"Fim de jogo": "Lategame",
+"Plano de jogo": "Game plan",
+"Lutas": "Teamfights",
+"dom": "Sun",
+"seg": "Mon",
+"ter": "Tue",
+"qua": "Wed",
+"qui": "Thu",
+"sex": "Fri",
+"sáb": "Sat",
+"Experiência": "Experience",
+"Luta": "Fighting",
+"Estatísticas das partidas": "Match statistics",
+"Rank e posições das partidas, pelo Worker": "Rank and match positions, through the Worker",
+"Nomes e fotos dos perfis": "Profile names and pictures",
+"Servidor do grupo (Cloudflare Worker e banco D1)": "Group server (Cloudflare Worker and D1 database)",
+"chamadas": "calls",
+"requisições": "requests",
+"linhas gravadas": "rows written",
+"linhas lidas": "rows read",
+"relatórios pedidos": "reports requested",
+"Relatórios pedidos": "Reports requested",
+"Chamadas ao site": "Calls to the site",
+"Vezes no limite": "Times at the limit",
+"Guardados no banco": "Saved in the database",
+"sem resposta": "no response",
+"Worker desatualizado": "Outdated Worker",
+"banco D1 não configurado": "D1 database not configured",
+"por um proxy público": "through a public proxy",
+"nem o Worker nem os proxies públicos responderam": "neither the Worker nor the public proxies responded",
+"Banco D1 não configurado (binding DB).": "D1 database not configured (DB binding).",
+"Dados inválidos.": "Invalid data.",
+"Método não suportado.": "Method not supported.",
+"Link de conta Steam inválido.": "Invalid Steam account link.",
+"Token inválido: cole o token completo do STRATZ, sem espaços.": "Invalid token: paste the full STRATZ token, without spaces.",
+"Composição inválida.": "Invalid lineup.",
+"O dota2.ai não respondeu.": "dota2.ai did not respond.",
+"Limite de análises do dota2.ai atingido.": "dota2.ai analysis limit reached.",
+"Partida fora do Match Review (só partidas do grupo dos últimos 14 dias).": "Match not in Match Review (only group matches from the last 14 days).",
+"Placar indisponível no dota2.ai.": "Scoreboard unavailable on dota2.ai.",
+"Herói inválido.": "Invalid hero.",
+"Secret TOKEN_KEY não configurado no Worker (mínimo 16 caracteres).": "TOKEN_KEY secret not configured in the Worker (minimum 16 characters).",
+"Não foi possível decifrar o token desta conta (o TOKEN_KEY mudou?). Salve o token de novo.": "Could not decrypt this account's token (did TOKEN_KEY change?). Save the token again.",
+"Esta conta não tem token do STRATZ (adicione em Gerenciar jogadores).": "This account has no STRATZ token (add one in Manage players).",
+"O STRATZ bloqueou temporariamente o acesso do servidor (proteção anti-bot)": "STRATZ temporarily blocked the server's access (anti-bot protection)",
+"Limite de chamadas do STRATZ atingido.": "STRATZ rate limit reached.",
+"Ajustes": "Settings",
+"<span class=\"lg\">Gerenciar <\/span><span class=\"sm\">J<\/span><span class=\"lg\">j<\/span>ogadores": "<span class=\"lg\">Manage <\/span><span class=\"sm\">P<\/span><span class=\"lg\">p<\/span>layers",
+"Sobre": "About",
+"Estatísticas: OpenDota. Nomes e IDs: Steam.": "Stats: OpenDota. Names and IDs: Steam.",
+"Marque quem vai jogar e clique em <b>Calcular posições<\/b>. A sugestão combina preferência, desempenho recente e rank.": "Select who is playing and click <b>Calculate positions<\/b>. The suggestion combines preference, recent performance and rank.",
+"Limpar<span class=\"lg\"> seleção<\/span>": "Clear<span class=\"lg\"> selection<\/span>",
+"Atualizar<span class=\"lg\"> dados<\/span>": "Refresh<span class=\"lg\"> data<\/span>",
+"Composição sugerida": "Suggested lineup",
+"Pontuação por jogador e posição": "Score by player and position",
+"0–100. O contorno marca a posição escolhida. Passe o mouse para ver a composição da nota.": "0–100. The outline marks the chosen position. Hover to see how the score is built.",
+"Dados recentes": "Recent data",
+"Partidas ranqueadas dos últimos 14 dias de todos os jogadores do grupo, sem repetir partidas com mais de um jogador do grupo. Use <b>Atualizar<\/b> para buscar as mais recentes no OpenDota e <b>Relatório<\/b> para ver a análise de cada jogador. Horários de Brasília.": "Ranked matches from the last 14 days for every player in the group, without repeating matches with more than one group player. Use <b>Update<\/b> to fetch the latest ones from OpenDota and <b>Report<\/b> to see each player's analysis. Times in Brasília time.",
+"As mudanças valem na hora para o resultado atual e ficam salvas neste navegador.": "Changes apply right away to the current result and are saved in this browser.",
+"Termos técnicos do Dota, como Carry, Mid, GPM e os nomes dos heróis, ficam em inglês nos dois idiomas.": "Dota technical terms, like Carry, Mid, GPM and hero names, stay in English in both languages.",
+"Como a nota é calculada": "How the rating is calculated",
+"Cada jogador recebe um <b>Skill Rating<\/b> de 0 a 100 por posição, comparando farm, experiência, luta e push de cada partida com quem jogou o mesmo herói (50 = típico daquele herói). A <b>Confiança<\/b> mostra quanto dá para confiar na nota, pelo número de partidas avaliadas. A <b>Contribuição para vitórias<\/b> é a taxa de vitória ajustada, só como referência. A distribuição soma Skill, preferência e, se ativados, rodízio e sinergia, com pesos fixos.": "Each player gets a <b>Skill Rating<\/b> from 0 to 100 per position, comparing farm, experience, fighting and push in each match with players of the same hero (50 = typical for that hero). <b>Confidence<\/b> shows how much the rating can be trusted, based on the number of rated matches. <b>Win contribution<\/b> is the adjusted win rate, for reference only. The lineup adds up Skill, preference and, if enabled, rotation and synergy, with fixed weights.",
+"Dados analisados": "Analyzed data",
+"Fonte dos dados": "Data source",
+"Período analisado": "Analyzed period",
+"7 dias": "7 days",
+"14 dias": "14 days",
+"30 dias": "30 days",
+"60 dias": "60 days",
+"90 dias": "90 days",
+"6 meses": "6 months",
+"1 ano": "1 year",
+"2 anos": "2 years",
+"3 anos": "3 years",
+"Sem limite": "No limit",
+"Máx. partidas (as mais recentes)": "Max. matches (most recent)",
+"1.000": "1,000",
+"2.000": "2,000",
+"Só partidas ranqueadas": "Ranked matches only",
+"Ignora partidas normais, turbo e outros modos, que costumam ser jogadas de forma menos séria.": "Ignores unranked, turbo and other modes, which tend to be played less seriously.",
+"Períodos longos e \"Todas\" refletem melhor o histórico, mas o primeiro cálculo demora mais e o resultado pesa menos o momento atual de cada um. O que vier primeiro, período ou número de partidas, limita a busca. O OpenDota estima a posição de cada partida pela lane e pelo farm; o STRATZ informa a posição já calculada, mas só para contas com token salvo em Gerenciar jogadores. Se o STRATZ falhar ou a conta não tiver token, o app usa o OpenDota automaticamente.": "Long periods and \"All\" reflect the history better, but the first calculation takes longer and the result weighs each player's current form less. Whichever comes first, period or number of matches, limits the search. OpenDota estimates each match's position from the lane and farm; STRATZ provides the position already calculated, but only for accounts with a token saved in Manage players. If STRATZ fails or the account has no token, the app uses OpenDota automatically.",
+"Opções de cálculo": "Calculation options",
+"Calcular com rodízio": "Calculate with rotation",
+"Quem jogou longe das posições preferidas nos últimos 14 dias ganha prioridade nas próximas composições. Para funcionar, confirme a composição no Roles Assistant quando o grupo for jogar com ela.": "Players who played away from their preferred positions in the last 14 days get priority in the next lineups. For this to work, confirm the lineup in Roles Assistant when the group is going to play with it.",
+"Calcular com sinergia": "Calculate with synergy",
+"Dá um bônus às duplas de lane (Carry + Suporte 5 e Offlane + Suporte 4) que vencem mais quando jogam juntas, segundo o histórico do OpenDota. Usa 1 chamada extra ao OpenDota por jogador.": "Gives a bonus to lane pairs (Carry + Support 5 and Offlane + Support 4) that win more when playing together, according to OpenDota history. Uses 1 extra OpenDota call per player.",
+"Validação do modelo": "Model validation",
+"Rodar validação": "Run validation",
+"Testa o modelo com os jogadores do último cálculo no Roles Assistant: estabilidade da nota entre metades do histórico, correlação com o MMR e previsão de vitória em partidas separadas para teste. Para resultados mais confiáveis, calcule antes com 5 jogadores e um período longo.": "Tests the model with the players from the last calculation in Roles Assistant: rating stability between history halves, correlation with MMR and win prediction on matches held out for testing. For more reliable results, first calculate with 5 players and a long period.",
+"Gerenciar jogadores": "Manage players",
+"Toque num jogador para editar nome, preferência de posição e contas. As alterações valem para todo o grupo depois de <b>Salvar<\/b>.": "Tap a player to edit their name, position preference and accounts. Changes apply to the whole group after you <b>Save<\/b>.",
+"Como funciona": "How it works",
+"<b>Preferência:<\/b> arraste os cards de posição, da esquerda (mais preferida) para a direita (menos preferida). Toque num card para vetar a posição, até 2 por jogador; o app nunca a sugere.": "<b>Preference:<\/b> drag the position cards, from left (most preferred) to right (least preferred). Tap a card to veto that position, up to 2 per player; the app never suggests it.",
+"<b>Contas:<\/b> um jogador pode ter várias contas da Steam. Cole o link do perfil e clique em <b>Adicionar<\/b>.": "<b>Accounts:<\/b> a player can have several Steam accounts. Paste the profile link and click <b>Add<\/b>.",
+"<b>STRATZ (opcional):<\/b> cada conta precisa do token do próprio dono (stratz.com/api). Ele é salvo de forma criptografada e só os 4 últimos caracteres aparecem. Sem token, o app usa o OpenDota.": "<b>STRATZ (optional):<\/b> each account needs its owner's own token (stratz.com/api). It is saved encrypted and only the last 4 characters are shown. Without a token, the app uses OpenDota.",
+"Depois de <b>Salvar<\/b>, as alterações aparecem para todos em poucos segundos.": "After you <b>Save<\/b>, changes show up for everyone within a few seconds.",
+"Adicionar jogador": "Add player",
+"Consumo diário das APIs usadas pelo app em relação aos limites dos planos gratuitos. Os limites voltam a zero todo dia à meia-noite UTC.": "Daily usage of the APIs used by the app compared with the free plan limits. Limits reset every day at midnight UTC.",
+"Próximo reset diário em": "Next daily reset in",
+"O Dota Tools reúne ferramentas para ajudar o seu grupo no Dota. Esta página explica como o Roles Assistant decide quem joga em cada posição, do dado bruto até a composição sugerida.": "Dota Tools brings together tools to help your group in Dota. This page explains how Roles Assistant decides who plays each position, from raw data to the suggested lineup.",
+"O caminho do cálculo": "How the calculation works",
+"Para cada jogador selecionado, o app busca as partidas recentes, descobre em que posição cada uma foi jogada, avalia o desempenho em cada partida e transforma isso numa nota por posição. Depois, testa todas as formas de distribuir o grupo entre as cinco posições e escolhe a melhor.": "For each selected player, the app fetches recent matches, finds out which position each one was played in, rates the performance in each match and turns that into a rating per position. Then it tests every way to split the group across the five positions and picks the best one.",
+"Fluxo do cálculo": "Calculation flow",
+"Posição": "Position",
+"OpenDota ou STRATZ, só ranqueadas por padrão": "OpenDota or STRATZ, ranked only by default",
+"de cada partida, pela lane e pelo farm": "of each match, from lane and farm",
+"Desempenho": "Performance",
+"comparado com quem jogou o mesmo herói": "compared with players of the same hero",
+"uma nota de 0 a 100 por posição": "a rating from 0 to 100 per position",
+"Distribuição": "Lineup",
+"Skill + preferência, vetos, rodízio e sinergia": "Skill + preference, vetoes, rotation and synergy",
+"1. Em que posição foi cada partida": "1. Which position each match was played in",
+"Com o STRATZ, a posição já vem calculada. Com o OpenDota, o app olha a lane em que o jogador ficou e quanto ele farmou: com 2,6 ou mais last hits por minuto (ou GPM de 430 ou mais), ele é considerado Core; abaixo disso, suporte.": "With STRATZ, the position comes already calculated. With OpenDota, the app looks at the player's lane and how much they farmed: with 2.6 or more last hits per minute (or 430+ GPM), they count as Core; below that, support.",
+"suporte → Suporte 5": "support → Support 5",
+"suporte → Suporte 4": "support → Support 4",
+"→ Suporte 4": "→ Support 4",
+"Partidas sem lane identificada vão, inteiras, para as posições que o jogador mais joga, na mesma proporção do histórico dele.": "Matches with no identified lane go, whole, to the positions the player plays most, in the same proportion as their history.",
+"2. Como cada partida é avaliada": "2. How each match is rated",
+"O desempenho não é medido pela vitória, e sim pelo que o jogador fez. Cada número da partida é comparado com quem jogou o mesmo herói e vira um percentil: 50% quer dizer \"igual ao típico daquele herói\", 90% quer dizer \"melhor que 9 em cada 10\".": "Performance is not measured by the win, but by what the player did. Each match number is compared with players of the same hero and becomes a percentile: 50% means \"same as typical for that hero\", 90% means \"better than 9 out of 10\".",
+"Exemplo: GPM de 610 com um herói cuja mediana é 500 fica no percentil 72": "Example: 610 GPM on a hero whose median is 500 lands at the 72nd percentile",
+"mediana do herói: 500 GPM (50%)": "hero median: 500 GPM (50%)",
+"jogador: 610 GPM → percentil 72": "player: 610 GPM → 72nd percentile",
+"Exemplo ilustrativo: o mesmo GPM vale muito num suporte e pouco num carry de farm, por isso a comparação é sempre com o mesmo herói.": "Illustrative example: the same GPM is worth a lot on a support and little on a farming carry, so the comparison is always with the same hero.",
+"Os percentis são agrupados em quatro componentes, e o peso de cada um depende da posição:": "Percentiles are grouped into four components, and the weight of each depends on the position:",
+"Farm = GPM e last hits por minuto · Experiência = XPM · Luta = abates e dano em heróis por minuto · Push = dano em torres. Partidas com menos de 15 minutos não entram na nota (abandonos e atropelos), mas contam como jogos.": "Farm = GPM and last hits per minute · Experience = XPM · Fighting = kills and hero damage per minute · Push = tower damage. Matches shorter than 15 minutes do not count toward the rating (abandons and stomps), but count as games.",
+"3. Da partida para a nota da posição": "3. From match to position rating",
+"A nota de uma posição é a média das partidas jogadas nela, com dois cuidados:": "A position's rating is the average of the matches played in it, with two safeguards:",
+"<b>Partidas atípicas pesam menos:<\/b> com 10 ou mais partidas, os 10% melhores e os 10% piores são descartados.": "<b>Outlier matches weigh less:<\/b> with 10 or more matches, the best 10% and worst 10% are dropped.",
+"<b>Poucas partidas não decidem sozinhas:<\/b> a nota é puxada para o nível geral do jogador, um pouco abaixo, pela falta de experiência naquela posição. Quanto mais partidas, menos esse ajuste pesa.": "<b>A few matches do not decide alone:<\/b> the rating is pulled toward the player's overall level, a bit below it, for lack of experience in that position. The more matches, the less this adjustment weighs.",
+"O resultado vira uma nota de 0 a 100 e uma classe:": "The result becomes a rating from 0 to 100 and a grade:",
+"Junto com a nota, o app mostra a <b>Confiança<\/b>, que cresce com o número de partidas avaliadas:": "Along with the rating, the app shows <b>Confidence<\/b>, which grows with the number of rated matches:",
+"Curva de confiança pelo número de partidas": "Confidence curve by number of matches",
+"Confiança baixa não quer dizer que o jogador é ruim; quer dizer que ainda há pouca informação para afirmar.": "Low confidence does not mean the player is bad; it means there is still little information to say.",
+"A <b>Contribuição para vitórias<\/b> (taxa de vitória ajustada) aparece só como referência: ela depende dos outros nove jogadores da partida e não entra na nota.": "<b>Win contribution<\/b> (adjusted win rate) is shown for reference only: it depends on the other nine players in the match and does not count toward the rating.",
+"4. O perfil do jogador": "4. The player profile",
+"Nos dados recentes, cada jogador tem um radar com cinco dimensões, sempre comparadas com quem joga os mesmos heróis. O radar mostra pontos fortes e fracos; ele não entra no cálculo da nota.": "In the recent data, each player has a radar with five dimensions, always compared with players of the same heroes. The radar shows strengths and weaknesses; it does not count toward the rating.",
+"<b>Fighting:<\/b> abates e dano em heróis.": "<b>Fighting:<\/b> kills and hero damage.",
+"<b>Farming:<\/b> GPM e last hits.": "<b>Farming:<\/b> GPM and last hits.",
+"<b>Pushing:<\/b> dano em torres.": "<b>Pushing:<\/b> tower damage.",
+"<b>Versatility:<\/b> variedade de heróis e quantas posições o jogador joga com regularidade.": "<b>Versatility:<\/b> hero variety and how many positions the player plays regularly.",
+"<b>Supporting:<\/b> só cura. Visão (wards) não está disponível nas fontes gratuitas sem replay analisado, então, sem dados suficientes, aparece como \"sem dados\" em vez de ser inventado.": "<b>Supporting:<\/b> healing only. Vision (wards) is not available in the free sources without a parsed replay, so, without enough data, it shows as \"no data\" instead of being made up.",
+"5. Escolhendo a composição": "5. Choosing the lineup",
+"Para cada jogador e posição, o app soma o Skill Rating com bônus fixos e testa todas as combinações possíveis (até 120 com 5 jogadores). A de maior soma vira a composição sugerida.": "For each player and position, the app adds the Skill Rating to fixed bonuses and tests every possible combination (up to 120 with 5 players). The one with the highest total becomes the suggested lineup.",
+"Rodízio": "Rotation",
+"Sinergia": "Synergy",
+"<b>Vetos:<\/b> uma posição vetada nunca é sugerida, e o jogador não pode ser fixado nela.": "<b>Vetoes:<\/b> a vetoed position is never suggested, and the player cannot be locked into it.",
+"Rodízio (opcional):": "Rotation (optional):",
+"quem jogou longe das preferências nos últimos 14 dias ganha até": "players who played away from their preferences in the last 14 days get up to",
+"pontos nas posições que prefere. Só conta composições confirmadas no Roles Assistant.": "points in their preferred positions. Only lineups confirmed in Roles Assistant count.",
+"Sinergia (opcional):": "Synergy (optional):",
+"duplas de lane (Carry + Suporte 5 e Offlane + Suporte 4) ganham ou perdem até": "lane pairs (Carry + Support 5 and Offlane + Support 4) gain or lose up to",
+"pontos conforme a taxa de vitória jogando juntas.": "points depending on their win rate together.",
+"Jogador A": "Player A",
+"Jogador B": "Player B",
+"Skill 80 + pref. 1ª (+15) = <b>95<\/b>": "Skill 80 + 1st pref. (+15) = <b>95<\/b>",
+"Skill 55 + pref. 5ª (−15) = <b>40<\/b>": "Skill 55 + 5th pref. (−15) = <b>40<\/b>",
+"Skill 74 + pref. 3ª (+3) = <b>77<\/b>": "Skill 74 + 3rd pref. (+3) = <b>77<\/b>",
+"Skill 70 + pref. 1ª (+15) = <b>85<\/b>": "Skill 70 + 1st pref. (+15) = <b>85<\/b>",
+"<b>A no Carry e B no Suporte 5<\/b> somam 95 + 85 = 180. Invertendo, 77 + 40 = 117. O app escolhe a primeira.": "<b>A on Carry and B on Support 5<\/b> add up to 95 + 85 = 180. Swapped, 77 + 40 = 117. The app picks the first.",
+"Exemplo com números arredondados. A 1ª preferência contra a 5ª vale 30 pontos, cerca de três classes: o app só coloca alguém fora do que gosta quando ele é bem melhor ali.": "Example with rounded numbers. 1st preference versus 5th is worth 30 points, about three grades: the app only puts someone outside what they like when they are much better there.",
+"Limitações conhecidas": "Known limitations",
+"As referências por herói misturam todos os ranks e patches: 50 é o jogador típico daquele herói em geral, não do seu rank.": "Hero benchmarks mix all ranks and patches: 50 is the typical player of that hero overall, not at your rank.",
+"Os pesos dos componentes e da distribuição são escolhas justificadas, não estimados estatisticamente, porque o grupo é pequeno para isso.": "The component and lineup weights are reasoned choices, not statistically estimated, because the group is too small for that.",
+"Com o OpenDota, parte das posições é estimada. Com o STRATZ, ela vem pronta.": "With OpenDota, some positions are estimated. With STRATZ, they come ready.",
+"Em <b>Ajustes → Validação do modelo<\/b> dá para medir, com os dados de vocês, se a nota é estável, se acompanha o MMR e se ajuda a prever vitórias.": "In <b>Settings → Model validation<\/b> you can measure, with your group's data, whether the rating is stable, whether it tracks MMR and whether it helps predict wins.",
+"Filtrar partidas por conta da Steam": "Filter matches by Steam account"
+},
+// Mensagens do Worker com partes variáveis.
+rx:[
+ [/^respondeu (\d+)$/,m=>`responded ${m[1]}`],
+ [/^Limite de (\d+) jogadores atingido\.$/,m=>`Limit of ${m[1]} players reached.`],
+ [/^O dota2\.ai respondeu (\d+) sem dados\.$/,m=>`dota2.ai responded ${m[1]} with no data.`],
+ [/^STRATZ respondeu (\d+) sem JSON$/,m=>`STRATZ responded ${m[1]} without JSON`],
+ [/^Erro no servidor: ([\s\S]*)$/,(m,tw)=>`Server error: ${tw(m[1])}`]
+]};
+</script>
+<script>
 {
-const POS={1:'Carry',2:'Mid',3:'Offlane',4:'Suporte 4',5:'Suporte 5'};
+// ---------- idioma (PT-BR padrão, EN opcional; a escolha fica salva neste navegador) ----------
+// t('texto em português',{var}) devolve o texto no idioma escolhido: o português é a chave e a tradução fica em I18N_EN
+// (no <script> acima). Termos técnicos do Dota e nomes de seções não são traduzidos: Roles Assistant, Match Review,
+// Usage, Skill Rating, Carry, Mid, Offlane, Core, GPM, XPM, MMR, nomes de rank e de heróis.
+const EN=I18N_EN.dict, EN_RX=I18N_EN.rx, LANG_KEY='dota-roles-lang';
+let LANG=(()=>{try{return localStorage.getItem(LANG_KEY)==='en'?'en':'pt'}catch(e){return 'pt'}})();
+const LOC=()=>LANG==='en'?'en-US':'pt-BR';
+const fill=(s,v)=>v?s.replace(/\{(\w+)\}/g,(m,k)=>v[k]!=null?v[k]:m):s;
+function t(s,v){return fill(LANG==='en'&&EN[s]!=null?EN[s]:s,v)}
+// Plural: tn(n,'{n} partida','{n} partidas'); {n} sai formatado no idioma.
+const tn=(n,one,many,v)=>t(n===1?one:many,{...v,n:Number(n).toLocaleString(LOC())});
+// Mensagens que o Worker devolve (sempre em português): tradução exata ou por padrão (I18N_EN.rx).
+function tw(s){
+  if(LANG!=='en'||!s) return s; s=String(s);
+  if(EN[s]!=null) return EN[s];
+  for(const [re,f] of EN_RX){const m=s.match(re);if(m)return f(m,tw)}
+  return s;
+}
+// Objeto cujos textos saem traduzidos na leitura (POS[1], SVC_TXT.ok…).
+// Ordinal: 1ª/1º em português, 1st em inglês.
+const ord=(n,g)=>LANG==='en'?n+(({1:'st',2:'nd',3:'rd'})[[11,12,13].includes(n%100)?0:n%10]||'th'):n+(g==='m'?'º':'ª');
+const trObj=o=>new Proxy(o,{get:(x,k)=>typeof x[k]==='string'?t(x[k]):x[k]});
+// Textos fixos do HTML: traduzidos pelo conteúdo (innerHTML ou texto) e atributos, guardando o original para voltar.
+// As áreas preenchidas pelo JavaScript ficam de fora (já usam t()).
+const I18N_SKIP='script,style,#roster,#dots,#count,#progLabel,#progEta,#status,#board,#total,#alts,#matrix,#stats,#rvFilter,#rvSum,#rvMsg,#rvRows,#rdView,#valOut,#editor,#edMsg,#ugrid,#uNote,#utip,#uCount,#uAt,#uDayPct,#abWeights,#abScale,#abPref,#abConf,#rotX,#synX,#tokWarn,#sync,[data-svc],[data-ver],[data-lang],[data-ab]';
+const I18N_ATTR=['title','aria-label','placeholder','alt'];
+const i18nOrig=new WeakMap();
+const norm=s=>String(s).replace(/\s+/g,' ').trim();
+function trStatic(el){
+  let o=i18nOrig.get(el);
+  if(!o){o={html:el.innerHTML,attr:{}};for(const a of I18N_ATTR)if(el.hasAttribute(a))o.attr[a]=el.getAttribute(a);i18nOrig.set(el,o)}
+  for(const a in o.attr){const k=norm(o.attr[a]);el.setAttribute(a,LANG==='en'&&EN[k]!=null?EN[k]:o.attr[a])}
+  if(el.matches(I18N_SKIP)) return;
+  const k=norm(o.html);
+  if(EN[k]!=null){el.innerHTML=LANG==='en'?EN[k]:o.html;return}
+  for(const n of [...el.childNodes]){
+    if(n.nodeType===1) trStatic(n);
+    else if(n.nodeType===3){
+      let ot=i18nOrig.get(n); if(ot==null){ot=n.data;i18nOrig.set(n,ot)}
+      const tk=norm(ot); if(!tk||EN[tk]==null) continue;
+      n.data=LANG==='en'?ot.match(/^\s*/)[0]+EN[tk]+ot.match(/\s*$/)[0]:ot;
+    }
+  }
+}
+const POS=trObj({1:'Carry',2:'Mid',3:'Offlane',4:'Suporte 4',5:'Suporte 5'});
 const PREF_W=[1,.85,.6,.25,0];
 const IMPACT={1:1,2:1,3:.75,4:.45,5:.3};
 const MEDALS=['','Herald','Guardian','Crusader','Archon','Legend','Ancient','Divine','Immortal'];
@@ -890,7 +1491,7 @@ const DEFAULT_PLAYERS=[
  {name:'Zanadreis',prefs:[2,4,5,3,1],accounts:[{url:'https://steamcommunity.com/id/zanadreis/'}]}
 ];
 // Versão do app: atualizada a cada mudança publicada (MAJOR.MINOR.PATCH) e mostrada no rodapé.
-const APP_VERSION='2.16.0', APP_DATE='2026-12-04';
+const APP_VERSION='2.17.0', APP_DATE='2026-12-04';
 // Configuração (só pelo código-fonte)
 const STEAM_PROXY='https://steam-proxy.alefhmartins.workers.dev'; // Cloudflare Worker em worker/steam-proxy.js
 const OPENDOTA_KEY=''; // opcional; a página é pública, então qualquer chave aqui fica visível
@@ -952,21 +1553,21 @@ const SVC={
   steam:{n:'Steam',d:'Nomes e fotos dos perfis'},
   worker:{n:'Worker',d:'Servidor do grupo (Cloudflare Worker e banco D1)'}
 };
-const SVC_TXT={ok:'Funcionando',slow:'Lento',limit:'Limite atingido',err:'Com erro',down:'Fora do ar',idle:'Não usado'};
+const SVC_TXT=trObj({ok:'Funcionando',slow:'Lento',limit:'Limite atingido',err:'Com erro',down:'Fora do ar',idle:'Não usado'});
 const svc={od:{st:'wait'},stratz:{st:'idle'},steam:{st:'idle'},worker:{st:'wait'}};
 function svcMark(k,st,ms,msg){
   Object.assign(svc[k],{st:st==='ok'&&ms>SVC_SLOW?'slow':st,ms:Math.round(ms||0),at:Date.now(),msg:msg||''});
   renderSvc();
 }
 function svcTip(k){
-  const s=svc[k], i=SVC[k];
-  if(s.st==='wait') return `${i.d}. Verificando.`;
-  if(s.st==='idle') return `${i.d}. O app ainda não precisou deste serviço nesta visita.`;
-  const h=new Date(s.at).toLocaleTimeString('pt-BR');
-  return `${i.d}. ${SVC_TXT[s.st]}${s.msg?` (${s.msg})`:''}. Última verificação às ${h}${s.ms?`, em ${s.ms.toLocaleString('pt-BR')} ms`:''}.`;
+  const s=svc[k], d=t(SVC[k].d);
+  if(s.st==='wait') return `${d}. ${t('Verificando.')}`;
+  if(s.st==='idle') return `${d}. ${t('O app ainda não precisou deste serviço nesta visita.')}`;
+  const h=new Date(s.at).toLocaleTimeString(LOC());
+  return `${d}. ${SVC_TXT[s.st]}${s.msg?` (${tw(s.msg)})`:''}. ${t('Última verificação às {h}',{h})}${s.ms?t(', em {ms} ms',{ms:s.ms.toLocaleString(LOC())}):''}.`;
 }
 function renderSvc(){
-  const html=`<h4>Serviços</h4><ul>${Object.keys(SVC).map(k=>{const s=svc[k],t=esc(svcTip(k));
+  const html=`<h4>${t('Serviços')}</h4><ul>${Object.keys(SVC).map(k=>{const s=svc[k],t=esc(svcTip(k));
     return `<li data-st="${s.st}" title="${t}" aria-label="${esc(SVC[k].n)}: ${t}"><i aria-hidden="true"></i><span class="n">${SVC[k].n}</span><span class="s">${s.st==='wait'?SK('62px',10,5):SVC_TXT[s.st]}</span></li>`}).join('')}</ul>`;
   document.querySelectorAll('[data-svc]').forEach(e=>{e.innerHTML=html});
 }
@@ -1037,12 +1638,12 @@ function drawProg(){
   const sec=Math.ceil(Math.max(0,left*avgCall-(left?Math.min(performance.now()-prog.t,avgCall*.9):0))/1000);
   $('progBar').style.width=(pct*100).toFixed(1)+'%';
   $('progLabel').textContent=prog.label;
-  $('progEta').textContent=left?(sec<=1?'quase lá…':`≈ ${sec} s restantes`):'finalizando…';
+  $('progEta').textContent=left?(sec<=1?t('quase lá…'):t('≈ {s} s restantes',{s:sec})):t('finalizando…');
 }
 function busy(on){
   const c=$('calc'); c.disabled=on; $('refresh').disabled=on; $('clear').disabled=on;
   c.querySelector('.ic').innerHTML=on?'<span class="spin"></span>':c.dataset.ic;
-  c.querySelector('.lb').textContent=on?'Calculando…':'Calcular posições';
+  c.querySelector('.lb').textContent=on?t('Calculando…'):t('Calcular posições');
 }
 
 // ---------- OpenDota ----------
@@ -1054,8 +1655,8 @@ async function api(path,params={}){
   try{r=await fetch(`${API}${path}?${q}`)}catch(e){svcMark('od','down',0,'sem resposta');throw e}finally{callDone(performance.now()-t0);odCount()}
   svcMark('od',r.ok?'ok':r.status===429?'limit':'err',performance.now()-t0,r.ok?'':`respondeu ${r.status}`);
   const rem=r.headers.get('x-rate-limit-remaining-day'); if(rem!=null){const u=load(OD_USE,{});u.remDay=Number(rem);u.remAt=Date.now();save(OD_USE,u)}
-  if(r.status===429) throw new Error('Limite de chamadas do OpenDota atingido. Espere um minuto.');
-  if(!r.ok) throw new Error(`OpenDota respondeu ${r.status}`);
+  if(r.status===429) throw Object.assign(new Error(t('Limite de chamadas do OpenDota atingido. Espere um minuto.')),{rate:true});
+  if(!r.ok) throw new Error(t('OpenDota respondeu {s}',{s:r.status}));
   return r.json();
 }
 
@@ -1068,11 +1669,11 @@ function hydrate(force){
     const all=state.players.flatMap(p=>p.accounts.map(a=>[p,a]));
     const needId=all.filter(([p,a])=>parseAccount(a.url)?.vanity&&(a.accountId==null||force)).length;
     const needName=all.filter(([p,a])=>force||!a.persona||Date.now()-a.nameAt>=NAME_TTL).length;
-    const mine=(needId+needName)?progStart(needId+needName,'Atualizando perfis da Steam…'):false;
+    const mine=(needId+needName)?progStart(needId+needName,t('Atualizando perfis da Steam…')):false;
     for(const [p,a] of all){
       const v=parseAccount(a.url)?.vanity;
       if(!v||(a.accountId!=null&&!force)) continue;
-      progLabel(`Consultando Steam: ${v}…`);
+      progLabel(t('Consultando Steam: {v}…',{v}));
       try{const r=await steamProfile(`id/${v}`);
         if(r){a.accountId=to32(r.id64);a.persona=r.name||a.persona;a.avatar=r.avatar||a.avatar;a.nameAt=Date.now();a.failed=false}else a.failed=true}
       catch(e){a.failed=a.accountId==null}
@@ -1092,7 +1693,7 @@ function hydrate(force){
     all.forEach(([,a])=>triedAcc.add(a.url)); renderRoster();
     renderEditor();
     const fails=all.filter(([p,a])=>a.accountId==null).map(([p])=>p.name);
-    if(fails.length||mine) setStatus(fails.length?`Não consegui resolver: ${fails.join(', ')}. Selecione e calcule para tentar de novo ou vincular manualmente.`:'',!!fails.length);
+    if(fails.length||mine) setStatus(fails.length?t('Não consegui resolver: {list}. Selecione e calcule para tentar de novo ou vincular manualmente.',{list:fails.join(', ')}):'',!!fails.length);
   })().finally(()=>{hydrating=null;if(prog.on&&!running)progEnd()});
   return hydrating;
 }
@@ -1118,7 +1719,7 @@ async function fetchStratz(acc,force){
    if(r.ok&&Array.isArray(j.matches)){svcMark('worker','ok',ms);svcMark('stratz','ok',ms)}
    else if(r.ok||r.status===404) svcMark('worker','err',ms,'Worker desatualizado');
    else{svcMark('worker','ok',ms);svcMark('stratz',r.status===429?'limit':'err',ms,j.error||`respondeu ${r.status}`)}}
-  if(!r.ok||!Array.isArray(j.matches)) throw Object.assign(new Error(j.error||(r.ok?'Worker desatualizado: publique o código novo de worker/steam-proxy.js':`Worker respondeu ${r.status}`)),{blocked:!!j.blocked||/respondeu 403 sem JSON/.test(j.error||'')});
+  if(!r.ok||!Array.isArray(j.matches)) throw Object.assign(new Error(tw(j.error)||(r.ok?t('Worker desatualizado: publique o código novo de worker/steam-proxy.js'):t('Worker respondeu {s}',{s:r.status}))),{blocked:!!j.blocked||/respondeu 403 sem JSON/.test(j.error||'')});
   const out={at:Date.now(),source:'stratz',rank_tier:j.rank_tier??null,leaderboard:j.leaderboard??null,truncated:!!j.truncated,matches:j.matches};
   cacheSave(key,out); return out;
 }
@@ -1140,7 +1741,7 @@ async function fetchAccount(acc,force){
   cacheSave(key,out); return out;
 }
 
-const periodTxt=()=>{const d=state.settings.days;return !d?'no histórico todo':d===180?'em 6 meses':d%365===0?`em ${d/365} ano${d>365?'s':''}`:`em ${d} dias`};
+const periodTxt=()=>{const d=state.settings.days;return !d?t('no histórico todo'):d===180?t('em 6 meses'):d%365===0?tn(d/365,'em {n} ano','em {n} anos'):t('em {n} dias',{n:d})};
 // ---------- análise (posição estimada pelas estatísticas do OpenDota) ----------
 // ---------- referências de desempenho por herói ----------
 // Lista de heróis do OpenDota (id → [slug, nome]), guardada no navegador; usada nos ícones do Match Review.
@@ -1157,7 +1758,7 @@ async function workerGet(path){
   const t0=performance.now(); let r,j;
   try{r=await fetch(WORKER+path,{cache:'no-store'});j=await r.json().catch(()=>({}))}catch(e){svcMark('worker','down',0,'sem resposta');throw e}finally{callDone(performance.now()-t0)}
   svcMark('worker',r.ok?'ok':'err',performance.now()-t0,r.ok?'':j.error||`respondeu ${r.status}`);
-  if(!r.ok) throw new Error(j.error||`Worker respondeu ${r.status}`);
+  if(!r.ok) throw new Error(tw(j.error)||t('Worker respondeu {s}',{s:r.status}));
   return j;
 }
 // Referências por herói: primeiro o cache do navegador, depois o cache compartilhado no Worker e,
@@ -1189,11 +1790,11 @@ async function pullShared(ids){
 async function ensureBench(ids){
   const all=[...new Set(ids)].filter(h=>h>0);
   let need=all.filter(h=>!hasRef(h));
-  if(need.length){ progLabel('Carregando referências de desempenho…'); await pullShared(need); need=need.filter(h=>!hasRef(h)) }
+  if(need.length){ progLabel(t('Carregando referências de desempenho…')); await pullShared(need); need=need.filter(h=>!hasRef(h)) }
   const got={}, todo=need.slice(0,BENCH_PER_RUN); let done=0;
   const one=async()=>{while(todo.length){const h=todo.shift();
-    try{const d=await fetchBenchOne(h);if(d)got[h]=d}catch(e){if(/Limite/.test(e.message))todo.length=0}
-    done++;progLabel(`Baixando referências de heróis do OpenDota (${done}/${Math.min(need.length,BENCH_PER_RUN)})…`);
+    try{const d=await fetchBenchOne(h);if(d)got[h]=d}catch(e){if(e.rate)todo.length=0}
+    done++;progLabel(t('Baixando referências de heróis do OpenDota ({i}/{n})…',{i:done,n:Math.min(need.length,BENCH_PER_RUN)}));
   }};
   await Promise.all([one(),one(),one()]);
   await pushBench(got); save(BENCH_KEY,BENCH);
@@ -1215,7 +1816,7 @@ async function warmBench(){
     let got={};
     for(const h of todo){
       while(running||document.visibilityState!=='visible') await new Promise(r=>setTimeout(r,1500));
-      try{const d=await fetchBenchOne(h);if(d)got[h]=d}catch(e){if(/Limite/.test(e.message))break}
+      try{const d=await fetchBenchOne(h);if(d)got[h]=d}catch(e){if(e.rate)break}
       if(Object.keys(got).length>=10){await pushBench(got);got={};save(BENCH_KEY,BENCH)}
       await new Promise(r=>setTimeout(r,1300));
     }
@@ -1371,14 +1972,14 @@ function mmr(t,lb){
 // Insígnia original do app para o rank (cor por faixa + estrelas); não usa a arte oficial do jogo.
 const TIER_C=['#5b6573','#9a7b55','#8fa0ad','#4fae7f','#3d8fd8','#33b8a8','#d1a93a','#9f8cf0','#e0553a'];
 function medal(t,lb){
-  const tier=t?Math.floor(t/10):0, star=t?t%10:0, c=TIER_C[Math.min(tier,8)], name=tier?MEDALS[tier]:'Sem rank';
+  const tier=t?Math.floor(t/10):0, star=t?t%10:0, c=TIER_C[Math.min(tier,8)], name=tier?MEDALS[tier]:t('Sem rank');
   const L=tier?name[0]:'?';
   const hex=(r)=>[0,1,2,3,4,5].map(k=>{const a=Math.PI/3*k-Math.PI/2;return `${(24+r*Math.cos(a)).toFixed(1)},${(24+r*Math.sin(a)).toFixed(1)}`}).join(' ');
   const svg=`<svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="mg${tier}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="${c}" stop-opacity=".55"/></linearGradient></defs><polygon points="${hex(22)}" fill="url(#mg${tier})"/><polygon points="${hex(16.5)}" fill="#12161c" stroke="${c}" stroke-width="1.2" stroke-opacity=".6"/><text x="24" y="24" dy=".36em" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="700" font-size="17" fill="${c}">${L}</text></svg>`;
-  const stars=tier&&tier<8?`<span class="stars">${[1,2,3,4,5].map(k=>`<i class="${k<=star?'on':''}"></i>`).join('')}</span>`:tier>=8&&lb?`<small>#${lb} no ranking</small>`:'';
+  const stars=tier&&tier<8?`<span class="stars">${[1,2,3,4,5].map(k=>`<i class="${k<=star?'on':''}"></i>`).join('')}</span>`:tier>=8&&lb?`<small>${t('#{lb} no ranking',{lb})}</small>`:'';
   return `<span class="medal" style="--mc:${c}" title="${esc(rankName(t,lb))}"><span class="mt"><b>${esc(name)}</b>${stars}</span>${svg}</span>`;
 }
-const rankName=(t,lb)=>!t?'Sem rank':Math.floor(t/10)>=8?`Immortal${lb?' #'+lb:''}`:`${MEDALS[Math.floor(t/10)]} ${t%10}`;
+const rankName=(tr,lb)=>!tr?t('Sem rank'):Math.floor(tr/10)>=8?`Immortal${lb?' #'+lb:''}`:`${MEDALS[Math.floor(tr/10)]} ${tr%10}`;
 
 // ===================== Distribuição =====================
 // Utilidade de cada jogador em cada posição, na escala do Skill Rating (0–100):
@@ -1418,8 +2019,8 @@ const SK=(w='100%',h=12,r=6,blk)=>`<span class="sk${blk?' blk':''}" style="width
 const triedAcc=new Set(); // contas já consultadas nesta visita (com ou sem sucesso)
 const accLoaded=a=>!a||!!a.persona||!!a.failed||triedAcc.has(a.url);
 function accName(a,list){
-  if(!a) return 'Sem conta';
-  let n=a.persona||(a.failed?'Perfil não resolvido':shortAcc(a.url));
+  if(!a) return t('Sem conta');
+  let n=a.persona||(a.failed?t('Perfil não resolvido'):shortAcc(a.url));
   if(a.persona&&list.filter(x=>x.persona===a.persona).length>1) n+=` (${shortAcc(a.url)})`;
   return n;
 }
@@ -1436,15 +2037,14 @@ function streakBadge(a){
   const k=stkKey(a); if(!k) return '';
   const c=STREAK[k];
   if(!c||Date.now()-c.at>=STREAK_SHOW){
-    if(stkState[k]==='fail') return '<span class="stk err" role="img" title="Não consegui consultar a sequência de vitórias desta conta no OpenDota. Tento de novo na próxima atualização." aria-label="Sequência de vitórias indisponível">!</span>';
+    if(stkState[k]==='fail') return `<span class="stk err" role="img" title="${t('Não consegui consultar a sequência de vitórias desta conta no OpenDota. Tento de novo na próxima atualização.')}" aria-label="${t('Sequência de vitórias indisponível')}">!</span>`;
     return `<span class="stk ld" aria-hidden="true">${SK('40px',24,999)}</span>`;
   }
   if(c.n<STREAK_MIN) return '';
-  const t=stkTier(c.n), txt=c.more?`${c.n}+`:c.n, nw=!stkSeen.has(k)&&!c.cached; stkSeen.add(k);
-  const kind=c.r?'partidas ranqueadas':'partidas';
-  const when=c.last?` A última foi em ${new Date(c.last*1e3).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}.`:'';
-  const tip=`${txt} vitórias seguidas nas últimas ${kind} desta conta.${when}`;
-  return `<span class="stk${nw?' new':''}" data-t="${t}" role="img" title="${tip}" aria-label="${txt} vitórias seguidas">${FLAME_SVG}${txt}</span>`;
+  const tier=stkTier(c.n), txt=c.more?`${c.n}+`:c.n, nw=!stkSeen.has(k)&&!c.cached; stkSeen.add(k);
+  const when=c.last?' '+t('A última foi em {d}.',{d:new Date(c.last*1e3).toLocaleDateString(LOC(),{day:'2-digit',month:'2-digit'})}):'';
+  const tip=t(c.r?'{n} vitórias seguidas nas últimas partidas ranqueadas desta conta.':'{n} vitórias seguidas nas últimas partidas desta conta.',{n:txt})+when;
+  return `<span class="stk${nw?' new':''}" data-t="${tier}" role="img" title="${tip}" aria-label="${t('{n} vitórias seguidas',{n:txt})}">${FLAME_SVG}${txt}</span>`;
 }
 function streakTier(a){const c=STREAK[stkKey(a)];return c&&c.n>=STREAK_MIN&&Date.now()-c.at<STREAK_SHOW?stkTier(c.n):0}
 async function fetchStreak(a){
@@ -1476,32 +2076,32 @@ function renderRoster(){
   $('roster').innerHTML=state.players.map(p=>{
     const on=!!state.sel[p.id], a=activeAcc(p), lock=state.sel[p.id]?.lock||null;
     const vt=p.vetos||[];
-    const prefs=p.prefs?p.prefs.map(x=>`<i class="${vt.includes(x)?'vt':''}" style="--c:var(--p${x})" ${vt.includes(x)?`title="Pos ${x} vetada"`:''}>${x}</i>`).join(''):(vt.length?`<em>a definir · veta ${vt.join(' e ')}</em>`:'<em>preferência a definir</em>');
+    const prefs=p.prefs?p.prefs.map(x=>`<i class="${vt.includes(x)?'vt':''}" style="--c:var(--p${x})" ${vt.includes(x)?`title="${t('Pos {x} vetada',{x})}"`:''}>${x}</i>`).join(''):(vt.length?`<em>${t('a definir · veta {list}',{list:vt.join(t(' e '))})}</em>`:`<em>${t('preferência a definir')}</em>`);
     const ld=accLoaded(a);
     const av=!ld?SK('100%',44,10,1):a?.avatar?`<img src="${esc(a.avatar)}" alt="" loading="lazy">`:esc(p.name.slice(0,1).toUpperCase());
-    const opts=p.accounts.length?p.accounts.map((x,i)=>`<option value="${i}" ${i===accIdx(p)?'selected':''}>${esc(accName(x,p.accounts))}</option>`).join(''):'<option>Sem conta cadastrada</option>';
+    const opts=p.accounts.length?p.accounts.map((x,i)=>`<option value="${i}" ${i===accIdx(p)?'selected':''}>${esc(accName(x,p.accounts))}</option>`).join(''):`<option>${t('Sem conta cadastrada')}</option>`;
     const op=on&&expanded.has(p.id);
-    const xp=op?'':lock?`<span class="lkb" style="--c:var(--p${lock})">Pos ${lock}</span>`:'Fixar';
+    const xp=op?'':lock?`<span class="lkb" style="--c:var(--p${lock})">Pos ${lock}</span>`:t('Fixar');
     const ft=ld?streakTier(a):0;
     return `<div class="pl ${on?'on':''} ${op?'open':''}"${ft?` data-fire="${ft}"`:''} data-id="${esc(p.id)}">
       <div class="head">
-        <button class="hb" data-act="main" aria-pressed="${on}" ${on?`aria-expanded="${op}"`:''} title="${on?(op?'Clique para recolher':'Clique de novo para fixar uma posição'):'Clique para selecionar'}">
+        <button class="hb" data-act="main" aria-pressed="${on}" ${on?`aria-expanded="${op}"`:''} title="${on?(op?t('Clique para recolher'):t('Clique de novo para fixar uma posição')):t('Clique para selecionar')}">
           <span class="av">${av}</span>
-          <span class="nm"><b>${esc(p.name)}</b><small>${p.accounts.length?`${p.accounts.length} conta${p.accounts.length>1?'s':''} Steam`:'Sem conta'}</small></span>
+          <span class="nm"><b>${esc(p.name)}</b><small>${p.accounts.length?tn(p.accounts.length,'{n} conta Steam','{n} contas Steam'):t('Sem conta')}</small></span>
           <span class="xp" aria-hidden="true">${xp}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
         </button>
-        <button class="tg" data-act="tog" aria-pressed="${on}" aria-label="${on?'Tirar':'Colocar'} ${esc(p.name)} ${on?'da':'na'} seleção" title="${on?'Tirar da seleção':'Selecionar'}"><span class="chk">${on?'✓':''}</span></button>
+        <button class="tg" data-act="tog" aria-pressed="${on}" aria-label="${t(on?'Tirar {n} da seleção':'Colocar {n} na seleção',{n:esc(p.name)})}" title="${on?t('Tirar da seleção'):t('Selecionar')}"><span class="chk">${on?'✓':''}</span></button>
       </div>
       <div class="body">
-        <div class="prefs"><span class="prefl" title="Preferência, da maior para a menor">${prefs}</span>${ld?streakBadge(a):''}</div>
-        <label class="field"><span>Conta Steam</span>${ld?`<div class="sel"><select data-act="acc" ${p.accounts.length?'':'disabled'}>${opts}</select></div>`:SK('100%',44,10,1)}</label>
-        ${a&&a.accountId==null&&a.failed?'<div class="warnline">Não consegui obter o ID desta conta. Calcule para tentar de novo ou vincular manualmente.</div>':''}
-        ${op?`<div class="field"><span>Fixar posição</span><div class="seg">
-          <button data-lock="" class="${lock?'':'act'}">Livre</button>
-          ${[1,2,3,4,5].map(r=>`<button data-lock="${r}" ${vt.includes(r)?'disabled':''} class="${lock===r?'act':''}" style="--c:var(--p${r})" title="${POS[r]}${vt.includes(r)?' (vetada)':''}">${r}</button>`).join('')}
+        <div class="prefs"><span class="prefl" title="${t('Preferência, da maior para a menor')}">${prefs}</span>${ld?streakBadge(a):''}</div>
+        <label class="field"><span>${t('Conta Steam')}</span>${ld?`<div class="sel"><select data-act="acc" ${p.accounts.length?'':'disabled'}>${opts}</select></div>`:SK('100%',44,10,1)}</label>
+        ${a&&a.accountId==null&&a.failed?`<div class="warnline">${t('Não consegui obter o ID desta conta. Calcule para tentar de novo ou vincular manualmente.')}</div>`:''}
+        ${op?`<div class="field"><span>${t('Fixar posição')}</span><div class="seg">
+          <button data-lock="" class="${lock?'':'act'}">${t('Livre')}</button>
+          ${[1,2,3,4,5].map(r=>`<button data-lock="${r}" ${vt.includes(r)?'disabled':''} class="${lock===r?'act':''}" style="--c:var(--p${r})" title="${POS[r]}${vt.includes(r)?' '+t('(vetada)'):''}">${r}</button>`).join('')}
         </div></div>`:''}
       </div></div>`}).join('');
-  const n=selected().length; $('count').innerHTML=`${n}/5<span class="lg"> jogando</span>`; $('dots').innerHTML=[0,1,2,3,4].map(k=>`<i class="${k<n?'on':''}"></i>`).join('');
+  const n=selected().length; $('count').innerHTML=`${n}/5<span class="lg"> ${t('jogando')}</span>`; $('dots').innerHTML=[0,1,2,3,4].map(k=>`<i class="${k<n?'on':''}"></i>`).join('');
   renderReview(); // nomes e avatares do Match Review acompanham os perfis
 }
 $('roster').addEventListener('click',e=>{
@@ -1512,7 +2112,7 @@ $('roster').addEventListener('click',e=>{
   if(act==='main'&&state.sel[id]){expanded.has(id)?expanded.delete(id):expanded.add(id);renderRoster();return}
   if(act==='main'||act==='tog'){
     if(state.sel[id]){delete state.sel[id];expanded.delete(id);if(!selected().length)clearResults()}
-    else{ if(selected().length>=5){setStatus('Máximo de 5 jogadores.',true);return} state.sel[id]={lock:null}}
+    else{ if(selected().length>=5){setStatus(t('Máximo de 5 jogadores.'),true);return} state.sel[id]={lock:null}}
     persist();renderRoster();return;
   }
   const lb=e.target.closest('[data-lock]');
@@ -1533,10 +2133,11 @@ function renderSettings(){
 }
 $('source').onchange=e=>{state.settings.source=e.target.value;persist()};
 $('ranked').onchange=e=>{state.settings.ranked=e.target.checked;persist();renderRoster();loadStreaks()};
+const rotTxt=()=>histCache.err&&!histCache.rows.length?t('Não foi possível ler o histórico ({e}).',{e:histCache.err}):tn(histCache.rows.length,'{n} composição confirmada nos últimos {d} dias.','{n} composições confirmadas nos últimos {d} dias.',{d:ROT_DAYS});
 function renderOpts(){
-  $('rotX').innerHTML=state.settings.rot?`<span class="mute" id="rotInfo">${histCache.at?`${histCache.rows.length} composição(ões) confirmada(s) nos últimos ${ROT_DAYS} dias.`:SK('260px',14)}</span>`:'';
+  $('rotX').innerHTML=state.settings.rot?`<span class="mute" id="rotInfo">${histCache.at?rotTxt():SK('260px',14)}</span>`:'';
   $('synX').innerHTML='';
-  if(state.settings.rot&&!histCache.at) loadHistory().then(()=>{const e=$('rotInfo');if(e)e.textContent=histCache.err&&!histCache.rows.length?`Não foi possível ler o histórico (${histCache.err}).`:`${histCache.rows.length} composição(ões) confirmada(s) nos últimos ${ROT_DAYS} dias.`});
+  if(state.settings.rot&&!histCache.at) loadHistory().then(()=>{const e=$('rotInfo');if(e)e.textContent=rotTxt()});
 }
 $('optRot').onchange=e=>{state.settings.rot=e.target.checked;persist();renderOpts();if(last)run(false)};
 $('optSyn').onchange=e=>{state.settings.syn=e.target.checked;persist();renderOpts();if(last)run(false)};
@@ -1552,37 +2153,37 @@ function skeleton(){
 }
 async function run(force){
   const ps=selected();
-  if(!ps.length){setStatus('Selecione pelo menos um jogador.',true);return}
+  if(!ps.length){setStatus(t('Selecione pelo menos um jogador.'),true);return}
   running=true;
   const {days,limit}=state.settings;
   const src=state.settings.source;
   const planned=ps.reduce((n,p)=>{const a=activeAcc(p);if(!a)return n;const c=a.accountId!=null&&load(cacheKey(src,a.accountId),null);
     return n+(a.accountId==null?2:0)+(force||!c||Date.now()-c.at>=TTL?(src==='stratz'?1:2):0)},0);
-  progStart(planned,'Preparando…');
+  progStart(planned,t('Preparando…'));
   skeleton();
-  if(ps.some(p=>activeAcc(p)&&activeAcc(p).accountId==null)){progLabel('Consultando perfis da Steam…');await hydrate(false)}
+  if(ps.some(p=>activeAcc(p)&&activeAcc(p).accountId==null)){progLabel(t('Consultando perfis da Steam…'));await hydrate(false)}
   let i=0, szBlocked='';
   for(const p of ps){
     const a=activeAcc(p); i++;
     if(!a||a.accountId==null){data[p.id]={status:'noid'};continue}
-    progLabel(`Buscando estatísticas de ${p.name} (${i}/${ps.length})`);
+    progLabel(t('Buscando estatísticas de {n} ({i}/{t})',{n:p.name,i,t:ps.length}));
     let raw=null, fallback='';
     // depois do primeiro bloqueio anti-bot na rodada, os outros jogadores vão direto para o OpenDota (só os que precisariam consultar o STRATZ)
     if(src==='stratz'){const c=load(cacheKey('stratz',a.accountId),null),fresh=c&&!force&&Date.now()-c.at<TTL;
       if(szBlocked&&!fresh) fallback=szBlocked;
-      else try{raw=await fetchStratz(a,force)}catch(err){fallback=err.message||'Falha de rede';if(err.blocked)szBlocked=fallback;progLabel(`STRATZ falhou para ${p.name}; usando OpenDota…`)}}
+      else try{raw=await fetchStratz(a,force)}catch(err){fallback=err.message||t('Falha de rede');if(err.blocked)szBlocked=fallback;progLabel(t('STRATZ falhou para {n}; usando OpenDota…',{n:p.name}))}}
     try{raw=raw||await fetchAccount(a,force);data[p.id]={status:'ok',raw,accId:a.accountId,fallback}}
-    catch(err){data[p.id]={status:'err',msg:err.message||'Falha de rede'}}
-    if(state.settings.syn&&data[p.id].status==='ok'){progLabel(`Buscando parceiros de ${p.name}…`);try{data[p.id].peers=await fetchPeers(a,force)}catch(e){data[p.id].peers=null}}
+    catch(err){data[p.id]={status:'err',msg:err.message||t('Falha de rede')}}
+    if(state.settings.syn&&data[p.id].status==='ok'){progLabel(t('Buscando parceiros de {n}…',{n:p.name}));try{data[p.id].peers=await fetchPeers(a,force)}catch(e){data[p.id].peers=null}}
   }
   const okIds=ps.filter(p=>data[p.id]?.status==='ok');
   const bench=await ensureBench(okIds.flatMap(p=>heroesOf(data[p.id].raw))), benchMissing=bench.missing;
   for(const p of okIds){data[p.id].an=analyze(data[p.id].raw);data[p.id].rt=rate(data[p.id].an)}
-  if(state.settings.rot){progLabel('Lendo o histórico do rodízio…');await loadHistory(true)}
+  if(state.settings.rot){progLabel(t('Lendo o histórico do rodízio…'));await loadHistory(true)}
   running=false; progEnd();
   const errs=ps.filter(p=>data[p.id]?.status!=='ok').length, fb=ps.filter(p=>data[p.id]?.fallback);
   const st0=errs||fb.length;
-  setStatus(errs?`${errs} jogador(es) sem dados: usando só preferência para eles.`:benchMissing?`Referências de desempenho: ${bench.total-benchMissing} de ${bench.total} heróis prontos. O restante está sendo baixado em segundo plano e entra no próximo cálculo; até lá, essas partidas contam só para jogos e vitórias.`:fb.length?`STRATZ indisponível para ${fb.map(p=>p.name).join(', ')} (${data[fb[0].id].fallback}). Usado o OpenDota.`:`Dados atualizados (${src==='stratz'?'STRATZ':'OpenDota'}).`,!!st0);
+  setStatus(errs?tn(errs,'{n} jogador sem dados: usando só preferência para ele.','{n} jogadores sem dados: usando só preferência para eles.'):benchMissing?t('Referências de desempenho: {ok} de {n} heróis prontos. O restante está sendo baixado em segundo plano e entra no próximo cálculo; até lá, essas partidas contam só para jogos e vitórias.',{ok:bench.total-benchMissing,n:bench.total}):fb.length?t('STRATZ indisponível para {list} ({e}). Usado o OpenDota.',{list:fb.map(p=>p.name).join(', '),e:data[fb[0].id].fallback}):t('Dados atualizados ({s}).',{s:src==='stratz'?'STRATZ':'OpenDota'}),!!st0);
   renderRoster(); compute();
 }
 $('calc').onclick=()=>run(false);
@@ -1597,7 +2198,7 @@ function compute(){
   let syn=null;
   if(state.settings.syn){const info=ps.map(p=>({acc:activeAcc(p)?.accountId,peers:data[p.id]?.peers}));syn=info.map(a=>info.map(b=>synergy(a,b)))}
   const sol=solve(ps,scores,syn);
-  if(!sol.length){clearResults();setStatus('Nenhuma combinação possível: os vetos e as posições fixadas dos jogadores selecionados se chocam. Ajuste uma fixação ou um veto.',true);return}
+  if(!sol.length){clearResults();setStatus(t('Nenhuma combinação possível: os vetos e as posições fixadas dos jogadores selecionados se chocam. Ajuste uma fixação ou um veto.'),true);return}
   // Posição de cada jogador no grupo selecionado, por posição (contexto de grupo)
   const groupRank={};
   for(const r of [1,2,3,4,5]){const ord=ps.map((p,i)=>[i,scores[i][r].skill]).sort((a,b)=>b[1]-a[1]);ord.forEach(([i],k)=>{(groupRank[i]=groupRank[i]||{})[r]=k+1})}
@@ -1605,10 +2206,10 @@ function compute(){
   renderResult();renderMatrix();renderStats();
 }
 const gradeChip=n=>{const g=grade(n);return `<span class="gr" style="--gc:${GRADE_C[g]}">${g}</span>`};
-const confBars=c=>`<span class="conf" title="Confiança ${Math.round(c*100)}%">${[.25,.5,.75].map(t=>`<i class="${c>=t?'on':''}"></i>`).join('')}</span>`;
+const confBars=c=>`<span class="conf" title="${t('Confiança {p}%',{p:Math.round(c*100)})}">${[.25,.5,.75].map(t=>`<i class="${c>=t?'on':''}"></i>`).join('')}</span>`;
 // Barra do rating com divisores nos limites de cada classe (F|D|C|B|A|S).
 const GRADE_CUTS=[50,60,70,80,90];
-const skBar=v=>`<div class="skbar"${v==null?'':` style="--v:${Math.round(v)}%"`} role="img" aria-label="${v==null?'Sem nota':`Skill Rating ${Math.round(v)} de 100`}">${v==null?'':'<i></i>'}${GRADE_CUTS.map(t=>`<s style="left:${t}%"></s>`).join('')}</div>`;
+const skBar=v=>`<div class="skbar"${v==null?'':` style="--v:${Math.round(v)}%"`} role="img" aria-label="${v==null?t('Sem nota'):t('Skill Rating {v} de 100',{v:Math.round(v)})}">${v==null?'':'<i></i>'}${GRADE_CUTS.map(t=>`<s style="left:${t}%"></s>`).join('')}</div>`;
 // Contagem do número do rating até o valor final (sem animação com movimento reduzido).
 function countUp(root){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -1619,26 +2220,25 @@ function countUp(root){
     requestAnimationFrame(step);
   });
 }
-const confTxt=c=>c>=.75?'alta':c>=.5?'média':c>=.25?'baixa':'muito baixa';
 
 function renderResult(){
   const {ps,scores,sol}=last, best=sol[0], byPos={};
   best.a.forEach((r,i)=>byPos[r]=i);
   $('resultSec').hidden=false;
-  const confShort=c=>c>=.75?'alta':c>=.5?'média':c>=.25?'baixa':'mínima';
+  const confShort=c=>t(c>=.75?'alta':c>=.5?'média':c>=.25?'baixa':'mínima');
   $('board').innerHTML=[1,2,3,4,5].map(r=>{
     const i=byPos[r];
-    if(i==null) return `<div class="slot empty" style="--c:var(--p${r})"><span class="pos">Pos ${r} · ${POS[r]}</span><span class="who">Aleatório</span>
+    if(i==null) return `<div class="slot empty" style="--c:var(--p${r})"><span class="pos">Pos ${r} · ${POS[r]}</span><span class="who">${t('Aleatório')}</span>
       <div class="rt"><b>—</b></div>${skBar(null)}
-      <dl class="kv"><dt>Confiança</dt><dd>—</dd><dt>Preferência</dt><dd>—</dd><dt>Jogos</dt><dd>—</dd></dl><div class="tags"><span>completada no matchmaking</span></div></div>`;
+      <dl class="kv"><dt>${t('Confiança')}</dt><dd>—</dd><dt>${t('Preferência')}</dt><dd>—</dd><dt>${t('Jogos')}</dt><dd>—</dd></dl><div class="tags"><span>${t('completada no matchmaking')}</span></div></div>`;
     const p=ps[i], sc=scores[i][r], rk=p.prefs?p.prefs.indexOf(r)+1:null, g=grade(sc.skill);
-    const tags=[p.lock?'<span>fixado</span>':'', last.def&&last.def[i]>=.2?'<span class="rot">prioridade de rodízio</span>':''].join('');
+    const tags=[p.lock?`<span>${t('fixado')}</span>`:'', last.def&&last.def[i]>=.2?`<span class="rot">${t('prioridade de rodízio')}</span>`:''].join('');
     return `<div class="slot fresh t${g}" style="--c:var(--p${r});--gc:${GRADE_C[g]};--d:${(r-1)*.08}s"><span class="pos">Pos ${r} · ${POS[r]}</span><span class="who" title="${esc(p.name)}">${esc(p.name)}</span>
-      <div class="rt" title="Skill Rating ${Math.round(sc.skill)} de 100 · classe ${g}"><b data-v="${Math.round(sc.skill)}">${Math.round(sc.skill)}</b>${gradeChip(sc.skill)}</div>
+      <div class="rt" title="${t('Skill Rating {v} de 100 · classe {g}',{v:Math.round(sc.skill),g})}"><b data-v="${Math.round(sc.skill)}">${Math.round(sc.skill)}</b>${gradeChip(sc.skill)}</div>
       ${skBar(sc.skill)}
-      <dl class="kv"><dt>Confiança</dt><dd>${confBars(sc.conf)}${confShort(sc.conf)}</dd>
-        <dt>Preferência</dt><dd>${rk?`${rk}ª`:'a definir'}</dd>
-        <dt>Jogos</dt><dd>${sc.g?nf(sc.g):'nenhum'}</dd></dl>
+      <dl class="kv"><dt>${t('Confiança')}</dt><dd>${confBars(sc.conf)}${confShort(sc.conf)}</dd>
+        <dt>${t('Preferência')}</dt><dd>${rk?ord(rk):t('a definir')}</dd>
+        <dt>${t('Jogos')}</dt><dd>${sc.g?nf(sc.g):t('nenhum')}</dd></dl>
       <div class="tags">${tags}</div></div>`;
   }).join('');
   countUp($('board'));
@@ -1647,33 +2247,33 @@ function renderResult(){
   let synHtml='';
   if(last.syn){
     const at={};best.a.forEach((r,k)=>at[r]=k);
-    synHtml=`<div class="syn"><span>Sinergia das duplas:</span>`+[[1,5],[3,4]].map(([x,y])=>{const a=at[x],b=at[y];if(a==null||b==null)return '';const v=last.syn[a][b];
-      return `<span><b>${esc(ps[a].name)} + ${esc(ps[b].name)}</b> ${v.g?`<span class="${v.wr>=.5?'up':'dn'}">${Math.round(v.wr*100)}%</span> em ${nf(v.g)} jogo${v.g>1?'s':''} juntos`:'sem jogos juntos'}</span>`}).join('')+`</div>`;
+    synHtml=`<div class="syn"><span>${t('Sinergia das duplas:')}</span>`+[[1,5],[3,4]].map(([x,y])=>{const a=at[x],b=at[y];if(a==null||b==null)return '';const v=last.syn[a][b];
+      return `<span><b>${esc(ps[a].name)} + ${esc(ps[b].name)}</b> ${v.g?`<span class="${v.wr>=.5?'up':'dn'}">${Math.round(v.wr*100)}%</span> ${tn(v.g,'em {n} jogo juntos','em {n} jogos juntos')}`:t('sem jogos juntos')}</span>`}).join('')+`</div>`;
   }
-  $('total').innerHTML=`<span>Skill médio do time <b>${Math.round(teamSkill)}</b> ${gradeChip(teamSkill)}</span><button class="btn sm" id="copyRes">Copiar para o Discord</button>${state.settings.rot?`<button class="btn sm${last.confirmed?' ok':''}" id="confirmRes" ${last.confirmed?'disabled':''}>${last.confirmed?'Composição confirmada ✓':'Confirmar composição'}</button>`:''}<span class="mute" id="copyMsg"></span>${synHtml}`;
-  $('copyRes').onclick=async()=>{try{await navigator.clipboard.writeText(txt);$('copyMsg').textContent='Copiado.'}catch(e){$('copyMsg').textContent=txt}};
+  $('total').innerHTML=`<span>${t('Skill médio do time')} <b>${Math.round(teamSkill)}</b> ${gradeChip(teamSkill)}</span><button class="btn sm" id="copyRes">${t('Copiar para o Discord')}</button>${state.settings.rot?`<button class="btn sm${last.confirmed?' ok':''}" id="confirmRes" ${last.confirmed?'disabled':''}>${last.confirmed?t('Composição confirmada ✓'):t('Confirmar composição')}</button>`:''}<span class="mute" id="copyMsg"></span>${synHtml}`;
+  $('copyRes').onclick=async()=>{try{await navigator.clipboard.writeText(txt);$('copyMsg').textContent=t('Copiado.')}catch(e){$('copyMsg').textContent=txt}};
   if($('confirmRes')) $('confirmRes').onclick=async e=>{
-    const b=e.currentTarget; b.disabled=true; b.textContent='Confirmando…';
+    const b=e.currentTarget; b.disabled=true; b.textContent=t('Confirmando…');
     try{
       const t0=performance.now(); let r;
       try{r=await fetch(WORKER+'/history',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({players:best.a.map((pos,k)=>({id:ps[k].id,pos}))})})}finally{callDone(performance.now()-t0)}
-      if(!r.ok) throw new Error((await r.json().catch(()=>({}))).error||`Worker respondeu ${r.status}`);
-      last.confirmed=true; histCache.at=0; b.textContent='Composição confirmada ✓'; b.classList.add('ok');
-      $('copyMsg').textContent='Registrada para o rodízio.';
-    }catch(err){b.disabled=false;b.textContent='Confirmar composição';$('copyMsg').textContent=`Não foi possível confirmar: ${err.message}`}
+      if(!r.ok) throw new Error(tw((await r.json().catch(()=>({}))).error)||t('Worker respondeu {s}',{s:r.status}));
+      last.confirmed=true; histCache.at=0; b.textContent=t('Composição confirmada ✓'); b.classList.add('ok');
+      $('copyMsg').textContent=t('Registrada para o rodízio.');
+    }catch(err){b.disabled=false;b.textContent=t('Confirmar composição');$('copyMsg').textContent=t('Não foi possível confirmar: {e}',{e:err.message})}
   };
   const alts=sol.slice(1,4);
-  $('alts').innerHTML=alts.length?`<p class="mute" style="margin:0">Alternativas próximas (diferença na pontuação da distribuição)</p>`+alts.map(s=>{
+  $('alts').innerHTML=alts.length?`<p class="mute" style="margin:0">${t('Alternativas próximas (diferença na pontuação da distribuição)')}</p>`+alts.map(s=>{
     const diff=s.a.map((r,i)=>({r,i})).filter(x=>best.a[x.i]!==x.r).map(x=>`<span class="tag" style="--c:var(--p${x.r})">${esc(ps[x.i].name)} <i>${x.r}</i></span>`).join('');
     return `<div class="alt">${diff}<span class="d">−${((best.s-s.s)/ps.length).toFixed(1)}</span></div>`}).join(''):'';
 }
 const heat=v=>`hsl(${Math.round(v*1.2)} 45% ${18+v*0.12}%)`;
 function renderMatrix(){
   const {ps,scores,sol,groupRank}=last; $('matrixSec').hidden=false;
-  $('matrix').innerHTML=`<tr><th>Jogador</th>${[1,2,3,4,5].map(r=>`<th style="color:var(--p${r})">${r} ${POS[r]}</th>`).join('')}</tr>`+
+  $('matrix').innerHTML=`<tr><th>${t('Jogador')}</th>${[1,2,3,4,5].map(r=>`<th style="color:var(--p${r})">${r} ${POS[r]}</th>`).join('')}</tr>`+
   ps.map((p,i)=>`<tr><td>${esc(p.name)}</td>${[1,2,3,4,5].map(r=>{const s=scores[i][r];
-    if(p.vetos?.includes(r)) return `<td class="mute" title="Posição vetada por ${esc(p.name)}">vetada</td>`;
-    const tip=`Skill ${Math.round(s.skill)} (${grade(s.skill)}) · ${groupRank[i][r]}º no grupo · Confiança ${Math.round(s.conf*100)}% (${s.n} partidas avaliadas) · Preferência ${s.prefPts>=0?'+':''}${Math.round(s.prefPts)}${s.rotPts?` · Rodízio +${Math.round(s.rotPts)}`:''} · Pontuação na distribuição ${Math.round(s.total)}`;
+    if(p.vetos?.includes(r)) return `<td class="mute" title="${t('Posição vetada por {n}',{n:esc(p.name)})}">${t('vetada')}</td>`;
+    const tip=t('Skill {s} ({g}) · {r} no grupo · Confiança {c}% ({n} partidas avaliadas) · Preferência {p}',{s:Math.round(s.skill),g:grade(s.skill),r:ord(groupRank[i][r],'m'),c:Math.round(s.conf*100),n:s.n,p:(s.prefPts>=0?'+':'')+Math.round(s.prefPts)})+(s.rotPts?' · '+t('Rodízio +{v}',{v:Math.round(s.rotPts)}):'')+' · '+t('Pontuação na distribuição {v}',{v:Math.round(s.total)});
     return `<td class="${sol[0].a[i]===r?'best':''}" style="background:${heat(s.skill)}" title="${tip}">${Math.round(s.skill)}${gradeChip(s.skill)}</td>`}).join('')}</tr>`).join('');
 }
 // Radar com as 5 dimensões; dimensões sem dados aparecem como "sem dados", nunca preenchidas.
@@ -1692,7 +2292,7 @@ function radarSVG(rd){
     const x=cx+(R+off)*dx, y=cy+(R+off)*dy;
     return `<g class="${v==null?'na':''}"><text x="${x.toFixed(1)}" y="${(y-2).toFixed(1)}" text-anchor="middle" class="rv">${v==null?'—':v}</text><text x="${x.toFixed(1)}" y="${(y+13).toFixed(1)}" text-anchor="middle" class="rn">${k}</text></g>`;
   }).join('');
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Perfil: ${keys.map((k,i)=>`${k} ${vals[i]??'sem dados'}`).join(', ')}">
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${t('Perfil')}: ${keys.map((k,i)=>`${k} ${vals[i]??t('sem dados')}`).join(', ')}">
     ${[.25,.5,.75,1].map(f=>`<polygon points="${ring(f)}" fill="none" stroke="var(--line)" stroke-width="1"/>`).join('')}
     ${keys.map((_,k)=>{const [x,y]=pt(k,1);return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--line)" stroke-width="1" ${vals[k]==null?'stroke-dasharray="3 3"':''}/>`}).join('')}
     <polygon points="${poly}" fill="rgba(79,143,230,.22)" stroke="var(--p2)" stroke-width="2" stroke-linejoin="round"/>
@@ -1706,15 +2306,15 @@ function renderStats(){
     const links=a?[`<a href="${esc(a.url)}" target="_blank" rel="noopener">Steam</a>`,...(a.accountId!=null?[`<a href="https://www.dotabuff.com/players/${a.accountId}" target="_blank" rel="noopener">Dotabuff</a>`,`<a href="https://www.opendota.com/players/${a.accountId}" target="_blank" rel="noopener">OpenDota</a>`,`<a href="https://stratz.com/players/${a.accountId}" target="_blank" rel="noopener">STRATZ</a>`]:[])].join(''):'';
     let body='';
     if(!a||a.accountId==null){
-      body=`<p class="err">Não consegui obter o ID numérico desta conta pela Steam.</p>
-      <div class="row"><button class="small" data-retry="1">Tentar de novo</button></div>
-      <div class="row"><input id="lnk-${esc(p.id)}" placeholder="ou cole o Friend ID / link do Dotabuff"><button class="small" data-link="${esc(p.id)}">Vincular</button></div>`;
+      body=`<p class="err">${t('Não consegui obter o ID numérico desta conta pela Steam.')}</p>
+      <div class="row"><button class="small" data-retry="1">${t('Tentar de novo')}</button></div>
+      <div class="row"><input id="lnk-${esc(p.id)}" placeholder="${t('ou cole o Friend ID / link do Dotabuff')}"><button class="small" data-link="${esc(p.id)}">${t('Vincular')}</button></div>`;
     }else if(d.status==='err') body=`<p class="err">${esc(d.msg)}</p>`;
     else if(d.status==='ok'){
       const an=d.an, raw=d.raw, rt=d.rt;
-      const meta=`<p class="meta">${an.tot} partidas ${periodTxt()} · ${rt.scoredN} avaliadas · ${Math.round(an.wr*100)}% vitórias${an.unk?(raw.source==='stratz'?` · ${an.unk} sem posição definida`:` · ${an.unk} sem lane (posição estimada)`):''}${raw.source==='recent'?' · só últimas 20':''}${raw.truncated?' · limitado às 3.000 mais recentes':''} · fonte: ${raw.source==='stratz'?'STRATZ':'OpenDota'}${d.fallback?' (STRATZ falhou)':''}</p>`;
-      const table=an.tot?`<table><tr><th>Pos</th><th>Jogos</th><th title="Skill Rating: 0–100 contra quem joga o mesmo herói (50 = típico)">Skill</th><th title="Confiança da nota, pelo número de partidas avaliadas">Conf.</th><th title="Contribuição para vitórias: taxa de vitória ajustada para poucas partidas">Vit. aj.</th></tr>${[1,2,3,4,5].map(r=>{const s=rt.pos[r];return `<tr><td style="color:var(--p${r})">${POS[r]}</td><td>${nf(s.g)}</td><td>${Math.round(s.skill)} ${gradeChip(s.skill)}</td><td>${confBars(s.conf)}</td><td>${Math.round(s.winc*100)}%</td></tr>`}).join('')}</table>`:'<p class="mute">Sem partidas no período (perfil privado ou inativo). Skill fica em 50 com confiança zero.</p>';
-      const radar=rt.scoredN?`<div class="radar">${radarSVG(rt.radar)}<small>Perfil em todas as partidas avaliadas.${rt.radar.Supporting==null?' Supporting: sem dados suficientes (visão não está disponível; só cura é medida).':' Supporting mede só cura.'}</small></div>`:'';
+      const meta=`<p class="meta">${tn(an.tot,'{n} partida','{n} partidas')} ${periodTxt()} · ${tn(rt.scoredN,'{n} avaliada','{n} avaliadas')} · ${t('{p}% vitórias',{p:Math.round(an.wr*100)})}${an.unk?' · '+(raw.source==='stratz'?t('{n} sem posição definida',{n:an.unk}):t('{n} sem lane (posição estimada)',{n:an.unk})):''}${raw.source==='recent'?' · '+t('só últimas 20'):''}${raw.truncated?' · '+t('limitado às 3.000 mais recentes'):''} · ${t('fonte')}: ${raw.source==='stratz'?'STRATZ':'OpenDota'}${d.fallback?' '+t('(STRATZ falhou)'):''}</p>`;
+      const table=an.tot?`<table><tr><th>Pos</th><th>${t('Jogos')}</th><th title="${t('Skill Rating: 0–100 contra quem joga o mesmo herói (50 = típico)')}">Skill</th><th title="${t('Confiança da nota, pelo número de partidas avaliadas')}">${t('Conf.')}</th><th title="${t('Contribuição para vitórias: taxa de vitória ajustada para poucas partidas')}">${t('Vit. aj.')}</th></tr>${[1,2,3,4,5].map(r=>{const s=rt.pos[r];return `<tr><td style="color:var(--p${r})">${POS[r]}</td><td>${nf(s.g)}</td><td>${Math.round(s.skill)} ${gradeChip(s.skill)}</td><td>${confBars(s.conf)}</td><td>${Math.round(s.winc*100)}%</td></tr>`}).join('')}</table>`:`<p class="mute">${t('Sem partidas no período (perfil privado ou inativo). Skill fica em 50 com confiança zero.')}</p>`;
+      const radar=rt.scoredN?`<div class="radar">${radarSVG(rt.radar)}<small>${t('Perfil em todas as partidas avaliadas.')} ${rt.radar.Supporting==null?t('Supporting: sem dados suficientes (visão não está disponível; só cura é medida).'):t('Supporting mede só cura.')}</small></div>`:'';
       body=meta+`<div class="stbody"><div>${table}</div>${radar}</div>`;
     }
     return `<div class="card st"><h3>${esc(p.name)} ${d.raw&&d.accId===a?.accountId?medal(d.raw.rank_tier,d.raw.leaderboard):''}</h3><p class="meta">${esc(a?.persona||'')}</p><div class="links">${links}</div>${body}</div>`;
@@ -1731,7 +2331,7 @@ function auc(pred,out){ // probabilidade de uma vitória ter previsão maior que
 }
 function validate(){
   const players=(last?.ps||[]).map(p=>data[p.id]).filter(d=>d?.status==='ok'&&d.rt);
-  if(!players.length) return {err:'Calcule um draft primeiro. A validação usa os jogadores do último cálculo.'};
+  if(!players.length) return {err:t('Calcule uma composição no Roles Assistant primeiro. A validação usa os jogadores do último cálculo.')};
   // 1) Estabilidade: nota com partidas ímpares vs pares, por jogador e posição (10+ partidas avaliadas)
   const A=[],B=[];
   for(const d of players) for(const p of [1,2,3,4,5]){
@@ -1762,14 +2362,14 @@ function validate(){
 function renderValidation(){
   const v=validate(), box=$('valOut');
   if(v.err){box.innerHTML=`<p class="err" style="margin-top:12px">${esc(v.err)}</p>`;return}
-  const f=(x,d=2)=>x==null?'—':x.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
-  const verdict=(x,good,ok)=>x==null?'dados insuficientes':x>=good?'boa':x>=ok?'moderada':'fraca';
+  const f=(x,d=2)=>x==null?'—':x.toLocaleString(LOC(),{minimumFractionDigits:d,maximumFractionDigits:d});
+  const verdict=(x,good,ok)=>t(x==null?'dados insuficientes':x>=good?'boa':x>=ok?'moderada':'fraca');
   box.innerHTML=`<div class="val">
-    <div class="vr"><b>Estabilidade entre metades do histórico</b><em>r = ${f(v.stab)}</em><small>${v.pairs} combinações jogador × posição com 10+ partidas. Diferença média entre as duas metades: ${v.mae==null?'—':f(v.mae,1)+' pontos'}. Estabilidade ${verdict(v.stab,.6,.35)} (r ≥ 0,6 boa; 0,35–0,6 moderada).</small></div>
-    <div class="vr"><b>Correlação com o MMR</b><em>ρ = ${f(v.mmrRho)}</em><small>${v.mmrN} jogadores com rank e 10+ partidas avaliadas. ${v.mmrN<4?'Poucos jogadores para concluir algo.':v.mmrN<8?'Com tão poucos jogadores, o resultado é só um indício.':''} Como a nota compara cada jogador com todos os ranks, espera-se correlação positiva (ρ ≥ 0,4).</small></div>
-    <div class="vr"><b>Previsão de vitória fora da amostra</b><em>AUC = ${f(v.aucPred)}</em><small>Nota calculada com as 70% partidas mais antigas e testada em ${v.testN} partidas mais recentes. 0,50 = sem poder de previsão. Em partidas públicas, valores entre 0,52 e 0,60 já indicam sinal real, porque o resultado depende de outros 9 jogadores.</small></div>
-    <div class="vr"><b>Dependência entre desempenho e resultado</b><em>AUC = ${f(v.aucMatch)}</em><small>Quanto a métrica de uma partida "adivinha" se ela foi vencida. Acima de 0,80, a nota estaria medindo mais o resultado do time do que o jogador; entre 0,60 e 0,80 é o esperado (quem vence farma mais).</small></div>
-  </div><p class="mute" style="margin:10px 0 0">Resultado com ${v.players} jogador(es) do último cálculo. Estes números testam o modelo nos dados de vocês; não são garantia de precisão.</p>`;
+    <div class="vr"><b>${t('Estabilidade entre metades do histórico')}</b><em>r = ${f(v.stab)}</em><small>${t('{n} combinações jogador × posição com 10+ partidas. Diferença média entre as duas metades: {d}. Estabilidade {v} (r ≥ 0,6 boa; 0,35–0,6 moderada).',{n:v.pairs,d:v.mae==null?'—':t('{v} pontos',{v:f(v.mae,1)}),v:verdict(v.stab,.6,.35)})}</small></div>
+    <div class="vr"><b>${t('Correlação com o MMR')}</b><em>ρ = ${f(v.mmrRho)}</em><small>${t('{n} jogadores com rank e 10+ partidas avaliadas.',{n:v.mmrN})} ${v.mmrN<4?t('Poucos jogadores para concluir algo.'):v.mmrN<8?t('Com tão poucos jogadores, o resultado é só um indício.'):''} ${t('Como a nota compara cada jogador com todos os ranks, espera-se correlação positiva (ρ ≥ 0,4).')}</small></div>
+    <div class="vr"><b>${t('Previsão de vitória fora da amostra')}</b><em>AUC = ${f(v.aucPred)}</em><small>${t('Nota calculada com as 70% partidas mais antigas e testada em {n} partidas mais recentes. 0,50 = sem poder de previsão. Em partidas públicas, valores entre 0,52 e 0,60 já indicam sinal real, porque o resultado depende de outros 9 jogadores.',{n:v.testN})}</small></div>
+    <div class="vr"><b>${t('Dependência entre desempenho e resultado')}</b><em>AUC = ${f(v.aucMatch)}</em><small>${t('Quanto a métrica de uma partida "adivinha" se ela foi vencida. Acima de 0,80, a nota estaria medindo mais o resultado do time do que o jogador; entre 0,60 e 0,80 é o esperado (quem vence farma mais).')}</small></div>
+  </div><p class="mute" style="margin:10px 0 0">${tn(v.players,'Resultado com {n} jogador do último cálculo.','Resultado com {n} jogadores do último cálculo.')} ${t('Estes números testam o modelo nos dados de vocês; não são garantia de precisão.')}</p>`;
 }
 $('valRun').onclick=renderValidation;
 
@@ -1777,14 +2377,14 @@ $('valRun').onclick=renderValidation;
 const toShared=p=>({name:p.name,prefs:p.prefs,vetos:p.vetos||[],accounts:p.accounts.map(a=>({url:a.url}))});
 const fromShared=(r,old)=>({id:r.id,name:r.name,prefs:r.prefs&&r.prefs.length===5?r.prefs:null,vetos:vetosOf(r.vetos),accounts:(r.accounts||[]).map(a=>mkAccount(a,old?.accounts.find(x=>x.url===a.url)))});
 const sync={online:null,cursor:0,timer:null,fails:0,err:''};
-function setSync(st,txt){sync.online=st;const e=$('sync');e.className='sync '+(st===true?'on':st===false?'off':'');e.lastElementChild.textContent=txt;$('view-jogadores').classList.toggle('edit-off',st===false)}
+function setSync(st,txt){sync.online=st;sync.txt=txt;const e=$('sync');e.className='sync '+(st===true?'on':st===false?'off':'');e.lastElementChild.textContent=t(txt);$('view-jogadores').classList.toggle('edit-off',st===false)}
 async function req(method,path='',body){
   const t0=performance.now(); let r;
   try{r=await fetch(SHARED+path,{method,headers:body?{'content-type':'application/json'}:{},body:body?JSON.stringify(body):undefined,cache:'no-store'})}
   catch(e){svcMark('worker','down',0,'sem resposta');throw e}
   const j=await r.json().catch(()=>({}));
   svcMark('worker',r.ok?'ok':'err',performance.now()-t0,r.ok?'':/D1/.test(j.error||'')?'banco D1 não configurado':j.error||`respondeu ${r.status}`);
-  if(!r.ok) throw new Error(j.error||`Servidor respondeu ${r.status}`);
+  if(!r.ok) throw Object.assign(new Error(tw(j.error)||t('Servidor respondeu {s}',{s:r.status})),{d1:/D1/.test(j.error||'')});
   return j;
 }
 function applyRows(rows,full){
@@ -1805,7 +2405,7 @@ function applyRows(rows,full){
 async function pull(){
   try{
     const full=!sync.cursor, j=await req('GET',`?since=${sync.cursor}`);
-    if(!Array.isArray(j.rows)) throw new Error('Worker desatualizado: publique o código novo de worker/steam-proxy.js');
+    if(!Array.isArray(j.rows)) throw Object.assign(new Error(t('Worker desatualizado: publique o código novo de worker/steam-proxy.js')),{old:true});
     if(full&&j.total===0){ // banco vazio: cria a partir da lista padrão do código
       for(const p of normPlayers(DEFAULT_PLAYERS)) await req('PUT','/'+encodeURIComponent(p.id),toShared(p));
       return pull();
@@ -1818,9 +2418,9 @@ async function pull(){
   }catch(e){
     sync.fails++; sync.err=e.message;
     const first=sync.online===null;
-    setSync(false,/D1/.test(e.message)?'Banco não configurado':/desatualizado/.test(e.message)?'Worker desatualizado':'Sem conexão');
+    setSync(false,e.d1?'Banco não configurado':e.old?'Worker desatualizado':'Sem conexão');
     if(first) renderEditor();
-    $('edMsg').innerHTML=`<span class="err">Não foi possível falar com o servidor (${esc(e.message)}). Mostrando a última lista conhecida; edição desativada até a conexão voltar.</span>`;
+    $('edMsg').innerHTML=`<span class="err">${t('Não foi possível falar com o servidor ({e}). Mostrando a última lista conhecida; edição desativada até a conexão voltar.',{e:esc(e.message)})}</span>`;
   }
   if(sync.online) $('edMsg').innerHTML='';
 }
@@ -1838,40 +2438,40 @@ const normUrl=u=>(steamUrl(u)||String(u||'')).toLowerCase(); // mesma normaliza�
 let TOKENS_ERR='';
 async function loadTokens(){
   try{const j=await workerGet('/tokens');
-    if(!Array.isArray(j.tokens)) throw new Error('o Worker publicado ainda não tem a rota de tokens');
+    if(!Array.isArray(j.tokens)) throw new Error(t('o Worker publicado ainda não tem a rota de tokens'));
     TOKENS_ERR='';TOKENS={};for(const t of j.tokens)TOKENS[normUrl(t.url)]=t.last4;TOKENS_LOADED=true;
     if($('tokWarn'))$('tokWarn').hidden=true;
     document.querySelectorAll('#editor .tok').forEach(el=>{if(!el.querySelector('input:focus'))el.outerHTML=tokHTML(el.dataset.url)});refreshHeads();}
-  catch(e){TOKENS_ERR=e.message;TOKENS_LOADED=true;document.querySelectorAll('#editor .tok').forEach(el=>{el.outerHTML=tokHTML(el.dataset.url)});refreshHeads();const w=$('tokWarn');if(w){w.hidden=false;w.textContent=`Tokens do STRATZ indisponíveis: ${e.message}. Publique o código atual de worker/steam-proxy.js no Cloudflare e confira o secret TOKEN_KEY.`}}
+  catch(e){TOKENS_ERR=e.message;TOKENS_LOADED=true;document.querySelectorAll('#editor .tok').forEach(el=>{el.outerHTML=tokHTML(el.dataset.url)});refreshHeads();const w=$('tokWarn');if(w){w.hidden=false;w.textContent=t('Tokens do STRATZ indisponíveis: {e}. Publique o código atual de worker/steam-proxy.js no Cloudflare e confira o secret TOKEN_KEY.',{e:e.message})}}
 }
 function tokHTML(url,editing){
   if(!TOKENS_LOADED) return `<div class="tok" data-url="${esc(url)}">${SK('min(100%,320px)',36,10)}</div>`;
   const last4=TOKENS[normUrl(url)];
-  if(last4&&!editing) return `<div class="tok" data-url="${esc(url)}"><span class="mask" title="Token salvo e criptografado; só os 4 últimos caracteres são mostrados"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span class="tl">STRATZ </span><b>••••${esc(last4)}</b></span><button type="button" class="btn sm ghost" data-tchange>Trocar</button><button type="button" class="btn sm ghost" data-tdel title="Remover o token do STRATZ desta conta">Remover</button></div>`;
-  if(!editing) return `<div class="tok" data-url="${esc(url)}"><button type="button" class="btn sm ghost addtok" data-tchange title="Opcional: com o token do dono da conta, o app usa o STRATZ para saber a posição de cada partida"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Token STRATZ</button></div>`;
-  return `<div class="tok" data-url="${esc(url)}"><input type="password" data-f="token" autocomplete="off" spellcheck="false" placeholder="${last4?'Novo token do STRATZ':'Cole o token do STRATZ'}" aria-label="Token do STRATZ desta conta"><button type="button" class="btn sm" data-tsave>Salvar token</button><button type="button" class="btn sm ghost" data-tcancel>Cancelar</button></div>`;
+  if(last4&&!editing) return `<div class="tok" data-url="${esc(url)}"><span class="mask" title="${t('Token salvo e criptografado; só os 4 últimos caracteres são mostrados')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span class="tl">STRATZ </span><b>••••${esc(last4)}</b></span><button type="button" class="btn sm ghost" data-tchange>${t('Trocar')}</button><button type="button" class="btn sm ghost" data-tdel title="${t('Remover o token do STRATZ desta conta')}">${t('Remover')}</button></div>`;
+  if(!editing) return `<div class="tok" data-url="${esc(url)}"><button type="button" class="btn sm ghost addtok" data-tchange title="${t('Opcional: com o token do dono da conta, o app usa o STRATZ para saber a posição de cada partida')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Token STRATZ</button></div>`;
+  return `<div class="tok" data-url="${esc(url)}"><input type="password" data-f="token" autocomplete="off" spellcheck="false" placeholder="${last4?t('Novo token do STRATZ'):t('Cole o token do STRATZ')}" aria-label="${t('Token do STRATZ desta conta')}"><button type="button" class="btn sm" data-tsave>${t('Salvar token')}</button><button type="button" class="btn sm ghost" data-tcancel>${t('Cancelar')}</button></div>`;
 }
 const accRow=(url,pending)=>`<div class="accrow" data-url="${esc(url)}">${accChip(url,pending)}${tokHTML(url)}</div>`;
 function refreshChips(url){document.querySelectorAll(`#editor .acc[data-url="${CSS.escape(url)}"]`).forEach(c=>{c.outerHTML=accChip(url,c.classList.contains('pend'))});refreshHeads()}
 function accChip(url,pending){
   const a=state.players.flatMap(p=>p.accounts).find(x=>x.url===url);
   const nm=a?.persona||shortAcc(url);
-  if(a&&!accLoaded(a)) return `<span class="acc${pending?' pend':''}" data-url="${esc(url)}" title="${esc(url)}"><span class="av">${SK('100%',28,14,1)}</span>${SK('110px',14)}<button type="button" data-rmacc aria-label="Remover conta">×</button></span>`;
+  if(a&&!accLoaded(a)) return `<span class="acc${pending?' pend':''}" data-url="${esc(url)}" title="${esc(url)}"><span class="av">${SK('100%',28,14,1)}</span>${SK('110px',14)}<button type="button" data-rmacc aria-label="${t('Remover conta')}">×</button></span>`;
   const av=a?.avatar?`<img src="${esc(a.avatar)}" alt="">`:esc(nm.replace(/^…/,'').slice(0,1).toUpperCase());
-  return `<span class="acc${pending?' pend':''}" data-url="${esc(url)}" title="${esc(url)}"><span class="av">${av}</span><a href="${esc(url)}" target="_blank" rel="noopener">${esc(nm)}</a><button type="button" data-rmacc aria-label="Remover conta" title="Remover esta conta do jogador">×</button></span>`;
+  return `<span class="acc${pending?' pend':''}" data-url="${esc(url)}" title="${esc(url)}"><span class="av">${av}</span><a href="${esc(url)}" target="_blank" rel="noopener">${esc(nm)}</a><button type="button" data-rmacc aria-label="${t('Remover conta')}" title="${t('Remover esta conta do jogador')}">×</button></span>`;
 }
 const PSHORT={1:'Carry',2:'Mid',3:'Off',4:'Sup 4',5:'Sup 5'};
 const LOCK_SVG='<svg class="vx" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M6.5 6.5l11 11"/></svg>';
-const pcTitle=(r,v)=>`Pos ${r} · ${POS[r]}${v?' · VETADA':''} (arraste para ordenar, toque para ${v?'tirar o veto':'vetar'})`;
+const pcTitle=(r,v)=>`Pos ${r} · ${POS[r]}${v?' · '+t('VETADA'):''} ${t(v?'(arraste para ordenar, toque para tirar o veto)':'(arraste para ordenar, toque para vetar)')}`;
 function prefHTML(prefs,vetos){
   const order=prefs||[1,2,3,4,5], vt=vetos||[];
-  return `<div class="pref${prefs?'':' unset'}" data-set="${prefs?1:0}"><div class="pcs" role="list" aria-label="Ordem de preferência">${order.map((r,i)=>{const v=vt.includes(r);return `<div class="pc${v?' veto':''}" role="listitem" tabindex="0" aria-pressed="${v}" data-r="${r}" style="--c:var(--p${r})" title="${pcTitle(r,v)}"><i>${i+1}º</i><b>${r}</b><span>${PSHORT[r]}</span>${LOCK_SVG}</div>`}).join('')}</div><small class="st">${prefs?'':'a definir'}</small></div>`;
+  return `<div class="pref${prefs?'':' unset'}" data-set="${prefs?1:0}"><div class="pcs" role="list" aria-label="${t('Ordem de preferência')}">${order.map((r,i)=>{const v=vt.includes(r);return `<div class="pc${v?' veto':''}" role="listitem" tabindex="0" aria-pressed="${v}" data-r="${r}" style="--c:var(--p${r})" title="${pcTitle(r,v)}"><i>${ord(i+1,'m')}</i><b>${r}</b><span>${PSHORT[r]}</span>${LOCK_SVG}</div>`}).join('')}</div><small class="st">${prefs?'':t('a definir')}</small></div>`;
 }
 function toggleVeto(c){
   const row=c.closest('.edrow'), msg=row.querySelector('.rmsg'), on=!c.classList.contains('veto');
-  if(on&&row.querySelectorAll('.pc.veto').length>=2){msg.innerHTML='<span class="err">Cada jogador pode vetar no máximo 2 posições.</span>';c.classList.add('shake');setTimeout(()=>c.classList.remove('shake'),400);return}
+  if(on&&row.querySelectorAll('.pc.veto').length>=2){msg.innerHTML=`<span class="err">${t('Cada jogador pode vetar no máximo 2 posições.')}</span>`;c.classList.add('shake');setTimeout(()=>c.classList.remove('shake'),400);return}
   c.classList.toggle('veto',on); c.setAttribute('aria-pressed',on); c.title=pcTitle(c.dataset.r,on);
-  markDirty(row); msg.innerHTML=`<span class="warn">Pos ${c.dataset.r} ${on?'vetada':'liberada'}. Clique em Salvar para confirmar.</span>`;
+  markDirty(row); msg.innerHTML=`<span class="warn">${t(on?'Pos {r} vetada. Clique em Salvar para confirmar.':'Pos {r} liberada. Clique em Salvar para confirmar.',{r:c.dataset.r})}</span>`;
 }
 // Cada jogador é um card recolhido com um resumo (contas, STRATZ e preferência); clicar abre a edição.
 const edOpen=new Set();
@@ -1881,10 +2481,10 @@ function headHTML(p,isNew){
   const loading=accs.some(a=>!accLoaded(a));
   const avs=loading?SK('40px',40,12,1):accs.length?`<span class="avs">${accs.slice(0,3).map(a=>`<span class="av">${a.avatar?`<img src="${esc(a.avatar)}" alt="">`:esc((a.persona||shortAcc(a.url)).replace(/^…/,'').slice(0,1).toUpperCase())}</span>`).join('')}</span>`:`<span class="avs"><span class="av none">${esc((p.name||'?').slice(0,1).toUpperCase())}</span></span>`;
   const n=accs.length, withTok=accs.filter(a=>TOKENS[normUrl(a.url)]).length;
-  const tok=!n?'':!TOKENS_LOADED?SK('92px',20,999):TOKENS_ERR?'':`<span class="tg ${withTok?'on':''}">${withTok?`STRATZ ${withTok===n?(n>1?'em todas':'ativo'):`em ${withTok} de ${n}`}`:'Só OpenDota'}</span>`;
+  const tok=!n?'':!TOKENS_LOADED?SK('92px',20,999):TOKENS_ERR?'':`<span class="tg ${withTok?'on':''}">${withTok?`STRATZ ${withTok===n?(n>1?t('em todas'):t('ativo')):t('em {a} de {n}',{a:withTok,n})}`:t('Só OpenDota')}</span>`;
   const vt=p.vetos||[];
-  const mini=p.prefs?`<span class="mini" aria-label="Preferência: ${p.prefs.map(r=>`${r}${vt.includes(r)?' vetada':''}`).join(', ')}">${p.prefs.map(r=>`<i class="${vt.includes(r)?'veto':''}" style="--c:var(--p${r})" title="Pos ${r} · ${POS[r]}${vt.includes(r)?' · vetada':''}">${r}</i>`).join('')}</span>`:'<span class="mini unset">Preferência a definir</span>';
-  return `${avs}<span class="who"><b>${esc(p.name||'Novo jogador')}</b><small>${n?`${n} conta${n>1?'s':''} da Steam`:'Nenhuma conta'}${tok}</small></span>${isNew?'':mini}<span class="ns">Não salvo</span>${CHEV}`;
+  const mini=p.prefs?`<span class="mini" aria-label="${t('Preferência')}: ${p.prefs.map(r=>`${r}${vt.includes(r)?' '+t('vetada'):''}`).join(', ')}">${p.prefs.map(r=>`<i class="${vt.includes(r)?'veto':''}" style="--c:var(--p${r})" title="Pos ${r} · ${POS[r]}${vt.includes(r)?' · '+t('vetada'):''}">${r}</i>`).join('')}</span>`:`<span class="mini unset">${t('Preferência a definir')}</span>`;
+  return `${avs}<span class="who"><b>${esc(p.name||t('Novo jogador'))}</b><small>${n?tn(n,'{n} conta da Steam','{n} contas da Steam'):t('Nenhuma conta')}${tok}</small></span>${isNew?'':mini}<span class="ns">${t('Não salvo')}</span>${CHEV}`;
 }
 function refreshHeads(){
   for(const row of document.querySelectorAll('#editor .edrow[data-id]:not([aria-hidden])')){
@@ -1901,15 +2501,15 @@ function rowHTML(p,isNew){
   return `<div class="edrow${isNew?' new dirty':''}${open?' open':''}" data-id="${esc(p.id)}">
     <button type="button" class="edhead" aria-expanded="${open}" aria-controls="${bid}">${headHTML(p,isNew)}</button>
     <div class="edbody" id="${bid}"${open?'':' inert'}><div class="edin">
-      <label class="edsec"><span class="lbl">Nome</span><input data-f="name" value="${esc(p.name)}" placeholder="Nome do jogador"></label>
-      <div class="edsec"><span class="lbl">Preferência de posição <small>Arraste para ordenar, da mais para a menos preferida. Toque para vetar (até 2).</small></span>${prefHTML(p.prefs,p.vetos)}</div>
-      <div class="edsec"><span class="lbl">Contas da Steam</span>
+      <label class="edsec"><span class="lbl">${t('Nome')}</span><input data-f="name" value="${esc(p.name)}" placeholder="${t('Nome do jogador')}"></label>
+      <div class="edsec"><span class="lbl">${t('Preferência de posição')} <small>${t('Arraste para ordenar, da mais para a menos preferida. Toque para vetar (até 2).')}</small></span>${prefHTML(p.prefs,p.vetos)}</div>
+      <div class="edsec"><span class="lbl">${t('Contas da Steam')}</span>
         <div class="accs">${p.accounts.map(a=>accRow(a.url)).join('')}</div>
-        <button type="button" class="btn sm ghost showadd" data-showadd${isNew&&!p.accounts.length?' hidden':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Adicionar conta</button>
-        <span class="addacc"${isNew&&!p.accounts.length?'':' hidden'}><input data-f="newacc" placeholder="Cole o link do perfil da Steam" aria-label="Nova conta Steam"><button type="button" class="btn sm" data-addacc>Adicionar</button></span>
+        <button type="button" class="btn sm ghost showadd" data-showadd${isNew&&!p.accounts.length?' hidden':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>${t('Adicionar conta')}</button>
+        <span class="addacc"${isNew&&!p.accounts.length?'':' hidden'}><input data-f="newacc" placeholder="${t('Cole o link do perfil da Steam')}" aria-label="${t('Nova conta Steam')}"><button type="button" class="btn sm" data-addacc>${t('Adicionar')}</button></span>
       </div>
       <div class="rmsg"></div>
-      <div class="acts"><button class="btn sm ghost" data-del>${isNew?'Descartar':'Remover jogador'}</button><button class="btn sm go" data-save ${isNew?'':'disabled'}>Salvar</button></div>
+      <div class="acts"><button class="btn sm ghost" data-del>${isNew?t('Descartar'):t('Remover jogador')}</button><button class="btn sm go" data-save ${isNew?'':'disabled'}>${t('Salvar')}</button></div>
     </div></div></div>`;
 }
 const edSkeleton=()=>Array.from({length:5},()=>`<div class="edrow" aria-hidden="true"><div class="edhead">${SK('40px',40,12,1)}<span class="who">${SK('120px',18)}${SK('150px',13)}</span>${SK('152px',26,8)}<span></span></div></div>`).join('');
@@ -1922,40 +2522,40 @@ function renderEditor(changed){
   const frag=document.createElement('div');
   for(const p of state.players){
     const k=keep.get(p.id);
-    if(k){keep.delete(p.id);if(changed?.has(p.id)&&k.classList.contains('dirty'))k.querySelector('.rmsg').innerHTML='<span class="warn">Outra pessoa alterou este jogador. Salvar vai sobrescrever com a sua versão.</span>';frag.appendChild(k);continue}
+    if(k){keep.delete(p.id);if(changed?.has(p.id)&&k.classList.contains('dirty'))k.querySelector('.rmsg').innerHTML=`<span class="warn">${t('Outra pessoa alterou este jogador. Salvar vai sobrescrever com a sua versão.')}</span>`;frag.appendChild(k);continue}
     frag.insertAdjacentHTML('beforeend',rowHTML(p,false));
     if(changed?.has(p.id)) frag.lastElementChild.classList.add('flash');
   }
   for(const [id,row] of keep){ // linhas novas ainda não salvas, ou removidas por outra pessoa durante a edição
-    if(!row.classList.contains('new')) row.querySelector('.rmsg').innerHTML='<span class="warn">Outra pessoa removeu este jogador. Salvar vai recriá-lo.</span>';
+    if(!row.classList.contains('new')) row.querySelector('.rmsg').innerHTML=`<span class="warn">${t('Outra pessoa removeu este jogador. Salvar vai recriá-lo.')}</span>`;
     frag.appendChild(row);
   }
   box.replaceChildren(...frag.children);
 }
 function readRow(row){
   const name=row.querySelector('[data-f=name]').value.trim(), errs=[];
-  if(!name) errs.push('Informe o nome.');
+  if(!name) errs.push(t('Informe o nome.'));
   const pf=row.querySelector('.pref');
   const prefs=pf.dataset.set==='1'?[...pf.querySelectorAll('.pc')].map(c=>Number(c.dataset.r)):null;
-  if(row.querySelector('[data-f=newacc]').value.trim()) errs.push('Há um link no campo de nova conta: clique em "Adicionar conta" ou apague o campo.');
+  if(row.querySelector('[data-f=newacc]').value.trim()) errs.push(t('Há um link no campo de nova conta: clique em "Adicionar conta" ou apague o campo.'));
   const accounts=[...row.querySelectorAll('.acc')].map(c=>({url:c.dataset.url}));
   const vetos=[...row.querySelectorAll('.pc.veto')].map(c=>Number(c.dataset.r));
   return {errs,data:{name,prefs,vetos,accounts}};
 }
-function markDirty(row){row.classList.add('dirty');row.querySelector('[data-save]').disabled=false;const d=row.querySelector('[data-del]');d.classList.remove('danger');d.textContent='Descartar alterações'}
+function markDirty(row){row.classList.add('dirty');row.querySelector('[data-save]').disabled=false;const d=row.querySelector('[data-del]');d.classList.remove('danger');d.textContent=t('Descartar alterações')}
 function addAcc(row){
   const inp=row.querySelector('[data-f=newacc]'), msg=row.querySelector('.rmsg'), url=steamUrl(inp.value);
-  if(!url){msg.innerHTML='<span class="err">Cole o link de um perfil da Steam, como https://steamcommunity.com/id/nome/ ou /profiles/7656119…</span>';inp.focus();return}
-  if([...row.querySelectorAll('.acc')].some(c=>c.dataset.url.toLowerCase()===url.toLowerCase())){msg.innerHTML='<span class="err">Essa conta já está neste jogador.</span>';return}
+  if(!url){msg.innerHTML=`<span class="err">${t('Cole o link de um perfil da Steam, como https://steamcommunity.com/id/nome/ ou /profiles/7656119…')}</span>`;inp.focus();return}
+  if([...row.querySelectorAll('.acc')].some(c=>c.dataset.url.toLowerCase()===url.toLowerCase())){msg.innerHTML=`<span class="err">${t('Essa conta já está neste jogador.')}</span>`;return}
   const other=state.players.find(p=>p.id!==row.dataset.id&&p.accounts.some(a=>a.url.toLowerCase()===url.toLowerCase()));
   row.querySelector('.accs').insertAdjacentHTML('beforeend',accRow(url,true));
   inp.value=''; markDirty(row); row.querySelector('.addacc').hidden=true; row.querySelector('[data-showadd]').hidden=false;
-  msg.innerHTML=other?`<span class="warn">Essa conta também está em ${esc(other.name)}. Clique em Salvar para confirmar.</span>`:'<span class="warn">Clique em Salvar para confirmar.</span>';
+  msg.innerHTML=`<span class="warn">${other?t('Essa conta também está em {n}. Clique em Salvar para confirmar.',{n:esc(other.name)}):t('Clique em Salvar para confirmar.')}</span>`;
 }
 // Ordenação das preferências: arrastar (mouse ou toque) ou setas do teclado.
 function prefChanged(pcs){
   const pf=pcs.closest('.pref'); pf.dataset.set='1'; pf.classList.remove('unset'); pf.querySelector('.st').textContent='';
-  [...pcs.children].forEach((c,i)=>c.querySelector('i').textContent=`${i+1}º`);
+  [...pcs.children].forEach((c,i)=>c.querySelector('i').textContent=ord(i+1,'m'));
   markDirty(pcs.closest('.edrow'));
 }
 function flip(pcs,mutate){
@@ -2001,12 +2601,12 @@ $('editor').addEventListener('keydown',e=>{
   if(e.key==='Enter'||e.key===' '){e.preventDefault();toggleVeto(c);return}
   if(!['ArrowLeft','ArrowRight'].includes(e.key)) return;
   e.preventDefault(); const pcs=c.parentElement;
-  const t=e.key==='ArrowLeft'?c.previousElementSibling:c.nextElementSibling?.nextElementSibling;
-  if(e.key==='ArrowLeft'&&!t) return; if(e.key==='ArrowRight'&&!c.nextElementSibling) return;
-  flip(pcs,()=>pcs.insertBefore(c,t)); c.focus(); prefChanged(pcs);
+  const to=e.key==='ArrowLeft'?c.previousElementSibling:c.nextElementSibling?.nextElementSibling;
+  if(e.key==='ArrowLeft'&&!to) return; if(e.key==='ArrowRight'&&!c.nextElementSibling) return;
+  flip(pcs,()=>pcs.insertBefore(c,to)); c.focus(); prefChanged(pcs);
 });
 $('editor').addEventListener('input',e=>{const row=e.target.closest('.edrow');if(!row||e.target.dataset.f==='newacc'||e.target.dataset.f==='token')return;markDirty(row);
-  if(e.target.dataset.f==='name'){const b=row.querySelector('.edhead .who b');if(b)b.textContent=e.target.value.trim()||'Novo jogador'}});
+  if(e.target.dataset.f==='name'){const b=row.querySelector('.edhead .who b');if(b)b.textContent=e.target.value.trim()||t('Novo jogador')}});
 $('editor').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.f==='newacc'){e.preventDefault();addAcc(e.target.closest('.edrow'))}
   if(e.key==='Enter'&&e.target.dataset.f==='token'){e.preventDefault();e.target.closest('.tok').querySelector('[data-tsave]').click()}});
 $('editor').addEventListener('click',async e=>{
@@ -2021,41 +2621,41 @@ $('editor').addEventListener('click',async e=>{
     if(e.target.closest('[data-tchange]')){tok.outerHTML=tokHTML(url,true);row.querySelector(`.tok[data-url="${CSS.escape(url)}"] input`)?.focus();return}
     if(e.target.closest('[data-tcancel]')){tok.outerHTML=tokHTML(url);return}
     if(e.target.closest('[data-tsave]')){
-      const v=tok.querySelector('input').value.trim(); if(!v){tmsg('<span class="err">Cole o token do STRATZ desta conta.</span>');return}
-      const b=e.target.closest('[data-tsave]'); b.disabled=true; b.textContent='Salvando…';
+      const v=tok.querySelector('input').value.trim(); if(!v){tmsg(`<span class="err">${t('Cole o token do STRATZ desta conta.')}</span>`);return}
+      const b=e.target.closest('[data-tsave]'); b.disabled=true; b.textContent=t('Salvando…');
       try{
         const t0=performance.now(); let r;
         try{r=await fetch(WORKER+'/tokens',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify({url,token:v})})}finally{callDone(performance.now()-t0)}
-        const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error(j.error||`Worker respondeu ${r.status}`);
-        if(!j.last4) throw new Error('O Worker não confirmou o salvamento: o código publicado no Cloudflare está desatualizado. Publique o worker/steam-proxy.js atual e crie o secret TOKEN_KEY.');
-        TOKENS[normUrl(url)]=j.last4; tok.outerHTML=tokHTML(url); tmsg('<span class="ok">Token salvo e criptografado. Só os 4 últimos caracteres ficam visíveis.</span>');
+        const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error(tw(j.error)||t('Worker respondeu {s}',{s:r.status}));
+        if(!j.last4) throw new Error(t('O Worker não confirmou o salvamento: o código publicado no Cloudflare está desatualizado. Publique o worker/steam-proxy.js atual e crie o secret TOKEN_KEY.'));
+        TOKENS[normUrl(url)]=j.last4; tok.outerHTML=tokHTML(url); tmsg(`<span class="ok">${t('Token salvo e criptografado. Só os 4 últimos caracteres ficam visíveis.')}</span>`);
         for(const id in data) if(data[id]?.raw?.source==='stratz'||data[id]?.fallback) delete data[id];
-      }catch(err){b.disabled=false;b.textContent='Salvar token';tmsg(`<span class="err">${esc(err.message)}</span>`)}
+      }catch(err){b.disabled=false;b.textContent=t('Salvar token');tmsg(`<span class="err">${esc(err.message)}</span>`)}
       return;
     }
     const del=e.target.closest('[data-tdel]');
     if(del){
-      if(!del.classList.contains('danger')){del.classList.add('danger');del.textContent='Confirmar';setTimeout(()=>{if(del.isConnected){del.classList.remove('danger');del.textContent='Remover'}},4000);return}
+      if(!del.classList.contains('danger')){del.classList.add('danger');del.textContent=t('Confirmar');setTimeout(()=>{if(del.isConnected){del.classList.remove('danger');del.textContent=t('Remover')}},4000);return}
       del.disabled=true;
       try{
         const t0=performance.now(); let r;
         try{r=await fetch(WORKER+'/tokens?url='+encodeURIComponent(url),{method:'DELETE'})}finally{callDone(performance.now()-t0)}
-        const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error(j.error||`Worker respondeu ${r.status}`);
-        if(!j.deleted) throw new Error('O Worker não confirmou a remoção: o código publicado no Cloudflare está desatualizado.');
-        delete TOKENS[normUrl(url)]; tok.outerHTML=tokHTML(url); tmsg('<span class="ok">Token removido.</span>');
+        const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error(tw(j.error)||t('Worker respondeu {s}',{s:r.status}));
+        if(!j.deleted) throw new Error(t('O Worker não confirmou a remoção: o código publicado no Cloudflare está desatualizado.'));
+        delete TOKENS[normUrl(url)]; tok.outerHTML=tokHTML(url); tmsg(`<span class="ok">${t('Token removido.')}</span>`);
       }catch(err){del.disabled=false;tmsg(`<span class="err">${esc(err.message)}</span>`)}
       return;
     }
     return;
   }
-  if(e.target.closest('[data-rmacc]')){e.target.closest('.accrow').remove();markDirty(row);msg.innerHTML='<span class="warn">Clique em Salvar para confirmar.</span>';return}
+  if(e.target.closest('[data-rmacc]')){e.target.closest('.accrow').remove();markDirty(row);msg.innerHTML=`<span class="warn">${t('Clique em Salvar para confirmar.')}</span>`;return}
   if(e.target.closest('[data-save]')){
     const {errs,data}=readRow(row);
     if(errs.length){msg.innerHTML=`<span class="err">${errs.map(esc).join('<br>')}</span>`;return}
-    const b=e.target.closest('[data-save]'); b.disabled=true; b.textContent='Salvando…';
+    const b=e.target.closest('[data-save]'); b.disabled=true; b.textContent=t('Salvando…');
     try{const r=await req('PUT','/'+encodeURIComponent(id),data);row.classList.remove('dirty','new');row.remove();applyRows([r],false);
-      const nr=$('editor').querySelector(`.edrow[data-id="${CSS.escape(id)}"]`);if(nr){nr.classList.add('flash');nr.querySelector('.rmsg').innerHTML='<span class="ok">Salvo para todos.</span>';setTimeout(()=>{nr.querySelector('.rmsg').innerHTML=''},2500)}}
-    catch(err){b.disabled=false;b.textContent='Salvar';msg.innerHTML=`<span class="err">${esc(err.message)}</span>`}
+      const nr=$('editor').querySelector(`.edrow[data-id="${CSS.escape(id)}"]`);if(nr){nr.classList.add('flash');nr.querySelector('.rmsg').innerHTML=`<span class="ok">${t('Salvo para todos.')}</span>`;setTimeout(()=>{nr.querySelector('.rmsg').innerHTML=''},2500)}}
+    catch(err){b.disabled=false;b.textContent=t('Salvar');msg.innerHTML=`<span class="err">${esc(err.message)}</span>`}
     return;
   }
   const del=e.target.closest('[data-del]');
@@ -2066,10 +2666,10 @@ $('editor').addEventListener('click',async e=>{
       if(!p){row.remove();return}
       row.insertAdjacentHTML('afterend',rowHTML(p,false)); row.remove(); return;
     }
-    if(!del.classList.contains('danger')){del.classList.add('danger');del.textContent='Confirmar remoção';setTimeout(()=>{if(del.isConnected){del.classList.remove('danger');del.textContent='Remover jogador'}},4000);return}
-    del.disabled=true; del.textContent='Removendo…';
+    if(!del.classList.contains('danger')){del.classList.add('danger');del.textContent=t('Confirmar remoção');setTimeout(()=>{if(del.isConnected){del.classList.remove('danger');del.textContent=t('Remover jogador')}},4000);return}
+    del.disabled=true; del.textContent=t('Removendo…');
     try{const r=await req('DELETE','/'+encodeURIComponent(id));row.remove();edOpen.delete(id);applyRows([r],false)}
-    catch(err){del.disabled=false;del.textContent='Remover jogador';msg.innerHTML=`<span class="err">${esc(err.message)}</span>`}
+    catch(err){del.disabled=false;del.textContent=t('Remover jogador');msg.innerHTML=`<span class="err">${esc(err.message)}</span>`}
   }
 });
 $('addPl').onclick=()=>{
@@ -2110,47 +2710,47 @@ const rvAccounts=()=>{ // account_id → {p, a}
   for(const p of state.players) for(const a of p.accounts) if(a.accountId!=null&&!map.has(a.accountId)) map.set(a.accountId,{p,a});
   return map;
 };
-const rvDate=s=>new Date(s*1e3).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}).replace(',','');
+const rvDate=s=>new Date(s*1e3).toLocaleString(LOC(),{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}).replace(',','');
 const RV_ARROW='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 // Resultado do grupo na partida: w vitória, l derrota, x jogadores do grupo em times opostos.
 function rvRes(m,who){
   const wins=new Set(who.map(([,rad])=>rad===m[2]));
   return wins.size>1?'x':wins.has(true)?'w':'l';
 }
-const RV_RES={w:'Vitória',l:'Derrota',x:'Vitória e derrota'};
-const rvResChip=r=>`<span class="rres ${r}"${r==='x'?' title="Jogadores do grupo em times opostos"':''}>${RV_RES[r]}</span>`;
+const RV_RES=trObj({w:'Vitória',l:'Derrota',x:'Vitória e derrota'});
+const rvResChip=r=>`<span class="rres ${r}"${r==='x'?` title="${t('Jogadores do grupo em times opostos')}"`:''}>${RV_RES[r]}</span>`;
 const rvDay=s=>new Date(s*1e3).toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo'});
-const rvTime=s=>new Date(s*1e3).toLocaleTimeString('pt-BR',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit'});
+const rvTime=s=>new Date(s*1e3).toLocaleTimeString(LOC(),{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit'});
 function rvDayLabel(s){
   const d=rvDay(s), now=Date.now()/1e3;
-  if(d===rvDay(now)) return 'Hoje';
-  if(d===rvDay(now-86400)) return 'Ontem';
-  const t=new Date(s*1e3).toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo',weekday:'long',day:'2-digit',month:'2-digit'});
-  return t.charAt(0).toUpperCase()+t.slice(1);
+  if(d===rvDay(now)) return t('Hoje');
+  if(d===rvDay(now-86400)) return t('Ontem');
+  const w=new Date(s*1e3).toLocaleDateString(LOC(),{timeZone:'America/Sao_Paulo',weekday:'long',day:'2-digit',month:'2-digit'});
+  return w.charAt(0).toUpperCase()+w.slice(1);
 }
 function rvAgo(s){
   const m=Math.max(0,Math.round((Date.now()/1e3-s)/60));
-  if(m<60) return m<=1?'agora há pouco':`há ${m} min`;
-  const h=Math.round(m/60); if(h<24) return `há ${h} h`;
-  const d=Math.round(h/24); return d===1?'há 1 dia':`há ${d} dias`;
+  if(m<60) return m<=1?t('agora há pouco'):t('há {n} min',{n:m});
+  const h=Math.round(m/60); if(h<24) return t('há {n} h',{n:h});
+  const d=Math.round(h/24); return tn(d,'há {n} dia','há {n} dias');
 }
 function rvSumHTML(rows,total){
-  if(!rows) return [['Partidas'],['Vitórias'],['Derrotas'],['Aproveitamento']].map(([k])=>`<div><dt>${k}</dt><dd>${SK('56px',26,6)}</dd></div>`).join('');
+  if(!rows) return ['Partidas','Vitórias','Derrotas','Aproveitamento'].map(k=>`<div><dt>${t(k)}</dt><dd>${SK('56px',26,6)}</dd></div>`).join('');
   const n={w:0,l:0,x:0}; for(const r of rows) n[r.r]++;
   const wl=n.w+n.l, pct=wl?Math.round(n.w/wl*100):null;
-  return `<div><dt>Partidas</dt><dd>${rows.length}<small>${total!=null?`de ${total} em ${RV_DAYS} dias`:`em ${RV_DAYS} dias`}</small></dd></div>
-    <div style="--c:var(--good)"><dt>Vitórias</dt><dd>${n.w}</dd></div>
-    <div style="--c:#ff8a78"><dt>Derrotas</dt><dd>${n.l}${n.x?`<small title="Partidas com jogadores do grupo em times opostos">+${n.x} dividida${n.x===1?'':'s'}</small>`:''}</dd></div>
-    <div style="--c:${pct==null?'var(--line2)':pct>=50?'var(--good)':'var(--warn)'}"><dt>Aproveitamento</dt><dd>${pct==null?'—':pct+'%'}</dd></div>`;
+  return `<div><dt>${t('Partidas')}</dt><dd>${rows.length}<small>${total!=null?t('de {t} em {d} dias',{t:total,d:RV_DAYS}):t('em {n} dias',{n:RV_DAYS})}</small></dd></div>
+    <div style="--c:var(--good)"><dt>${t('Vitórias')}</dt><dd>${n.w}</dd></div>
+    <div style="--c:#ff8a78"><dt>${t('Derrotas')}</dt><dd>${n.l}${n.x?`<small title="${t('Partidas com jogadores do grupo em times opostos')}">${tn(n.x,'+{n} dividida','+{n} divididas')}</small>`:''}</dd></div>
+    <div style="--c:${pct==null?'var(--line2)':pct>=50?'var(--good)':'var(--warn)'}"><dt>${t('Aproveitamento')}</dt><dd>${pct==null?'—':pct+'%'}</dd></div>`;
 }
 function rvSkeleton(){
   return `<div class="rvday">${SK('70px',16)}</div><div class="rvg">`+Array.from({length:5},()=>`<div class="rvc" aria-hidden="true"><div class="cr">${SK('76px',22,999)}${SK('88px',12)}</div><div class="rvp">${[0,1].map(()=>`<div class="pp">${SK('34px',34,999)}${SK('34px',20,5)}</div>`).join('')}</div><div class="dt">${SK('48px',16)}${SK('60px',12)}</div><div class="avg">${SK('110px',34,8)}</div><div class="act">${SK('118px',38,12)}</div></div>`).join('')+'</div>';
 }
 // Avatar do jogador com o ícone do herói que ele usou logo abaixo.
 function rvHeroHTML(h){
-  if(h==null) return '<i class="hx nd" title="Herói ainda não buscado. Clique em Atualizar.">?</i>';
+  if(h==null) return `<i class="hx nd" title="${t('Herói ainda não buscado. Clique em Atualizar.')}">?</i>`;
   const n=HEROES.names&&HEROES.names[h];
-  if(!n) return HEROES.names||HEROES.failed?'<i class="hx nd" title="Herói desconhecido">?</i>':SK('34px',20,5);
+  if(!n) return HEROES.names||HEROES.failed?`<i class="hx nd" title="${t('Herói desconhecido')}">?</i>`:SK('34px',20,5);
   return `<img class="hx" src="${heroIcon(n[0])}" alt="${esc(n[1])}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('i'),{className:'hx nd',textContent:'?',title:this.alt}))">`;
 }
 function rvCard({m,who,r,sel},accs){
@@ -2158,13 +2758,13 @@ function rvCard({m,who,r,sel},accs){
   const nm=x=>x.a.persona||x.p.name;
   const ppl=who.map(([acc,,h])=>{const x=accs.get(acc), hn=h!=null&&HEROES.names&&HEROES.names[h]?HEROES.names[h][1]:'';
     return `<div class="pp${sel&&!sel.has(acc)?' dim':''}" title="${esc(x.p.name+(x.a.persona&&x.a.persona!==x.p.name?` (${x.a.persona})`:'')+(hn?' · '+hn:''))}">${x.a.avatar?`<img class="av" src="${esc(x.a.avatar)}" alt="${esc(nm(x))}" loading="lazy">`:`<i class="av">${esc(nm(x).slice(0,1).toUpperCase())}</i>`}${rvHeroHTML(h)}</div>`}).join('');
-  const lvl=avg?medal(avg):'<span class="nod" title="O OpenDota não informou o rank dos jogadores desta partida.">Nível médio sem dados</span>';
+  const lvl=avg?medal(avg):`<span class="nod" title="${t('O OpenDota não informou o rank dos jogadores desta partida.')}">${t('Nível médio sem dados')}</span>`;
   return `<article class="rvc ${r}">
-    <div class="cr">${rvResChip(r)}<a class="mid" href="https://www.opendota.com/matches/${id}" target="_blank" rel="noopener" title="Abrir a partida no OpenDota">#${id}</a></div>
+    <div class="cr">${rvResChip(r)}<a class="mid" href="https://www.opendota.com/matches/${id}" target="_blank" rel="noopener" title="${t('Abrir a partida no OpenDota')}">#${id}</a></div>
     <div class="rvp">${ppl}</div>
-    <div class="dt" title="${esc(rvDate(start))} (Brasília)"><b>${rvTime(start)}</b><span>${rvAgo(start)}</span></div>
+    <div class="dt" title="${esc(rvDate(start))} ${t('(Brasília)')}"><b>${rvTime(start)}</b><span>${rvAgo(start)}</span></div>
     <div class="avg">${lvl}</div>
-    <a class="btn sm act" href="#review/${id}" title="Relatório de cada jogador do grupo nesta partida, pelo dota2.ai">Relatório ${RV_ARROW}</a>
+    <a class="btn sm act" href="#review/${id}" title="${t('Relatório de cada jogador do grupo nesta partida, pelo dota2.ai')}">${t('Relatório')} ${RV_ARROW}</a>
   </article>`;
 }
 // Seletor de contas da Steam: chips com o número de partidas de cada conta nos 14 dias.
@@ -2175,9 +2775,9 @@ function rvFilterHTML(all,accs){
   if(!list.length) return '';
   const sel=new Set(rv.f.acc), none=!rv.f.acc.length;
   const chips=list.map(({acc,p,a,nm})=>{const n=cnt.get(acc)||0, on=sel.has(acc);
-    return `<button type="button" data-rv-acc="${acc}" aria-pressed="${on}"${!n&&!on?' disabled':''} title="${esc(nm+(nm!==p.name?` (${p.name})`:''))}: ${n} partida${n===1?'':'s'} nos últimos ${RV_DAYS} dias">${a.avatar?`<img src="${esc(a.avatar)}" alt="" loading="lazy">`:`<i>${esc(nm.slice(0,1).toUpperCase())}</i>`}<span>${esc(nm)}</span><small>${n}</small></button>`}).join('');
-  const hint=rv.f.acc.length>1?'<span class="hint">Mostrando só as partidas em que todas as contas escolhidas jogaram juntas.</span>':'';
-  return `<span class="lbl">Contas</span><button type="button" class="all" data-rv-acc="" aria-pressed="${none}">Todas</button>${chips}${hint}`;
+    return `<button type="button" data-rv-acc="${acc}" aria-pressed="${on}"${!n&&!on?' disabled':''} title="${esc(nm+(nm!==p.name?` (${p.name})`:''))}: ${tn(n,'{n} partida nos últimos {d} dias','{n} partidas nos últimos {d} dias',{d:RV_DAYS})}">${a.avatar?`<img src="${esc(a.avatar)}" alt="" loading="lazy">`:`<i>${esc(nm.slice(0,1).toUpperCase())}</i>`}<span>${esc(nm)}</span><small>${n}</small></button>`}).join('');
+  const hint=rv.f.acc.length>1?`<span class="hint">${t('Mostrando só as partidas em que todas as contas escolhidas jogaram juntas.')}</span>`:'';
+  return `<span class="lbl">${t('Contas')}</span><button type="button" class="all" data-rv-acc="" aria-pressed="${none}">${t('Todas')}</button>${chips}${hint}`;
 }
 // Aplica o filtro: só partidas com todas as contas escolhidas. O resultado (e o resumo) considera só essas contas.
 function rvApplyFilter(all,accs){
@@ -2202,25 +2802,25 @@ function renderReview(){
   if($('view-review').hidden) return;
   if(rd&&rd.id){renderReport();return}
   const b=$('rvRefresh');
-  b.disabled=rv.busy; b.querySelector('.ic').innerHTML=rv.busy?'<span class="spin"></span>':b.dataset.ic; b.querySelector('.lb').textContent=rv.busy?'Atualizando…':'Atualizar';
+  b.disabled=rv.busy; b.querySelector('.ic').innerHTML=rv.busy?'<span class="spin"></span>':b.dataset.ic; b.querySelector('.lb').textContent=rv.busy?t('Atualizando…'):t('Atualizar');
   const loading=rv.remote==null&&!rv.err&&!rv.old;
   const notes=[];
-  if(rv.old) notes.push('<span class="warn">O Worker publicado ainda não tem o Match Review. A lista mostra só as partidas que este navegador buscou e ainda não é compartilhada com o grupo.</span>');
-  else if(rv.err&&rv.remote==null) notes.push(`<span class="err">Não foi possível carregar o histórico do grupo: ${esc(rv.err)}${rv.local.length?' A lista mostra só as partidas que este navegador já buscou.':''}</span>`);
+  if(rv.old) notes.push(`<span class="warn">${t('O Worker publicado ainda não tem o Match Review. A lista mostra só as partidas que este navegador buscou e ainda não é compartilhada com o grupo.')}</span>`);
+  else if(rv.err&&rv.remote==null) notes.push(`<span class="err">${t('Não foi possível carregar o histórico do grupo: {e}',{e:esc(rv.err)})}${rv.local.length?' '+t('A lista mostra só as partidas que este navegador já buscou.'):''}</span>`);
   if(rv.msg) notes.push(rv.msg);
   const accs=rvAccounts();
   const all=loading?[]:rvMerge(rv.remote||[],rv.local).filter(m=>m[1]>=rvCut()).map(m=>({m,who:m[4].filter(p=>accs.has(p[0]))})).filter(x=>x.who.length).map(x=>({...x,r:rvRes(x.m,x.who)}));
-  $('rvFilter').innerHTML=loading?`<span class="lbl">Contas</span>${[64,96,88,104,80].map(w=>SK(w+'px',38,999)).join('')}`:rvFilterHTML(all,accs);
+  $('rvFilter').innerHTML=loading?`<span class="lbl">${t('Contas')}</span>${[64,96,88,104,80].map(w=>SK(w+'px',38,999)).join('')}`:rvFilterHTML(all,accs);
   const rows=loading?[]:rvApplyFilter(all,accs), filtered=rows!==all;
-  if(!loading&&!rv.busy&&!rv.msg&&rv.at) notes.push(`Atualizado às ${new Date(rv.at).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}.`);
+  if(!loading&&!rv.busy&&!rv.msg&&rv.at) notes.push(t('Atualizado às {h}.',{h:new Date(rv.at).toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'})}));
   $('rvMsg').innerHTML=notes.join('<br>');
   $('rvSum').innerHTML=rvSumHTML(loading?null:rows,filtered?all.length:null);
   if(loading){$('rvRows').innerHTML=rvSkeleton();return}
-  if(!rows.length&&filtered){$('rvRows').innerHTML=`<div class="rvempty"><span>${rv.f.acc.length>1?'Nenhuma partida dos últimos '+RV_DAYS+' dias com todas as contas escolhidas juntas.':'Nenhuma partida dos últimos '+RV_DAYS+' dias com a conta escolhida.'}</span><button type="button" class="btn sm" data-rv-clear>Mostrar todas as contas</button></div>`;return}
-  if(!rows.length){$('rvRows').innerHTML=`<div class="rvempty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 10h16M4 15h9M4 20h6"/><circle cx="18" cy="17.5" r="3"/><path d="M20.2 19.7 22 21.5"/></svg><span>${rv.err&&!rv.local.length?'Sem dados para mostrar.':`Nenhuma partida ranqueada nos últimos ${RV_DAYS} dias.`+' Clique em <b>Atualizar</b> para buscar no OpenDota.'}</span></div>`;return}
+  if(!rows.length&&filtered){$('rvRows').innerHTML=`<div class="rvempty"><span>${t(rv.f.acc.length>1?'Nenhuma partida dos últimos {d} dias com todas as contas escolhidas juntas.':'Nenhuma partida dos últimos {d} dias com a conta escolhida.',{d:RV_DAYS})}</span><button type="button" class="btn sm" data-rv-clear>${t('Mostrar todas as contas')}</button></div>`;return}
+  if(!rows.length){$('rvRows').innerHTML=`<div class="rvempty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 10h16M4 15h9M4 20h6"/><circle cx="18" cy="17.5" r="3"/><path d="M20.2 19.7 22 21.5"/></svg><span>${rv.err&&!rv.local.length?t('Sem dados para mostrar.'):t('Nenhuma partida ranqueada nos últimos {d} dias.',{d:RV_DAYS})+' '+t('Clique em <b>Atualizar</b> para buscar no OpenDota.')}</span></div>`;return}
   const days=[];
   for(const x of rows){const d=rvDay(x.m[1]);if(!days.length||days[days.length-1].d!==d)days.push({d,label:rvDayLabel(x.m[1]),list:[]});days[days.length-1].list.push(x)}
-  $('rvRows').innerHTML=days.map(g=>`<h3 class="rvday">${esc(g.label)} <span>${g.list.length} partida${g.list.length===1?'':'s'}</span></h3><div class="rvg">${g.list.map(x=>rvCard(x,accs)).join('')}</div>`).join('');
+  $('rvRows').innerHTML=days.map(g=>`<h3 class="rvday">${esc(g.label)} <span>${tn(g.list.length,'{n} partida','{n} partidas')}</span></h3><div class="rvg">${g.list.map(x=>rvCard(x,accs)).join('')}</div>`).join('');
 }
 async function loadReviews(){
   try{const j=await workerGet('/reviews');
@@ -2233,12 +2833,12 @@ async function refreshReviews(){
   if(rv.busy) return; rv.busy=true; rv.msg=''; renderReview();
   const say=t=>{rv.msg=t;renderReview()};
   try{
-    if(state.players.some(p=>p.accounts.some(a=>a.accountId==null))){say('Conferindo as contas da Steam…');await hydrate(false)}
+    if(state.players.some(p=>p.accounts.some(a=>a.accountId==null))){say(t('Conferindo as contas da Steam…'));await hydrate(false)}
     const accs=[...rvAccounts().keys()];
-    if(!accs.length) throw new Error('Nenhuma conta do grupo tem ID da Steam resolvido. Confira os links em Gerenciar jogadores.');
+    if(!accs.length) throw new Error(t('Nenhuma conta do grupo tem ID da Steam resolvido. Confira os links em Gerenciar jogadores.'));
     const got=[], fails=[]; let k=0;
     for(const acc of accs){
-      say(`Buscando partidas no OpenDota: conta ${++k} de ${accs.length}…`);
+      say(t('Buscando partidas no OpenDota: conta {i} de {n}…',{i:++k,n:accs.length}));
       try{
         const list=await api(`/players/${acc}/matches`,{date:RV_DAYS,lobby_type:7,project:['match_id','start_time','radiant_win','player_slot','average_rank','hero_id']});
         for(const m of list||[]){
@@ -2246,18 +2846,18 @@ async function refreshReviews(){
           const avg=Number.isInteger(m.average_rank)&&m.average_rank>=10?m.average_rank:null;
           got.push([m.match_id,m.start_time,m.radiant_win?1:0,avg,[[acc,m.player_slot<128?1:0,Number.isInteger(m.hero_id)&&m.hero_id>0?m.hero_id:null]]]);
         }
-      }catch(e){fails.push(rvAccounts().get(acc).p.name);if(/Limite/.test(e.message)){fails.push(...accs.slice(k).map(x=>rvAccounts().get(x).p.name));break}}
+      }catch(e){fails.push(rvAccounts().get(acc).p.name);if(e.rate){fails.push(...accs.slice(k).map(x=>rvAccounts().get(x).p.name));break}}
     }
     let all=rvMerge(rv.remote||[],rv.local,got).filter(m=>m[1]>=rvCut());
     // Nível médio que o OpenDota não trouxe na lista: calcula pelos ranks dos jogadores da partida (poucas por vez).
     const noAvg=all.filter(m=>m[3]==null&&!rv.avgTried.has(m[0])).slice(0,RV_AVG_PER_RUN);
     let n=0;
     for(const m of noAvg){
-      say(`Calculando o nível médio: partida ${++n} de ${noAvg.length}…`); rv.avgTried.add(m[0]);
+      say(t('Calculando o nível médio: partida {i} de {n}…',{i:++n,n:noAvg.length})); rv.avgTried.add(m[0]);
       try{const d=await api(`/matches/${m[0]}`);
         const t=Number.isInteger(d.average_rank)&&d.average_rank>=10?d.average_rank:tierFromMmr(avgN((d.players||[]).map(p=>mmr(p.rank_tier))));
         if(t){m[3]=t;const g=got.find(x=>x[0]===m[0]);if(g)g[3]=t;else got.push([m[0],m[1],m[2],t,m[4].slice(0,1)])}
-      }catch(e){if(/Limite/.test(e.message))break}
+      }catch(e){if(e.rate)break}
     }
     // envia ao Worker só o que é novo ou mudou
     const known=new Map((rv.remote||[]).map(m=>[m[0],m]));
@@ -2267,15 +2867,15 @@ async function refreshReviews(){
     if(send.length&&!rv.old){
       try{const t0=performance.now(); let r,j;
         try{r=await fetch(WORKER+'/reviews',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({matches:send})});j=await r.json().catch(()=>({}))}finally{callDone(performance.now()-t0)}
-        if(!r.ok) throw new Error(j.error||`Worker respondeu ${r.status}`);
+        if(!r.ok) throw new Error(tw(j.error)||t('Worker respondeu {s}',{s:r.status}));
         if(j.saved==null) rv.old=true;
       }catch(e){saveErr=e.message}
     }
     rv.msg=''; rv.at=Date.now();
     if(!rv.old) await loadReviews();
     const notes=[];
-    if(fails.length) notes.push(`<span class="warn">Não consegui buscar as partidas de: ${esc([...new Set(fails)].join(', '))}. Tente de novo em um minuto.</span>`);
-    if(saveErr) notes.push(`<span class="err">As partidas novas não foram salvas no histórico do grupo: ${esc(saveErr)}</span>`);
+    if(fails.length) notes.push(`<span class="warn">${t('Não consegui buscar as partidas de: {list}. Tente de novo em um minuto.',{list:esc([...new Set(fails)].join(', '))})}</span>`);
+    if(saveErr) notes.push(`<span class="err">${t('As partidas novas não foram salvas no histórico do grupo: {e}',{e:esc(saveErr)})}</span>`);
     rv.msg=notes.join('<br>');
   }catch(e){rv.msg=`<span class="err">${esc(e.message)}</span>`}
   finally{rv.busy=false;renderReview()}
@@ -2293,19 +2893,19 @@ var rd={id:null};
 const rdNew=id=>({id,sb:null,sbErr:'',old:false,trace:null,parse:null,prepErr:'',prepAsked:false,h:{},timer:null,gen:(rd.gen||0)+1});
 const rdMatch=id=>rvMerge(rv.remote||[],rv.local).find(m=>m[0]===id)||null;
 const rdFmt=t=>esc(t).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>');
-const RD_TOPIC={laning:'Fase de rotas',skills_and_items:'Habilidades e itens',vision_and_macro:'Visão e macro',midgame:'Meio de jogo',lategame:'Fim de jogo',game_plan:'Plano de jogo',teamfights:'Lutas',farming:'Farm'};
+const RD_TOPIC=trObj({laning:'Fase de rotas',skills_and_items:'Habilidades e itens',vision_and_macro:'Visão e macro',midgame:'Meio de jogo',lategame:'Fim de jogo',game_plan:'Plano de jogo',teamfights:'Lutas',farming:'Farm'});
 async function rdCall(path,body){
   const t0=performance.now(); let r,j;
   try{r=await fetch(WORKER+path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'});j=await r.json().catch(()=>({}))}
-  catch(e){svcMark('worker','down',0,'sem resposta');throw new Error('O Worker não respondeu.')}
+  catch(e){svcMark('worker','down',0,'sem resposta');throw new Error(t('O Worker não respondeu.'))}
   finally{callDone(performance.now()-t0)}
   if('steamid' in j){rd.old=true;throw new Error('old')} // Worker anterior: a rota cai no perfil da Steam
   svcMark('worker',r.ok||r.status===429?'ok':'err',performance.now()-t0,r.ok?'':j.error||`respondeu ${r.status}`);
-  if(r.status===429){const e=new Error(j.error||'Limite do dota2.ai atingido.');e.limit=j.retry_after||RD_LIMIT_WAIT;throw e}
-  if(!r.ok&&r.status!==202) throw new Error(j.error||`Worker respondeu ${r.status}`);
+  if(r.status===429){const e=new Error(tw(j.error)||t('Limite do dota2.ai atingido.'));e.limit=j.retry_after||RD_LIMIT_WAIT;throw e}
+  if(!r.ok&&r.status!==202) throw new Error(tw(j.error)||t('Worker respondeu {s}',{s:r.status}));
   return j;
 }
-const rdErr=j=>j.error||({unknown_hero:'o dota2.ai não encontrou este herói na partida.',no_trace:'o replay da partida ainda não foi analisado.',failed:'a análise falhou no dota2.ai.'}[j.status])||`o dota2.ai respondeu "${j.status||'sem status'}".`;
+const rdErr=j=>tw(j.error)||t({unknown_hero:'o dota2.ai não encontrou este herói na partida.',no_trace:'o replay da partida ainda não foi analisado.',failed:'a análise falhou no dota2.ai.'}[j.status]||'')||t('o dota2.ai respondeu "{s}".',{s:j.status||t('sem status')});
 function rdStop(){if(rd.timer){clearTimeout(rd.timer);rd.timer=null}}
 function openReport(id){
   if(rd.id===id){renderReport();if(!rd.timer&&!rd.busy)rdRun(rd.gen);return}
@@ -2356,7 +2956,7 @@ async function rdStep(gen){
       rd.trace=s.trace||s.degraded; rd.parse=s.parse;
       if(!rd.trace){
         const ps=s.parse&&s.parse.status;
-        if(ps&&!/^(none|running|queued|pending)$/.test(ps)&&rd.prepAsked){rd.prepErr=(s.parse.error||s.parse.message||'O dota2.ai não conseguiu analisar o replay desta partida.');renderReport();return}
+        if(ps&&!/^(none|running|queued|pending)$/.test(ps)&&rd.prepAsked){rd.prepErr=(s.parse.error||s.parse.message||t('O dota2.ai não conseguiu analisar o replay desta partida.'));renderReport();return}
         if(!ps||ps==='none'||!/^(running|queued|pending)$/.test(ps)){
           try{const r=await rdCall(`/d2ai/${rd.id}/prepare`,{});rd.parse=r;rd.prepAsked=true}
           catch(e){if(e.limit){rd.parse={status:'limit'};renderReport();rd.timer=setTimeout(()=>{rd.timer=null;rdRun(gen)},e.limit*1e3);return}throw e}
@@ -2402,40 +3002,40 @@ function rdWait(text){
 }
 function rdReportHTML(r,hero){
   const item=(x,cls)=>{const hl=x.headline&&x.headline.value?`<div class="hl"><b>${esc(x.headline.value)}</b>${x.headline.label?`<small>${esc(x.headline.label)}</small>`:''}</div>`:'<div class="hl" aria-hidden="true" style="visibility:hidden"></div>';
-    return `<div class="rdi ${cls}">${hl}<p class="t">${rdFmt(x.title)}</p>${x.detail||x.claim?`<p>${rdFmt(x.detail||x.claim)}</p>`:''}${x.fix?`<p class="fx"><em>Como corrigir:</em> ${rdFmt(x.fix)}</p>`:''}</div>`};
+    return `<div class="rdi ${cls}">${hl}<p class="t">${rdFmt(x.title)}</p>${x.detail||x.claim?`<p>${rdFmt(x.detail||x.claim)}</p>`:''}${x.fix?`<p class="fx"><em>${t('Como corrigir:')}</em> ${rdFmt(x.fix)}</p>`:''}</div>`};
   const hi=(r.highlights||[]).filter(x=>x&&x.title), fi=(r.findings||[]).filter(x=>x&&x.title), f=r.next_game_focus, ch=(r.chapters||[]).filter(x=>x&&x.title);
   const bs=(r.blind_spots||[]).filter(x=>typeof x==='string');
-  return `${r.verdict?`<h4>Resumo</h4><p class="rdv">${rdFmt(r.verdict)}</p>`:''}
-    ${hi.length?`<h4>O que foi bem</h4>${hi.map(x=>item(x,'good')).join('')}`:''}
-    ${fi.length?`<h4>O que mudar</h4>${fi.map(x=>item(x,'bad')).join('')}`:''}
-    ${f&&f.title?`<h4>Foco para a próxima partida</h4><div class="rdf"><p class="t">${rdFmt(f.title)}</p>${f.cue?`<p><span>Quando:</span> ${rdFmt(f.cue)}</p>`:''}${f.action?`<p><span>O que fazer:</span> ${rdFmt(f.action)}</p>`:''}${f.why?`<p><span>Por quê:</span> ${rdFmt(f.why)}</p>`:''}</div>`:''}
-    ${ch.length||bs.length?`<details><summary>Análise por fase do jogo</summary>${ch.map(c=>`<p><b>${esc(RD_TOPIC[c.topic]||'')}${RD_TOPIC[c.topic]?' · ':''}${rdFmt(c.title)}</b><br>${rdFmt(c.analysis||'')}</p>`).join('')}${bs.length?`<p><b>O que o replay não mostra</b></p><ul>${bs.map(x=>`<li>${rdFmt(x)}</li>`).join('')}</ul>`:''}</details>`:''}
-    <div class="rdlink"><a href="https://dota2.ai/r/${rd.id}?hero=${encodeURIComponent(hero)}&lang=en" target="_blank" rel="noopener">Abrir o relatório completo no dota2.ai</a></div>`;
+  return `${r.verdict?`<h4>${t('Resumo')}</h4><p class="rdv">${rdFmt(r.verdict)}</p>`:''}
+    ${hi.length?`<h4>${t('O que foi bem')}</h4>${hi.map(x=>item(x,'good')).join('')}`:''}
+    ${fi.length?`<h4>${t('O que mudar')}</h4>${fi.map(x=>item(x,'bad')).join('')}`:''}
+    ${f&&f.title?`<h4>${t('Foco para a próxima partida')}</h4><div class="rdf"><p class="t">${rdFmt(f.title)}</p>${f.cue?`<p><span>${t('Quando:')}</span> ${rdFmt(f.cue)}</p>`:''}${f.action?`<p><span>${t('O que fazer:')}</span> ${rdFmt(f.action)}</p>`:''}${f.why?`<p><span>${t('Por quê:')}</span> ${rdFmt(f.why)}</p>`:''}</div>`:''}
+    ${ch.length||bs.length?`<details><summary>${t('Análise por fase do jogo')}</summary>${ch.map(c=>`<p><b>${esc(RD_TOPIC[c.topic]||'')}${RD_TOPIC[c.topic]?' · ':''}${rdFmt(c.title)}</b><br>${rdFmt(c.analysis||'')}</p>`).join('')}${bs.length?`<p><b>${t('O que o replay não mostra')}</b></p><ul>${bs.map(x=>`<li>${rdFmt(x)}</li>`).join('')}</ul>`:''}</details>`:''}
+    <div class="rdlink"><a href="https://dota2.ai/r/${rd.id}?hero=${encodeURIComponent(hero)}&lang=en" target="_blank" rel="noopener">${t('Abrir o relatório completo no dota2.ai')}</a></div>`;
 }
 function rdBody(p){
   if(rd.old) return '';
-  if(!rd.sb) return rd.sbErr?'':rdWait('Buscando o placar da partida…');
-  if(!p.hero) return `<p class="mute">O placar não mostra o herói deste jogador (perfil do Dota com dados privados). Sem o herói não dá para gerar o relatório.</p>`;
+  if(!rd.sb) return rd.sbErr?'':rdWait(t('Buscando o placar da partida…'));
+  if(!p.hero) return `<p class="mute">${t('O placar não mostra o herói deste jogador (perfil do Dota com dados privados). Sem o herói não dá para gerar o relatório.')}</p>`;
   const h=rd.h[p.hero]||{st:'check'};
   if(h.st==='ready') return rdReportHTML(h.review,p.hero);
-  if(h.st==='error') return `<div class="rderr"><span class="err">Não foi possível gerar o relatório: ${esc(h.err)}</span><button class="btn sm" data-rd-retry="${esc(p.hero)}">Tentar de novo</button></div>`;
-  if(rd.prepErr) return `<p class="mute">O relatório depende da análise do replay.</p>`;
-  if(h.st==='limit') return rdWait(`Na fila: o dota2.ai permite cerca de 5 análises a cada 10 minutos. Tentando de novo às ${new Date(h.until).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}.`);
-  if(h.st==='check') return rdWait('Procurando um relatório já gerado…');
-  if(h.st==='idle') return `<div class="rderr"><span class="mute">O relatório deste jogador ainda não foi gerado. Leva cerca de 3 minutos e conta no limite de análises do dota2.ai.</span><button class="btn sm" data-rd-gen="${esc(p.hero)}">Gerar relatório</button></div>`;
-  if(!rd.trace) return rdWait(rd.parse&&rd.parse.status==='limit'?'Na fila: limite de análises do dota2.ai. Tentando de novo em 2 minutos.':'Baixando e analisando o replay da partida no dota2.ai (cerca de 1 minuto)…');
-  return rdWait('Gerando o relatório (cerca de 3 minutos)…');
+  if(h.st==='error') return `<div class="rderr"><span class="err">${t('Não foi possível gerar o relatório: {e}',{e:esc(h.err)})}</span><button class="btn sm" data-rd-retry="${esc(p.hero)}">${t('Tentar de novo')}</button></div>`;
+  if(rd.prepErr) return `<p class="mute">${t('O relatório depende da análise do replay.')}</p>`;
+  if(h.st==='limit') return rdWait(t('Na fila: o dota2.ai permite cerca de 5 análises a cada 10 minutos. Tentando de novo às {h}.',{h:new Date(h.until).toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'})}));
+  if(h.st==='check') return rdWait(t('Procurando um relatório já gerado…'));
+  if(h.st==='idle') return `<div class="rderr"><span class="mute">${t('O relatório deste jogador ainda não foi gerado. Leva cerca de 3 minutos e conta no limite de análises do dota2.ai.')}</span><button class="btn sm" data-rd-gen="${esc(p.hero)}">${t('Gerar relatório')}</button></div>`;
+  if(!rd.trace) return rdWait(rd.parse&&rd.parse.status==='limit'?t('Na fila: limite de análises do dota2.ai. Tentando de novo em 2 minutos.'):t('Baixando e analisando o replay da partida no dota2.ai (cerca de 1 minuto)…'));
+  return rdWait(t('Gerando o relatório (cerca de 3 minutos)…'));
 }
 // Situação do relatório de cada jogador, sempre com texto (não só cor).
 function rdTag(p){
   if(rd.old||!rd.sb||!p.hero) return '';
   const st=(rd.h[p.hero]||{st:'check'}).st;
-  if(st==='ready') return '<span class="rtag st ok">Relatório pronto</span>';
-  if(st==='error') return '<span class="rtag st bad">Com erro</span>';
-  if(st==='idle') return '<span class="rtag st">Sem relatório</span>';
+  if(st==='ready') return `<span class="rtag st ok">${t('Relatório pronto')}</span>`;
+  if(st==='error') return `<span class="rtag st bad">${t('Com erro')}</span>`;
+  if(st==='idle') return `<span class="rtag st">${t('Sem relatório')}</span>`;
   if(st==='check') return '';
-  if(st==='limit') return '<span class="rtag st run">Na fila</span>';
-  return '<span class="rtag st run">Gerando</span>';
+  if(st==='limit') return `<span class="rtag st run">${t('Na fila')}</span>`;
+  return `<span class="rtag st run">${t('Gerando')}</span>`;
 }
 const RD_IC={
   cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
@@ -2450,36 +3050,36 @@ function renderReport(){
   if(m){
     const who=m[4].filter(p=>rvAccounts().has(p[0])); r=rvRes(m,who);
     const d=rd.sb&&rd.sb.match.duration;
-    const dur=d?`${Math.floor(d/60)}:${String(d%60).padStart(2,'0')} de jogo`:rd.sb||rd.old||rd.sbErr?'':SK('90px',14);
-    meta=`<div>${rvResChip(r)}</div><h2>Partida <small>#${rd.id}</small></h2>
-      <div class="rdmeta"><span>${RD_IC.cal}${rvDate(m[1])} (Brasília)</span>${dur?`<span>${RD_IC.clock}${dur}</span>`:''}${m[3]?`<span>Nível médio: ${esc(rankName(m[3]))}</span>`:''}</div>`;
-  }else meta=accsLoading?`<div>${SK('80px',24,999)}</div><h2>Partida <small>#${rd.id}</small></h2><div class="rdmeta">${SK('200px',14)}</div>`:`<h2>Partida <small>#${rd.id}</small></h2><div class="rdmeta"><span class="warn">Esta partida não está no Match Review dos últimos 14 dias.</span></div>`;
+    const dur=d?t('{t} de jogo',{t:`${Math.floor(d/60)}:${String(d%60).padStart(2,'0')}`}):rd.sb||rd.old||rd.sbErr?'':SK('90px',14);
+    meta=`<div>${rvResChip(r)}</div><h2>${t('Partida')} <small>#${rd.id}</small></h2>
+      <div class="rdmeta"><span>${RD_IC.cal}${rvDate(m[1])} ${t('(Brasília)')}</span>${dur?`<span>${RD_IC.clock}${dur}</span>`:''}${m[3]?`<span>${t('Nível médio')}: ${esc(rankName(m[3]))}</span>`:''}</div>`;
+  }else meta=accsLoading?`<div>${SK('80px',24,999)}</div><h2>${t('Partida')} <small>#${rd.id}</small></h2><div class="rdmeta">${SK('200px',14)}</div>`:`<h2>${t('Partida')} <small>#${rd.id}</small></h2><div class="rdmeta"><span class="warn">${t('Esta partida não está no Match Review dos últimos 14 dias.')}</span></div>`;
   const notes=[];
-  if(rd.old) notes.push('<span class="warn">O Worker publicado ainda não tem o relatório do dota2.ai. Ele fica disponível assim que a nova versão do Worker for publicada (automático no merge).</span>');
-  else if(rd.sbErr) notes.push(`<span class="err">Não foi possível buscar a partida no dota2.ai: ${esc(rd.sbErr)}</span> <button class="btn sm" data-rd-retry="">Tentar de novo</button>`);
-  else if(rd.prepErr) notes.push(`<span class="err">Não foi possível analisar o replay: ${esc(rd.prepErr)}</span> <button class="btn sm" data-rd-retry="">Tentar de novo</button>`);
+  if(rd.old) notes.push(`<span class="warn">${t('O Worker publicado ainda não tem o relatório do dota2.ai. Ele fica disponível assim que a nova versão do Worker for publicada (automático no merge).')}</span>`);
+  else if(rd.sbErr) notes.push(`<span class="err">${t('Não foi possível buscar a partida no dota2.ai: {e}',{e:esc(rd.sbErr)})}</span> <button class="btn sm" data-rd-retry="">${t('Tentar de novo')}</button>`);
+  else if(rd.prepErr) notes.push(`<span class="err">${t('Não foi possível analisar o replay: {e}',{e:esc(rd.prepErr)})}</span> <button class="btn sm" data-rd-retry="">${t('Tentar de novo')}</button>`);
   const idle=pl.filter(p=>p.hero&&(rd.h[p.hero]||{}).st==='idle').length;
-  if(!rd.old&&idle>1) notes.push(`<span>${idle} jogadores ainda sem relatório. Escolha em cada um ou <button class="btn sm rdall" data-rd-gen="">Gerar para todos</button></span>`);
-  const cards=!m?(accsLoading?[0,1].map(()=>`<div class="rdp" aria-hidden="true"><div class="rdh"><div class="pa">${SK('52px',52,12)}</div><div class="nm">${SK('140px',18)}<br>${SK('110px',14)}</div><div class="rdtags">${SK('64px',24,999)}</div></div>${rdWait('Carregando a partida…')}</div>`):[]):pl.map(p=>{
+  if(!rd.old&&idle>1) notes.push(`<span>${t('{n} jogadores ainda sem relatório. Escolha em cada um ou',{n:idle})} <button class="btn sm rdall" data-rd-gen="">${t('Gerar para todos')}</button></span>`);
+  const cards=!m?(accsLoading?[0,1].map(()=>`<div class="rdp" aria-hidden="true"><div class="rdh"><div class="pa">${SK('52px',52,12)}</div><div class="nm">${SK('140px',18)}<br>${SK('110px',14)}</div><div class="rdtags">${SK('64px',24,999)}</div></div>${rdWait(t('Carregando a partida…'))}</div>`):[]):pl.map(p=>{
     const nm=p.a.persona||p.p.name, sp=p.sp;
-    const hero=sp&&sp.hero?esc(sp.hero.name):rd.sb?'Herói desconhecido':rd.old||rd.sbErr?'Herói indisponível':SK('110px',14);
+    const hero=sp&&sp.hero?esc(sp.hero.name):rd.sb?t('Herói desconhecido'):rd.old||rd.sbErr?t('Herói indisponível'):SK('110px',14);
     const hi=sp&&sp.hero&&sp.hero.icon?`<img class="hi" src="${esc(sp.hero.icon)}" alt="">`:'';
-    const st=[['K/D/A',sp&&sp.kda?sp.kda.join('/'):null],['GPM',sp&&sp.gpm],['XPM',sp&&sp.xpm],['Patrimônio',sp&&sp.net_worth!=null?nf(sp.net_worth):null]];
+    const st=[['K/D/A',sp&&sp.kda?sp.kda.join('/'):null],['GPM',sp&&sp.gpm],['XPM',sp&&sp.xpm],[t('Patrimônio'),sp&&sp.net_worth!=null?nf(sp.net_worth):null]];
     return `<article class="rdp"><div class="rdh"><div class="pa">${p.a.avatar?`<img class="pav" src="${esc(p.a.avatar)}" alt="">`:`<i class="pav">${esc(nm.slice(0,1).toUpperCase())}</i>`}${hi}</div><div class="nm"><b title="${esc(p.p.name)}">${esc(nm)}</b><span>${hero}</span></div><div class="rdtags"><span class="rtag ${p.rad?'rad':'dire'}">${p.rad?'Radiant':'Dire'}</span>${rdTag(p)}</div></div>
       <dl class="rdst">${st.map(([k,v])=>`<div><dt>${k}</dt><dd>${v!=null?esc(v):rd.sb||rd.old||rd.sbErr?'—':SK('48px',18)}</dd></div>`).join('')}</dl>
       ${rd.old||rd.sbErr&&!rd.sb?'':`<div class="rdb">${rdBody(p)}</div>`}</article>`;
   });
-  v.innerHTML=`<div class="rdtop"><a class="btn sm" href="#review">← Voltar à lista</a></div>
-    <div class="rdhero ${r}"><div>${meta}</div><a class="btn sm" href="https://www.opendota.com/matches/${rd.id}" target="_blank" rel="noopener">Abrir no OpenDota ${RD_IC.ext}</a></div>
+  v.innerHTML=`<div class="rdtop"><a class="btn sm" href="#review">← ${t('Voltar à lista')}</a></div>
+    <div class="rdhero ${r}"><div>${meta}</div><a class="btn sm" href="https://www.opendota.com/matches/${rd.id}" target="_blank" rel="noopener">${t('Abrir no OpenDota')} ${RD_IC.ext}</a></div>
     <p class="rdnote" aria-live="polite">${notes.join('<br>')}</p>
     <div class="rdlist">${cards.join('')}</div>
-    <p class="rdfoot">Relatórios gerados pelo <a href="https://dota2.ai/" target="_blank" rel="noopener">dota2.ai</a> a partir do replay da partida, em inglês. Escolha para quem gerar; os relatórios prontos ficam salvos para o grupo e você pode sair desta tela enquanto eles são gerados.</p>`;
+    <p class="rdfoot">${t('Relatórios gerados pelo <a href="https://dota2.ai/" target="_blank" rel="noopener">dota2.ai</a> a partir do replay da partida, em inglês. Escolha para quem gerar; os relatórios prontos ficam salvos para o grupo e você pode sair desta tela enquanto eles são gerados.')}</p>`;
 }
 $('rdView').addEventListener('click',e=>{const b=e.target.closest('[data-rd-retry]');if(b)rdRetry(b.dataset.rdRetry||null);const g=e.target.closest('[data-rd-gen]');if(g)rdGen(g.dataset.rdGen||null)});
 
 // ---------- Usage ----------
 const LIMITS={steam:100000,req:100000,d1r:5000000,d1w:100000,od:2000,stratz:10000};
-const nf=n=>Number(n||0).toLocaleString('pt-BR');
+const nf=n=>Number(n||0).toLocaleString(LOC());
 const ICONS={
   steam:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="15" cy="10" r="2.5"/><path d="M5 14.5l6 2.5"/><circle cx="10.5" cy="16.5" r="1.5"/></svg>',
   cf:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10.5a3.5 3.5 0 0 0 .4-7A6 6 0 0 0 6.3 10 4 4 0 0 0 7 18z"/></svg>',
@@ -2488,17 +3088,17 @@ const ICONS={
   od:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>',
   ai:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h6M10 17h4"/></svg>'};
 const usage={data:null,err:'',timer:null,tick:null,at:0};
-function status(pct){return pct==null?['st-na','Indisponível']:pct<.5?['st-ok','Tranquilo']:pct<.8?['st-warn','Atenção']:['st-bad','Crítico']}
+function status(pct){return pct==null?['st-na',t('Indisponível')]:pct<.5?['st-ok',t('Tranquilo')]:pct<.8?['st-warn',t('Atenção')]:['st-bad',t('Crítico')]}
 function meter(v,lim,unit,small){
   const pct=v==null?null:Math.min(1,v/lim);
   const c=pct==null?'var(--line2)':pct<.5?'var(--good)':pct<.8?'var(--warn)':'#ff6b57';
-  return `<div class="met${small?' small':''}"><div class="v"><b>${v==null?'—':nf(v)}</b><span>de ${nf(lim)} ${unit}</span><em>${pct==null?'':(pct*100).toLocaleString('pt-BR',{maximumFractionDigits:pct<.01?2:1})+'%'}</em></div><div class="bar2"><i style="width:${pct==null?0:Math.max(pct*100,.5)}%;--c:${c}"></i></div></div>`;
+  return `<div class="met${small?' small':''}"><div class="v"><b>${v==null?'—':nf(v)}</b><span>${t('de {n} {u}',{n:nf(lim),u:t(unit)})}</span><em>${pct==null?'':(pct*100).toLocaleString(LOC(),{maximumFractionDigits:pct<.01?2:1})+'%'}</em></div><div class="bar2"><i style="width:${pct==null?0:Math.max(pct*100,.5)}%;--c:${c}"></i></div></div>`;
 }
-const WD=['dom','seg','ter','qua','qui','sex','sáb'];
+const WD=trObj(['dom','seg','ter','qua','qui','sex','sáb']);
 function hist(series,unit){ // series: [{day,v}] últimos 7 dias UTC, o último é hoje
   if(!series.length) return '';
   const max=Math.max(1,...series.map(x=>x.v));
-  return `<div class="hist"><span class="cap">Últimos 7 dias</span><div class="bars">${series.map((x,i)=>`<span class="${i===series.length-1?'today':''}" style="height:${Math.max(4,x.v/max*100)}%" data-tip="${x.day.slice(8,10)}/${x.day.slice(5,7)}: ${nf(x.v)} ${unit}"></span>`).join('')}</div><div class="days">${series.map((x,i)=>`<span>${i===series.length-1?'hoje':WD[new Date(x.day+'T12:00:00Z').getUTCDay()]}</span>`).join('')}</div></div>`;
+  return `<div class="hist"><span class="cap">${t('Últimos 7 dias')}</span><div class="bars">${series.map((x,i)=>`<span class="${i===series.length-1?'today':''}" style="height:${Math.max(4,x.v/max*100)}%" data-tip="${t('{d}/{m}',{d:x.day.slice(8,10),m:x.day.slice(5,7)})}: ${nf(x.v)} ${t(unit)}"></span>`).join('')}</div><div class="days">${series.map((x,i)=>`<span>${i===series.length-1?t('hoje'):WD[new Date(x.day+'T12:00:00Z').getUTCDay()]}</span>`).join('')}</div></div>`;
 }
 function last7(get){const out=[];for(let k=6;k>=0;k--){const d=utcDay(Date.now()-k*864e5);out.push({day:d,v:get(d)||0})}return out}
 function card(key,icon,title,sub,pct,body,src,st){
@@ -2511,50 +3111,50 @@ function usageSkeleton(){
 }
 // dota2.ai: não há limite diário publicado; o que importa é o limite por intervalo (o site responde 429).
 // O status mostra "Limite atingido" se o Worker recebeu algum 429 hoje.
-function aiCard(t,H,d,na){
-  const sub='Relatórios do Match Review';
-  const src='API pública e gratuita, sem chave. O site limita os pedidos por IP em intervalos curtos (cerca de 5 relatórios a cada 10 minutos, segundo terceiros) e não publica limite diário. Relatórios guardados não chamam o dota2.ai de novo.';
+function aiCard(td,H,d,na){
+  const sub=t('Relatórios do Match Review');
+  const src=t('API pública e gratuita, sem chave. O site limita os pedidos por IP em intervalos curtos (cerca de 5 relatórios a cada 10 minutos, segundo terceiros) e não publica limite diário. Relatórios guardados não chamam o dota2.ai de novo.');
   if(na) return card('ai',ICONS.ai,'dota2.ai',sub,null,na,src);
-  if(t.d2rv===undefined) return card('ai',ICONS.ai,'dota2.ai',sub,null,'<p class="warn" style="margin:0">O Worker publicado ainda não conta o uso do dota2.ai. A contagem começa quando a nova versão do Worker for publicada.</p>',src);
-  const st=t.d2lim?['st-warn','Limite atingido']:['st-ok','Tranquilo'];
-  const kv=[['Relatórios pedidos',t.d2rv],['Chamadas ao site',t.d2ai],['Vezes no limite',t.d2lim],['Guardados no banco',d.d2ai_reports??null]];
+  if(td.d2rv===undefined) return card('ai',ICONS.ai,'dota2.ai',sub,null,`<p class="warn" style="margin:0">${t('O Worker publicado ainda não conta o uso do dota2.ai. A contagem começa quando a nova versão do Worker for publicada.')}</p>`,src);
+  const st=td.d2lim?['st-warn',t('Limite atingido')]:['st-ok',t('Tranquilo')];
+  const kv=[['Relatórios pedidos',td.d2rv],['Chamadas ao site',td.d2ai],['Vezes no limite',td.d2lim],['Guardados no banco',d.d2ai_reports??null]];
   return card('ai',ICONS.ai,'dota2.ai',sub,null,
-    `<span class="mute" style="font-size:13px">Hoje (UTC), pelo Worker do grupo</span><dl class="aikv">${kv.map(([k,v])=>`<div><dt>${k}</dt><dd>${v==null?'—':nf(v)}</dd></div>`).join('')}</dl>`+hist(last7(x=>H[x]?.d2rv),'relatórios pedidos'),src,st);
+    `<span class="mute" style="font-size:13px">${t('Hoje (UTC), pelo Worker do grupo')}</span><dl class="aikv">${kv.map(([k,v])=>`<div><dt>${t(k)}</dt><dd>${v==null?'—':nf(v)}</dd></div>`).join('')}</dl>`+hist(last7(x=>H[x]?.d2rv),'relatórios pedidos'),src,st);
 }
 function renderUsage(){
   if(!usage.at&&!usage.err){$('ugrid').innerHTML=usageSkeleton();$('uNote').textContent='';return}
-  const d=usage.data, t=d?.today, H=d?Object.fromEntries((d.history||[]).map(r=>[r.day,r])):{};
+  const d=usage.data, td=d?.today, H=d?Object.fromEntries((d.history||[]).map(r=>[r.day,r])):{};
   const od=load(OD_USE,{}), odToday=od.days?.[utcDay()]||0;
   const na=usage.err?`<p class="err" style="margin:0">${esc(usage.err)}</p>`:'';
   $('ugrid').innerHTML=[
-    card('steam',ICONS.steam,'Steam Web API','Chamadas feitas pelo Worker',t?t.steam/LIMITS.steam:null,
-      (na||meter(t?.steam,LIMITS.steam,'chamadas'))+(t?hist(last7(x=>H[x]?.steam),'chamadas'):''),'Limite dos termos de uso da Steam: 100.000 chamadas por dia, por chave.'),
-    card('cf',ICONS.cf,'Cloudflare Workers','Requisições ao Worker',t?t.req/LIMITS.req:null,
-      (na||meter(t?.req,LIMITS.req,'requisições'))+(t?hist(last7(x=>H[x]?.req),'requisições'):''),'Plano gratuito: 100.000 requisições por dia, zeradas às 00:00 UTC.'),
-    card('d1',ICONS.db,'Cloudflare D1','Banco da lista de jogadores',t?Math.max(t.d1r/LIMITS.d1r,t.d1w/LIMITS.d1w):null,
-      (na||meter(t?.d1w,LIMITS.d1w,'linhas gravadas',true)+meter(t?.d1r,LIMITS.d1r,'linhas lidas',true))+(t?hist(last7(x=>H[x]?.d1w),'linhas gravadas'):''),'Plano gratuito: 100.000 linhas gravadas e 5 milhões lidas por dia.'),
-    card('stratz',ICONS.sz,'STRATZ','Chamadas feitas pelo Worker',t?(t.stratz||0)/LIMITS.stratz:null,
-      (na||meter(t?.stratz||0,LIMITS.stratz,'chamadas'))+(t?hist(last7(x=>H[x]?.stratz),'chamadas'):''),'Token padrão: 10.000 chamadas por dia, 2.000 por hora e 250 por minuto, compartilhadas pelo grupo. Cada jogador consome 1 chamada a cada 100 partidas.'),
-    card('od',ICONS.od,'OpenDota','Chamadas deste navegador',odToday/LIMITS.od,
-      meter(odToday,LIMITS.od,'chamadas')+(od.remDay!=null&&utcDay(od.remAt)===utcDay()?`<span class="mute" style="font-size:13px">O OpenDota informa ${nf(od.remDay)} chamadas restantes hoje.</span>`:'')+hist(last7(x=>od.days?.[x]),'chamadas'),
-      'Sem chave, o limite é de 2.000 chamadas por dia e 60 por minuto, contados por IP. Cada pessoa tem o próprio limite, então o número é deste navegador.'),
-    aiCard(t,H,d,na)
+    card('steam',ICONS.steam,'Steam Web API',t('Chamadas feitas pelo Worker'),td?td.steam/LIMITS.steam:null,
+      (na||meter(td?.steam,LIMITS.steam,'chamadas'))+(td?hist(last7(x=>H[x]?.steam),'chamadas'):''),t('Limite dos termos de uso da Steam: 100.000 chamadas por dia, por chave.')),
+    card('cf',ICONS.cf,'Cloudflare Workers',t('Requisições ao Worker'),td?td.req/LIMITS.req:null,
+      (na||meter(td?.req,LIMITS.req,'requisições'))+(td?hist(last7(x=>H[x]?.req),'requisições'):''),t('Plano gratuito: 100.000 requisições por dia, zeradas às 00:00 UTC.')),
+    card('d1',ICONS.db,'Cloudflare D1',t('Banco da lista de jogadores'),td?Math.max(td.d1r/LIMITS.d1r,td.d1w/LIMITS.d1w):null,
+      (na||meter(td?.d1w,LIMITS.d1w,'linhas gravadas',true)+meter(td?.d1r,LIMITS.d1r,'linhas lidas',true))+(td?hist(last7(x=>H[x]?.d1w),'linhas gravadas'):''),t('Plano gratuito: 100.000 linhas gravadas e 5 milhões lidas por dia.')),
+    card('stratz',ICONS.sz,'STRATZ',t('Chamadas feitas pelo Worker'),td?(td.stratz||0)/LIMITS.stratz:null,
+      (na||meter(td?.stratz||0,LIMITS.stratz,'chamadas'))+(td?hist(last7(x=>H[x]?.stratz),'chamadas'):''),t('Token padrão: 10.000 chamadas por dia, 2.000 por hora e 250 por minuto, compartilhadas pelo grupo. Cada jogador consome 1 chamada a cada 100 partidas.')),
+    card('od',ICONS.od,'OpenDota',t('Chamadas deste navegador'),odToday/LIMITS.od,
+      meter(odToday,LIMITS.od,'chamadas')+(od.remDay!=null&&utcDay(od.remAt)===utcDay()?`<span class="mute" style="font-size:13px">${t('O OpenDota informa {n} chamadas restantes hoje.',{n:nf(od.remDay)})}</span>`:'')+hist(last7(x=>od.days?.[x]),'chamadas'),
+      t('Sem chave, o limite é de 2.000 chamadas por dia e 60 por minuto, contados por IP. Cada pessoa tem o próprio limite, então o número é deste navegador.')),
+    aiCard(td,H,d,na)
   ].join('');
-  $('uNote').textContent=usage.at?`Dados do Worker atualizados às ${new Date(usage.at).toLocaleTimeString('pt-BR')}. Atualiza sozinho a cada 30 s.`:'';
+  $('uNote').textContent=usage.at?t('Dados do Worker atualizados às {h}. Atualiza sozinho a cada 30 s.',{h:new Date(usage.at).toLocaleTimeString(LOC())}):'';
 }
 function tickReset(){
   const now=Date.now(), next=new Date(now); next.setUTCHours(24,0,0,0);
   const left=Math.max(0,next-now), h=Math.floor(left/36e5), m=Math.floor(left%36e5/6e4), sec=Math.floor(left%6e4/1e3);
   $('uCount').textContent=[h,m,sec].map(x=>String(x).padStart(2,'0')).join(':');
-  $('uAt').textContent=`às ${next.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})} no seu horário`;
-  const pct=1-left/864e5; $('uDay').style.width=(pct*100).toFixed(2)+'%'; $('uDayPct').textContent=`${Math.round(pct*100)}% do dia`;
+  $('uAt').textContent=t('às {h} no seu horário',{h:next.toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'})});
+  const pct=1-left/864e5; $('uDay').style.width=(pct*100).toFixed(2)+'%'; $('uDayPct').textContent=t('{p}% do dia',{p:Math.round(pct*100)});
   if(left<1000) setTimeout(loadUsage,3000);
 }
 async function loadUsage(){
   try{const r=await fetch(STEAM_PROXY.replace(/\/+$/,'')+'/usage',{cache:'no-store'});const j=await r.json().catch(()=>({}));
-    if(!r.ok||!j.today) throw new Error(j.error||(r.ok?'Worker desatualizado: publique o código novo de worker/steam-proxy.js':`Servidor respondeu ${r.status}`));
+    if(!r.ok||!j.today) throw new Error(tw(j.error)||(r.ok?t('Worker desatualizado: publique o código novo de worker/steam-proxy.js'):t('Servidor respondeu {s}',{s:r.status})));
     usage.data=j;usage.err='';usage.at=Date.now()}
-  catch(e){usage.err=`Sem dados do Worker: ${e.message}`}
+  catch(e){usage.err=t('Sem dados do Worker: {e}',{e:e.message})}
   renderUsage();
 }
 function usageOn(on){
@@ -2569,28 +3169,28 @@ $('ugrid').addEventListener('pointerleave',()=>{$('utip').hidden=true});
 
 // ---------- Sobre (figuras geradas a partir das constantes do modelo) ----------
 function renderAbout(){
-  const CC={farm:'#e39a3b',xp:'#4f8fe6',fight:'#e2564a',push:'#3fb58e'}, CN={farm:'Farm',xp:'Experiência',fight:'Luta',push:'Push'};
+  const CC={farm:'#e39a3b',xp:'#4f8fe6',fight:'#e2564a',push:'#3fb58e'}, CN=trObj({farm:'Farm',xp:'Experiência',fight:'Luta',push:'Push'});
   $('abWeights').innerHTML=[1,2,3,4,5].map(p=>`<div class="cwr" style="--c:var(--p${p})"><span>${POS[p]}</span><div class="cwb">${Object.entries(COMP_W[p]).filter(([,w])=>w>0).map(([k,w])=>`<i style="flex:${w};background:${CC[k]}" title="${CN[k]} ${Math.round(w*100)}%">${w>=.15?`${CN[k]} ${Math.round(w*100)}%`:Math.round(w*100)+'%'}</i>`).join('')}</div></div>`).join('')+
     `<div class="cwl">${Object.keys(CC).map(k=>`<span style="--c:${CC[k]}">${CN[k]}</span>`).join('')}</div>`;
   $('abScale').innerHTML=[['S','90–100'],['A','80–89'],['B','70–79'],['C','60–69'],['D','50–59'],['F','0–49']].map(([g,r])=>`<div style="--gc:${GRADE_C[g]}"><b>${g}</b><small>${r}</small></div>`).join('');
-  $('abPref').innerHTML=PREF_W.map((w,i)=>{const v=PREF_PTS*(w-.5);return `<div class="cwr" style="--c:#e39a3b"><span>${i+1}ª pref.</span><div class="cwb" style="background:none"><i style="flex:none;width:${Math.abs(v)/15*50}%;margin-left:${v<0?50-Math.abs(v)/15*50:50}%;background:${v>=0?'#e39a3b':'#5b6573'};color:${v>=0?'#0d1015':'#e9ecf1'}">${v>0?'+':''}${(Math.round(v*10)/10).toLocaleString('pt-BR')}</i></div></div>`}).join('');
+  $('abPref').innerHTML=PREF_W.map((w,i)=>{const v=PREF_PTS*(w-.5);return `<div class="cwr" style="--c:#e39a3b"><span>${t('{o} pref.',{o:ord(i+1)})}</span><div class="cwb" style="background:none"><i style="flex:none;width:${Math.abs(v)/15*50}%;margin-left:${v<0?50-Math.abs(v)/15*50:50}%;background:${v>=0?'#e39a3b':'#5b6573'};color:${v>=0?'#0d1015':'#e9ecf1'}">${v>0?'+':''}${(Math.round(v*10)/10).toLocaleString(LOC())}</i></div></div>`}).join('');
   document.querySelectorAll('[data-ab=rot]').forEach(e=>e.textContent=ROT_PTS);
   document.querySelectorAll('[data-ab=syn]').forEach(e=>e.textContent=SYN_PTS/2);
   // curva de confiança
   const W=520,H=170,L=56,B=140,T=14,Rr=500,xmax=60, X=n=>L+(Rr-L)*n/xmax, Y=c=>B-(B-T)*c;
   let d=''; for(let n=0;n<=xmax;n++) d+=(n?'L':'M')+X(n).toFixed(1)+' '+Y(n/(n+CONF_K)).toFixed(1);
-  const marks=[10,30].map(n=>{const c=n/(n+CONF_K);return `<circle cx="${X(n)}" cy="${Y(c)}" r="5" fill="#e0553a"/><text x="${X(n)+8}" y="${Y(c)+16}" class="hl">${n} partidas → ${Math.round(c*100)}%</text>`}).join('');
+  const marks=[10,30].map(n=>{const c=n/(n+CONF_K);return `<circle cx="${X(n)}" cy="${Y(c)}" r="5" fill="#e0553a"/><text x="${X(n)+8}" y="${Y(c)+16}" class="hl">${t('{n} partidas → {p}%',{n,p:Math.round(c*100)})}</text>`}).join('');
   $('abConf').innerHTML=`${[0,.25,.5,.75,1].map(c=>`<line x1="${L}" x2="${Rr}" y1="${Y(c)}" y2="${Y(c)}" stroke="#2a313c"/><text x="${L-8}" y="${Y(c)+4}" text-anchor="end">${c*100}%</text>`).join('')}
     ${[0,20,40,60].map(n=>`<text x="${X(n)}" y="${B+18}" text-anchor="middle">${n}</text>`).join('')}
-    <text x="${(L+Rr)/2}" y="${B+40}" text-anchor="middle">partidas avaliadas</text>
+    <text x="${(L+Rr)/2}" y="${B+40}" text-anchor="middle">${t('partidas avaliadas')}</text>
     <path d="${d}" fill="none" stroke="#4f8fe6" stroke-width="3" stroke-linecap="round"/>${marks}`;
 }
 renderAbout();
 
-const VIEWS=['draft','review','ajustes','jogadores','usage','sobre'];
+const VIEWS=['roles','review','ajustes','jogadores','usage','sobre'];
 function route(){
   const h=location.hash.slice(1), rm=h.match(/^review\/(\d{1,13})$/);
-  const v=rm?'review':VIEWS.includes(h)?h:'draft';
+  const v=rm?'review':VIEWS.includes(h)?h:'roles'; // #draft (links antigos) também abre o Roles Assistant
   VIEWS.forEach(x=>{$('view-'+x).hidden=x!==v});
   document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('act',a.dataset.v===v));
   usageOn(v==='usage');
@@ -2600,12 +3200,34 @@ function route(){
   window.scrollTo(0,0);
 }
 window.addEventListener('hashchange',route);
-// Clicar em Draft no menu começa um draft novo: limpa a seleção, as fixações e o resultado.
-document.querySelector('#nav a[data-v=draft]').addEventListener('click',()=>{if(running)return;state.sel={};expanded.clear();persist();renderRoster();clearResults()});
+// Clicar em Roles Assistant no menu começa uma composição nova: limpa a seleção, as fixações e o resultado.
+document.querySelector('#nav a[data-v=roles]').addEventListener('click',()=>{if(running)return;state.sel={};expanded.clear();persist();renderRoster();clearResults()});
 $('calc').dataset.ic=$('calc').querySelector('.ic').innerHTML;
 function renderAll(){renderRoster();renderSettings();renderEditor()}
+// ---------- seletor de idioma ----------
+function renderVer(){const [y,m,d]=APP_DATE.split('-').map(Number);document.querySelectorAll('[data-ver]').forEach(e=>{e.textContent=t('Versão {v} · {d}',{v:APP_VERSION,d:new Date(y,m-1,d).toLocaleDateString(LOC(),{day:'2-digit',month:'2-digit',year:'numeric'})})})}
+function renderLang(){
+  document.documentElement.lang=LANG==='en'?'en':'pt-BR';
+  if(sync.txt==null) $('sync').lastElementChild.textContent=t('Sincronizando…');
+  document.querySelectorAll('[data-lang]').forEach(e=>{e.innerHTML=`<span class="lsw" role="group" aria-label="${t('Idioma')}"><button type="button" data-setlang="pt" aria-pressed="${LANG==='pt'}" lang="pt-BR" title="Português (Brasil)">PT-BR</button><button type="button" data-setlang="en" aria-pressed="${LANG==='en'}" lang="en" title="English">EN</button></span>`});
+}
+function setLang(l){
+  if(l===LANG) return;
+  LANG=l; try{localStorage.setItem(LANG_KEY,l)}catch(e){}
+  trStatic(document.body); renderLang(); renderVer(); renderSvc(); renderAll(); renderAbout();
+  if(!prog.on) busy(false);
+  if(sync.txt) setSync(sync.online,sync.txt);
+  if(TOKENS_ERR){const w=$('tokWarn');if(w&&!w.hidden)w.textContent=t('Tokens do STRATZ indisponíveis: {e}. Publique o código atual de worker/steam-proxy.js no Cloudflare e confira o secret TOKEN_KEY.',{e:TOKENS_ERR})}
+  if(last){renderResult();renderMatrix();renderStats()}
+  if($('valOut').innerHTML) renderValidation();
+  renderReview();
+  if(!$('view-usage').hidden){renderUsage();tickReset()}
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-setlang]');if(b)setLang(b.dataset.setlang)});
+if(LANG!=='pt') trStatic(document.body);
+renderLang();
 route();
-document.querySelectorAll('[data-ver]').forEach(e=>{e.textContent=`Versão ${APP_VERSION} · ${APP_DATE.split('-').reverse().join('/')}`});
+renderVer();
 renderSvc();
 // Checagem leve do OpenDota ao abrir (1 chamada); a lista de heróis serve também às referências.
 api('/heroes').then(list=>{if(Array.isArray(list)){saveHeroes(list);renderReview()}}).catch(()=>{HEROES.failed=true;renderReview()});
