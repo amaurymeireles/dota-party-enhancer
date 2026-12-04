@@ -7,6 +7,11 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.30.1] - 2026-12-04
+
+### Ajustes
+- Assistente de Seleção: o seletor **Adicionar para (Seu time / Inimigo)** saiu do card de picks, porque o próprio fluxo define para qual time vai cada herói. O card mostra o round, de quem é a vez e quantos heróis faltam, também no celular.
+
 ## [2.30.0] - 2026-12-04
 
 ### Novidades
