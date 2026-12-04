@@ -7,6 +7,11 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.31.1] - 2026-12-04
+
+### Ajustes
+- As transições entre telas e entre os passos do Assistente de Seleção ficaram mais lentas e perceptíveis: a tela antiga sai em 0,3 s e a nova entra em 0,6 s.
+
 ## [2.31.0] - 2026-12-04
 
 ### Novidades
