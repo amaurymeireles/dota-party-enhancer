@@ -838,6 +838,133 @@ a{color:var(--p2)}
   .alt .ak{width:30px;height:30px;font-size:14px}
   .alt .mv{gap:4px;padding:0 8px 0 10px}.alt .mv b{font-size:14px}
 }
+/* ---------- Assistente de Seleção (Draft Assistant) ---------- */
+#view-draft{--us:#6fd08c;--them:#ff6b57}
+.drbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:20px}
+.drseg{display:inline-flex;background:var(--field);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
+.drseg button{min-height:36px;padding:0 12px;border:0;border-radius:7px;background:none;font-size:14px;font-weight:700;color:var(--mute);white-space:nowrap}
+.drseg button:hover:not(:disabled){color:var(--ink)}
+.drseg button[aria-pressed=true]{background:var(--panel2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line2)}
+.drseg button:disabled{cursor:not-allowed}
+.drseg button:disabled:not([aria-pressed=true]){opacity:.45}
+.drlbl{font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;margin-right:2px}
+.drctl{display:inline-flex;align-items:center;gap:8px}
+.drbar .sp{flex:1}
+.drbar .btn svg{width:17px;height:17px;flex:none}
+.drlock{flex-basis:100%;margin:0;font-size:13px;color:var(--mute)}
+/* linha do tempo da seleção: rounds com picks e bans */
+.drtl{display:flex;gap:10px;margin-top:16px;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow-x:auto;scrollbar-width:thin}
+.drrd{flex:none;display:grid;gap:5px}
+.drrd>span{font-size:11px;font-weight:700;color:var(--mute);letter-spacing:.03em;white-space:nowrap}
+.drrd>div{display:flex;gap:4px}
+.drst{position:relative;width:40px;height:40px;border-radius:9px;background:var(--field);border:1px solid var(--line);display:grid;place-items:center;overflow:hidden;font-size:10px;font-weight:700;color:var(--mute);text-transform:uppercase}
+.drst::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--sc)}
+.drst[data-s=us]{--sc:var(--us)}.drst[data-s=them]{--sc:var(--them)}
+.drst img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.drst.b img{filter:grayscale(1) brightness(.6)}
+.drst.b.f::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(to top right,transparent calc(50% - 1px),rgba(255,107,87,.9) 50%,transparent calc(50% + 1px))}
+.drst.cur{border-color:var(--sc);box-shadow:0 0 0 2px color-mix(in srgb,var(--sc) 45%,transparent);color:var(--ink)}
+@media(prefers-reduced-motion:no-preference){.drst.cur{animation:drpulse 1.6s ease-in-out infinite}@keyframes drpulse{50%{box-shadow:0 0 0 4px color-mix(in srgb,var(--sc) 20%,transparent)}}}
+.drturn{display:flex;align-items:center;gap:10px;margin-top:12px;min-height:44px;padding:10px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font-weight:600}
+.drturn i{width:10px;height:10px;border-radius:50%;background:var(--tc,var(--mute));flex:none}
+.drturn[data-s=us]{--tc:var(--us);border-color:color-mix(in srgb,var(--us) 40%,var(--line))}
+.drturn[data-s=them]{--tc:var(--them);border-color:color-mix(in srgb,var(--them) 40%,var(--line))}
+.drturn small{color:var(--mute);font-weight:500;margin-left:auto;text-align:right}
+/* times */
+.drteams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+.drtm{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;border-top:3px solid var(--tc)}
+.drtm.us{--tc:var(--us)}.drtm.them{--tc:var(--them)}
+.drtm h3{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.drtm h3 small{font-family:Barlow,system-ui,sans-serif;font-size:12px;font-weight:600;color:var(--mute);margin-left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drsl{display:grid;gap:6px}
+.drs{display:grid;grid-template-columns:30px minmax(0,1fr) minmax(0,1.1fr);align-items:center;gap:10px;height:56px;padding:0 8px 0 6px;border-radius:11px;background:var(--panel2);border:1px solid var(--line)}
+.drs .dpc{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-family:var(--cond);font-size:17px;font-weight:700;color:#fff;background:var(--c)}
+.drs .sel select{height:38px;font-size:14px;padding-left:10px}
+.drs .nm{display:grid;line-height:1.2;min-width:0}
+.drs .nm b,.drs .nm small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drs .nm small{font-size:12px;color:var(--mute)}
+.drh{display:flex;align-items:center;gap:9px;min-width:0;height:44px}
+.drh img,.drh .ph{width:62px;height:35px;border-radius:6px;flex:none;object-fit:cover;background:var(--field);box-shadow:0 0 0 1px var(--line2)}
+.drh .ph{display:grid;place-items:center;font-size:12px;color:var(--mute);box-shadow:inset 0 0 0 1px var(--line2)}
+.drh b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drh .wait{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+button.drs{width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer}
+.drs.arm{border-color:var(--us);box-shadow:0 0 0 1px var(--us);background:color-mix(in srgb,var(--us) 8%,var(--panel2))}
+.drs.arm .wait{color:var(--us);font-weight:600}
+.drs.them{grid-template-columns:30px minmax(0,1fr)}
+.drs.them .dpc{background:var(--field);color:var(--mute);font-size:15px;box-shadow:inset 0 0 0 1px var(--line2)}
+.drbans{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px;min-height:44px}
+.drbans>span{font-size:12px;font-weight:700;color:var(--mute);margin-right:4px}
+.drban{position:relative;width:54px;height:32px;padding:0;min-height:0;border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+.drban img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) brightness(.65);display:block}
+.drban::after{content:"";position:absolute;inset:0;background:linear-gradient(to top right,transparent calc(50% - 1px),rgba(255,107,87,.9) 50%,transparent calc(50% + 1px))}
+.drban:hover img{filter:grayscale(.4) brightness(.8)}
+.drbadd{min-height:32px;padding:0 10px;font-size:13px;font-weight:700;border-radius:8px;border-style:dashed;color:var(--mute)}
+.drbadd[aria-pressed=true]{color:var(--them);border-color:var(--them);border-style:solid}
+/* recomendações */
+.drrec{margin-top:22px}
+.drrec>h2{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 12px}
+.drrec>h2 small{font-family:Barlow,system-ui,sans-serif;font-size:13px;font-weight:600;color:var(--mute)}
+.drnow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:14px 16px;border-radius:14px;margin-bottom:12px;background:linear-gradient(120deg,color-mix(in srgb,var(--us) 14%,transparent),rgba(79,143,230,.06) 70%);border:1px solid color-mix(in srgb,var(--us) 40%,var(--line))}
+.drnow>b{font-family:var(--cond);font-size:20px}
+.drnow .why{flex-basis:100%;margin:0;font-size:13px;color:var(--mute)}
+.drnow .drc{flex:1 1 240px;max-width:340px}
+.drrows{display:grid;gap:10px}
+.drrow{display:grid;grid-template-columns:118px minmax(0,1fr);gap:12px;align-items:center;padding:10px;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
+.drrow .who{display:flex;align-items:center;gap:10px;min-width:0}
+.drrow .who .dpc{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-family:var(--cond);font-size:17px;font-weight:700;color:#fff;background:var(--c);flex:none}
+.drrow .who span{display:grid;line-height:1.2;min-width:0}.drrow .who b,.drrow .who small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.drrow .who small{font-size:12px;color:var(--mute)}
+.drcs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.drc{position:relative;display:grid;grid-template-columns:62px auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:8px;row-gap:5px;align-items:center;height:76px;padding:8px 10px 8px 8px;border-radius:11px;background:var(--panel2);border:1px solid var(--line);text-align:left;color:inherit;font:inherit;min-height:0;cursor:pointer}
+.drc:hover{border-color:var(--line2);background:color-mix(in srgb,#fff 3%,var(--panel2))}
+.drc[aria-disabled=true]{cursor:default}.drc[aria-disabled=true]:hover{border-color:var(--line);background:var(--panel2)}
+.drc img{grid-row:1/3;width:62px;height:35px;border-radius:6px;object-fit:cover;background:var(--field)}
+.drc .hn{grid-column:2/4;font-weight:700;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drc .sc{font-family:var(--cond);font-size:18px;line-height:20px;font-weight:700;color:var(--good);white-space:nowrap}
+.drc .sc.neg{color:#ff8a78}
+.drc .tg{display:flex;flex-wrap:wrap;min-width:0;gap:4px;overflow:hidden;height:20px}
+.drc .tg span{flex:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:11px;font-weight:700;line-height:20px;height:20px;padding:0 6px;border-radius:5px;background:var(--field);color:var(--mute);white-space:nowrap}
+.drc .tg .up{color:var(--good);background:color-mix(in srgb,var(--good) 12%,var(--field))}
+.drc .tg .dn{color:#ff8a78;background:color-mix(in srgb,#ff6b57 12%,var(--field))}
+.drc.now{border-color:var(--us);box-shadow:0 0 0 1px var(--us)}
+.drc .nw{position:absolute;top:-8px;right:8px;font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:1px 7px;border-radius:999px;background:var(--us);color:#0c1a10}
+.drrow.done{opacity:.75}
+.drrow.done .drcs{display:flex}
+.drsk{height:76px;border-radius:11px}
+.drmsg{margin:8px 0 0;font-size:13px;color:var(--mute)}
+.drrec>.btn{margin-top:10px}
+.drmsg.err{color:#ff8a78}
+.drnote{margin:10px 0 0;font-size:13px;color:var(--mute)}
+/* escolha de heróis */
+.drpick{margin-top:22px;padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.drpick .top{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.drpick .top h3{margin-right:auto}
+.drpick input[type=search]{flex:1 1 220px;max-width:340px}
+.drgrid{margin-top:12px;display:grid;gap:14px}
+.drgrp>span{display:block;font-size:12px;font-weight:700;color:var(--mute);margin-bottom:6px}
+.drgrp>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:6px}
+.drgrp[hidden]{display:none}
+.drhx{display:grid;gap:3px;justify-items:center;padding:4px 3px 3px;min-height:0;border-radius:8px;background:none;border:1px solid transparent;color:var(--ink);font-size:11px;line-height:1.15}
+.drhx img{width:100%;aspect-ratio:16/9;height:auto;border-radius:5px;object-fit:cover;background:var(--field)}
+.drhx span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drhx:hover:not(:disabled){border-color:var(--line2);background:var(--panel2)}
+.drhx:disabled{opacity:.28;cursor:not-allowed}
+.drhx:disabled img{filter:grayscale(1)}
+.drhx[hidden]{display:none}
+.drhx.rc img{box-shadow:0 0 0 2px var(--us)}
+/* botão "Escolher composição" (segurar para confirmar) */
+.tma .btn.drgo{position:relative;overflow:hidden;color:#fff;border:0;background:linear-gradient(135deg,#f0643f,#c73a20 60%,#a92e7a);box-shadow:0 8px 20px -12px rgba(217,71,43,.95),inset 0 1px 0 rgba(255,255,255,.22);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.tma .btn.drgo:hover{filter:brightness(1.08)}
+.drgo>svg,.drgo>span{position:relative;z-index:1}
+.drgo .hl{display:grid;text-align:center}.drgo .hl>span{grid-area:1/1;visibility:hidden}
+.drgo:not([data-st]) .hl>span:nth-child(1),.drgo[data-st=hold] .hl>span:nth-child(2),.drgo[data-st=hint] .hl>span:nth-child(3){visibility:visible}
+.drgo .fill{position:absolute;inset:0;background:rgba(255,255,255,.26);transform:scaleX(0);transform-origin:left;pointer-events:none}
+.drgo.holding .fill{animation:rdfill var(--hold) linear forwards}
+.drgo.holding{filter:brightness(1.05)}
+.drgo.hint{animation:none}
+@media(prefers-reduced-motion:no-preference){.drgo.hint{animation:drshake .35s ease-in-out}@keyframes drshake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}}
+@media(prefers-reduced-motion:reduce){.drgo.holding .fill{animation-timing-function:steps(4,end)}}
+@media(max-width:900px){.drteams{grid-template-columns:minmax(0,1fr)}.drcs{grid-template-columns:repeat(2,minmax(0,1fr))}.drrow{grid-template-columns:minmax(0,1fr)}}
 /* ---------- Celular (até 700 px): cabeçalho compacto, menu inferior e folha "Mais" ---------- */
 .mlang,.nav .more,.msheet{display:none}
 @media(max-width:700px){
@@ -848,7 +975,7 @@ a{color:var(--p2)}
   .mlang .lsw button{min-height:36px;padding:0 10px;font-size:12.5px;gap:6px}
   .topbar{display:none}
   .topbar~.wrap{padding-top:20px}
-  .nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;overflow:visible;padding:5px max(6px,env(safe-area-inset-left)) calc(5px + env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-right));background:rgba(12,15,19,.95);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+  .nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;overflow:visible;padding:5px max(6px,env(safe-area-inset-left)) calc(5px + env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-right));background:rgba(12,15,19,.95);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line)}
   .nav a,.nav .more{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;padding:0 2px;border:0;border-radius:12px;background:none;color:var(--mute);font-size:11.5px;font-weight:600;line-height:1.15;text-decoration:none;-webkit-tap-highlight-color:transparent}
   .nav a>span,.nav .more>span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .nav a svg,.nav .more svg{display:block;width:22px;height:22px;padding:3px 14px;box-sizing:content-box;border-radius:999px;transition:background .15s,color .15s}
@@ -857,8 +984,9 @@ a{color:var(--p2)}
   .nav a.act svg,.nav .more.act svg{background:rgba(217,71,43,.18);color:#ff8a70}
   .nav a:active svg,.nav .more:active svg{background:var(--panel2)}
   .nav a:focus-visible,.nav .more:focus-visible{outline:2px solid var(--p2);outline-offset:-2px}
-  .nav a[data-v=roles]{order:1}.nav a[data-v=review]{order:2}.nav a[data-v=jogadores]{order:3}.nav a[data-v=ajustes]{order:4}.nav .more{order:5}
+  .nav a[data-v=roles]{order:1}.nav a[data-v=draft]{order:2}.nav a[data-v=review]{order:3}.nav a[data-v=jogadores]{order:4}.nav a[data-v=ajustes]{order:5}.nav .more{order:6}
   .nav a[data-v=usage],.nav a[data-v=sobre]{display:none}
+  .nav a,.nav .more{font-size:11px;padding:0;letter-spacing:-.1px}.nav a svg,.nav .more svg{padding:3px 12px}
   main{padding-bottom:calc(var(--tabh) + env(safe-area-inset-bottom))}
   .mfoot{display:none}
   .bar{bottom:calc(var(--tabh) + 8px + env(safe-area-inset-bottom));flex-wrap:wrap;gap:6px;padding:8px;border-radius:14px}
@@ -914,6 +1042,40 @@ a{color:var(--p2)}
   @keyframes msFade{from{opacity:0}}
 }
 @media(prefers-reduced-motion:reduce){.nav a svg,.nav .more svg{transition:none}}
+/* Assistente de Seleção no celular */
+@media(max-width:700px){
+  .drbar{gap:8px}
+  .drctl{width:100%;justify-content:space-between}
+  .drctl .drseg{flex:1;display:grid;grid-template-columns:1fr 1fr}
+  .drseg button{min-height:40px;padding:0 8px;font-size:13.5px}
+  .drbar .sp{display:none}
+  .drbar>.btn{flex:1 1 0;min-height:44px}
+  .drtl{margin-inline:calc(-1 * max(3vw,16px));border-radius:0;border-inline:0;padding:10px max(3vw,16px)}
+  .drturn{font-size:15px;flex-wrap:wrap}
+  .drturn small{flex-basis:100%;margin-left:20px;text-align:left}
+  .drtm{padding:12px}
+  .drs{grid-template-columns:30px minmax(0,1fr) minmax(0,1fr);gap:8px;padding:0 6px}
+  .drs .sel select{height:40px;padding:0 30px 0 9px}
+  .drs .sel::after{right:12px}
+  .drh{gap:7px}.drh img,.drh .ph{width:44px;height:25px}
+  .drh .wait{font-size:12.5px;white-space:normal;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .drh b{font-size:13px}
+  .drcs{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .drc{grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto;height:96px;padding:8px;row-gap:4px;column-gap:6px}
+  .drc img{grid-row:1;grid-column:1;width:52px;height:29px}
+  .drc .sc{grid-row:1;grid-column:2;justify-self:end;font-size:17px}
+  .drc .hn{grid-row:2;grid-column:1/3;font-size:13.5px}
+  .drc .tg{grid-row:3;grid-column:1/3}
+  .drnow .drc{height:auto;min-height:72px;grid-template-columns:62px auto minmax(0,1fr);grid-template-rows:auto auto}
+  .drnow .drc img{grid-row:1/3;width:62px;height:35px}
+  .drnow .drc .hn{grid-row:1;grid-column:2/4}
+  .drnow .drc .sc{grid-row:2;grid-column:2;justify-self:start}
+  .drnow .drc .tg{grid-row:2;grid-column:3}
+  .drnow{padding:12px}
+  .drnow .drc{max-width:none}
+  .drgrp>div{grid-template-columns:repeat(auto-fill,minmax(60px,1fr))}
+  .drpick input[type=search]{max-width:none}
+}
 @media(max-width:380px){.brand{font-size:19px}.mlang .lsw button{padding:0 8px}.bar .dots{display:none}}
 </style>
 </head>
@@ -924,6 +1086,7 @@ a{color:var(--p2)}
   <div class="mlang" data-lang></div>
   <nav class="nav" id="nav">
     <a href="#roles" data-v="roles"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 4v16M13 4v16M18 4v16" opacity=".6"/></svg><span><span class="lg">Assistente de </span>Funções</span></a>
+    <a href="#draft" data-v="draft"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h6v7H4zM14 13h6v7h-6z"/><path d="M14 4h6v5h-6zM4 15h6v5H4z" opacity=".55"/></svg><span><span class="lg">Assistente de </span>Seleção</span></a>
     <a href="#review" data-v="review"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16M4 10h16M4 15h9M4 20h6"/><circle cx="18" cy="17.5" r="3"/><path d="M20.2 19.7 22 21.5"/></svg><span>Análise<span class="lg"> de Partidas</span></span></a>
     <a href="#ajustes" data-v="ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>Config<span class="lg">urações</span><span class="sm">.</span></span></a>
     <a href="#jogadores" data-v="jogadores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14.5c2.3 0 4 1.5 4.5 4"/></svg><span>Jogadores</span></a>
@@ -972,6 +1135,12 @@ a{color:var(--p2)}
     <h2>Dados recentes</h2>
     <div class="stats" id="stats"></div>
   </section>
+</div>
+
+<div class="wrap view" id="view-draft" hidden>
+  <h1>Assistente de Seleção</h1>
+  <p class="sub">Monte a composição, siga a ordem de seleção do Dota e adicione cada herói escolhido pelo seu time e pelo inimigo. A cada escolha, o app recalcula os melhores picks para as posições que faltam.</p>
+  <div id="drRoot"></div>
 </div>
 
 <div class="wrap view" id="view-review" hidden>
@@ -1674,6 +1843,83 @@ dict:{
 "Jogadores": "Players",
 "Consumo": "Usage",
 "Mais": "More",
+"<span class=\"lg\">Assistente de <\/span>Seleção": "Draft<span class=\"lg\"> Assistant<\/span>",
+"Assistente de Seleção": "Draft Assistant",
+"Monte a composição, siga a ordem de seleção do Dota e adicione cada herói escolhido pelo seu time e pelo inimigo. A cada escolha, o app recalcula os melhores picks para as posições que faltam.": "Set up your lineup, follow Dota's draft order and add each hero picked by your team and by the enemy. After every pick, the app recalculates the best picks for the remaining positions.",
+"Escolher composição": "Choose lineup",
+"Escolher composição: segure para abrir o Assistente de Seleção com estes jogadores.": "Choose lineup: hold to open Draft Assistant with these players.",
+"+ Ban": "+ Ban",
+"Agora": "Now",
+"Aguardando pick": "Waiting for pick",
+"Ban do seu time": "Your team's ban",
+"Banidos": "Banned",
+"Boa partida!": "Good game!",
+"Buscar herói": "Search hero",
+"Conforto do jogador: {v} ({g} jogos, {w}% de vitórias; {gp} recentes na posição)": "Player comfort: {v} ({g} games, {w}% wins; {gp} recent in this position)",
+"Contra {h}: {v}": "Against {h}: {v}",
+"Counter {v}": "Counter {v}",
+"Desfazer": "Undo",
+"Encaixe na posição: {p}% ({v})": "Position fit: {p}% ({v})",
+"Equilíbrio do time: {v}": "Team balance: {v}",
+"Escolha o herói banido.": "Choose the banned hero.",
+"Escolha o herói do inimigo": "Choose the enemy's hero",
+"First pick": "First pick",
+"Heróis fortes na faixa de rank do time e contra os heróis que vocês já escolheram. Toque em um para bani-lo.": "Heroes that are strong in your team's rank bracket and against the heroes you already picked. Tap one to ban it.",
+"Heróis": "Heroes",
+"Inimigo": "Enemy",
+"Jogador na Pos {p}": "Player in Pos {p}",
+"Melhores picks por posição": "Best picks by position",
+"Melhores picks": "Best picks",
+"Meta na faixa de rank: {v}": "Meta in the rank bracket: {v}",
+"Meta {v}": "Meta {v}",
+"Mid e Offlane costumam ficar para o fim enquanto o inimigo ainda tem picks, para responder ao que ele escolher.": "Mid and Offlane are usually left for last while the enemy still has picks, so you can answer what they choose.",
+"Modo": "Mode",
+"Nenhum herói livre encaixa nesta posição.": "No available hero fits this position.",
+"Não foi possível carregar a lista de heróis.": "Could not load the hero list.",
+"Não foi possível carregar os dados dos heróis no OpenDota: {e}. Tente de novo em alguns minutos.": "Could not load hero data from OpenDota: {e}. Try again in a few minutes.",
+"O OpenDota não devolveu a lista de heróis.": "OpenDota did not return the hero list.",
+"O inimigo já fechou os picks: escolham o que mais vence contra os 5 heróis dele.": "The enemy has finished picking: choose what wins most against their 5 heroes.",
+"Ordem de seleção": "Draft order",
+"Para trocar o modo ou quem tem o first pick, recomece a seleção.": "To change the mode or who has first pick, restart the draft.",
+"Peguem agora ({n} picks)": "Pick now ({n} picks)",
+"Peguem agora": "Pick now",
+"Pontos estimados de chance de vitória, somando: meta na faixa {b} (OpenDota), confrontos contra os heróis inimigos, equilíbrio do time, heróis que cada jogador mais joga e vence, e encaixe na posição. Passe o mouse ou segure um card para ver a conta.": "Estimated win chance points, adding up: meta in the {b} bracket (OpenDota), matchups against the enemy heroes, team balance, the heroes each player plays and wins most, and position fit. Hover or press and hold a card to see the breakdown.",
+"Próximo pick vai aqui": "Next pick goes here",
+"Recomeçar": "Restart",
+"Round {r} de {n}": "Round {r} of {n}",
+"R{n}": "R{n}",
+"Seleção concluída.": "Draft complete.",
+"Sem dados do OpenDota para: {l}. Esses itens ficam de fora da conta.": "No OpenDota data for: {l}. These are left out of the calculation.",
+"Sem jogador": "No player",
+"Seu time": "Your team",
+"Sugestões de ban": "Ban suggestions",
+"Toque de novo em “+ Ban” para voltar aos picks.": "Tap “+ Ban” again to go back to picks.",
+"Toque para escolher": "Tap to pick",
+"Vez do inimigo: {w}": "Enemy's turn: {w}",
+"Vez do seu time: {w}": "Your team's turn: {w}",
+"adicione o herói que o inimigo escolheu": "add the hero the enemy picked",
+"composição do Assistente de Funções": "lineup from Roles Assistant",
+"escolha o herói a banir": "choose the hero to ban",
+"escolha quem joga em cada posição": "choose who plays each position",
+"nenhum ainda": "none yet",
+"nunca jogou": "never played",
+"picks na ordem": "picks in order",
+"prévia enquanto o inimigo escolhe": "preview while the enemy picks",
+"todas as faixas": "all brackets",
+"toque num card abaixo ou escolha na lista de heróis": "tap a card below or choose from the hero list",
+"vez do seu time": "your team's turn",
+"{h} banido. Toque para remover.": "{h} banned. Tap to remove.",
+"{h}: {v} pontos estimados de chance de vitória": "{h}: {v} estimated win chance points",
+"{n} ban": "{n} ban",
+"{n} bans": "{n} bans",
+"{n} pick": "{n} pick",
+"{n} picks": "{n} picks",
+"{n} jogo": "{n} game",
+"{n} jogos": "{n} games",
+"Força": "Strength",
+"Agilidade": "Agility",
+"Inteligência": "Intelligence",
+"Universal": "Universal",
 "Mais opções": "More options",
 "Fechar": "Close",
 "Uso das APIs frente aos limites gratuitos.": "API usage against the free limits.",
@@ -1721,7 +1967,7 @@ const ord=(n,g)=>LANG==='en'?n+(({1:'st',2:'nd',3:'rd'})[[11,12,13].includes(n%1
 const trObj=o=>new Proxy(o,{get:(x,k)=>typeof x[k]==='string'?t(x[k]):x[k]});
 // Textos fixos do HTML: traduzidos pelo conteúdo (innerHTML ou texto) e atributos, guardando o original para voltar.
 // As áreas preenchidas pelo JavaScript ficam de fora (já usam t()).
-const I18N_SKIP='script,style,#roster,#dots,#count,#progLabel,#progEta,#status,#board,#total,#alts,#matrix,#stats,#rvFilter,#rvSum,#rvMsg,#rvRows,#rdView,#editor,#edMsg,#ugrid,#uNote,#utip,#uCount,#uAt,#uDayPct,#abWeights,#abScale,#abPref,#abConf,#rotX,#synX,#tokWarn,#sync,[data-svc],[data-ver],[data-lang],[data-ab]';
+const I18N_SKIP='script,style,#roster,#dots,#count,#progLabel,#progEta,#status,#board,#total,#alts,#matrix,#stats,#rvFilter,#rvSum,#rvMsg,#rvRows,#rdView,#editor,#edMsg,#drRoot,#ugrid,#uNote,#utip,#uCount,#uAt,#uDayPct,#abWeights,#abScale,#abPref,#abConf,#rotX,#synX,#tokWarn,#sync,[data-svc],[data-ver],[data-lang],[data-ab]';
 const I18N_ATTR=['title','aria-label','placeholder','alt'];
 const i18nOrig=new WeakMap();
 const norm=s=>String(s).replace(/\s+/g,' ').trim();
@@ -1770,7 +2016,7 @@ const DEFAULT_PLAYERS=[
  {name:'Zanadreis',prefs:[2,4,5,3,1],accounts:[{url:'https://steamcommunity.com/id/zanadreis/'}]}
 ];
 // Versão do app: atualizada a cada mudança publicada (MAJOR.MINOR.PATCH) e mostrada no rodapé.
-const APP_VERSION='2.26.0', APP_DATE='2026-12-04';
+const APP_VERSION='2.27.0', APP_DATE='2026-12-04';
 // Configuração (só pelo código-fonte)
 const STEAM_PROXY='https://steam-proxy.alefhmartins.workers.dev'; // Cloudflare Worker em worker/steam-proxy.js
 const OPENDOTA_KEY=''; // opcional; a página é pública, então qualquer chave aqui fica visível
@@ -2535,8 +2781,9 @@ function renderResult(){
   const tg=grade(teamSkill), cpI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>', okI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   $('total').innerHTML=`<div class="tm fresh t${tg}" style="--gc:${GRADE_C[tg]};--d:.45s"><div class="tmr"><span class="lbl">${t('Skill médio do time')}</span>
       <div class="rt" title="${t('Média de {v} de 100 · classe {g}',{v:Math.round(teamSkill),g:tg})}"><b data-v="${Math.round(teamSkill)}">${Math.round(teamSkill)}</b>${gradeChip(teamSkill)}</div>${skBar(teamSkill)}</div>
-    <div class="tma"><button class="btn sm cp" id="copyRes"><span class="ci">${cpI}<svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="cl"><span>${t('Copiar')}</span><span aria-hidden="true">${t('Copiado')}</span></span><span class="srh" id="copyLive" aria-live="polite"></span></button>${state.settings.rot?`<button class="btn sm cf${last.confirmed?' ok':''}" id="confirmRes" ${last.confirmed?'disabled':''}>${okI}<span>${last.confirmed?t('Composição confirmada ✓'):t('Confirmar composição')}</span></button>`:''}<span class="mute" id="copyMsg" aria-live="polite"></span></div></div>${synHtml}`;
+    <div class="tma"><button type="button" class="btn sm drgo" id="drGo" style="--hold:${DR_HOLD_MS}ms" aria-label="${t('Escolher composição: segure para abrir o Assistente de Seleção com estes jogadores.')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h6v7H4zM14 13h6v7h-6z"/><path d="M14 4h6v5h-6zM4 15h6v5H4z" opacity=".6"/></svg><span class="hl"><span>${t('Escolher composição')}</span><span aria-hidden="true">${t('Segurando…')}</span><span aria-hidden="true">${t('Segure até completar')}</span></span><i class="fill" aria-hidden="true"></i></button><button class="btn sm cp" id="copyRes"><span class="ci">${cpI}<svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="cl"><span>${t('Copiar')}</span><span aria-hidden="true">${t('Copiado')}</span></span><span class="srh" id="copyLive" aria-live="polite"></span></button>${state.settings.rot?`<button class="btn sm cf${last.confirmed?' ok':''}" id="confirmRes" ${last.confirmed?'disabled':''}>${okI}<span>${last.confirmed?t('Composição confirmada ✓'):t('Confirmar composição')}</span></button>`:''}<span class="mute" id="copyMsg" aria-live="polite"></span></div></div>${synHtml}`;
   countUp($('total'));
+  holdButton($('drGo'),DR_HOLD_MS,drFromRoles);
   // Ao copiar, o próprio botão confirma: pulso + check desenhado; volta a ficar clicável quando a animação termina.
   $('copyRes').onclick=async e=>{const b=e.currentTarget;if(b.classList.contains('done'))return;
     try{await navigator.clipboard.writeText(txt)}catch(err){$('copyMsg').textContent=txt;return}
@@ -3462,15 +3709,389 @@ function renderAbout(){
 }
 renderAbout();
 
-const VIEWS=['roles','review','ajustes','jogadores','usage','sobre'];
+// ===================== Assistente de Seleção (Draft Assistant) =====================
+// Ordem de seleção do Dota (conferida em dez/2026):
+// · Ranked All Pick: fase de bans à parte (opcional aqui) e picks em rounds 1-2-2-2-2-1, começando por quem tem o first pick.
+// · Captains Mode (patch 7.34 em diante): 24 etapas; bans 3-2-2 (first pick) e 4-1-2 (second pick), picks 1-3-1 para os dois.
+// A = time com o first pick, B = o outro. 'p' = pick, 'b' = ban.
+const DR_SEQ={
+  ap:['pA','pB','pB','pA','pA','pB','pB','pA','pA','pB'],
+  cm:['bA','bB','bB','bA','bB','bB','bA','pA','pB','bA','bA','bB','pB','pA','pA','pB','pB','pA','bA','bB','bB','bA','pA','pB']
+};
+const DR_KEY='dota-roles-draft', HS_KEY='dota-roles-hstats', LN_KEY='dota-roles-lanes', MU_KEY='dota-roles-mu';
+const HS_TTL=24*3600e3, MU_TTL=7*864e5, PH_TTL=6*3600e3, RK_TTL=24*3600e3, DR_HOLD_MS=1200;
+const drNew=k=>({mode:k?.mode||'ap',first:k?.first||'us',comp:k?.comp||{1:null,2:null,3:null,4:null,5:null},src:k?.src||'hand',seq:[],bans:[],arm:null,banArm:false});
+let dr=load(DR_KEY,null);
+if(!dr||!dr.comp||!Array.isArray(dr.seq)) dr=drNew();
+dr.bans=dr.bans||[];
+const drSave=()=>save(DR_KEY,dr);
+const drSteps=()=>DR_SEQ[dr.mode].map(x=>({k:x[0],s:(x[1]==='A')===(dr.first==='us')?'us':'them'}));
+const drCur=()=>{const st=drSteps();return dr.seq.length<st.length?st[dr.seq.length]:null};
+// Rounds: etapas seguidas do mesmo time e do mesmo tipo (pick ou ban).
+function drRounds(){
+  const st=drSteps(), out=[];
+  st.forEach((x,i)=>{const r=out[out.length-1];if(r&&r.k===x.k&&r.s===x.s)r.i.push(i);else out.push({k:x.k,s:x.s,i:[i]})});
+  return out;
+}
+const drTaken=()=>new Set([...dr.seq.map(x=>x.h),...dr.bans.map(x=>x.h)]);
+const drOurs=()=>dr.seq.filter(x=>x.k==='p'&&x.s==='us');
+const drTheirs=()=>dr.seq.filter(x=>x.k==='p'&&x.s==='them');
+const drOpenPos=()=>{const o=drOurs();return [1,2,3,4,5].filter(p=>!o.some(x=>x.pos===p))};
+const drPl=pos=>{const id=dr.comp[pos];return id?state.players.find(p=>p.id===id)||null:null};
+const drAccOf=p=>{const a=p&&activeAcc(p);return a&&a.accountId!=null?a.accountId:null};
+// Quantas escolhas seguidas o time da vez ainda tem neste round (contando a atual).
+function drLeftInRound(){
+  const st=drSteps(), c=dr.seq.length; if(c>=st.length) return 0;
+  let n=0; for(let i=c;i<st.length&&st[i].k===st[c].k&&st[i].s===st[c].s;i++) n++; return n;
+}
+const drEnemyPicksLeft=()=>{const st=drSteps();return st.slice(dr.seq.length).filter(x=>x.k==='p'&&x.s==='them').length};
+
+// ---------- dados (OpenDota) ----------
+// heroStats: vitórias por faixa de rank; scenarios/laneRoles: em que lane cada herói é jogado; heroes/{id}/matchups: confrontos;
+// players/{id}/heroes: heróis de cada jogador. Tudo fica em cache no navegador para respeitar o limite gratuito.
+const DRD={hs:null,lanes:null,fit:null,avg:null,mu:{},ph:{},rk:{},err:null,base:null};
+async function drLoadBase(){
+  if(DRD.hs||DRD.base) return DRD.base;
+  DRD.err=null;
+  DRD.base=(async()=>{
+    let hs=load(HS_KEY,null);
+    if(!hs||!hs.h||Date.now()-hs.at>HS_TTL){
+      try{
+        const list=await api('/heroStats'), h={};
+        for(const x of list||[]){if(!x||!x.id)continue;
+          h[x.id]={s:String(x.name||'').replace('npc_dota_hero_',''),n:x.localized_name||'',r:x.roles||[],a:x.primary_attr||'',t:x.attack_type||'',
+            b:[1,2,3,4,5,6,7,8].map(k=>[x[k+'_pick']||0,x[k+'_win']||0]),pp:x.pub_pick||0,pw:x.pub_win||0}}
+        if(!Object.keys(h).length) throw new Error(t('O OpenDota não devolveu a lista de heróis.'));
+        hs={at:Date.now(),h}; save(HS_KEY,hs);
+      }catch(e){if(!hs||!hs.h) throw e} // cache vencido continua valendo se o OpenDota falhar
+    }
+    let ln=load(LN_KEY,null);
+    if(!ln||!ln.l||Date.now()-ln.at>MU_TTL){
+      try{
+        const l={};
+        for(const lr of [1,2,3,4]){const a=await api('/scenarios/laneRoles',{lane_role:lr});for(const r of a||[])(l[r.hero_id]=l[r.hero_id]||[0,0,0,0])[lr-1]+=Number(r.games)||0}
+        ln={at:Date.now(),l}; save(LN_KEY,ln);
+      }catch(e){if(!ln||!ln.l) ln={at:0,l:{}}} // sem lanes, a posição vem só dos papéis do herói
+    }
+    DRD.lanes=ln.l; DRD.hs=hs.h; drFitCalc();
+  })().catch(e=>{DRD.err=e.message||t('Falha de rede')}).finally(()=>{DRD.base=null;renderDraft()});
+  return DRD.base;
+}
+// Ajuste manual: heróis que o OpenDota não marca como Support, mas que no pub são quase sempre Suporte 4/5 (0 = suporte, 1 = core).
+const DR_CORE={9:.4,14:.4,33:.4,45:.4,51:.4,62:.2,65:.45,71:.3,88:.15,96:.7,97:.5,98:.75,100:.2,103:.2,105:.2,107:.25,128:.3,137:.7};
+// Encaixe 0–1 de cada herói em cada posição: lanes mais jogadas (OpenDota) × quanto o herói é core ou suporte (papéis),
+// misturado com as posições em que o próprio grupo joga o herói, quando há partidas suficientes.
+function drFitCalc(){
+  const fit={}, grp={};
+  for(const d of Object.values(data)) for(const r of d?.an?.recs||[]) if(r.pos){(grp[r.hero]=grp[r.hero]||{1:0,2:0,3:0,4:0,5:0,n:0})[r.pos]++;grp[r.hero].n++}
+  let sp=Array(8).fill(0), sw=Array(8).fill(0), pp=0, pw=0;
+  for(const [id,h] of Object.entries(DRD.hs)){
+    h.b.forEach(([p,w],k)=>{sp[k]+=p;sw[k]+=w}); pp+=h.pp; pw+=h.pw;
+    const L=DRD.lanes[id]||[0,0,0,0], tot=L[0]+L[1]+L[2]+L[3], ci=h.r.indexOf('Carry'), si=h.r.indexOf('Support');
+    const core=DR_CORE[id]??(ci>=0&&si<0?1:si>=0&&ci<0?0:ci>=0?(ci<si?.7:.3):.6);
+    const [l1,l2,l3]=tot>=30?[(L[0]+L[3]*.5)/tot,L[1]/tot,(L[2]+L[3]*.5)/tot]:[.4,.2,.4];
+    const f={1:l1*core,2:l2*core,3:l3*core,4:l3*(1-core)+l2*(1-core)*.5,5:l1*(1-core)};
+    const mx=Math.max(...Object.values(f))||1, o={};
+    for(const p of [1,2,3,4,5]){o[p]=f[p]/mx;const g=grp[id];if(g&&g.n>=5)o[p]=.5*o[p]+.5*g[p]/Math.max(...[1,2,3,4,5].map(q=>g[q]))}
+    fit[id]=o;
+  }
+  DRD.fit=fit; DRD.avg=sp.map((p,k)=>p?sw[k]/p:.5); DRD.avgPub=pp?pw/pp:.5;
+}
+// Carrega em segundo plano o que a recomendação precisa: confrontos dos heróis escolhidos, heróis e rank de cada jogador.
+function drCached(store,key,ttl,fetcher,id){
+  const cur=store[id]; if(cur&&(cur.st==='load'||cur.st==='ok'||cur.st==='err')) return;
+  const c=load(key,null); if(c&&Date.now()-c.at<ttl){store[id]={st:'ok',v:c.v};return}
+  store[id]={st:'load'};
+  fetcher().then(v=>{store[id]={st:'ok',v};cacheSave(key,{at:Date.now(),v})})
+    .catch(e=>{store[id]=c?{st:'ok',v:c.v}:{st:'err',msg:e.message||t('Falha de rede')}}).finally(renderDraft);
+}
+function drFetchNeeded(){
+  for(const x of dr.seq.filter(x=>x.k==='p')) drCached(DRD.mu,`${MU_KEY}:${x.h}`,MU_TTL,async()=>{
+    const m={}; let g=0,w=0; for(const y of await api(`/heroes/${x.h}/matchups`)||[]){m[y.hero_id]=[y.games_played,y.wins];g+=y.games_played;w+=y.wins}
+    return {m,base:g?w/g:.5}},x.h);
+  for(const pos of [1,2,3,4,5]){
+    const p=drPl(pos), acc=drAccOf(p); if(acc==null) continue;
+    const rk=data[p.id]?.accId===acc?data[p.id].raw?.rank_tier:load(cacheKey('opendota',acc),null)?.rank_tier;
+    if(rk!=null&&!DRD.rk[acc]) DRD.rk[acc]={st:'ok',v:rk};
+    drCached(DRD.rk,`${CACHE}rk:${acc}`,RK_TTL,async()=>(await api(`/players/${acc}`)).rank_tier??0,acc);
+    drCached(DRD.ph,`${CACHE}ph:${acc}:${state.settings.ranked?'r':'a'}`,PH_TTL,async()=>{
+      const prm={}; if(state.settings.ranked) prm.lobby_type=7; const m={};
+      for(const y of await api(`/players/${acc}/heroes`,prm)||[]) if(y.games) m[y.hero_id]=[y.games,y.win];
+      return m},acc);
+  }
+}
+// Faixa de rank do time (mediana das medalhas conhecidas; 0 = sem rank conhecido, usa todas as faixas).
+function drBracket(){
+  const v=[1,2,3,4,5].map(p=>drAccOf(drPl(p))).filter(a=>a!=null).map(a=>DRD.rk[a]).filter(x=>x&&x.st==='ok'&&x.v).map(x=>Math.min(8,Math.floor(x.v/10))).sort((a,b)=>a-b);
+  return v.length?v[Math.floor((v.length-1)/2)]:0;
+}
+
+// ---------- pontuação ----------
+// Tudo em pontos percentuais de chance de vitória (estimados), para os componentes poderem ser somados:
+// meta da faixa de rank + vantagem contra os heróis inimigos + equilíbrio do time + conforto do jogador + encaixe na posição.
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const DR_NEED=[['Disabler',2],['Initiator',1],['Durable',1],['Nuker',1],['Pusher',1]];
+function drMeta(h,b){
+  const x=DRD.hs[h]; let p=x.pp,w=x.pw,avg=DRD.avgPub;
+  if(b&&x.b[b-1][0]>=300){[p,w]=x.b[b-1];avg=DRD.avg[b-1]}
+  if(!p) return 0;
+  return clamp(((w+200*avg)/(p+200)-avg)*100,-6,6);
+}
+// Confronto: de quanto o herói inimigo e vence o candidato h, comparado ao quanto e vence em geral (com encolhimento).
+function drVs(e,h){
+  const mu=DRD.mu[e]; if(!mu||mu.st!=='ok') return null;
+  const x=mu.v.m[h]; if(!x||!x[0]) return 0;
+  const base=mu.v.base, ew=(x[1]+40*base)/(x[0]+40);
+  return clamp((base-ew)*100,-5,5); // positivo = h leva vantagem contra e
+}
+function drBalance(h,allies){
+  if(allies.length<2) return {v:0,fills:[]};
+  const cnt={}; allies.forEach(a=>(DRD.hs[a]?.r||[]).forEach(r=>cnt[r]=(cnt[r]||0)+1));
+  const me=DRD.hs[h], fills=[]; let v=0;
+  for(const [r,n] of DR_NEED) if((cnt[r]||0)<n&&me.r.includes(r)){v+=.8;fills.push(r)}
+  const melee=allies.filter(a=>DRD.hs[a]?.t==='Melee').length;
+  if(allies.length>=3){if(melee>=3&&me.t==='Ranged')v+=.4;if(allies.length-melee>=3&&me.t==='Melee')v+=.4}
+  return {v:Math.min(v,2.4)*Math.min(1,allies.length/3),fills};
+}
+function drComfort(h,pos,p){
+  const acc=drAccOf(p); if(acc==null) return null;
+  const ph=DRD.ph[acc], [g,w]=ph&&ph.st==='ok'&&ph.v[h]?ph.v[h]:[0,0];
+  let gp=0,wp=0; const an=data[p.id]?.accId===acc?data[p.id].an:null;
+  if(an) for(const r of an.recs) if(r.hero==h&&r.pos===pos){gp++;wp+=r.win}
+  let v=3*Math.min(1,Math.log(1+g)/Math.log(31))+clamp(((w+10*.5)/(g+10)-.5)*50,-4,4);
+  if(!g&&pos<=3) v-=1.5;
+  if(gp>=3) v+=clamp(((wp+5*.5)/(gp+5)-.5)*30,-2,2);
+  return {v,g,w,gp,wp};
+}
+function drScore(h,pos,ctx){
+  const f=DRD.fit[h]?.[pos]??0, p=drPl(pos), cf=drComfort(h,pos,p);
+  const per=ctx.enemies.map(e=>[e,drVs(e,h)]).filter(x=>x[1]!=null);
+  const ct=per.reduce((s,x)=>s+x[1],0)*.6, bal=drBalance(h,ctx.allies), meta=drMeta(h,ctx.b), fitP=-(1-f)*6;
+  return {h,pos,f,meta,ct,per,bal,cf,fitP,total:meta+ct+bal.v+(cf?cf.v:0)+fitP};
+}
+// Candidatos de uma posição: heróis livres que encaixam nela (ou que o jogador já joga bastante ali).
+function drCands(pos,ctx,taken){
+  const p=drPl(pos), out=[];
+  for(const id of Object.keys(DRD.hs)){
+    const h=+id; if(taken.has(h)) continue;
+    const f=DRD.fit[h]?.[pos]??0;
+    if(f<.45){const c=drComfort(h,pos,p);if(!c||c.gp<3)continue}
+    out.push(drScore(h,pos,ctx));
+  }
+  return out.sort((a,b)=>b.total-a.total);
+}
+// Sugestão de ban: forte na faixa de rank e forte contra os heróis que o seu time já escolheu.
+function drBanCands(ctx,taken){
+  const out=[];
+  for(const id of Object.keys(DRD.hs)){
+    const h=+id; if(taken.has(h)) continue;
+    const per=ctx.allies.map(a=>[a,drVs(a,h)]).filter(x=>x[1]!=null).map(([a,v])=>[a,-v]);
+    const ct=per.reduce((s,x)=>s+x[1],0)*.6, meta=drMeta(h,ctx.b);
+    out.push({h,meta,ct,per,total:meta+ct});
+  }
+  return out.sort((a,b)=>b.total-a.total).slice(0,6);
+}
+// Melhor jogada agora: as melhores escolhas em posições diferentes para os picks que restam no round.
+// Enquanto o inimigo ainda tem picks, Mid e Offlane ficam um pouco para depois, para responder ao que ele escolher.
+function drNowPicks(rows,n,enemyLeft){
+  const pool=rows.flatMap(r=>r.list.slice(0,6).map(x=>({...x,adj:x.total-(enemyLeft&&(x.pos===2||x.pos===3)?.8:0)}))).sort((a,b)=>b.adj-a.adj);
+  const out=[], usedP=new Set(), usedH=new Set();
+  for(const x of pool){if(out.length>=n)break;if(usedP.has(x.pos)||usedH.has(x.h))continue;out.push(x);usedP.add(x.pos);usedH.add(x.h)}
+  return out;
+}
+function drBestPos(h,open){
+  if(!DRD.fit) return open[0];
+  const ctx=drCtx(); let best=open[0],bv=-1e9;
+  for(const p of open){const s=drScore(h,p,ctx);if(s.total>bv){bv=s.total;best=p}}
+  return best;
+}
+const drCtx=()=>({enemies:drTheirs().map(x=>x.h),allies:drOurs().map(x=>x.h),b:drBracket()});
+
+// ---------- ações ----------
+function drAdd(h,pos){
+  h=Number(h); if(!h||drTaken().has(h)) return;
+  if(dr.mode==='ap'&&dr.banArm){dr.bans.push({h});if(dr.bans.length>=14)dr.banArm=false;drSave();renderDraft();return}
+  const c=drCur(); if(!c) return;
+  const e={h,k:c.k,s:c.s};
+  if(c.k==='p'&&c.s==='us'){const open=drOpenPos();e.pos=open.includes(pos)?pos:open.includes(dr.arm)?dr.arm:drBestPos(h,open)}
+  dr.seq.push(e); dr.arm=null; drSave(); drFetchNeeded();
+  const q=$('drQ'); if(q&&q.value){q.value='';drFilter()}
+  renderDraft();
+}
+function drUndo(){if(!dr.seq.length)return;dr.seq.pop();dr.arm=null;drSave();renderDraft()}
+function drReset(){dr=drNew(dr);drSave();renderDraft()}
+// Chamado pelo botão "Escolher composição" do Assistente de Funções: leva a composição e começa uma seleção nova.
+function drFromRoles(){
+  if(!last) return;
+  const best=last.sol[last.pick||0], comp={1:null,2:null,3:null,4:null,5:null};
+  best.a.forEach((r,i)=>comp[r]=last.ps[i].id);
+  dr={...drNew(dr),comp,src:'roles'}; drSave();
+  location.hash='#draft';
+}
+
+// ---------- tela ----------
+const drHeroName=h=>DRD.hs?.[h]?.n||HEROES.names?.[h]?.[1]||'#'+h;
+const drHeroSlug=h=>DRD.hs?.[h]?.s||HEROES.names?.[h]?.[0]||'';
+const drImg=(h,cls='')=>`<img${cls?` class="${cls}"`:''} src="${heroIcon(drHeroSlug(h))}" alt="" loading="lazy">`;
+const drNum=v=>(v>=0?'+':'−')+Math.abs(v).toLocaleString(LOC(),{minimumFractionDigits:1,maximumFractionDigits:1});
+const DR_IC={
+  undo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>',
+  reset:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.3-5.7"/><path d="M4 4v5h5"/></svg>'
+};
+const DR_ATTR=[['str','Força'],['agi','Agilidade'],['int','Inteligência'],['all','Universal']];
+function drCard(x,now,pick){
+  const tags=[], cls=(v,k=.4)=>v>=k?'up':v<=-k?'dn':'';
+  // dois selos no máximo (o que não couber some inteiro): conforto do jogador e, depois, counter ou meta
+  if(x.cf) tags.push(`<span class="${x.cf.g>=10&&x.cf.w/x.cf.g>=.5?'up':!x.cf.g&&x.pos<=3?'dn':''}">${x.cf.g?tn(x.cf.g,'{n} jogo','{n} jogos'):t('nunca jogou')}</span>`);
+  if(x.per&&x.per.length) tags.push(`<span class="${cls(x.ct)}">${t('Counter {v}',{v:drNum(x.ct)})}</span>`);
+  tags.push(`<span class="${cls(x.meta)}">${t('Meta {v}',{v:drNum(x.meta)})}</span>`);
+  if(x.bal&&x.bal.fills.length) tags.push(`<span class="up">${esc(x.bal.fills[0])}</span>`);
+  const tip=[t('{h}: {v} pontos estimados de chance de vitória',{h:drHeroName(x.h),v:drNum(x.total)}),
+    t('Meta na faixa de rank: {v}',{v:drNum(x.meta)}),
+    ...(x.per||[]).map(([e,v])=>t('Contra {h}: {v}',{h:drHeroName(e),v:drNum(v)})),
+    x.bal?t('Equilíbrio do time: {v}',{v:drNum(x.bal.v)})+(x.bal.fills.length?` (${x.bal.fills.join(', ')})`:''):'',
+    x.cf?t('Conforto do jogador: {v} ({g} jogos, {w}% de vitórias; {gp} recentes na posição)',{v:drNum(x.cf.v),g:x.cf.g,w:x.cf.g?Math.round(x.cf.w/x.cf.g*100):0,gp:x.cf.gp}):'',
+    x.fitP!=null?t('Encaixe na posição: {p}% ({v})',{p:Math.round(x.f*100),v:drNum(x.fitP)}):''].filter(Boolean).join('\n');
+  const attr=pick?`data-dr-rec="${x.h}" data-pos="${x.pos||''}"`:'aria-disabled="true"';
+  return `<button type="button" class="drc${now?' now':''}" ${attr} title="${esc(tip)}" aria-label="${esc(tip.replace(/\n/g,'. '))}">${now?`<span class="nw">${t('Agora')}</span>`:''}${drImg(x.h)}<span class="hn">${esc(drHeroName(x.h))}</span><span class="sc${x.total<0?' neg':''}">${drNum(x.total)}</span><span class="tg">${tags.join('')}</span></button>`;
+}
+function drRecHtml(){
+  if(DRD.err&&!DRD.hs) return `<section class="drrec"><h2>${t('Melhores picks')}</h2><p class="drmsg err">${t('Não foi possível carregar os dados dos heróis no OpenDota: {e}. Tente de novo em alguns minutos.',{e:esc(DRD.err)})}</p><button type="button" class="btn sm" data-dr-retry>${t('Tentar de novo')}</button></section>`;
+  const open=drOpenPos(), cur=drCur(), skRows=n=>Array.from({length:n},()=>`<div class="drrow"><div class="who">${SK('30px',30,8)}${SK('60%',14)}</div><div class="drcs">${Array.from({length:4},()=>SK('100%',76,11,1)).join('')}</div></div>`).join('');
+  // espera o que falta: dados base, confrontos dos heróis escolhidos e dados dos jogadores
+  const picked=dr.seq.filter(x=>x.k==='p').map(x=>x.h);
+  const accs=[1,2,3,4,5].map(p=>drAccOf(drPl(p))).filter(a=>a!=null);
+  const loading=!DRD.hs||picked.some(h=>!DRD.mu[h]||DRD.mu[h].st==='load')||accs.some(a=>!DRD.ph[a]||DRD.ph[a].st==='load'||!DRD.rk[a]||DRD.rk[a].st==='load');
+  const head=(h,sub)=>`<h2>${h}${sub?` <small>${sub}</small>`:''}</h2>`;
+  if(!open.length) return '';
+  if(loading) return `<section class="drrec" aria-busy="true">${head(t('Melhores picks'))}<div class="drnow" aria-hidden="true">${SK('180px',22)}${SK('100%',76,11,1)}</div><div class="drrows">${skRows(open.length)}</div></section>`;
+  const ctx=drCtx(), taken=drTaken(), b=ctx.b;
+  const fails=[...picked.filter(h=>DRD.mu[h]?.st==='err').map(h=>drHeroName(h)),...[1,2,3,4,5].map(drPl).filter(p=>p&&DRD.ph[drAccOf(p)]?.st==='err').map(p=>p.name)];
+  const rows=open.map(pos=>({pos,list:drCands(pos,ctx,taken)}));
+  const ourTurn=cur&&cur.k==='p'&&cur.s==='us', banTurn=cur&&cur.k==='b'&&cur.s==='us';
+  const nowP=ourTurn?drNowPicks(rows,Math.min(drLeftInRound(),open.length),drEnemyPicksLeft()>0):[];
+  const nowKey=new Set(nowP.map(x=>x.h+':'+x.pos));
+  let top='';
+  if(banTurn){
+    const bans=drBanCands(ctx,taken);
+    top=`<div class="drnow"><b>${t('Sugestões de ban')}</b><p class="why">${t('Heróis fortes na faixa de rank do time e contra os heróis que vocês já escolheram. Toque em um para bani-lo.')}</p>${bans.map(x=>drCard(x,false,true)).join('')}</div>`;
+  }else if(ourTurn&&nowP.length){
+    top=`<div class="drnow"><b>${nowP.length>1?t('Peguem agora ({n} picks)',{n:nowP.length}):t('Peguem agora')}</b>${nowP.map(x=>drCard(x,true,true)).join('')}<p class="why">${drEnemyPicksLeft()>0?t('Mid e Offlane costumam ficar para o fim enquanto o inimigo ainda tem picks, para responder ao que ele escolher.'):t('O inimigo já fechou os picks: escolham o que mais vence contra os 5 heróis dele.')}</p></div>`;
+  }
+  const bName=b?MEDALS[b]:t('todas as faixas');
+  const sub=cur?(ourTurn?t('vez do seu time'):cur.s==='them'?t('prévia enquanto o inimigo escolhe'):''):'';
+  return `<section class="drrec">${head(banTurn?t('Ban do seu time'):t('Melhores picks por posição'),sub)}${top}<div class="drrows">${rows.map(({pos,list})=>{
+    const p=drPl(pos);
+    return `<div class="drrow"><div class="who"><span class="dpc" style="--c:var(--p${pos})">${pos}</span><span><b>${esc(POS[pos])}</b><small>${p?esc(p.name):t('Sem jogador')}</small></span></div><div class="drcs">${list.slice(0,4).map(x=>drCard(x,nowKey.has(x.h+':'+pos),ourTurn)).join('')||`<p class="drmsg">${t('Nenhum herói livre encaixa nesta posição.')}</p>`}</div></div>`}).join('')}</div>
+    <p class="drnote">${t('Pontos estimados de chance de vitória, somando: meta na faixa {b} (OpenDota), confrontos contra os heróis inimigos, equilíbrio do time, heróis que cada jogador mais joga e vence, e encaixe na posição. Passe o mouse ou segure um card para ver a conta.',{b:esc(bName)})}</p>
+    ${fails.length?`<p class="drmsg err">${t('Sem dados do OpenDota para: {l}. Esses itens ficam de fora da conta.',{l:esc(fails.join(', '))})}</p>`:''}</section>`;
+}
+function renderDraft(){
+  const root=$('drRoot'); if(!root||$('view-draft').hidden) return;
+  const st=drSteps(), cur=drCur(), rounds=drRounds(), started=dr.seq.length>0||dr.bans.length>0;
+  const seg=(k,opts)=>`<span class="drseg" role="group">${opts.map(([v,l])=>`<button type="button" data-dr-${k}="${v}" aria-pressed="${dr[k]===v}" ${started?'disabled':''}>${l}</button>`).join('')}</span>`;
+  const bar=`<div class="drbar"><span class="drctl"><span class="drlbl">${t('Modo')}</span>${seg('mode',[['ap','Ranked All Pick'],['cm','Captains Mode']])}</span>
+    <span class="drctl"><span class="drlbl">${t('First pick')}</span>${seg('first',[['us',t('Seu time')],['them',t('Inimigo')]])}</span><span class="sp"></span>
+    <button type="button" class="btn sm" data-dr-undo ${dr.seq.length?'':'disabled'}>${DR_IC.undo}<span>${t('Desfazer')}</span></button>
+    <button type="button" class="btn sm" data-dr-reset ${started?'':'disabled'}>${DR_IC.reset}<span>${t('Recomeçar')}</span></button>
+    ${started?`<p class="drlock">${t('Para trocar o modo ou quem tem o first pick, recomece a seleção.')}</p>`:''}</div>`;
+  const tl=`<div class="drtl" id="drTl" aria-label="${t('Ordem de seleção')}">${rounds.map((r,k)=>`<div class="drrd"><span>${t('R{n}',{n:k+1})} · ${r.k==='b'?'Ban':'Pick'}</span><div>${r.i.map(i=>{
+    const e=dr.seq[i], lab=`${t(st[i].s==='us'?'Seu time':'Inimigo')} · ${st[i].k==='b'?'Ban':'Pick'}${e?': '+drHeroName(e.h):''}`;
+    return `<span class="drst ${st[i].k}${e?' f':''}${i===dr.seq.length?' cur':''}" data-s="${st[i].s}" title="${esc(lab)}" role="img" aria-label="${esc(lab)}">${e?drImg(e.h):st[i].k==='b'?'Ban':'Pick'}</span>`}).join('')}</div></div>`).join('')}</div>`;
+  let turn;
+  if(dr.mode==='ap'&&dr.banArm) turn=`<div class="drturn" data-s="them"><i></i>${t('Escolha o herói banido.')}<small>${t('Toque de novo em “+ Ban” para voltar aos picks.')}</small></div>`;
+  else if(!cur) turn=`<div class="drturn"><i></i>${t('Seleção concluída.')}<small>${t('Boa partida!')}</small></div>`;
+  else{
+    const left=drLeftInRound(), rk=rounds.findIndex(r=>r.i.includes(dr.seq.length))+1;
+    const what=cur.k==='b'?tn(left,'{n} ban','{n} bans'):tn(left,'{n} pick','{n} picks');
+    turn=`<div class="drturn" data-s="${cur.s}"><i></i>${cur.s==='us'?t('Vez do seu time: {w}',{w:what}):t('Vez do inimigo: {w}',{w:what})}<small>${t('Round {r} de {n}',{r:rk,n:rounds.length})} · ${cur.s==='us'?(cur.k==='p'?t('toque num card abaixo ou escolha na lista de heróis'):t('escolha o herói a banir')):t('adicione o herói que o inimigo escolheu')}</small></div>`;
+  }
+  const ours=drOurs(), theirs=drTheirs(), ourTurn=cur&&cur.k==='p'&&cur.s==='us';
+  const opts=pos=>`<option value="">${t('Sem jogador')}</option>`+[...state.players].sort(byName).map(p=>`<option value="${esc(p.id)}"${dr.comp[pos]===p.id?' selected':''}>${esc(p.name)}</option>`).join('');
+  const usRows=[1,2,3,4,5].map(pos=>{
+    const e=ours.find(x=>x.pos===pos), armed=!e&&dr.arm===pos;
+    const hero=e?`<span class="drh">${drImg(e.h)}<b>${esc(drHeroName(e.h))}</b></span>`:`<span class="drh"><span class="ph">?</span><span class="wait">${armed?t('Próximo pick vai aqui'):ourTurn?t('Toque para escolher'):t('Aguardando pick')}</span></span>`;
+    const sel=`<label class="sel"><select data-dr-pl="${pos}" aria-label="${t('Jogador na Pos {p}',{p:pos})}">${opts(pos)}</select></label>`;
+    return `<div class="drs us${armed?' arm':''}" ${!e&&ourTurn?`data-dr-arm="${pos}" role="button" tabindex="0" aria-pressed="${armed}"`:''}><span class="dpc" style="--c:var(--p${pos})" title="Pos ${pos} · ${esc(POS[pos])}">${pos}</span>${sel}${hero}</div>`;
+  }).join('');
+  const themRows=[0,1,2,3,4].map(k=>{const e=theirs[k];
+    return `<div class="drs them"><span class="dpc">${k+1}</span>${e?`<span class="drh">${drImg(e.h)}<b>${esc(drHeroName(e.h))}</b></span>`:`<span class="drh"><span class="ph">?</span><span class="wait">${cur&&cur.k==='p'&&cur.s==='them'&&k===theirs.length?t('Escolha o herói do inimigo'):t('Aguardando pick')}</span></span>`}</div>`}).join('');
+  const banList=(dr.mode==='ap'?dr.bans:dr.seq.filter(x=>x.k==='b')).map((x,k)=>dr.mode==='ap'?`<button type="button" class="drban" data-dr-unban="${k}" title="${esc(t('{h} banido. Toque para remover.',{h:drHeroName(x.h)}))}" aria-label="${esc(t('{h} banido. Toque para remover.',{h:drHeroName(x.h)}))}">${drImg(x.h)}</button>`:`<span class="drban" title="${esc(drHeroName(x.h))}">${drImg(x.h)}</span>`).join('');
+  const bans=`<div class="drbans"><span>${t('Banidos')}</span>${banList||(dr.mode==='cm'?`<span class="mute" style="font-size:13px">${t('nenhum ainda')}</span>`:'')}${dr.mode==='ap'?`<button type="button" class="drbadd" data-dr-banarm aria-pressed="${!!dr.banArm}">${t('+ Ban')}</button>`:''}</div>`;
+  const teams=`<div class="drteams"><div class="drtm us"><h3>${t('Seu time')}<small>${dr.src==='roles'?t('composição do Assistente de Funções'):t('escolha quem joga em cada posição')}</small></h3><div class="drsl">${usRows}</div></div>
+    <div class="drtm them"><h3>${t('Inimigo')}<small>${t('picks na ordem')}</small></h3><div class="drsl">${themRows}</div>${bans}</div></div>`;
+  // lista de heróis (só é refeita quando muda o que está ocupado ou o idioma)
+  const taken=drTaken(), recSet=new Set();
+  let pick;
+  if(!DRD.hs&&!HEROES.names) pick=`<div class="drgrid">${DRD.err?`<p class="drmsg err">${t('Não foi possível carregar a lista de heróis.')}</p>`:SK('100%',220,12,1)}</div>`;
+  else{
+    const src=DRD.hs?Object.entries(DRD.hs).map(([id,h])=>[+id,h.n,h.a]):Object.entries(HEROES.names).map(([id,n])=>[+id,n[1],'']);
+    const groups=DRD.hs?DR_ATTR.map(([a,l])=>[l,src.filter(x=>x[2]===a)]):[[t('Heróis'),src]];
+    pick=`<div class="drgrid" id="drGrid">${groups.map(([l,list])=>`<div class="drgrp"><span>${t(l)}</span><div>${list.sort((a,b)=>a[1].localeCompare(b[1])).map(([id,n])=>`<button type="button" class="drhx" data-dr-hero="${id}" data-n="${esc(n.toLowerCase())}" ${taken.has(id)||!cur&&!dr.banArm?'disabled':''} title="${esc(n)}">${drImg(id)}<span>${esc(n)}</span></button>`).join('')}</div></div>`).join('')}</div>`;
+  }
+  const q=$('drQ')?.value||'';
+  const focus=document.activeElement&&root.contains(document.activeElement)?document.activeElement:null;
+  const fsel=focus?.id==='drQ'?'#drQ':focus?.dataset?.drHero?`[data-dr-hero="${focus.dataset.drHero}"]`:null;
+  root.innerHTML=bar+tl+turn+teams+drRecHtml()+`<section class="drpick"><div class="top"><h3>${t('Heróis')}</h3><input type="search" id="drQ" placeholder="${t('Buscar herói')}" aria-label="${t('Buscar herói')}" autocomplete="off"></div>${pick}</section>`;
+  if(q){$('drQ').value=q;drFilter()}
+  if(fsel){const el=root.querySelector(fsel);if(el)el.focus({preventScroll:true})}
+  const c=root.querySelector('.drst.cur'); if(c){const tlb=$('drTl');tlb.scrollLeft=Math.max(0,c.offsetLeft-tlb.clientWidth/2)}
+}
+function drFilter(){
+  const q=($('drQ')?.value||'').trim().toLowerCase();
+  document.querySelectorAll('#drGrid .drhx').forEach(b=>b.hidden=!!q&&!b.dataset.n.includes(q));
+  document.querySelectorAll('#drGrid .drgrp').forEach(g=>g.hidden=![...g.querySelectorAll('.drhx')].some(b=>!b.hidden));
+}
+function drShow(){drLoadBase();drFetchNeeded();renderDraft()}
+$('drRoot').addEventListener('click',e=>{
+  const el=e.target.closest('button,[data-dr-arm]'); if(!el||el.disabled) return;
+  const d=el.dataset;
+  if(d.drHero) drAdd(d.drHero);
+  else if(d.drRec) drAdd(d.drRec,Number(d.pos)||null);
+  else if(d.drArm){const p=Number(d.drArm);dr.arm=dr.arm===p?null:p;drSave();renderDraft()}
+  else if('drUndo' in d) drUndo();
+  else if('drReset' in d) drReset();
+  else if('drRetry' in d){DRD.err=null;drLoadBase();renderDraft()}
+  else if('drBanarm' in d){dr.banArm=!dr.banArm;drSave();renderDraft();if(dr.banArm)$('drQ')?.focus()}
+  else if(d.drUnban!=null){dr.bans.splice(Number(d.drUnban),1);drSave();renderDraft()}
+  else if(d.drMode){dr.mode=d.drMode;drSave();renderDraft()}
+  else if(d.drFirst){dr.first=d.drFirst;drSave();renderDraft()}
+});
+$('drRoot').addEventListener('keydown',e=>{const a=e.target.closest('[data-dr-arm]');if(a&&(e.key==='Enter'||e.key===' ')&&e.target===a){e.preventDefault();a.click()}
+  if(e.target.id==='drQ'&&e.key==='Enter'){const b=[...document.querySelectorAll('#drGrid .drhx')].find(b=>!b.hidden&&!b.disabled);if(b)drAdd(b.dataset.drHero)}});
+$('drRoot').addEventListener('input',e=>{if(e.target.id==='drQ')drFilter()});
+$('drRoot').addEventListener('change',e=>{const s=e.target.closest('[data-dr-pl]');if(!s)return;const pos=Number(s.dataset.drPl);
+  // um jogador por posição: se ele já estava em outra, troca de lugar
+  const prev=dr.comp[pos], v=s.value||null; for(const k of [1,2,3,4,5]) if(k!==pos&&v&&dr.comp[k]===v) dr.comp[k]=prev;
+  dr.comp[pos]=v; dr.src='hand'; drSave(); drFetchNeeded(); renderDraft()});
+
+// Botão que só age depois de segurado (mouse, toque, Enter ou Espaço) até a barra encher; soltar antes cancela.
+function holdButton(btn,ms,done){
+  let timer=0, hint=0;
+  const set=v=>{if(v)btn.dataset.st=v;else delete btn.dataset.st};
+  const start=e=>{if(timer||btn.disabled)return;if(e&&e.type==='pointerdown'){if(e.button>0)return;e.preventDefault()}
+    clearTimeout(hint);btn.classList.remove('hint');btn.classList.add('holding');set('hold');
+    timer=setTimeout(()=>{timer=0;btn.classList.remove('holding');set('');try{navigator.vibrate&&navigator.vibrate(30)}catch(x){}done()},ms)};
+  const end=()=>{if(!timer)return;clearTimeout(timer);timer=0;btn.classList.remove('holding');btn.classList.add('hint');set('hint');
+    hint=setTimeout(()=>{btn.classList.remove('hint');set('')},2200)};
+  btn.addEventListener('pointerdown',start);
+  ['pointerup','pointerleave','pointercancel','blur'].forEach(k=>btn.addEventListener(k,end));
+  btn.addEventListener('contextmenu',e=>e.preventDefault());
+  btn.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat)start()}});
+  btn.addEventListener('keyup',e=>{if(e.key==='Enter'||e.key===' ')end()});
+  btn.addEventListener('click',e=>e.preventDefault());
+}
+
+const VIEWS=['roles','draft','review','ajustes','jogadores','usage','sobre'];
 function route(){
   const h=location.hash.slice(1), rm=h.match(/^review\/(\d{1,13})$/);
-  const v=rm?'review':VIEWS.includes(h)?h:'roles'; // #draft (links antigos) também abre o Roles Assistant
+  const v=rm?'review':VIEWS.includes(h)?h:'roles';
   VIEWS.forEach(x=>{$('view-'+x).hidden=x!==v});
   document.querySelectorAll('#nav a,#msheet a').forEach(a=>a.classList.toggle('act',a.dataset.v===v));
   $('navMore').classList.toggle('act',v==='usage'||v==='sobre');
   sheet(false);
   usageOn(v==='usage');
+  if(v==='draft') drShow();
   if(v==='review'&&rm){openReport(Number(rm[1]));if(rv.remote==null)loadReviews()}
   else{closeReport();$('rvList').hidden=false;$('rdView').hidden=true;$('rvRefresh').style.display='';if(v==='review'){renderReview();loadReviews()}}
   window.scrollTo(0,0);
@@ -3508,7 +4129,7 @@ function setLang(l){
   if(!prog.on) busy(false);
   if(sync.txt) setSync(sync.online,sync.txt);
   if(last){renderResult();renderMatrix();renderStats()}
-  renderReview();
+  renderReview(); renderDraft();
   if(!$('view-usage').hidden){renderUsage();tickReset()}
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-setlang]');if(b)setLang(b.dataset.setlang)});

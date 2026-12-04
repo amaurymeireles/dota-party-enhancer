@@ -1,6 +1,6 @@
 # Dota Tools
 
-Página única que reúne ferramentas para ajudar o grupo no Dota 2. A principal é o **Assistente de Funções** (Roles Assistant, em inglês), que sugere a melhor distribuição de posições (Pos 1 a 5) para o grupo. O app também tem Análise de Partidas, gerenciamento de jogadores e acompanhamento de uso dos serviços.
+Página única que reúne ferramentas para ajudar o grupo no Dota 2. A principal é o **Assistente de Funções** (Roles Assistant, em inglês), que sugere a melhor distribuição de posições (Pos 1 a 5) para o grupo. O app também tem o **Assistente de Seleção** (Draft Assistant), Análise de Partidas, gerenciamento de jogadores e acompanhamento de uso dos serviços.
 
 O repositório agora se chama `dota-tools` (antes `dota-roles-assistant`). O Worker continua com o nome antigo. O endereço antigo do site deixou de funcionar; use o novo.
 
@@ -15,7 +15,7 @@ O repositório agora se chama `dota-tools` (antes `dota-roles-assistant`). O Wor
 
 ## Idioma
 
-O app funciona em português (padrão) e inglês. O idioma é escolhido em **Configurações → Idioma** ou no seletor com bandeiras **PT-BR | EN** no canto superior direito e fica salvo no navegador (`dota-roles-lang`). Termos técnicos do Dota (Carry, Mid, Offlane, GPM, XPM, MMR, Skill Rating, ranks, heróis) e o nome Dota Tools não são traduzidos. Menus e títulos seguem o idioma: Assistente de Funções / Roles Assistant, Análise de Partidas / Match Review, Configurações / Settings, Jogadores / Players, Consumo / Usage, Sobre / About.
+O app funciona em português (padrão) e inglês. O idioma é escolhido em **Configurações → Idioma** ou no seletor com bandeiras **PT-BR | EN** no canto superior direito e fica salvo no navegador (`dota-roles-lang`). Termos técnicos do Dota (Carry, Mid, Offlane, GPM, XPM, MMR, Skill Rating, ranks, heróis) e o nome Dota Tools não são traduzidos. Menus e títulos seguem o idioma: Assistente de Funções / Roles Assistant, Assistente de Seleção / Draft Assistant, Análise de Partidas / Match Review, Configurações / Settings, Jogadores / Players, Consumo / Usage, Sobre / About.
 
 Para traduzir um texto novo: no JavaScript, use `t('texto em português')` (com `{n}` para partes variáveis e `tn(n, singular, plural)` para plurais); no HTML fixo, basta escrever em português. Depois, acrescente a tradução em `I18N_EN` (no primeiro `<script>` de `index.html`), com o texto em português como chave. Mensagens de erro do Worker continuam em português e são traduzidas no navegador pela mesma tabela.
 
@@ -44,6 +44,25 @@ As estatísticas vêm do **OpenDota**, consultado direto do navegador. A posiç�
 ## Status no rodapé
 
 Acima da lista de serviços, o rodapé mostra se o **Dota 2** está no ar. O Worker consulta a rota oficial da Valve `IGCVersion_570/GetServerVersion` (rota `/dota2` do Worker, a cada 5 minutos com a página aberta), que é respondida pelo Game Coordinator, o servidor que forma as partidas. Abaixo, os serviços que o app usa: OpenDota e Worker.
+
+## Assistente de Seleção (Draft Assistant)
+
+Indica os melhores heróis para cada posição durante a seleção. A composição (jogador por posição) vem do botão **Escolher composição** do Assistente de Funções (segurar 1,2 s para confirmar) ou é montada à mão nos seletores de cada posição.
+
+A tela segue a ordem de seleção do Dota (`DR_SEQ` em `index.html`):
+
+- **Ranked All Pick:** picks em rounds 1-2-2-2-2-1, a partir de quem tem o first pick. Os bans são opcionais (botão **+ Ban**).
+- **Captains Mode** (patch 7.34 em diante): 24 etapas; bans 3-2-2 para o first pick e 4-1-2 para o outro time, picks 1-3-1 para os dois.
+
+A cada herói adicionado, a recomendação é refeita. A nota de cada herói, em pontos percentuais estimados de chance de vitória, soma:
+
+- **Meta:** taxa de vitória do herói na faixa de rank do time (mediana das medalhas dos jogadores), de `GET /heroStats`.
+- **Counter:** vantagem contra cada herói inimigo já escolhido, de `GET /heroes/<id>/matchups` (1 chamada por herói escolhido, cache de 7 dias).
+- **Equilíbrio do time:** bônus para quem cobre papéis que faltam (Disabler, Initiator, Durable, Nuker, Pusher) e mistura corpo a corpo e à distância.
+- **Conforto do jogador:** jogos e vitórias do jogador da posição com o herói (`GET /players/<id>/heroes`, cache de 6 horas) e, se o Assistente de Funções já calculou, as partidas recentes com o herói naquela posição.
+- **Encaixe na posição:** lanes em que o herói é jogado (`GET /scenarios/laneRoles`, 4 chamadas, cache de 7 dias) combinadas com os papéis Carry/Support, mais um ajuste manual para suportes que o OpenDota não marca como Support (`DR_CORE`).
+
+Na vez do seu time, **Peguem agora** indica os picks do round em posições diferentes; enquanto o inimigo ainda tem picks, Mid e Offlane ficam um pouco para depois. Na vez de banir (Captains Mode), aparecem sugestões de ban: heróis fortes na faixa de rank e contra os heróis que o time já escolheu. O OpenDota não tem dados públicos de sinergia entre heróis aliados, então a parte do time usa só os papéis. A seleção em andamento fica salva no navegador (`dota-roles-draft`).
 
 ## Análise de Partidas (Match Review)
 
