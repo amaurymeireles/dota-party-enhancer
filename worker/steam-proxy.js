@@ -29,7 +29,7 @@
 // Secrets no painel da Cloudflare (Settings → Variables and Secrets); o D1 fica em wrangler.toml:
 //   STEAM_KEY  secret com a chave da Steam Web API
 //   DB         banco D1 (a tabela é criada automaticamente)
-//   STRATZ_TOKEN  secret opcional com um token do STRATZ usado quando a conta não tem token próprio
+//   STRATZ_TOKEN  secret opcional com o token do STRATZ usado em todas as consultas (sem ele, vale o token salvo há mais tempo)
 //   TOKEN_KEY  secret com uma frase longa e aleatória, usada para criptografar os tokens das contas
 //
 // Para voltar à lista padrão do código (DEFAULT_PLAYERS em index.html),
@@ -201,14 +201,18 @@ async function decrypt(env, enc, iv) {
     throw Object.assign(new Error('Não foi possível decifrar o token desta conta (o TOKEN_KEY mudou?). Salve o token de novo.'), { status: 500 });
   }
 }
-async function tokenFor(env, u, url) {
-  const n = normUrl(url);
-  if (n && env.DB) {
+// O STRATZ só aceita uma conta Steam (um token) por endereço de origem: com um token diferente por jogador,
+// todas as consultas do Worker voltam com 403 "You can only use one Steam Account.". Por isso todas as consultas
+// usam um único token do grupo: o secret STRATZ_TOKEN ou, sem ele, o token salvo há mais tempo. Os dados
+// consultados (partidas públicas) não dependem de qual token é usado.
+async function tokenFor(env, u) {
+  if (env.STRATZ_TOKEN) return env.STRATZ_TOKEN;
+  if (env.DB) {
     await init(env, u);
-    const r = (await q(env, u, 'SELECT enc, iv FROM stratz_tokens WHERE url = ?', n))[0];
+    const r = (await q(env, u, 'SELECT enc, iv FROM stratz_tokens ORDER BY updated ASC LIMIT 1'))[0];
     if (r) return decrypt(env, r.enc, r.iv);
   }
-  return env.STRATZ_TOKEN || null;
+  return null;
 }
 async function tokens(req, env, url, u) {
   if (!env.DB) return json({ error: 'Banco D1 não configurado (binding DB).' }, 503);
@@ -388,7 +392,7 @@ const STRATZ_QUERY = `query P($id: Long!, $take: Int!, $skip: Int!, $start: Long
 const STRATZ_RETRY_MS = 1500; // pausa antes da nova tentativa quando o STRATZ devolve a página anti-bot
 const isChallenge = (status, text) => (status === 403 || status === 503) && /<html|just a moment|cf-chl|attention required/i.test(text);
 async function stratzGql(env, u, variables, token) {
-  if (!token) throw Object.assign(new Error('Esta conta não tem token do STRATZ (adicione em Jogadores).'), { status: 503 });
+  if (!token) throw Object.assign(new Error('Nenhum token do STRATZ salvo (adicione em Jogadores).'), { status: 503 });
   let r, text;
   for (let attempt = 0; attempt < 2; attempt++) {
     if (attempt) await new Promise(res => setTimeout(res, STRATZ_RETRY_MS));
@@ -401,6 +405,7 @@ async function stratzGql(env, u, variables, token) {
     text = await r.text();
     if (!isChallenge(r.status, text)) break;
   }
+  if (r.status === 403 && /one steam account/i.test(text)) throw Object.assign(new Error('O STRATZ recusou o servidor: ele aceita só uma conta Steam por endereço.'), { status: 502, blocked: true, raw: text.slice(0, 500) });
   if (isChallenge(r.status, text)) throw Object.assign(new Error('O STRATZ bloqueou temporariamente o acesso do servidor (proteção anti-bot)'), { status: 502, blocked: true, raw: text.slice(0, 500) });
   let j; try { j = JSON.parse(text); } catch (e) { throw Object.assign(new Error(`STRATZ respondeu ${r.status} sem JSON`), { status: 502, raw: text.slice(0, 500) }); }
   if (r.status === 429) throw Object.assign(new Error('Limite de chamadas do STRATZ atingido.'), { status: 429 });
@@ -413,7 +418,7 @@ async function stratz(url, env, u, kind, id) {
   const ranked = url.searchParams.get('ranked') === '1';
   const start = days ? Math.floor(Date.now() / 1000) - days * 86400 : null;
   try {
-    const token = await tokenFor(env, u, url.searchParams.get('url'));
+    const token = await tokenFor(env, u);
     if (kind === 'raw') return json(await stratzGql(env, u, { id: Number(id), take: 5, skip: 0, start }, token));
     const want = limit || STRATZ_PAGE * STRATZ_MAX_PAGES;
     let acct = null, out = [], skip = 0;
