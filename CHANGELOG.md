@@ -7,6 +7,11 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.27.2] - 2026-12-04
+
+### Correções
+- **Seletor de jogador no Assistente de Seleção:** ao tocar no seletor de jogador de uma posição, a lista abria e fechava na hora, porque o toque também marcava a posição do próximo pick e redesenhava a tela. Agora só a área do herói ("Toque para escolher") marca a posição, e o seletor funciona normalmente, no computador e no celular.
+
 ## [2.27.1] - 2026-12-04
 
 ### Mudanças
