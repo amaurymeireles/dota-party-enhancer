@@ -7,6 +7,11 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.25.2] - 2026-12-04
+
+### Mudanças
+- **Botão Copiar mostra "Copiado":** enquanto a animação com o check roda, o texto do botão muda para **Copiado** (em inglês, **Copied**) e depois volta para **Copiar**. O botão não muda de largura na troca.
+
 ## [2.25.1] - 2026-12-04
 
 ### Mudanças
