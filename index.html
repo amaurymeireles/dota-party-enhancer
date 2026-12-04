@@ -541,6 +541,7 @@ input[type=range]{padding:0;min-height:28px;accent-color:var(--red);border:0;bac
 .rvc .rvp{grid-area:pl;display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0}
 .rvc .rvpl{display:grid;justify-items:center;gap:8px;transition:opacity .15s}.rvc .rvpl.dim{opacity:.4}
 .rvc .rvpl .av{width:34px;height:34px;border-radius:50%;object-fit:cover;background:var(--panel2);display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:700;color:var(--mute)}
+.rvc .rvpl.ext .av{color:#7d8794;background:var(--panel2);box-shadow:inset 0 0 0 1px var(--line2)}.rvc .rvpl.ext .av svg{width:22px;height:22px;margin-top:4px}
 .rvc .rvpl .hx{width:34px;height:20px;border-radius:5px;object-fit:cover;background:var(--panel2);display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:700;color:var(--mute);box-shadow:0 0 0 1px var(--line2)}
 .rvc .dt{grid-area:dt;display:grid;font-variant-numeric:tabular-nums;white-space:nowrap}
 .rvc .dt b{font-size:16px}.rvc .dt span{font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis}
@@ -1759,6 +1760,7 @@ dict:{
 "Aproveitamento": "Win rate",
 "Herói ainda não buscado. Clique em Atualizar.": "Hero not fetched yet. Click Update.",
 "Herói desconhecido": "Unknown hero",
+"Jogador de fora do grupo": "Player outside the group",
 "O OpenDota não informou o rank dos jogadores desta partida.": "OpenDota did not report the ranks of the players in this match.",
 "Nível médio sem dados": "No average rank data",
 "Abrir a partida no OpenDota": "Open the match on OpenDota",
@@ -2290,7 +2292,7 @@ const DEFAULT_PLAYERS=[
  {name:'Zanadreis',prefs:[2,4,5,3,1],accounts:[{url:'https://steamcommunity.com/id/zanadreis/'}]}
 ];
 // Versão do app: atualizada a cada mudança publicada (MAJOR.MINOR.PATCH) e mostrada no rodapé.
-const APP_VERSION='2.37.0', APP_DATE='2026-12-04';
+const APP_VERSION='2.38.0', APP_DATE='2026-12-04';
 // Configuração (só pelo código-fonte)
 const STEAM_PROXY='https://steam-proxy.alefhmartins.workers.dev'; // Cloudflare Worker em worker/steam-proxy.js
 const OPENDOTA_KEY=''; // opcional; a página é pública, então qualquer chave aqui fica visível
@@ -3458,8 +3460,9 @@ $('addPl').onclick=()=>{
 // ---------- Match Review ----------
 // Partidas ranqueadas dos últimos 14 dias de todas as contas do grupo (a Valve guarda os replays por cerca de 2 semanas), sem duplicar (chave: Match Id).
 // O navegador busca no OpenDota (1 chamada por conta) e envia ao Worker, que guarda o histórico do grupo no D1.
-// Formato de cada partida (igual ao do Worker): [match_id, início (s), radiant venceu 0/1, nível médio (rank_tier) | null, [[account_id, radiant 0/1, hero_id | null], ...]]
-const RV_DAYS=14, RV_KEY='dota-roles-review', RV_AVG_PER_RUN=10, RV_POS_PER_RUN=5;
+// Formato de cada partida (igual ao do Worker): [match_id, início (s), radiant venceu 0/1, nível médio (rank_tier) | null, [[account_id, radiant 0/1, hero_id | null, posição 1-5 | null], ...]]
+// Jogadores de fora do grupo no time do grupo entram com account_id negativo (-1 a -10, pelo slot na partida): a conta deles não é guardada.
+const RV_DAYS=14, RV_KEY='dota-roles-review', RV_AVG_PER_RUN=10, RV_POS_PER_RUN=10;
 var rv={remote:null,local:[],err:'',old:false,busy:false,msg:'',at:0,avgTried:new Set(),req:new Set()};
 const rvCut=()=>Math.floor(Date.now()/1e3)-RV_DAYS*86400;
 const rvFresh=list=>(list||[]).filter(m=>Array.isArray(m)&&m[1]>=rvCut());
@@ -3530,11 +3533,24 @@ function rvHeroHTML(h){
   if(!n) return HEROES.names||HEROES.failed?`<i class="hx nd" title="${t('Herói desconhecido')}">?</i>`:SK('34px',20,5);
   return `<img class="hx" src="${heroIcon(n[0])}" alt="${esc(n[1])}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('i'),{className:'hx nd',textContent:'?',title:this.alt}))">`;
 }
+// Ícone genérico de perfil para quem jogou no time do grupo sem ser do grupo.
+const RV_USER='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8.5" r="4"/><path d="M4 20.5c.6-4 3.9-6.5 8-6.5s7.4 2.5 8 6.5z"/></svg>';
+// Quem aparece no card: os jogadores do grupo e, nos times em que o grupo jogou, quem é de fora (com o herói).
+// Partida analisada (alguma posição conhecida): ordena por posição, 1 a 5 (em partidas divididas, primeiro o lado do primeiro
+// jogador do grupo). Sem posição nenhuma, mantém a ordem em que os jogadores foram guardados.
+function rvLineup(m,accs){
+  const sides=new Set(m[4].filter(p=>accs.has(p[0])).map(p=>p[1]));
+  const list=m[4].filter(p=>accs.has(p[0])||(p[0]<0&&sides.has(p[1])));
+  if(!list.some(p=>p[3]!=null)) return list;
+  const first=list.find(p=>accs.has(p[0]))[1];
+  return list.map((p,i)=>({p,i})).sort((a,b)=>(a.p[1]!==first)-(b.p[1]!==first)||(a.p[3]??9)-(b.p[3]??9)||a.i-b.i).map(x=>x.p);
+}
 function rvCard({m,who,r,sel},accs){
   const [id,start,,avg]=m;
   const nm=x=>x.a.persona||x.p.name;
-  const ppl=who.map(([acc,,h,pos])=>{const x=accs.get(acc), hn=h!=null&&HEROES.names&&HEROES.names[h]?HEROES.names[h][1]:'';
-    return `<div class="rvpl${sel&&!sel.has(acc)?' dim':''}" title="${esc(x.p.name+(x.a.persona&&x.a.persona!==x.p.name?` (${x.a.persona})`:'')+(hn?' · '+hn:''))}">${x.a.avatar?`<img class="av" src="${esc(x.a.avatar)}" alt="${esc(nm(x))}" loading="lazy">`:`<i class="av">${esc(nm(x).slice(0,1).toUpperCase())}</i>`}${rvHeroHTML(h)}${pos!=null?`<span class="pp" style="--c:var(--p${pos})" title="${POS[pos]}">${pos}</span>`:''}</div>`}).join('');
+  const ppl=rvLineup(m,accs).map(([acc,,h,pos])=>{const x=accs.get(acc), hn=h!=null&&HEROES.names&&HEROES.names[h]?HEROES.names[h][1]:'', pp=pos!=null?`<span class="pp" style="--c:var(--p${pos})" title="${POS[pos]}">${pos}</span>`:'';
+    if(!x) return `<div class="rvpl ext${sel?' dim':''}" title="${esc(t('Jogador de fora do grupo')+(hn?' · '+hn:''))}"><i class="av" aria-label="${t('Jogador de fora do grupo')}">${RV_USER}</i>${rvHeroHTML(h)}${pp}</div>`;
+    return `<div class="rvpl${sel&&!sel.has(acc)?' dim':''}" title="${esc(x.p.name+(x.a.persona&&x.a.persona!==x.p.name?` (${x.a.persona})`:'')+(hn?' · '+hn:''))}">${x.a.avatar?`<img class="av" src="${esc(x.a.avatar)}" alt="${esc(nm(x))}" loading="lazy">`:`<i class="av">${esc(nm(x).slice(0,1).toUpperCase())}</i>`}${rvHeroHTML(h)}${pp}</div>`}).join('');
   const lvl=avg?medal(avg):`<span class="nod" title="${t('O OpenDota não informou o rank dos jogadores desta partida.')}">${t('Nível médio sem dados')}</span>`;
   return `<article class="rvc ${r}">
     <div class="cr">${rvResChip(r)}<a class="mid" href="https://www.opendota.com/matches/${id}" target="_blank" rel="noopener" title="${t('Abrir a partida no OpenDota')}">#${id}</a></div>
@@ -3633,30 +3649,41 @@ async function refreshReviews(){
       say(t('Calculando o nível médio: partida {i} de {n}…',{i:++n,n:noAvg.length})); rv.avgTried.add(m[0]);
       try{const d=await api(`/matches/${m[0]}`);
         const t=Number.isInteger(d.average_rank)&&d.average_rank>=10?d.average_rank:tierFromMmr(avgN((d.players||[]).map(p=>mmr(p.rank_tier))));
-        if(t){m[3]=t;const g=got.find(x=>x[0]===m[0]);if(g)g[3]=t;else got.push([m[0],m[1],m[2],t,m[4].slice(0,1)])}
+        if(t){m[3]=t;const g=got.find(x=>x[0]===m[0]);if(g)g[3]=t;else got.push([m[0],m[1],m[2],t,m[4].filter(p=>p[0]>0).slice(0,1)])}
       }catch(e){if(e.rate)break}
     }
-    // Posição de cada conta (OpenDota position_est): confere o od_data só das 5 partidas mais
-    // recentes ainda sem posição (as que já estão guardadas com posição ficam de fora). Se não
-    // analisada (has_parsed !== true), pede a análise (POST /request); a posição aparece na próxima visita.
+    // Posição de cada conta (OpenDota position_est) e quem completou o time sem ser do grupo: confere o /matches só das
+    // partidas mais recentes ainda incompletas (sem posição ou com menos de 5 jogadores guardados no lado do grupo).
+    // Se não analisada (has_parsed !== true), pede a análise (POST /request); a posição aparece na próxima visita.
     const fresh=rvMerge(got).filter(m=>m[1]>=rvCut());
-    const done=new Set(all.filter(m=>m[4].every(p=>p[3]!=null)).map(m=>m[0]));
+    const grp=rvAccounts();
+    const full=m=>{const sides=new Set(m[4].filter(p=>p[0]>0).map(p=>p[1]));return [...sides].every(sd=>m[4].filter(p=>p[1]===sd).length>=5)};
+    const done=new Set(all.filter(m=>m[4].every(p=>p[3]!=null)&&full(m)).map(m=>m[0]));
     const needPos=fresh.filter(m=>!done.has(m[0])).slice(0,RV_POS_PER_RUN);
+    const okPos=x=>Number.isInteger(x)&&x>=1&&x<=5?x:null;
     let np=0;
     for(const m of needPos){
       say(t('Conferindo posições: partida {i} de {n}…',{i:++np,n:needPos.length}));
       try{
         const d=await api(`/matches/${m[0]}`);
-        const od=d&&d.od_data;
-        if(od&&od.has_parsed===true){
-          const byAcc=new Map((d.players||[]).filter(p=>p.account_id!=null).map(p=>[p.account_id,p]));
-          for(const p of m[4]){
-            if(p[3]!=null) continue;
-            const pp=byAcc.get(p[0]);
-            const pos=pp!=null&&Number.isInteger(pp.position_est)&&pp.position_est>=1&&pp.position_est<=5?pp.position_est:null;
-            if(pos!=null) p[3]=pos;
-          }
-        }else if(!rv.req.has(m[0])){
+        const od=d&&d.od_data, parsed=!!(od&&od.has_parsed===true);
+        const dp=(d.players||[]).filter(x=>Number.isInteger(x.player_slot));
+        const rad=x=>x.player_slot<128?1:0, slot=x=>x.player_slot<128?x.player_slot+1:x.player_slot-127;
+        // jogador do grupo na partida: pela conta ou, se o perfil for privado, pelo lado + herói
+        const used=new Set();
+        for(const p of m[4]){
+          const x=dp.find(x=>x.account_id===p[0])||dp.find(x=>x.account_id==null&&rad(x)===p[1]&&p[2]!=null&&x.hero_id===p[2]&&!used.has(x));
+          if(!x) continue; used.add(x);
+          if(p[2]==null&&x.hero_id>0) p[2]=x.hero_id;
+          if(parsed&&p[3]==null) p[3]=okPos(x.position_est);
+        }
+        // de fora do grupo, no mesmo time do grupo: guarda só o slot (como id negativo), o herói e a posição
+        const sides=new Set(m[4].map(p=>p[1]));
+        for(const x of dp){
+          if(used.has(x)||!sides.has(rad(x))||(x.account_id!=null&&grp.has(x.account_id))) continue;
+          m[4].push([-slot(x),rad(x),x.hero_id>0?x.hero_id:null,parsed?okPos(x.position_est):null]);
+        }
+        if(!parsed&&!rv.req.has(m[0])){
           // não analisada: pede a análise e marca como pedida nesta sessão para não repetir
           const t0=performance.now();
           try{await fetch(`${API}/request/${m[0]}`,{method:'POST'})}catch(e){}
@@ -3722,7 +3749,7 @@ function closeReport(){rdStop();rd={id:null,gen:rd.gen}}
 // Jogadores do grupo na partida, com o herói vindo do placar (conta privada no Dota → sem herói).
 function rdPlayers(){
   const m=rdMatch(rd.id), accs=rvAccounts();
-  const ours=m?m[4].filter(p=>accs.has(p[0])):[];
+  const ours=m?rvLineup(m,accs).filter(p=>accs.has(p[0])):[];
   return ours.map(([acc,rad])=>{
     const sp=rd.sb&&rd.sb.players.find(x=>x.account_id===acc);
     return {acc,rad,...accs.get(acc),sp,hero:sp&&sp.hero&&sp.hero.slug||null};
