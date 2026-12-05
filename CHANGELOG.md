@@ -7,6 +7,11 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.39.2] - 2026-12-05
+
+### Correções
+- **Assistente de Seleção:** no computador, os 10 picks do card suspenso voltam a caber sem cortar o último. Os retratos encolhem conforme o espaço (até 80 × 45), todos no mesmo tamanho. Em telas entre 701 e 1200 px, os botões descem para uma segunda linha para sobrar espaço aos heróis. No celular o card continua rolando para os lados.
+
 ## [2.39.1] - 2026-12-05
 
 ### Ajustes

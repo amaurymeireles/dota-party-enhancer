@@ -1101,6 +1101,19 @@ button.drarm:hover .ph{box-shadow:inset 0 0 0 1px var(--us)}
 .drbtns .btn{min-height:44px}
 .drdock .drtl{margin:0;padding:0 0 2px;background:none;border:0;border-radius:0;gap:14px}
 .drdock .drst{width:80px;height:45px;border-radius:8px} /* mesmo tamanho dos retratos dos cards da Análise de Partidas */
+/* no computador os 10 picks sempre cabem: os retratos encolhem (até 80 × 45, em 16:9) em vez de rolar */
+@media(min-width:701px){
+  .drdock .drtl{overflow:hidden;gap:10px;container-type:inline-size}
+  .drdock .drrd{flex:none}
+  /* --bw: largura dos bans (vem do código); o resto, rótulos dos rounds, divisórias e espaços, soma 170px */
+  .drdock .drrd:not(.drbg) .drst{flex:none;width:clamp(24px,calc((100cqw - 170px - var(--bw,0px)) / 10),80px);height:auto;aspect-ratio:16/9;border-radius:6px}
+}
+/* telas médias: os picks ganham a linha inteira e os botões descem para a linha de baixo */
+@media(min-width:701px) and (max-width:1200px){
+  .drdock{flex-wrap:wrap}
+  .drdock .drtl{flex:1 1 100%}
+  .drdock .drbtns{margin-left:auto;padding-left:0;border-left:0}
+}
 .drdock .drban{width:46px;height:36px}
 .drdock .drbadd{min-height:36px;white-space:nowrap}
 .drbg>div{gap:6px}
@@ -2366,7 +2379,7 @@ const DEFAULT_PLAYERS=[
  {name:'Zanadreis',prefs:[2,4,5,3,1],accounts:[{url:'https://steamcommunity.com/id/zanadreis/'}]}
 ];
 // Versão do app: atualizada a cada mudança publicada (MAJOR.MINOR.PATCH) e mostrada no rodapé.
-const APP_VERSION='2.39.1', APP_DATE='2026-12-05';
+const APP_VERSION='2.39.2', APP_DATE='2026-12-05';
 // Configuração (só pelo código-fonte)
 const STEAM_PROXY='https://steam-proxy.alefhmartins.workers.dev'; // Cloudflare Worker em worker/steam-proxy.js
 const OPENDOTA_KEY=''; // opcional; a página é pública, então qualquer chave aqui fica visível
@@ -4735,7 +4748,7 @@ function renderDraft(){
   // linha do tempo: 3 rounds, com os picks dos dois times lado a lado (são feitos ao mesmo tempo)
   const chip=(sd,e,cur)=>{const lab=`${t(sd==='us'?'Seu time':'Inimigo')} · Pick${e?': '+drHeroName(e.h):''}`;
     return `<span class="drst p${e?' f':''}${cur?' cur':''}" data-s="${sd}" title="${esc(lab)}" role="img" aria-label="${esc(lab)}">${e?drImg(e.h):''}</span>`};
-  const tl=`<div class="drtl" id="drTl" aria-label="${t('Ordem de seleção')}">${DR_ROUNDS.map((n,k)=>{const c0=drCum(k)-n;
+  const nb=dr.bans.length, tl=`<div class="drtl" id="drTl" style="--bw:${nb*50+(nb<16?30:-4)+10}px" aria-label="${t('Ordem de seleção')}">${DR_ROUNDS.map((n,k)=>{const c0=drCum(k)-n;
     const row=(sd,list)=>Array.from({length:n},(_,j)=>chip(sd,list[c0+j],k===r&&side===sd&&!dr.banArm&&c0+j===list.length)).join('');
     const rl=`${t('Round {n}',{n:k+1})} · ${n} + ${n}`;
     return `<div class="drrd${k===r?' on':''}"><span class="rn" title="${esc(rl)}" aria-label="${esc(rl)}">${k+1}</span><div>${row('us',ours)}<i class="drvs" aria-hidden="true"></i>${row('them',theirs)}</div></div>`}).join('')}${drBanGrp()}</div>`;
