@@ -560,7 +560,7 @@ input[type=range]{padding:0;min-height:28px;accent-color:var(--red);border:0;bac
 .rvday span{font-size:13px;font-weight:600;color:var(--mute)}
 .rvday .rec{order:3;font-size:13px;font-weight:700;color:var(--mute);white-space:nowrap}.rvday .rec .w{color:var(--good)}.rvday .rec .l{color:#ff8a78}
 .rvg{display:grid;gap:10px}
-.rvc{--rc:var(--line2);display:grid;grid-template-columns:150px minmax(0,1fr) 150px 92px auto;grid-template-areas:"res pl avg dt act";align-items:center;gap:12px 20px;padding:14px 16px 14px 22px;background:linear-gradient(100deg,color-mix(in srgb,var(--rc) 9%,#1a1f27) 0%,var(--panel) 38%);border:1px solid var(--line);border-radius:16px;position:relative;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 10px 26px -20px rgba(0,0,0,.8);transition:border-color .15s,transform .15s,box-shadow .15s}
+.rvc{--rc:var(--line2);display:grid;grid-template-columns:130px minmax(432px,1fr) minmax(0,140px) 84px auto;grid-template-areas:"res pl avg dt act";align-items:center;gap:12px 14px;padding:14px 16px 14px 22px;background:linear-gradient(100deg,color-mix(in srgb,var(--rc) 9%,#1a1f27) 0%,var(--panel) 38%);border:1px solid var(--line);border-radius:16px;position:relative;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 10px 26px -20px rgba(0,0,0,.8);transition:border-color .15s,transform .15s,box-shadow .15s}
 .rvc::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--rc);box-shadow:0 0 14px var(--rc)}
 .rvc:hover{border-color:var(--line2);transform:translateY(-1px);box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 14px 30px -18px rgba(0,0,0,.9)}
 .rvc.w{--rc:var(--good)}.rvc.l{--rc:#ff8a78}.rvc.x{--rc:var(--warn)}
@@ -573,16 +573,15 @@ input[type=range]{padding:0;min-height:28px;accent-color:var(--red);border:0;bac
 .rres{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:13px;padding:2px 10px;border-radius:999px;border:1px solid;white-space:nowrap}
 .rres::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor}
 .rres.w{color:var(--good);border-color:rgba(79,191,122,.45);background:rgba(79,191,122,.08)}.rres.l{color:#ff8a78;border-color:rgba(255,138,120,.45);background:rgba(255,138,120,.07)}.rres.x{color:var(--warn);border-color:rgba(224,166,58,.45);background:rgba(224,166,58,.08)}
-.rvc .rvp{grid-area:pl;display:grid;grid-template-columns:repeat(5,76px);gap:10px 8px;min-width:0}
-.rvc .rvpl{display:grid;gap:6px;min-width:0;transition:opacity .15s}.rvc .rvpl.dim{opacity:.38}
+.rvc .rvp{grid-area:pl;display:grid;grid-template-columns:repeat(5,80px);gap:10px 8px;min-width:0}
+.rvc .rvpl{display:grid;gap:7px;min-width:0;transition:opacity .15s}.rvc .rvpl.dim{opacity:.38}
 .rvc .rvph{position:relative;aspect-ratio:16/9;border-radius:8px;box-shadow:0 0 0 1px var(--line2);background:var(--panel2)}
-.rvc .rvph::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;border-radius:0 0 8px 8px;background:var(--c,transparent)}
 .rvc .rvph .hx{width:100%;height:100%;border-radius:8px;object-fit:cover;display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:700;color:var(--mute);background:var(--panel2)}
 .rvc .rvph>.sk{width:100%!important;height:100%!important}
-.rvc .rvpos{position:absolute;left:-5px;top:-5px;min-width:20px;height:20px;padding:0 5px;border-radius:6px;display:grid;place-items:center;font-family:var(--cond);font-size:14px;font-weight:700;color:#fff;background:var(--c);box-shadow:0 0 0 2px var(--panel),0 2px 6px rgba(0,0,0,.4)}
-.rvc .rvpl .av{position:absolute;right:-5px;bottom:-6px;width:24px;height:24px;border-radius:50%;object-fit:cover;background:var(--panel2);display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:700;color:var(--mute);box-shadow:0 0 0 2px var(--panel)}
-.rvc .rvpl.ext .av{color:#7d8794}.rvc .rvpl.ext .av svg{width:16px;height:16px;margin-top:3px}
-.rvc .rvnm{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:4px;line-height:1.3}
+.rvc .rvwho{display:flex;align-items:center;gap:6px;min-width:0}
+.rvc .rvpl .av{width:22px;height:22px;flex:none;border-radius:50%;object-fit:cover;background:var(--panel2);display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:700;color:var(--mute);box-shadow:0 0 0 2px var(--c,var(--line2))}
+.rvc .rvpl.ext .av{color:#7d8794}.rvc .rvpl.ext .av svg{width:15px;height:15px;margin-top:3px}
+.rvc .rvnm{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3;min-width:0}
 .rvc .rvpl.ext .rvnm{color:var(--mute);font-weight:500}
 .rvc .dt{grid-area:dt;display:grid;justify-items:end;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .rvc .dt b{font-size:17px}.rvc .dt span{font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis}
@@ -595,9 +594,9 @@ input[type=range]{padding:0;min-height:28px;accent-color:var(--red);border:0;bac
 @media(prefers-reduced-motion:reduce){.rvc,.rvc .act svg{transition:none}.rvc:hover{transform:none}.rvc .act:hover svg{transform:none}}
 .rvempty{margin-top:18px;background:var(--panel);border:1px dashed var(--line2);border-radius:14px;padding:32px 18px;text-align:center;color:var(--mute);display:grid;justify-items:center;gap:8px}
 .rvempty svg{width:34px;height:34px;color:var(--line2)}
-@media(max-width:1100px){
-  .rvsum{grid-template-columns:repeat(2,minmax(0,1fr))}.rvsum>.rvbox:first-child{grid-column:1/-1}
-  .rvc{grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"res avg dt" "pl pl pl" "pl pl act";row-gap:14px}
+@media(max-width:1100px){.rvsum{grid-template-columns:repeat(2,minmax(0,1fr))}.rvsum>.rvbox:first-child{grid-column:1/-1}}
+@media(max-width:1360px){
+  .rvc{grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"res avg dt" "pl pl act";row-gap:14px}
   .rvc .cr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
   .rvc .rvp{grid-template-columns:repeat(5,minmax(0,84px))}
   .rvc .act{align-self:end}
@@ -611,9 +610,10 @@ input[type=range]{padding:0;min-height:28px;accent-color:var(--red);border:0;bac
   .rvform li{width:20px;height:20px}
   .rvc{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"res dt" "pl pl" "avg act";gap:14px;padding:14px 14px 14px 18px}
   .rvc .rvp{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px 7px}
-  .rvc .rvpos{left:-4px;top:-4px;min-width:18px;height:18px;font-size:13px}
-  .rvc .rvpl .av{width:20px;height:20px;right:-4px;bottom:-5px}
-  .rvc .rvnm{font-size:11px}
+  .rvc .rvwho{justify-content:center}
+  .rvc .rvpl .av{width:26px;height:26px;font-size:11px}
+  .rvc .rvpl.ext .av svg{width:17px;height:17px;margin-top:4px}
+  .rvc .rvnm{display:none}
   .rvc .act{min-height:40px;align-self:center}
 }
 /* Relatório da partida (dota2.ai) */
@@ -1100,7 +1100,7 @@ button.drarm:hover .ph{box-shadow:inset 0 0 0 1px var(--us)}
 .drbtns{display:inline-flex;gap:6px}
 .drbtns .btn{min-height:44px}
 .drdock .drtl{margin:0;padding:0 0 2px;background:none;border:0;border-radius:0;gap:14px}
-.drdock .drst{width:36px;height:36px}
+.drdock .drst{width:80px;height:45px;border-radius:8px} /* mesmo tamanho dos retratos dos cards da Análise de Partidas */
 .drdock .drban{width:46px;height:36px}
 .drdock .drbadd{min-height:36px;white-space:nowrap}
 .drbg>div{gap:6px}
@@ -1305,7 +1305,7 @@ button.drarm:hover .ph{box-shadow:inset 0 0 0 1px var(--us)}
   .drdock .drturn{flex:1 1 0}
   .drdock .drturn b{font-size:14px}
   .drdock .drtl{margin:0;padding:0 0 2px;border:0}
-  .drdock .drst{width:46px;height:26px;font-size:0}
+  .drdock .drst{width:58px;height:33px;font-size:0}
   .drdock .drban{width:40px;height:23px}.drdock .drbadd{width:28px;height:28px}
 }
 /* ---------- Novidades (changelog) ---------- */
@@ -1701,6 +1701,7 @@ dict:{
 "sem jogos": "no games",
 "Nenhum herói para mostrar ainda. Clique em Atualizar para buscar no OpenDota.": "No heroes to show yet. Click Refresh to fetch from OpenDota.",
 "Dois lados": "Both sides",
+"Posição desconhecida": "Unknown position",
 "{w} vitórias e {l} derrotas": "{w} wins and {l} losses",
 "Confiança": "Confidence",
 "Preferência": "Preference",
@@ -2365,7 +2366,7 @@ const DEFAULT_PLAYERS=[
  {name:'Zanadreis',prefs:[2,4,5,3,1],accounts:[{url:'https://steamcommunity.com/id/zanadreis/'}]}
 ];
 // Versão do app: atualizada a cada mudança publicada (MAJOR.MINOR.PATCH) e mostrada no rodapé.
-const APP_VERSION='2.39.0', APP_DATE='2026-12-04';
+const APP_VERSION='2.39.1', APP_DATE='2026-12-05';
 // Configuração (só pelo código-fonte)
 const STEAM_PROXY='https://steam-proxy.alefhmartins.workers.dev'; // Cloudflare Worker em worker/steam-proxy.js
 const OPENDOTA_KEY=''; // opcional; a página é pública, então qualquer chave aqui fica visível
@@ -3621,7 +3622,7 @@ function rvSumHTML(rows,total){
   return box1+box2+box3;
 }
 function rvSkeleton(){
-  const tile=`<div class="rvpl"><div class="rvph">${SK('100%',43,8,1)}</div>${SK('80%',12)}</div>`;
+  const tile=`<div class="rvpl"><div class="rvph">${SK('100%',45,8,1)}</div><div class="rvwho">${SK('22px',22,999)}${SK('60%',12)}</div></div>`;
   return `<div class="rvday">${SK('70px',16)}</div><div class="rvg">`+Array.from({length:5},()=>`<div class="rvc" aria-hidden="true"><div class="cr">${SK('76px',22,999)}${SK('110px',14)}</div><div class="rvp">${tile.repeat(5)}</div><div class="dt">${SK('48px',16)}${SK('60px',12)}</div><div class="avg">${SK('110px',34,8)}</div><div class="act">${SK('118px',38,12)}</div></div>`).join('')+'</div>';
 }
 // Avatar do jogador com o ícone do herói que ele usou logo abaixo.
@@ -3647,9 +3648,9 @@ function rvCard({m,who,r,sel},accs){
   const [id,start,,avg]=m;
   const nm=x=>x.a.persona||x.p.name;
   const ppl=rvLineup(m,accs).map(([acc,,h,pos])=>{const x=accs.get(acc), hn=h!=null&&HEROES.names&&HEROES.names[h]?HEROES.names[h][1]:'';
-    const c=pos!=null?` style="--c:var(--p${pos})"`:'', pp=pos!=null?`<span class="rvpos" title="${POS[pos]}">${pos}</span>`:'';
-    if(!x) return `<div class="rvpl ext${sel?' dim':''}"${c} title="${esc(t('Jogador de fora do grupo')+(hn?' · '+hn:'')+(pos!=null?' · '+POS[pos]:''))}"><div class="rvph">${rvHeroHTML(h)}${pp}<i class="av" aria-label="${t('Jogador de fora do grupo')}">${RV_USER}</i></div><span class="rvnm">${t('Aleatório')}</span></div>`;
-    return `<div class="rvpl${sel&&!sel.has(acc)?' dim':''}"${c} title="${esc(x.p.name+(x.a.persona&&x.a.persona!==x.p.name?` (${x.a.persona})`:'')+(hn?' · '+hn:'')+(pos!=null?' · '+POS[pos]:''))}"><div class="rvph">${rvHeroHTML(h)}${pp}${x.a.avatar?`<img class="av" src="${esc(x.a.avatar)}" alt="${esc(nm(x))}" loading="lazy">`:`<i class="av">${esc(nm(x).slice(0,1).toUpperCase())}</i>`}</div><span class="rvnm">${esc(nm(x))}</span></div>`}).join('');
+    const c=pos!=null?` style="--c:var(--p${pos})"`:'', pl=pos!=null?`Pos ${pos} · ${POS[pos]}`:t('Posição desconhecida');
+    if(!x) return `<div class="rvpl ext${sel?' dim':''}"${c} title="${esc(t('Jogador de fora do grupo')+(hn?' · '+hn:'')+' · '+pl)}"><div class="rvph">${rvHeroHTML(h)}</div><div class="rvwho"><i class="av" role="img" aria-label="${esc(t('Jogador de fora do grupo')+' · '+pl)}">${RV_USER}</i><span class="rvnm">${t('Aleatório')}</span></div></div>`;
+    return `<div class="rvpl${sel&&!sel.has(acc)?' dim':''}"${c} title="${esc(x.p.name+(x.a.persona&&x.a.persona!==x.p.name?` (${x.a.persona})`:'')+(hn?' · '+hn:'')+' · '+pl)}"><div class="rvph">${rvHeroHTML(h)}</div><div class="rvwho">${x.a.avatar?`<img class="av" src="${esc(x.a.avatar)}" alt="${esc(nm(x)+' · '+pl)}" loading="lazy">`:`<i class="av" role="img" aria-label="${esc(nm(x)+' · '+pl)}">${esc(nm(x).slice(0,1).toUpperCase())}</i>`}<span class="rvnm">${esc(nm(x))}</span></div></div>`}).join('');
   const lvl=avg?medal(avg):`<span class="nod" title="${t('O OpenDota não informou o rank dos jogadores desta partida.')}">${t('Nível médio sem dados')}</span>`;
   const sides=new Set(who.map(p=>p[1])), side=sides.size>1?`<span class="rvside">${t('Dois lados')}</span>`:sides.has(1)?'<span class="rvside rad">Radiant</span>':'<span class="rvside dire">Dire</span>';
   return `<article class="rvc ${r}">
