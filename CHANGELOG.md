@@ -7,6 +7,12 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.39.1] - 2026-12-05
+
+### Ajustes
+- **Análise de Partidas:** a posição de cada jogador agora aparece como um contorno na cor da posição em volta da foto de perfil da Steam, no lugar do número. Quem é de fora do grupo tem o ícone genérico com o mesmo contorno. O retrato do herói fica inteiro, sem nada por cima. No celular, os cards mostram só a foto, sem o nome, para os cinco heróis caberem inteiros.
+- **Assistente de Seleção:** os heróis no card de picks suspenso têm agora o mesmo tamanho dos retratos da Análise de Partidas (80 × 45 no computador, 58 × 33 no celular). Quando não cabem todos, o card rola para os lados.
+
 ## [2.39.0] - 2026-12-04
 
 ### Novidades
