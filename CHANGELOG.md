@@ -7,6 +7,11 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.39.3] - 2026-12-05
+
+### Ajustes
+- **Assistente de Seleção sem marcação de banidos:** o botão "Marcar um herói banido" e as fotos dos banidos saíram do card de picks e do painel do inimigo. Bans marcados antes são descartados. Com o espaço livre, os 10 picks ficam maiores no card suspenso (70 × 39 em 1366 px, antes 55 × 31).
+
 ## [2.39.2] - 2026-12-05
 
 ### Correções
