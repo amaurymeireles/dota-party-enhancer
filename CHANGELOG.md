@@ -7,6 +7,12 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.39.0] - 2026-12-04
+
+### Novidades
+- **Análise de Partidas com visual novo:** o resumo do período agora tem três painéis. O primeiro mostra o aproveitamento num anel, as vitórias e derrotas, as últimas 10 partidas (V/D) e a sequência atual. O segundo mostra o aproveitamento do grupo em cada posição (1 a 5), e o terceiro, os 4 heróis mais jogados com o aproveitamento de cada um. Os painéis respeitam o filtro de contas.
+- **Cards das partidas redesenhados:** cada jogador aparece com o retrato do herói maior, a posição no canto, o avatar sobreposto e o nome embaixo (ou "Aleatório"). O card mostra também o lado (Radiant ou Dire), e cada dia mostra o placar de vitórias e derrotas.
+
 ## [2.38.0] - 2026-12-04
 
 ### Novidades
