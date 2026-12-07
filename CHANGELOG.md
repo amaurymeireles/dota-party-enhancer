@@ -7,6 +7,17 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.40.2] - 2026-12-07
+
+### Novidades
+- **Ícones de posição na Análise de Partidas:** o selo de posição nos cards de cada partida e no painel “Por posição” agora mostra o ícone da função (espada = Carry, arco = Mid, escudo = Offlane, chama = Suporte 4, faíscas = Suporte 5) junto do número 1–5. Cada ícone usa a cor da posição (as mesmas `--p1`–`--p5` do restante do app) e reaproveita o mesmo componente nos dois lugares, então o encaixe é consistente em todos os cards que têm a posição.
+- **Acessibilidade:** o selo mantém o nome da posição no `title`/`aria-label` (“Pos 1 · Carry”) e o ícone fica marcado como decorativo, já que o texto continua ao lado no painel e no tooltip.
+
+## [2.40.1] - 2026-12-07
+
+### Correções
+- **Análise de Partidas:** a posição de cada jogador voltou a aparecer no retrato do herói nos cards (selo colorido com o número 1–5 no canto superior esquerdo). O dado já ficava salvo no histórico do grupo e usado para ordenar os cards e no painel “Por posição”, mas o selo deixou de ser desenhado na refatoração do frontend (v2.40.0).
+
 ## [2.40.0] - 2026-12-07
 
 ### Novidades
