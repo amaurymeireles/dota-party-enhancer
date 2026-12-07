@@ -140,7 +140,7 @@ async function checkDota(){
   try{r=await fetch(WORKER+'/dota2',{cache:'no-store'});j=await r.json().catch(()=>({}))}
   catch(e){Object.assign(D2,{st:'unk',txt:'Sem dados',msg:'O Worker não respondeu, então não foi possível consultar a Valve.',at:Date.now(),ms:0});renderSvc();return}
   finally{callDone(performance.now()-t0)}
-  if(!('gc' in j)) Object.assign(D2,{st:'unk',txt:'Indisponível',msg:'O Worker publicado ainda não tem a rota /dota2. Publique o código atual de worker/steam-proxy.js.'});
+  if(!('gc' in j)) Object.assign(D2,{st:'unk',txt:'Indisponível',msg:'O Worker publicado ainda não tem a rota /dota2. Publique o código atual do Worker.'});
   else if(j.gc===true) Object.assign(D2,{st:j.ms>SVC_SLOW?'slow':'ok',txt:j.ms>SVC_SLOW?'Lento':'Online',msg:j.ms>SVC_SLOW?'O Game Coordinator respondeu, mas demorou.':'O Game Coordinator respondeu normalmente.'});
   else if(j.gc===false) Object.assign(D2,{st:'err',txt:'Com problemas',msg:'O Game Coordinator respondeu com falha. A busca de partidas pode não funcionar.'});
   else Object.assign(D2,{st:'down',txt:'Fora do ar',msg:'A API da Valve não respondeu. O Game Coordinator pode estar fora do ar ou em manutenção.'});
@@ -1017,7 +1017,7 @@ function applyRows(rows,full){
 async function pull(){
   try{
     const full=!sync.cursor, j=await req('GET',`?since=${sync.cursor}`);
-    if(!Array.isArray(j.rows)) throw Object.assign(new Error(t('Worker desatualizado: publique o código novo de worker/steam-proxy.js')),{old:true});
+    if(!Array.isArray(j.rows)) throw Object.assign(new Error(t('Worker desatualizado: publique o código novo do Worker')),{old:true});
     if(full&&j.total===0){ // banco vazio: cria a partir da lista padrão do código
       for(const p of normPlayers(DEFAULT_PLAYERS)) await req('PUT','/'+encodeURIComponent(p.id),toShared(p));
       return pull();
@@ -1862,7 +1862,7 @@ function tickReset(){
 }
 async function loadUsage(){
   try{const r=await fetch(STEAM_PROXY.replace(/\/+$/,'')+'/usage',{cache:'no-store'});const j=await r.json().catch(()=>({}));
-    if(!r.ok||!j.today) throw new Error(tw(j.error)||(r.ok?t('Worker desatualizado: publique o código novo de worker/steam-proxy.js'):t('Servidor respondeu {s}',{s:r.status})));
+    if(!r.ok||!j.today) throw new Error(tw(j.error)||(r.ok?t('Worker desatualizado: publique o código novo do Worker'):t('Servidor respondeu {s}',{s:r.status})));
     usage.data=j;usage.err='';usage.at=Date.now()}
   catch(e){usage.err=t('Sem dados do Worker: {e}',{e:e.message})}
   renderUsage();

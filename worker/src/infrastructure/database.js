@@ -1,0 +1,48 @@
+let tableReady = false;
+
+export function createUsageCounter() {
+  return { req: 1, steam: 0, d1r: 0, d1w: 0, stratz: 0, d2ai: 0, d2rv: 0, d2lim: 0 };
+}
+
+export async function executeQuery(env, usage, sql, ...binds) {
+  const result = await env.DB.prepare(sql).bind(...binds).all();
+  usage.d1r += result.meta?.rows_read || 0;
+  usage.d1w += result.meta?.rows_written || 0;
+  return result.results || [];
+}
+
+function getCurrentDateString() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+export async function initializeTables(env, usage) {
+  if (tableReady) return;
+  await executeQuery(env, usage, 'CREATE TABLE IF NOT EXISTS players (id TEXT PRIMARY KEY, data TEXT NOT NULL, updated INTEGER NOT NULL, deleted INTEGER NOT NULL DEFAULT 0)');
+  await executeQuery(env, usage, 'CREATE TABLE IF NOT EXISTS usage (day TEXT PRIMARY KEY, req INTEGER NOT NULL DEFAULT 0, steam INTEGER NOT NULL DEFAULT 0, d1r INTEGER NOT NULL DEFAULT 0, d1w INTEGER NOT NULL DEFAULT 0, stratz INTEGER NOT NULL DEFAULT 0)');
+  try { await executeQuery(env, usage, 'ALTER TABLE usage ADD COLUMN stratz INTEGER NOT NULL DEFAULT 0'); } catch (e) { /* column already exists */ }
+  for (const column of ['d2ai', 'd2rv', 'd2lim']) {
+    try { await executeQuery(env, usage, `ALTER TABLE usage ADD COLUMN ${column} INTEGER NOT NULL DEFAULT 0`); } catch (e) { /* column already exists */ }
+  }
+  await executeQuery(env, usage, 'CREATE TABLE IF NOT EXISTS bench (hero INTEGER PRIMARY KEY, data TEXT NOT NULL, at INTEGER NOT NULL)');
+  await executeQuery(env, usage, 'CREATE TABLE IF NOT EXISTS history (id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, data TEXT NOT NULL)');
+  await executeQuery(env, usage, 'CREATE TABLE IF NOT EXISTS review_matches (id INTEGER PRIMARY KEY, start INTEGER NOT NULL, rw INTEGER NOT NULL, avg INTEGER)');
+  await executeQuery(env, usage, 'CREATE TABLE IF NOT EXISTS review_players (match_id INTEGER NOT NULL, account_id INTEGER NOT NULL, radiant INTEGER NOT NULL, PRIMARY KEY (match_id, account_id))');
+  try { await executeQuery(env, usage, 'ALTER TABLE review_players ADD COLUMN hero INTEGER'); } catch (e) { /* column already exists */ }
+  try { await executeQuery(env, usage, 'ALTER TABLE review_players ADD COLUMN pos INTEGER'); } catch (e) { /* column already exists */ }
+  await executeQuery(env, usage, 'CREATE INDEX IF NOT EXISTS review_matches_start ON review_matches (start)');
+  await executeQuery(env, usage, 'CREATE TABLE IF NOT EXISTS review_reports (match_id INTEGER NOT NULL, hero TEXT NOT NULL, data TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (match_id, hero))');
+  await executeQuery(env, usage, 'CREATE TABLE IF NOT EXISTS plans (key TEXT PRIMARY KEY, data TEXT NOT NULL, at INTEGER NOT NULL)');
+  await executeQuery(env, usage, 'CREATE TABLE IF NOT EXISTS duo_days (day TEXT PRIMARY KEY, n INTEGER NOT NULL, data TEXT NOT NULL)');
+  await executeQuery(env, usage, 'CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT NOT NULL)');
+  tableReady = true;
+}
+
+export async function persistUsageMetrics(env, usage) {
+  if (!env.DB) return;
+  try {
+    await initializeTables(env, usage);
+    await env.DB.prepare(
+      'INSERT INTO usage (day, req, steam, d1r, d1w, stratz, d2ai, d2rv, d2lim) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(day) DO UPDATE SET req = req + excluded.req, steam = steam + excluded.steam, d1r = d1r + excluded.d1r, d1w = d1w + excluded.d1w, stratz = stratz + excluded.stratz, d2ai = d2ai + excluded.d2ai, d2rv = d2rv + excluded.d2rv, d2lim = d2lim + excluded.d2lim'
+    ).bind(getCurrentDateString(), usage.req, usage.steam, usage.d1r, usage.d1w, usage.stratz, usage.d2ai, usage.d2rv, usage.d2lim).run();
+  } catch (e) { /* usage recording never fails the request */ }
+}

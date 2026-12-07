@@ -17,7 +17,7 @@ O frontend não tem build nem dependências — é só HTML, CSS e JavaScript es
 - Python: `python -m http.server 8000` e abra `http://localhost:8000`.
 - Também dá para abrir `index.html` direto, mas servir por HTTP fica igual ao site publicado.
 
-**Worker local (só se for mexer em `worker/steam-proxy.js`):**
+**Worker local (só se for mexer em `worker/src/`):**
 
 1. Instale o Node 18+.
 2. `cd worker`
@@ -92,7 +92,7 @@ Os números vêm do próprio Worker: uma tarefa agendada (cron a cada minuto, em
 
 ### Plano de jogo (Claude)
 
-Na seleção concluída, abaixo dos dois times, **Plano de jogo** traz um plano curto para a partida: o plano geral do time, como vencer, a maior ameaça do inimigo e, para cada posição, a função principal na partida (farmar, brigar cedo, pressionar alguém, ajudar o Mid etc.) com até 3 dicas. O texto é escrito pelo Claude (modelo em `PLAN_MODEL`, em [`worker/steam-proxy.js`](worker/steam-proxy.js)), no idioma do app.
+Na seleção concluída, abaixo dos dois times, **Plano de jogo** traz um plano curto para a partida: o plano geral do time, como vencer, a maior ameaça do inimigo e, para cada posição, a função principal na partida (farmar, brigar cedo, pressionar alguém, ajudar o Mid etc.) com até 3 dicas. O texto é escrito pelo Claude (modelo em `ANTHROPIC_MODEL`, em [`worker/src/lib/anthropic.js`](worker/src/lib/anthropic.js)), no idioma do app.
 
 O botão **Gerar plano de jogo** só age depois de segurado (1,2 s), para ninguém gastar créditos sem querer. O Worker monta o contexto com os 10 heróis (nomes e papéis de `GET /constants/heroes` do OpenDota), as posições (as do inimigo são estimadas por `drEnemyPos`), a faixa de rank do time, quantas partidas cada conta tem com o herói escolhido e os confrontos de rota do dota2.ai (`GET https://dota2.ai/api/agent/matchup`, gratuito e sem IA: taxa de vitória e resultado da rota por faixa de rank, habilidades que atravessam BKB e itens que funcionam no confronto). São até 10 consultas ao dota2.ai por plano, cada herói contra os heróis da rota em frente.
 
@@ -163,7 +163,7 @@ Tudo fica no começo de `js/app.js`:
 
 ### Worker da Steam
 
-O código está em [`worker/steam-proxy.js`](worker/steam-proxy.js). A chave da Steam fica só no secret `STEAM_KEY` do Worker, no painel da Cloudflare, e nunca neste repositório. Para trocar o Worker, publique o código em outro e atualize `STEAM_PROXY`.
+O código está em [`worker/src/`](worker/src/). A chave da Steam fica só no secret `STEAM_KEY` do Worker, no painel da Cloudflare, e nunca neste repositório. Para trocar o Worker, publique o código em outro e atualize `STEAM_PROXY`.
 
 ### Jogadores (compartilhados)
 
