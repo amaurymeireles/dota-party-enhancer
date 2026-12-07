@@ -18,6 +18,10 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          # O teste de paridade de rotas (route-parity.mjs) compara com o monólito
+          # original em aa2917c; precisa do histórico completo para `git show`.
+          fetch-depth: 0
 
       - name: Conferir configuração
         env:
