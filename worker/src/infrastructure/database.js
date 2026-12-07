@@ -15,21 +15,32 @@ function getCurrentDateString() {
   return new Date().toISOString().slice(0, 10);
 }
 
+// Guarda cada ALTER ADD COLUMN atrás de um PRAGMA table_info: só altera quando a coluna ainda não existe.
+// Assim um erro real (banco travado, tipo conflitante, NOT NULL sem DEFAULT em tabela populada) não é
+// engolido em silêncio deixando a coluna faltando — o ALTER só roda de verdade quando há o que adicionar.
+// `table`/`column` são constantes internas do código, não entrada do usuário.
+async function ensureColumn(env, usage, table, column, ddl) {
+  const cols = await executeQuery(env, usage, `PRAGMA table_info(${table})`);
+  if (!cols.some(c => c.name === column)) {
+    await executeQuery(env, usage, `ALTER TABLE ${table} ADD COLUMN ${ddl}`);
+  }
+}
+
 export async function initializeTables(env, usage) {
   if (tableReady) return;
   await executeQuery(env, usage, 'CREATE TABLE IF NOT EXISTS players (id TEXT PRIMARY KEY, data TEXT NOT NULL, updated INTEGER NOT NULL, deleted INTEGER NOT NULL DEFAULT 0)');
   await executeQuery(env, usage, 'CREATE TABLE IF NOT EXISTS usage (day TEXT PRIMARY KEY, req INTEGER NOT NULL DEFAULT 0, steam INTEGER NOT NULL DEFAULT 0, d1r INTEGER NOT NULL DEFAULT 0, d1w INTEGER NOT NULL DEFAULT 0, stratz INTEGER NOT NULL DEFAULT 0)');
-  try { await executeQuery(env, usage, 'ALTER TABLE usage ADD COLUMN stratz INTEGER NOT NULL DEFAULT 0'); } catch (e) { /* column already exists */ }
+  await ensureColumn(env, usage, 'usage', 'stratz', 'stratz INTEGER NOT NULL DEFAULT 0');
   for (const column of ['d2ai', 'd2rv', 'd2lim']) {
-    try { await executeQuery(env, usage, `ALTER TABLE usage ADD COLUMN ${column} INTEGER NOT NULL DEFAULT 0`); } catch (e) { /* column already exists */ }
+    await ensureColumn(env, usage, 'usage', column, `${column} INTEGER NOT NULL DEFAULT 0`);
   }
   await executeQuery(env, usage, 'CREATE TABLE IF NOT EXISTS bench (hero INTEGER PRIMARY KEY, data TEXT NOT NULL, at INTEGER NOT NULL)');
   await executeQuery(env, usage, 'CREATE TABLE IF NOT EXISTS history (id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, data TEXT NOT NULL)');
   await executeQuery(env, usage, 'CREATE TABLE IF NOT EXISTS review_matches (id INTEGER PRIMARY KEY, start INTEGER NOT NULL, rw INTEGER NOT NULL, avg INTEGER)');
-  try { await executeQuery(env, usage, 'ALTER TABLE review_matches ADD COLUMN has_parsed INTEGER NOT NULL DEFAULT 0'); } catch (e) { /* column already exists */ }
+  await ensureColumn(env, usage, 'review_matches', 'has_parsed', 'has_parsed INTEGER NOT NULL DEFAULT 0');
   await executeQuery(env, usage, 'CREATE TABLE IF NOT EXISTS review_players (match_id INTEGER NOT NULL, account_id INTEGER NOT NULL, radiant INTEGER NOT NULL, PRIMARY KEY (match_id, account_id))');
-  try { await executeQuery(env, usage, 'ALTER TABLE review_players ADD COLUMN hero INTEGER'); } catch (e) { /* column already exists */ }
-  try { await executeQuery(env, usage, 'ALTER TABLE review_players ADD COLUMN pos INTEGER'); } catch (e) { /* column already exists */ }
+  await ensureColumn(env, usage, 'review_players', 'hero', 'hero INTEGER');
+  await ensureColumn(env, usage, 'review_players', 'pos', 'pos INTEGER');
   await executeQuery(env, usage, 'CREATE INDEX IF NOT EXISTS review_matches_start ON review_matches (start)');
   await executeQuery(env, usage, 'CREATE TABLE IF NOT EXISTS review_reports (match_id INTEGER NOT NULL, hero TEXT NOT NULL, data TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (match_id, hero))');
   await executeQuery(env, usage, 'CREATE TABLE IF NOT EXISTS plans (key TEXT PRIMARY KEY, data TEXT NOT NULL, at INTEGER NOT NULL)');
