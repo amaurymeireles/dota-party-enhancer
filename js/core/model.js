@@ -332,15 +332,19 @@ function mmr(t,lb){
   if(medal>=8) return 5620+(lb?Math.max(0,3000-lb)/3:0);
   return (medal-1)*770+(Math.max(star,1)-1)*154+77;
 }
-// Insígnia original do app para o rank (cor por faixa + estrelas); não usa a arte oficial do jogo.
+// Insígnia do rank: medalha (arte extraída do jogo) + estrelas de progresso acima. A cor por faixa segue
+// sendo usada no contorno/estrelas, para o caso de a imagem não carregar.
 const TIER_C=['#5b6573','#9a7b55','#8fa0ad','#4fae7f','#3d8fd8','#33b8a8','#d1a93a','#9f8cf0','#e0553a'];
+// Arquivo da medalha por faixa. Immortal (8/9) usa a arte de Divine: o jogo troca o desenho a cada temporada.
+const RANK_IMG=['','herald','guardian','crusader','archon','legend','ancient','divine','divine'];
 function medal(tr,lb){
   const tier=tr?Math.floor(tr/10):0, star=tr?tr%10:0, c=TIER_C[Math.min(tier,8)], name=tier?MEDALS[tier]:t('Sem rank');
-  const L=tier?name[0]:'?';
-  const hex=(r)=>[0,1,2,3,4,5].map(k=>{const a=Math.PI/3*k-Math.PI/2;return `${(24+r*Math.cos(a)).toFixed(1)},${(24+r*Math.sin(a)).toFixed(1)}`}).join(' ');
-  const svg=`<svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="mg${tier}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="${c}" stop-opacity=".55"/></linearGradient></defs><polygon points="${hex(22)}" fill="url(#mg${tier})"/><polygon points="${hex(16.5)}" fill="#12161c" stroke="${c}" stroke-width="1.2" stroke-opacity=".6"/><text x="24" y="24" dy=".36em" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="700" font-size="17" fill="${c}">${L}</text></svg>`;
-  const stars=tier&&tier<8?`<span class="stars">${[1,2,3,4,5].map(k=>`<i class="${k<=star?'on':''}"></i>`).join('')}</span>`:tier>=8&&lb?`<small>${t('#{lb} no ranking',{lb})}</small>`:'';
-  return `<span class="medal" style="--mc:${c}" title="${esc(rankName(tr,lb))}"><span class="mt"><b>${esc(name)}</b>${stars}</span>${svg}</span>`;
+  const full=rankName(tr,lb);
+  if(!tier) return `<span class="medal" style="--mc:${c}" title="${esc(full)}"><span class="mt"><b>${esc(name)}</b></span><span class="mr" aria-hidden="true"><span class="mfa">?</span></span></span>`;
+  const icon=`<img class="mimg" src="img/ranks/${RANK_IMG[Math.min(tier,8)]}.png" alt="" width="56" height="56" loading="lazy" decoding="async" onerror="this.classList.add('off')">`;
+  // Immortal não tem estrelas (o rank é o leaderboard); as demais mostram 1 a 5, acima da medalha.
+  const stars=tier<8?`<span class="stars" role="img" aria-label="${esc(t('{n} de 5 estrelas',{n:star}))}">${[1,2,3,4,5].map(k=>`<i class="${k<=star?'on':''}" aria-hidden="true"></i>`).join('')}</span>`:lb?`<small>${t('#{lb} no ranking',{lb})}</small>`:'';
+  return `<span class="medal" style="--mc:${c}" title="${esc(full)}"><span class="mt"><b>${esc(name)}</b></span><span class="mr">${stars}${icon}<span class="mfa" aria-hidden="true">${esc(name[0])}</span></span></span>`;
 }
 const rankName=(tr,lb)=>!tr?t('Sem rank'):Math.floor(tr/10)>=8?`Immortal${lb?' #'+lb:''}`:`${MEDALS[Math.floor(tr/10)]} ${tr%10}`;
 

@@ -7,6 +7,14 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.41.0] - 2026-12-07
+
+### Novidades
+- **Insígnia de rank com a medalha do jogo:** no lugar do hexágono com a letra e dos pontinhos, a insígnia agora mostra a **medalha** da faixa (Herald a Divine) e, acima dela, as **estrelas** de progresso (1 a 5), desenhadas como estrelas de verdade em vez de bolinhas. Vale para os cards da Análise de Partidas e para os perfis na página Jogadores, que usam o mesmo componente. Immortal continua mostrando a posição no leaderboard (sem estrelas), porque o jogo troca o desenho de Immortal a cada temporada.
+- **Acessibilidade:** as estrelas seguem com nome no `aria-label` (“{n} de 5 estrelas”) e um `title` na insígnia com o rank completo (ex.: “Ancient 2”). Se a imagem da medalha não carregar, aparece uma letra de reserva na cor da faixa, sem quebrar o layout.
+
+**Arquivos novos:** `img/ranks/` com as sete medalhas (`herald.png` … `divine.png`).
+
 ## [2.40.3] - 2026-12-07
 
 ### Correções
