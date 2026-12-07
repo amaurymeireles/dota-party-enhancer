@@ -1,7 +1,5 @@
-// Traduções para o inglês (EN). A chave é o texto em português, exatamente como aparece no código ou no HTML.
-// Para traduzir um texto novo: use t('texto') no JavaScript (ou deixe no HTML fixo) e acrescente a linha aqui.
-// Não traduza termos técnicos do Dota nem o nome Dota Tools: Skill Rating, Carry, Mid, Offlane, Core, GPM, XPM, MMR,
-// ranks e heróis. Menus e títulos têm nome nos dois idiomas (Assistente de Funções = Roles Assistant etc.).
+// core/i18n.js — traduções (PT-BR chave, EN levada) + máquina de idioma.
+// A ordem importa: I18N_EN é lido pela máquina abaixo, por isso vem primeiro.
 const I18N_EN={
 dict:{
 "{n} partida": "{n} match",
@@ -705,3 +703,53 @@ rx:[
  [/^O dota2\.ai respondeu (\d+) sem dados\.$/,m=>`dota2.ai responded ${m[1]} with no data.`],
  [/^Erro no servidor: ([\s\S]*)$/,(m,tw)=>`Server error: ${tw(m[1])}`]
 ]};
+
+
+// ---------- idioma (PT-BR padrão, EN opcional; a escolha fica salva neste navegador) ----------
+// t('texto em português',{var}) devolve o texto no idioma escolhido: o português é a chave e a tradução fica em I18N_EN
+// (no <script> acima). Termos técnicos do Dota e o nome Dota Tools não são traduzidos: Skill Rating, Carry, Mid,
+// Offlane, Core, GPM, XPM, MMR, nomes de rank e de heróis. Menus e títulos seguem o idioma escolhido.
+const EN=I18N_EN.dict, EN_RX=I18N_EN.rx, LANG_KEY='dota-roles-lang';
+let LANG=(()=>{try{return localStorage.getItem(LANG_KEY)==='en'?'en':'pt'}catch(e){return 'pt'}})();
+const LOC=()=>LANG==='en'?'en-US':'pt-BR';
+const fill=(s,v)=>v?s.replace(/\{(\w+)\}/g,(m,k)=>v[k]!=null?v[k]:m):s;
+function t(s,v){return fill(LANG==='en'&&EN[s]!=null?EN[s]:s,v)}
+// Plural: tn(n,'{n} partida','{n} partidas'); {n} sai formatado no idioma.
+const tn=(n,one,many,v)=>t(n===1?one:many,{...v,n:Number(n).toLocaleString(LOC())});
+// Mensagens que o Worker devolve (sempre em português): tradução exata ou por padrão (I18N_EN.rx).
+function tw(s){
+  if(LANG!=='en'||!s) return s; s=String(s);
+  if(EN[s]!=null) return EN[s];
+  for(const [re,f] of EN_RX){const m=s.match(re);if(m)return f(m,tw)}
+  return s;
+}
+// Objeto cujos textos saem traduzidos na leitura (POS[1], SVC_TXT.ok…).
+// Ordinal: 1ª/1º em português, 1st em inglês.
+const ord=(n,g)=>LANG==='en'?n+(({1:'st',2:'nd',3:'rd'})[[11,12,13].includes(n%100)?0:n%10]||'th'):n+(g==='m'?'º':'ª');
+const trObj=o=>new Proxy(o,{get:(x,k)=>typeof x[k]==='string'?t(x[k]):x[k]});
+// Textos fixos do HTML: traduzidos pelo conteúdo (innerHTML ou texto) e atributos, guardando o original para voltar.
+// As áreas preenchidas pelo JavaScript ficam de fora (já usam t()).
+const I18N_SKIP='script,style,#roster,#dots,#count,#progLabel,#progEta,#status,#board,#total,#alts,#matrix,#stats,#rvFilter,#rvSum,#rvMsg,#rvRows,#rdView,#editor,#edMsg,#drRoot,#ugrid,#uNote,#utip,#uCount,#uAt,#uDayPct,#abWeights,#abScale,#abPref,#abConf,#clog,#rotX,#synX,#tokWarn,#sync,[data-svc],[data-ver],[data-lang],[data-ab]';
+const I18N_ATTR=['title','aria-label','placeholder','alt'];
+const i18nOrig=new WeakMap();
+const norm=s=>String(s).replace(/\s+/g,' ').trim();
+function trStatic(el){
+  let o=i18nOrig.get(el);
+  if(!o){o={html:el.innerHTML,attr:{}};for(const a of I18N_ATTR)if(el.hasAttribute(a))o.attr[a]=el.getAttribute(a);i18nOrig.set(el,o)}
+  for(const a in o.attr){const k=norm(o.attr[a]);el.setAttribute(a,LANG==='en'&&EN[k]!=null?EN[k]:o.attr[a])}
+  if(el.matches(I18N_SKIP)) return;
+  const k=norm(o.html);
+  if(EN[k]!=null){el.innerHTML=LANG==='en'?EN[k]:o.html;return}
+  for(const n of [...el.childNodes]){
+    if(n.nodeType===1) trStatic(n);
+    else if(n.nodeType===3){
+      let ot=i18nOrig.get(n); if(ot==null){ot=n.data;i18nOrig.set(n,ot)}
+      const tk=norm(ot); if(!tk||EN[tk]==null) continue;
+      n.data=LANG==='en'?ot.match(/^\s*/)[0]+EN[tk]+ot.match(/\s*$/)[0]:ot;
+    }
+  }
+}
+// Traduções para o inglês (EN). A chave é o texto em português, exatamente como aparece no código ou no HTML.
+// Para traduzir um texto novo: use t('texto') no JavaScript (ou deixe no HTML fixo) e acrescente a linha aqui.
+// Não traduza termos técnicos do Dota nem o nome Dota Tools: Skill Rating, Carry, Mid, Offlane, Core, GPM, XPM, MMR,
+// ranks e heróis. Menus e títulos têm nome nos dois idiomas (Assistente de Funções = Roles Assistant etc.).

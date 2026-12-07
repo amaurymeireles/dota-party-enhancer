@@ -266,8 +266,20 @@
 </main>
 </div>
 
-<script src="js/i18n.js"></script>
-<script src="js/router.js"></script>
+<!-- core: tradução, configuração, helpers, dados e estado compartilhados -->
+<script src="js/core/i18n.js"></script>
+<script src="js/core/config.js"></script>
+<script src="js/core/dom.js"></script>
+<script src="js/core/model.js"></script>
+<script src="js/core/app.js"></script>
+<script src="js/core/router.js"></script>
+<!-- funcionalidades: cada assistente/tela -->
+<script src="js/features/roles.js"></script>
+<script src="js/features/players.js"></script>
+<script src="js/features/match-review.js"></script>
+<script src="js/features/usage.js"></script>
+<script src="js/features/draft.js"></script>
+<!-- app: iniciação (carrega por último) -->
 <script src="js/app.js"></script>
 </body>
 </html>

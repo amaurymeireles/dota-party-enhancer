@@ -8,7 +8,17 @@ O repositório agora se chama `dota-tools` (antes `dota-roles-assistant`). O Wor
 
 ## Rodando o app localmente
 
-O frontend não tem build nem dependências — é só HTML, CSS e JavaScript estáticos (`index.html`, `css/` e `js/`). Por padrão ele fala com o Worker já publicado (`STEAM_PROXY`), então a interface já funciona de verdade, sem subir nada local.
+O frontend não tem build nem dependências — é só HTML, CSS e JavaScript estáticos. A ordem de carregamento é definida em `index.html` (veja abaixo); não reordene os `<script>` sem conferir as dependências.
+
+**Estrutura do frontend:**
+
+| Caminho | Conteúdo |
+|---|---|
+| `js/core/` | Base do app: `i18n.js` (traduções e máquina de idioma), `config.js` (constantes e configuração), `dom.js` (helpers de DOM), `model.js` (dados e motor de cálculo), `app.js` (estado compartilhado e serviços) e `router.js` |
+| `js/features/` | Cada funcionalidade: `roles.js` (Assistente de Funções), `draft.js` (Assistente de Seleção), `match-review.js` (Análise de Partidas e relatórios do dota2.ai), `players.js` (jogadores e editor) e `usage.js` (Consumo, Novidades e Sobre) |
+| `js/app.js` | Inicialização do app e seletor de idioma (carrega por último) |
+
+Por padrão ele fala com o Worker já publicado (`STEAM_PROXY`), então a interface já funciona de verdade, sem subir nada local.
 
 **Frontend (usar o app ou mexer na interface):**
 
@@ -23,7 +33,7 @@ O frontend não tem build nem dependências — é só HTML, CSS e JavaScript es
 2. `cd worker`
 3. Para nomes e avatares da Steam, crie `worker/.dev.vars` com `STEAM_KEY=sua_chave` (não comite esse arquivo).
 4. Rode `npx wrangler dev` → Worker em `http://localhost:8787`. O D1 é simulado, pelo binding de `worker/wrangler.toml`.
-5. Para o frontend usar esse Worker, troque `STEAM_PROXY` para `http://localhost:8787`no começo de `js/app.js` (configuração só pelo código-fonte; não comite).
+5. Para o frontend usar esse Worker, troque `STEAM_PROXY` para `http://localhost:8787`no início de `js/core/config.js` (configuração só pelo código-fonte; não comite).
  
 Quase todas as rotas do Worker funcionam sem segredo; só a busca de perfil da Steam depende da `STEAM_KEY`.
 
@@ -38,7 +48,7 @@ Quase todas as rotas do Worker funcionam sem segredo; só a busca de perfil da S
 
 O app funciona em português (padrão) e inglês. O idioma é escolhido em **Configurações → Idioma** ou no seletor com bandeiras **PT-BR | EN** no canto superior direito e fica salvo no navegador (`dota-roles-lang`). Termos técnicos do Dota (Carry, Mid, Offlane, GPM, XPM, MMR, Skill Rating, ranks, heróis) e o nome Dota Tools não são traduzidos. Menus e títulos seguem o idioma: Assistente de Funções / Roles Assistant, Assistente de Seleção / Draft Assistant, Análise de Partidas / Match Review, Configurações / Settings, Jogadores / Players, Consumo / Usage, Sobre / About.
 
-Para traduzir um texto novo: no JavaScript, use `t('texto em português')` (com `{n}` para partes variáveis e `tn(n, singular, plural)` para plurais); no HTML fixo, basta escrever em português. Depois, acrescente a tradução em `I18N_EN` (em `js/i18n.js`), com o texto em português como chave. Mensagens de erro do Worker continuam em português e são traduzidas no navegador pela mesma tabela.
+Para traduzir um texto novo: no JavaScript, use `t('texto em português')` (com `{n}` para partes variáveis e `tn(n, singular, plural)` para plurais); no HTML fixo, basta escrever em português. Depois, acrescente a tradução em `I18N_EN` (em `js/core/i18n.js`), com o texto em português como chave. Mensagens de erro do Worker continuam em português e são traduzidas no navegador pela mesma tabela.
 
 ## Como a nota é calculada
 
@@ -70,7 +80,7 @@ Acima da lista de serviços, o rodapé mostra se o **Dota 2** está no ar. O Wor
 
 Indica os melhores heróis para cada posição durante a seleção. A composição (jogador por posição) vem do botão **Escolher composição** do Assistente de Funções (segurar 1,2 s para confirmar) ou é montada à mão nos seletores de cada posição.
 
-A tela segue o **Ranked All Pick** (`DR_ROUNDS` em `js/app.js`): 3 rounds de picks, 2-2-1 para cada time. Em cada round os dois times escolhem ao mesmo tempo e os heróis do inimigo só aparecem quando o round termina, então não existe first pick. O time de cada herói adicionado vem do passo do fluxo: em cada round, primeiro os picks do seu time e depois os do inimigo. Os bans (16 por partida, entre votação e bans automáticos) são opcionais, pelo botão **+ Ban**. O Captains Mode saiu na v2.27.1 porque o grupo quase não joga esse modo.
+A tela segue o **Ranked All Pick** (`DR_ROUNDS` em `js/features/draft.js`): 3 rounds de picks, 2-2-1 para cada time. Em cada round os dois times escolhem ao mesmo tempo e os heróis do inimigo só aparecem quando o round termina, então não existe first pick. O time de cada herói adicionado vem do passo do fluxo: em cada round, primeiro os picks do seu time e depois os do inimigo. Os bans (16 por partida, entre votação e bans automáticos) são opcionais, pelo botão **+ Ban**. O Captains Mode saiu na v2.27.1 porque o grupo quase não joga esse modo.
 
 A tela segue o passo a passo da seleção e mostra só a seção do passo atual, no topo: (1) se faltar jogador em alguma posição, **Quem joga em cada posição** (cada seletor lista as contas Steam do grupo, pelo apelido, e **Outro**; as sugestões usam os heróis e o rank da conta escolhida; para quem é de fora e completa o time de 5; vindo do Assistente de Funções, as posições sem jogador do grupo já entram como Outro); (2) na vez do seu time, **Melhores picks por posição**, com **Escolher outro herói** para abrir a lista completa; (3) depois dos picks do seu time no round, a lista de heróis para marcar os picks do inimigo. Os passos 2 e 3 se repetem a cada round. Do passo 2 até o fim, um card compacto, suspenso na parte inferior da tela, mostra em uma linha os picks dos dois times por round (a vaga atual pulsa na cor do time), os bans (ícone de proibido, um por vez) e os botões de ícone Jogadores (volta ao passo 1 para trocar alguém), Desfazer e Recomeçar. Na seleção concluída, os heróis do inimigo aparecem na posição mais provável: a combinação de posições com o maior encaixe somado pelas lanes do OpenDota e pelos papéis core/suporte (`drEnemyPos`). A troca de passo e a troca de tela no app são animadas com View Transitions (sem a API, só a seção nova entra animada) e respeitam `prefers-reduced-motion`.
 
@@ -139,7 +149,7 @@ Os números do Worker ficam na tabela `usage` do D1 (uma linha por dia UTC). Sã
 
 ## Padrões de interface
 
-- **Carregamento:** enquanto um dado ainda não chegou, a tela mostra um bloco piscando no lugar dele (função `SK` em `js/app.js` e a classe `.sk` em `css/app.css`), nunca um campo vazio ou um texto provisório. Se o carregamento falhar, o bloco dá lugar a uma mensagem de erro.
+- **Carregamento:** enquanto um dado ainda não chegou, a tela mostra um bloco piscando no lugar dele (função `SK` em `js/core/dom.js` e a classe `.sk` em `css/app.css`), nunca um campo vazio ou um texto provisório. Se o carregamento falhar, o bloco dá lugar a uma mensagem de erro.
 - **Cards:** estrutura fixa e mesma altura entre cards lado a lado.
 - As demais convenções (versão, histórico, segurança) estão em [`CLAUDE.md`](CLAUDE.md).
 
@@ -151,7 +161,7 @@ Os números do Worker ficam na tabela `usage` do D1 (uma linha por dia UTC). Sã
 
 ## Configuração (só pelo código-fonte)
 
-Tudo fica no começo de `js/app.js`:
+Tudo fica em `js/core/config.js`:
 
 | Constante | Para que serve |
 |---|---|
@@ -169,7 +179,7 @@ O código está em [`worker/src/`](worker/src/). A chave da Steam fica só no se
 
 A lista de jogadores fica num banco D1 ligado ao Worker. Cada jogador tem nome, ordem de preferência e uma ou mais contas, informadas só pelo link do perfil da Steam (`steamcommunity.com/id/…` ou `/profiles/…`). O nome exibido é sempre o nome atual na Steam. A preferência é definida arrastando os cards das posições (ou com as setas ← → do teclado), da mais para a menos preferida. Qualquer pessoa com o link pode adicionar, editar ou remover jogadores em **Jogadores**, e as mudanças aparecem para todos em poucos segundos (o app verifica a cada 4 s enquanto a aba está aberta).
 
-`DEFAULT_PLAYERS` em `js/app.js` é a lista padrão de segurança. Se o banco estiver vazio, o app recria a lista a partir dela. Para voltar a essa lista um dia, rode no console do D1 (Cloudflare → Storage & Databases → D1 → seu banco → Console):
+`DEFAULT_PLAYERS` em `js/core/config.js` é a lista padrão de segurança. Se o banco estiver vazio, o app recria a lista a partir dela. Para voltar a essa lista um dia, rode no console do D1 (Cloudflare → Storage & Databases → D1 → seu banco → Console):
 
 ```sql
 DELETE FROM players;
