@@ -73,7 +73,7 @@ const DEFAULT_PLAYERS=[
 // Versão do app: atualizada a cada mudança publicada (MAJOR.MINOR.PATCH) e mostrada no rodapé.
 const APP_VERSION='2.39.3', APP_DATE='2026-12-05';
 // Configuração (só pelo código-fonte)
-const STEAM_PROXY='http://localhost:8787'; // Cloudflare Worker em worker/steam-proxy.js
+const STEAM_PROXY='https://steam-proxy.amaurymeireles.workers.dev'; // Cloudflare Worker em worker/steam-proxy.js
 const OPENDOTA_KEY=''; // opcional; a página é pública, então qualquer chave aqui fica visível
 const DEFAULT_SETTINGS={w:{pref:35,perf:25,exp:20,rank:10,rot:10,syn:10},days:90,limit:100,ranked:true,rot:false,syn:false};
 
