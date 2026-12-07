@@ -1,0 +1,12 @@
+{
+  "name": "dota-worker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Cloudflare Worker do Dota Roles Assistant (backend em worker/src/). Sem dependências.",
+  "scripts": {
+    "test": "node test/route-parity.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
