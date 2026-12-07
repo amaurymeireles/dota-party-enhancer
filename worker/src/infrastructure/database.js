@@ -43,6 +43,6 @@ export async function persistUsageMetrics(env, usage) {
     await initializeTables(env, usage);
     await env.DB.prepare(
       'INSERT INTO usage (day, req, steam, d1r, d1w, stratz, d2ai, d2rv, d2lim) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(day) DO UPDATE SET req = req + excluded.req, steam = steam + excluded.steam, d1r = d1r + excluded.d1r, d1w = d1w + excluded.d1w, stratz = stratz + excluded.stratz, d2ai = d2ai + excluded.d2ai, d2rv = d2rv + excluded.d2rv, d2lim = d2lim + excluded.d2lim'
-    ).bind(getCurrentDateString(), usage.req, usage.steam, usage.d1r + 1, usage.d1w + 1, usage.stratz, usage.d2ai, usage.d2rv, usage.d2lim).run();
+    ).bind(getCurrentDateString(), usage.req, usage.steam, usage.d1r, usage.d1w, usage.stratz, usage.d2ai, usage.d2rv, usage.d2lim).run();
   } catch (e) { /* usage recording never fails the request */ }
 }

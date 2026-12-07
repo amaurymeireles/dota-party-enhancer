@@ -1,0 +1,215 @@
+#!/usr/bin/env node
+// Route-parity test for the backend refactor.
+//
+// Proves the refactored worker (worker/src/index.js + worker/src/routes/*) exposes
+// the SAME routes as the original monolith (worker/steam-proxy.js on `main`,
+// commit aa2917c), so the behavior-preserving split is checkable. It fails
+// (non-zero exit) per route if any dispatch pattern was dropped, renamed, added,
+// or changed.
+//
+// Dependency-free and self-contained: run with `node`, no package.json, no test
+// framework. Reads the refactored router from the working tree and the original
+// monolith from git (`git show aa2917c:worker/steam-proxy.js`). If git is not
+// available it still runs the required-coverage checks against the refactor and
+// reports that the git-backed parity compare was skipped.
+//
+// Run:
+//   node worker/test/route-parity.mjs
+//
+// Exit: 0 = all routes match the original; 1 = a route differs or is missing.
+//
+// NOTE: the two prior fixes (database.js d1r/d1w, duos.js persistUsageMetrics,
+// dota2ai-api.js 429) are unrelated to routing and intentionally not checked here.
+
+import { execSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const REFACTORED = join(ROOT, 'worker', 'src', 'index.js');
+const ORIGINAL_COMMIT = 'aa2917c';
+const ORIGINAL_PATH = 'worker/steam-proxy.js';
+
+// ---------------------------------------------------------------------------
+// Source extraction
+// ---------------------------------------------------------------------------
+
+// Isolate the body of `async fetch(...) { ... }` (where the route dispatch lives).
+// The original monolith also has internal validation regexes in other functions;
+// scoping to the fetch body keeps parity focused on routing.
+function fetchBody(source) {
+  const idx = source.indexOf('async fetch');
+  if (idx < 0) return source;
+  const open = source.indexOf('{', idx);
+  let depth = 0, i = open;
+  while (i < source.length) {
+    const c = source[i];
+    if (c === '{') depth++;
+    else if (c === '}') { depth--; if (depth === 0) return source.slice(idx, i + 1); }
+    i++;
+  }
+  return source.slice(idx);
+}
+
+// Extract the path-dispatch regex literals from a fetch body:
+//   `pathname.match(/.../)`   → regex follows `.match(`
+//   `/.../.test(pathname)`    → regex precedes `.test(`
+// Handles escaped slashes (`\ /`) correctly.
+function routePatterns(source) {
+  const patterns = [];
+  const re = /\bmatch\(|\.test\(/g;
+  let m;
+  while ((m = re.exec(source)) !== null) {
+    const kind = m[0].includes('match') ? 'match' : 'test';
+    if (kind === 'match') {
+      const st = m.index + m[0].indexOf('(');
+      const open = source.indexOf('/', st + 1);
+      if (open < 0) continue;
+      let i = open + 1, esc = false, found = -1;
+      while (i < source.length) {
+        const ch = source[i];
+        if (esc) { esc = false; i++; continue; }
+        if (ch === '\\') { esc = true; i++; continue; }
+        if (ch === '/') { found = i; break; }
+        i++;
+      }
+      if (found > 0) patterns.push(source.slice(open, found + 1));
+    } else {
+      const endSlash = m.index - 1;           // char before `.test(` should be the closing `/`
+      if (endSlash < 0 || source[endSlash] !== '/') continue;
+      let open = null;
+      for (let j = endSlash - 1; j >= 0; j--) {
+        const ch = source[j];
+        if (ch === '/' && source[j - 1] !== '\\') { open = j; break; }
+      }
+      if (open !== null) patterns.push(source.slice(open, endSlash + 1));
+    }
+  }
+  return patterns;
+}
+
+// Normalize a route pattern for friendly reporting (not for strict equality —
+// parity is byte-exact on the dispatch regexes).
+function norm(p) {
+  return p
+    .replace(/\/[a-z]*$/, '')
+    .replace(/^\/\^?/, '')
+    .replace(/\\\//g, '/')
+    .replace(/\?/g, '')
+    .replace(/\$/g, '');
+}
+
+// ---------------------------------------------------------------------------
+// Load
+// ---------------------------------------------------------------------------
+
+const refactored = readFileSync(REFACTORED, 'utf8');
+let original = null;
+try {
+  original = execSync(`git show ${ORIGINAL_COMMIT}:${ORIGINAL_PATH}`, { cwd: ROOT, maxBuffer: 5 * 1024 * 1024 }).toString();
+} catch (e) {
+  // eslint-disable-next-line no-console
+  console.log(`NOTE  original monolith not loadable from git (${ORIGINAL_COMMIT}:${ORIGINAL_PATH}): ${(e.message || '').trim()}`);
+}
+
+let failures = 0;
+function check(name, pass, detail = '') {
+  // eslint-disable-next-line no-console
+  console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? '  — ' + detail : ''}`);
+  if (!pass) failures++;
+}
+
+// ---------------------------------------------------------------------------
+// Required route coverage in the refactored router
+// ---------------------------------------------------------------------------
+
+check('refactored router defines fetch handler', /async fetch\(/.test(refactored));
+check('refactored router defines scheduled/cron handler', /async\s+scheduled\(/.test(refactored),
+  'collectDuoPublicMatches cron');
+check('refactored router handles OPTIONS/CORS', /method\s*===\s*'OPTIONS'/.test(refactored));
+
+const refPatterns = routePatterns(fetchBody(refactored));
+const refToks = refPatterns.map(norm);
+
+// Signal routes that must be present (path tokens expected inside the refactor's
+// dispatch regexes).
+const required = [
+  ['/players (GET list, PUT, DELETE)', '/players'],
+  ['/usage', '/usage'],
+  ['/dota2', '/dota2'],
+  ['/bench', '/bench'],
+  ['/history', '/history'],
+  ['/reviews', '/reviews'],
+  ['/plan', '/plan'],
+  ['/duos', '/duos'],
+  ['/d2ai/<id>/(scoreboard|status|prepare|review)', '/d2ai'],
+];
+for (const [label, token] of required) {
+  const present = refToks.some(t => t.includes(token) || token.includes(t === '' ? token : t));
+  check(`required: ${label}`, present,
+    present ? '' : `no dispatch matches '${token}' in ${REFACTORED}`);
+}
+
+// /players supports GET (list), PUT, DELETE — dispatched inside its route handler
+// (handlePlayerRequests in routes/players.js), not in the router regexes. Verify
+// the handler branches for all three methods exist where applicable.
+const playersFile = join(ROOT, 'worker', 'src', 'routes', 'players.js');
+try {
+  const pw = readFileSync(playersFile, 'utf8');
+  const methods = { GET: /method\s*===\s*'GET'/, PUT: /method\s*===\s*'PUT'/, DELETE: /method\s*===\s*'DELETE'/ };
+  const all = Object.entries(methods).every(([m, re]) => re.test(pw));
+  check('required: /players routes GET/PUT/DELETE methods', all,
+    all ? 'players.js dispatches on GET/PUT/DELETE' : 'a player method branch missing in ' + playersFile);
+} catch (e) {
+  check('required: /players routes GET/PUT/DELETE methods', false,
+    'could not read ' + playersFile);
+}
+
+// ---------------------------------------------------------------------------
+// Parity vs original monolith (git main@aa2917c)
+// ---------------------------------------------------------------------------
+
+if (!original) {
+  check('parity vs original monolith', false, 'original source unavailable — could not compare');
+} else {
+  const origPatterns = routePatterns(fetchBody(original));
+  const origToks = origPatterns.map(norm);
+
+  check('parity: same number of dispatched routes', origPatterns.length === refPatterns.length,
+    `original=${origPatterns.length} refactored=${refPatterns.length}`);
+
+  check('parity: dispatch regexes match original exactly (order preserved)',
+    origPatterns.length === refPatterns.length &&
+      origPatterns.every((p, i) => p === refPatterns[i]),
+    refPatterns.length === origPatterns.length
+      ? 'verified byte-identical'
+      : 'counts differ — see above');
+
+  // Absent strict match, still surface which tokens differ.
+  const missing = origToks.filter(o => o && !refToks.some(t => t === o || (t && o && (t.includes(o) || o.includes(t)))));
+  const extra = refToks.filter(r => r && !origToks.some(o => o === r || (o && (o.includes(r) || r.includes(o)))));
+  check('parity: every original route present in refactor', missing.length === 0,
+    missing.length ? 'missing: ' + missing.join(' | ') : '');
+  check('parity: refactored adds no route beyond original', extra.length === 0,
+    extra.length ? 'unexpected: ' + extra.join(' | ') : '');
+
+  check('parity: original handles OPTIONS/CORS', /method\s*===\s*'OPTIONS'/.test(original));
+  check('parity: original has scheduled/cron handler', /async\s+scheduled\(/.test(original));
+}
+
+// ---------------------------------------------------------------------------
+// Report
+// ---------------------------------------------------------------------------
+
+// eslint-disable-next-line no-console
+console.log('');
+if (failures > 0) {
+  // eslint-disable-next-line no-console
+  console.log(`Route parity: ${failures} check(s) FAILED — the refactored worker may have dropped/changed a route.`);
+  process.exit(1);
+} else {
+  // eslint-disable-next-line no-console
+  console.log('Route parity: ALL PASSED — refactored worker exposes the same routes as the original monolith (main@aa2917c).');
+  process.exit(0);
+}

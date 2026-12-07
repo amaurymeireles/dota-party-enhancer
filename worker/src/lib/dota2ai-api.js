@@ -16,8 +16,8 @@ export async function fetchFromDota2Ai(usage, path, requestInit) {
   }
   const body = await response.json().catch(() => null);
   const retryAfter = response.headers.get('retry-after');
-  if (response.status === 429) usage.d2lim++;
   if (response.status === 429) {
+    usage.d2lim++;
     return { status: 429, body: { error: 'Limite de análises do dota2.ai atingido.', retry_after: retryAfter ? Number(retryAfter) || null : null } };
   }
   if (!body) {
