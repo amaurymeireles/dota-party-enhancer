@@ -20,13 +20,13 @@ export async function handleReviewRequests(request, env, url, usage) {
     const playersData = [];
     for (const match of (body && Array.isArray(body.matches) ? body.matches : []).slice(0, REVIEW_MAX_MATCHES)) {
       if (!Array.isArray(match)) continue;
-      const [matchId, startTime, radiantWin, averageRank, players] = match;
+      const [matchId, startTime, radiantWin, averageRank, players, hasParsed] = match;
       if (!isIntegerInRange(matchId, 1, 1e13) || !isIntegerInRange(startTime, cutoffTimestamp, now + 3600) || !(radiantWin === 0 || radiantWin === 1) || !Array.isArray(players)) continue;
       const validPlayers = players.slice(0, 10).filter(player =>
         Array.isArray(player) && (isIntegerInRange(player[0], 1, 4294967295) || isIntegerInRange(player[0], -10, -1)) && (player[1] === 0 || player[1] === 1)
       );
       if (!validPlayers.length) continue;
-      matchesData.push([matchId, startTime, radiantWin, isIntegerInRange(averageRank, 10, 99) ? averageRank : null]);
+      matchesData.push([matchId, startTime, radiantWin, isIntegerInRange(averageRank, 10, 99) ? averageRank : null, hasParsed === 1 ? 1 : 0]);
       for (const player of validPlayers) {
         playersData.push([matchId, player[0], player[1], isIntegerInRange(player[2], 1, 1000) ? player[2] : null, isIntegerInRange(player[3], 1, 5) ? player[3] : null]);
       }
@@ -34,9 +34,9 @@ export async function handleReviewRequests(request, env, url, usage) {
 
     if (matchesData.length) {
       await executeQuery(env, usage,
-        `INSERT INTO review_matches (id, start, rw, avg)
-         SELECT json_extract(value, '$[0]'), json_extract(value, '$[1]'), json_extract(value, '$[2]'), json_extract(value, '$[3]') FROM json_each(?) WHERE true
-         ON CONFLICT(id) DO UPDATE SET avg = excluded.avg WHERE excluded.avg IS NOT NULL AND review_matches.avg IS NOT excluded.avg`,
+        `INSERT INTO review_matches (id, start, rw, avg, has_parsed)
+         SELECT json_extract(value, '$[0]'), json_extract(value, '$[1]'), json_extract(value, '$[2]'), json_extract(value, '$[3]'), json_extract(value, '$[4]') FROM json_each(?) WHERE true
+         ON CONFLICT(id) DO UPDATE SET avg = excluded.avg, has_parsed = CASE WHEN excluded.has_parsed = 1 THEN 1 ELSE review_matches.has_parsed END WHERE (excluded.avg IS NOT NULL AND review_matches.avg IS NOT excluded.avg) OR excluded.has_parsed = 1`,
         JSON.stringify(matchesData)
       );
       await executeQuery(env, usage,
@@ -55,7 +55,7 @@ export async function handleReviewRequests(request, env, url, usage) {
 
   if (request.method === 'GET') {
     const rows = await executeQuery(env, usage,
-      `SELECT m.id, m.start, m.rw, m.avg, p.account_id, p.radiant, p.hero, p.pos FROM review_matches m
+      `SELECT m.id, m.start, m.rw, m.avg, m.has_parsed, p.account_id, p.radiant, p.hero, p.pos FROM review_matches m
        JOIN review_players p ON p.match_id = m.id WHERE m.start >= ? ORDER BY m.start DESC, m.id`,
       cutoffTimestamp
     );
@@ -64,7 +64,7 @@ export async function handleReviewRequests(request, env, url, usage) {
     for (const row of rows) {
       let matchEntry = matchMap.get(row.id);
       if (!matchEntry) {
-        matchEntry = [row.id, row.start, row.rw, row.avg, []];
+        matchEntry = [row.id, row.start, row.rw, row.avg, [], row.has_parsed];
         matchMap.set(row.id, matchEntry);
         output.push(matchEntry);
       }

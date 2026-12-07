@@ -26,6 +26,7 @@ export async function initializeTables(env, usage) {
   await executeQuery(env, usage, 'CREATE TABLE IF NOT EXISTS bench (hero INTEGER PRIMARY KEY, data TEXT NOT NULL, at INTEGER NOT NULL)');
   await executeQuery(env, usage, 'CREATE TABLE IF NOT EXISTS history (id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, data TEXT NOT NULL)');
   await executeQuery(env, usage, 'CREATE TABLE IF NOT EXISTS review_matches (id INTEGER PRIMARY KEY, start INTEGER NOT NULL, rw INTEGER NOT NULL, avg INTEGER)');
+  try { await executeQuery(env, usage, 'ALTER TABLE review_matches ADD COLUMN has_parsed INTEGER NOT NULL DEFAULT 0'); } catch (e) { /* column already exists */ }
   await executeQuery(env, usage, 'CREATE TABLE IF NOT EXISTS review_players (match_id INTEGER NOT NULL, account_id INTEGER NOT NULL, radiant INTEGER NOT NULL, PRIMARY KEY (match_id, account_id))');
   try { await executeQuery(env, usage, 'ALTER TABLE review_players ADD COLUMN hero INTEGER'); } catch (e) { /* column already exists */ }
   try { await executeQuery(env, usage, 'ALTER TABLE review_players ADD COLUMN pos INTEGER'); } catch (e) { /* column already exists */ }

@@ -189,6 +189,9 @@ function renderReview(){
 async function loadReviews(){
   try{const j=await workerGet('/reviews');
     if(!Array.isArray(j.rows)){rv.old=true;rv.remote=null}else{rv.old=false;rv.remote=rvFresh(j.rows);rv.at=rv.at||Date.now()}
+    // Phase A: o Worker devolve has_parsed por partida (índice 5, 1=analisada). Estas partidas já têm as posições
+    // guardadas; não precisam buscar /matches/{id} de novo nas próximas atualizações.
+    rv.parsed=new Set((rv.remote||[]).filter(m=>m[5]===1).map(m=>m[0]));
     rv.err='';
   }catch(e){rv.err=e.message}
   renderReview();
@@ -213,12 +216,19 @@ async function refreshReviews(){
       }catch(e){fails.push(rvAccounts().get(acc).p.name);if(e.rate){fails.push(...accs.slice(k).map(x=>rvAccounts().get(x).p.name));break}}
     }
     let all=rvMerge(rv.remote||[],rv.local,got).filter(m=>m[1]>=rvCut());
+    // Phase B: partidas já analisadas (has_parsed=1) não precisam de /matches/{id} de novo.
+    // Usa o conjunto montado em loadReviews (rv.parsed); reconstrói por segurança se ainda não existir.
+    const parsedMatches=rv.parsed instanceof Set?rv.parsed:new Set((rv.remote||[]).filter(m=>m[5]===1).map(m=>m[0]));
+    // has_parsed que vamos mandar ao Worker no POST (6º elemento de cada partida). Começa pelo que o GET já trouxe.
+    const hasParsedOf=new Map(); for(const m of (rv.remote||[])) hasParsedOf.set(m[0], m[5]===1?1:0);
     // Nível médio que o OpenDota não trouxe na lista: calcula pelos ranks dos jogadores da partida (poucas por vez).
+    // (Se rvMerge já trouxe o nível médio do rv.remote, m[3]!=null e a partida nem entra em noAvg.)
     const noAvg=all.filter(m=>m[3]==null&&!rv.avgTried.has(m[0])).slice(0,RV_AVG_PER_RUN);
     let n=0;
     for(const m of noAvg){
       say(t('Calculando o nível médio: partida {i} de {n}…',{i:++n,n:noAvg.length})); rv.avgTried.add(m[0]);
       try{const d=await api(`/matches/${m[0]}`);
+        if(d&&d.od_data) hasParsedOf.set(m[0], d.od_data.has_parsed===true?1:0);
         const t=Number.isInteger(d.average_rank)&&d.average_rank>=10?d.average_rank:tierFromMmr(avgN((d.players||[]).map(p=>mmr(p.rank_tier))));
         if(t){m[3]=t;const g=got.find(x=>x[0]===m[0]);if(g)g[3]=t;else got.push([m[0],m[1],m[2],t,m[4].filter(p=>p[0]>0).slice(0,1)])}
       }catch(e){if(e.rate)break}
@@ -230,7 +240,8 @@ async function refreshReviews(){
     const grp=rvAccounts();
     const full=m=>{const sides=new Set(m[4].filter(p=>p[0]>0).map(p=>p[1]));return [...sides].every(sd=>m[4].filter(p=>p[1]===sd).length>=5)};
     const done=new Set(all.filter(m=>m[4].every(p=>p[3]!=null)&&full(m)).map(m=>m[0]));
-    const needPos=fresh.filter(m=>!done.has(m[0])).slice(0,RV_POS_PER_RUN);
+    // Pula partidas já analisadas: as posições/jogadores já estão no Worker (rv.remote).
+    const needPos=fresh.filter(m=>!done.has(m[0])&&!parsedMatches.has(m[0])).slice(0,RV_POS_PER_RUN);
     const okPos=x=>Number.isInteger(x)&&x>=1&&x<=5?x:null;
     let np=0;
     for(const m of needPos){
@@ -238,6 +249,7 @@ async function refreshReviews(){
       try{
         const d=await api(`/matches/${m[0]}`);
         const od=d&&d.od_data, parsed=!!(od&&od.has_parsed===true);
+        if(od) hasParsedOf.set(m[0], parsed?1:0);
         const dp=(d.players||[]).filter(x=>Number.isInteger(x.player_slot));
         const rad=x=>x.player_slot<128?1:0, slot=x=>x.player_slot<128?x.player_slot+1:x.player_slot-127;
         // jogador do grupo na partida: pela conta ou, se o perfil for privado, pelo lado + herói
@@ -264,7 +276,7 @@ async function refreshReviews(){
     }
     // envia ao Worker só o que é novo ou mudou
     const known=new Map((rv.remote||[]).map(m=>[m[0],m]));
-    const send=fresh.filter(m=>{const o=known.get(m[0]);return !o||(m[3]!=null&&o[3]==null)||m[4].some(p=>{const x=o[4].find(x=>x[0]===p[0]);return !x||(p[2]!=null&&x[2]==null)||(p[3]!=null&&x[3]==null)})});
+    const send=fresh.filter(m=>{const o=known.get(m[0]);return !o||(m[3]!=null&&o[3]==null)||m[4].some(p=>{const x=o[4].find(x=>x[0]===p[0]);return !x||(p[2]!=null&&x[2]==null)||(p[3]!=null&&x[3]==null)})}).map(m=>[...m, hasParsedOf.get(m[0])===1?1:0]);
     rv.local=rvMerge(rv.local,fresh).filter(m=>m[1]>=rvCut()); save(RV_KEY,rv.local);
     let saveErr='';
     if(send.length&&!rv.old){
