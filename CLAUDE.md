@@ -23,4 +23,4 @@ Regras para qualquer mudança no Roles Assistant.
 
 ## Worker
 - Mudanças no app que dependem do Worker devem funcionar (com aviso claro) enquanto o Worker publicado ainda for a versão anterior.
-- Toda rota nova vai no comentário do topo de `worker/steam-proxy.js` e no README.
+- Toda rota nova vai no comentário do topo de `worker/src/index.js` e no README.
