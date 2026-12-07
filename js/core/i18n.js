@@ -39,6 +39,7 @@ dict:{
 "Baixando referências de heróis do OpenDota ({i}/{n})…": "Downloading hero benchmarks from OpenDota ({i}/{n})…",
 "Sem rank": "Unranked",
 "#{lb} no ranking": "#{lb} on the leaderboard",
+"{n} de 5 estrelas": "{n} of 5 stars",
 "Sem conta": "No account",
 "Perfil não resolvido": "Profile not resolved",
 "Não consegui consultar a sequência de vitórias e derrotas desta conta no OpenDota. Tento de novo na próxima atualização.": "Could not get this account's win or loss streak from OpenDota. I will try again on the next update.",

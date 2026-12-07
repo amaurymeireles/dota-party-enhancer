@@ -39,7 +39,7 @@ const DEFAULT_PLAYERS=[
  {name:'Zanadreis',prefs:[2,4,5,3,1],accounts:[{url:'https://steamcommunity.com/id/zanadreis/'}]}
 ];
 // Versão do app: atualizada a cada mudança publicada (MAJOR.MINOR.PATCH) e mostrada no rodapé.
-const APP_VERSION='2.40.3', APP_DATE='2026-12-07';
+const APP_VERSION='2.41.0', APP_DATE='2026-12-07';
 // Configuração (só pelo código-fonte)
 const STEAM_PROXY='https://steam-proxy.amaurymeireles.workers.dev'; // Cloudflare Worker em worker/src/ (rotas em worker/src/routes/)
 const OPENDOTA_KEY=''; // opcional; a página é pública, então qualquer chave aqui fica visível
