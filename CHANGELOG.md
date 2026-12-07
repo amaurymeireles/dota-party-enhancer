@@ -7,6 +7,11 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.40.3] - 2026-12-07
+
+### Correções
+- **Jogador duplicado nos cards da Análise de Partidas:** quando o casamento por herói pegava a linha errada, o mesmo jogador podia aparecer duas vezes na partida (a linha real da conta e um slot de fora com id negativo, mesmo herói e mesmo lado). Como cada chave de conta é diferente, o clone sobrevivia a toda mesclagem do histórico (`rvMerge`). Agora o loop de posições não cria o slot de fora quando o herói já está ocupado por um jogador do grupo no mesmo lado, e o `rvMerge` descarta os clones que já estavam guardados no navegador. Os 7 registros duplicados do banco foram removidos à parte.
+
 ## [2.40.2] - 2026-12-07
 
 ### Novidades
