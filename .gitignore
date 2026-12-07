@@ -1,0 +1,26 @@
+# Segredos locais do Worker (STEAM_KEY, ANTHROPIC_API_KEY, TOKEN_KEY, STRATZ_TOKEN) — nunca comitar
+worker/.dev.vars
+.dev.vars
+
+# Cache local do Cloudflare Wrangler (criado pelo `wrangler dev`)
+.wrangler/
+worker/.wrangler/
+
+# Dependências Node (se o wrangler for instalado localmente)
+node_modules/
+
+# Variáveis de ambiente
+.env
+.env.*
+
+# Arquivos do sistema operacional
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Diretórios de editor/IDE
+.vscode/
+.idea/
+
+# Logs
+*.log
