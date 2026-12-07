@@ -1,11 +1,23 @@
 # Histórico de versões
 
-Todas as mudanças publicadas do Dota Tools (antes Roles Assistant). A versão em uso aparece no rodapé do app (`APP_VERSION` em `index.html`).
+Todas as mudanças publicadas do Dota Tools (antes Roles Assistant). A versão em uso aparece no rodapé do app (`APP_VERSION` em `js/core/config.js`).
 
 Numeração `MAJOR.MINOR.PATCH`:
 - **PATCH** (1.0.**1**): correções e ajustes pequenos.
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
+
+## [2.40.0] - 2026-12-07
+
+### Novidades
+- **Análise de Partidas mais rápida:** o Worker agora guarda se uma partida já foi analisada pelo OpenDota (`has_parsed` na tabela `review_matches`). O app não busca mais os detalhes (`/matches/{id}`) de partidas que já estão completas, reduzindo as chamadas ao OpenDota. A posição dos jogadores e os heróis continuam aparecendo normalmente — só não são baixados de novo a cada visita.
+
+### Refatorações
+- **Worker reorganizado:** o código do Worker saiu de `worker/steam-proxy.js` (arquivo único) para `worker/src/` com as rotas separadas (`routes/players.js`, `reviews.js`, `plan.js`, `duos.js` etc.), infraestrutura (`infrastructure/cors.js`, `database.js`) e bibliotecas (`lib/anthropic.js`, `dota2ai-api.js` etc.).
+- **Frontend modularizado:** `js/app.js` (monólito de 2.625 linhas) foi dividido em `js/core/` (`i18n.js`, `config.js`, `dom.js`, `model.js`, `app.js`, `router.js`) e `js/features/` (`roles.js`, `draft.js`, `match-review.js`, `players.js`, `usage.js`). A ordem de carregamento dos scripts em `index.html` continua a mesma e o app funciona sem build.
+- **CI integrada:** o deploy do Worker agora roda `npm test` (teste de paridade de rotas) e uma checagem de sintaxe antes de publicar. O Worker ganhou `worker/package.json` (name `dota-worker`, engine `node>=18`).
+- **CLAUDE.md atualizado:** agora reflete a estrutura atual do projeto, as localizações corretas de `APP_VERSION` e `SK()`, e inclui uma seção sobre o banco de dados D1.
+- **Schema visual atualizado:** `docs/schema.drawio` agora inclui a coluna `has_parsed` em `review_matches`.
 
 ## [2.39.3] - 2026-12-05
 

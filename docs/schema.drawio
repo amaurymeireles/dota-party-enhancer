@@ -152,7 +152,7 @@
 
         <!-- ================= review_matches ================= -->
         <mxCell id="review_matches" value="review_matches" style="swimlane;html=1;startSize=26;fontStyle=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
-          <mxGeometry x="900" y="90" width="260" height="130" as="geometry" />
+          <mxGeometry x="900" y="90" width="260" height="150" as="geometry" />
         </mxCell>
         <mxCell id="rm_id" value="id : INTEGER  🔑 PK" style="text;html=1;align=left;spacingLeft=6;fontFamily=Courier New;fontSize=11;strokeColor=none;" vertex="1" parent="review_matches">
           <mxGeometry x="0" y="26" width="260" height="20" as="geometry" />
@@ -166,8 +166,11 @@
         <mxCell id="rm_avg" value="avg : INTEGER (nullable)" style="text;html=1;align=left;spacingLeft=6;fontFamily=Courier New;fontSize=11;strokeColor=none;" vertex="1" parent="review_matches">
           <mxGeometry x="0" y="86" width="260" height="20" as="geometry" />
         </mxCell>
-        <mxCell id="rm_note" value="index review_matches_start (start)" style="text;html=1;align=left;spacingLeft=6;fontSize=10;fontColor=#666666;strokeColor=none;" vertex="1" parent="review_matches">
+        <mxCell id="rm_has_parsed" value="has_parsed : INTEGER NOT NULL DEFAULT 0" style="text;html=1;align=left;spacingLeft=6;fontFamily=Courier New;fontSize=11;strokeColor=none;" vertex="1" parent="review_matches">
           <mxGeometry x="0" y="106" width="260" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="rm_note" value="index review_matches_start (start) · 0→1 only" style="text;html=1;align=left;spacingLeft=6;fontSize=10;fontColor=#666666;strokeColor=none;" vertex="1" parent="review_matches">
+          <mxGeometry x="0" y="126" width="260" height="20" as="geometry" />
         </mxCell>
 
         <!-- ================= review_players ================= -->
