@@ -21,6 +21,11 @@ function rvMerge(...lists){
     if(o[3]==null&&m[3]!=null) o[3]=m[3];
     for(const p of m[4]){const x=o[4].find(x=>x[0]===p[0]); if(!x) o[4].push(p.slice()); else{if(x[2]==null&&p[2]!=null) x[2]=p[2]; if(x[3]==null&&p[3]!=null) x[3]=p[3]}}
   }
+  // Descarta slots de fora (id negativo) que são clones de um jogador do grupo: mesmo herói e mesmo lado.
+  // Um herói não pode aparecer duas vezes no mesmo time, então quando isso acontece o slot de fora é o clone.
+  // Isto também limpa o que já estava guardado no navegador (localStorage), que não passa pelo loop de posições.
+  for(const o of by.values())
+    o[4]=o[4].filter(p=>p[0]>0||!(p[2]!=null&&o[4].some(q=>q[0]>0&&q[1]===p[1]&&q[2]===p[2])));
   return [...by.values()].sort((a,b)=>b[1]-a[1]||a[0]-b[0]);
 }
 // Média de rank pelos jogadores da partida (fallback quando o OpenDota não traz average_rank): média em MMR estimado, de volta para medalha.
@@ -264,6 +269,10 @@ async function refreshReviews(){
         const sides=new Set(m[4].map(p=>p[1]));
         for(const x of dp){
           if(used.has(x)||!sides.has(rad(x))||(x.account_id!=null&&grp.has(x.account_id))) continue;
+          // Um herói não pode aparecer duas vezes no mesmo time. Se este slot de fora tem o mesmo herói de um
+          // jogador do grupo no mesmo lado, é o mesmo jogador (o casamento por herói acima pegou a linha errada):
+          // não cria o slot negativo, senão ele vira um clone que sobrevive a toda mesclagem (chaves de conta diferentes).
+          if(x.hero_id>0&&m[4].some(p=>p[0]>0&&p[1]===rad(x)&&p[2]===x.hero_id)) continue;
           m[4].push([-slot(x),rad(x),x.hero_id>0?x.hero_id:null,parsed?okPos(x.position_est):null]);
         }
         if(!parsed&&!rv.req.has(m[0])){
