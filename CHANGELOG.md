@@ -7,6 +7,11 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.40.1] - 2026-12-07
+
+### Correções
+- **Análise de Partidas:** a posição de cada jogador voltou a aparecer no retrato do herói nos cards (selo colorido com o número 1–5 no canto superior esquerdo). O dado já ficava salvo no histórico do grupo e usado para ordenar os cards e no painel “Por posição”, mas o selo deixou de ser desenhado na refatoração do frontend (v2.40.0).
+
 ## [2.40.0] - 2026-12-07
 
 ### Novidades
