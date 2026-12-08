@@ -13,6 +13,7 @@
 //   POST   /history                            confirma uma composição {players: [{id, pos}]}
 //   GET    /reviews                            partidas ranqueadas dos últimos 14 dias (Match Review), sem duplicar
 //   POST   /reviews                            guarda partidas buscadas pelo navegador {matches: [[match_id, início (s), radiant venceu 0/1, nível médio | null, [[account_id (ou -1 a -10 para quem é de fora do grupo), radiant 0/1, hero_id | null, posição 1-5 | null], ...]], ...]}
+//                                               (também pede ao OpenDota a análise do replay das partidas ainda não analisadas, no servidor)
 //   GET    /d2ai/<match>/scoreboard            placar da partida pelo dota2.ai (herói, K/D/A, GPM...) — só partidas do Match Review
 //   GET    /d2ai/<match>/status                se o replay já foi analisado pelo dota2.ai (trace) e o andamento da análise
 //   POST   /d2ai/<match>/prepare               pede ao dota2.ai para baixar e analisar o replay
@@ -85,7 +86,7 @@ export default {
         return finalize(await handleHistoryRequests(request, env, url, usage));
       }
       if (/^\/reviews\/?$/.test(pathname)) {
-        return finalize(await handleReviewRequests(request, env, url, usage));
+        return finalize(await handleReviewRequests(request, env, url, usage, context));
       }
       if (/^\/plan\/?$/.test(pathname)) {
         return finalize(await orchestratePlanRequest(request, env, url, usage));
