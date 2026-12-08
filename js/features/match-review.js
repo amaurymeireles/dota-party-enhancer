@@ -6,7 +6,9 @@
 // Formato de cada partida (igual ao do Worker): [match_id, início (s), radiant venceu 0/1, nível médio (rank_tier) | null, [[account_id, radiant 0/1, hero_id | null, posição 1-5 | null], ...]]
 // Jogadores de fora do grupo no time do grupo entram com account_id negativo (-1 a -10, pelo slot na partida): a conta deles não é guardada.
 const RV_DAYS=14, RV_KEY='dota-roles-review', RV_AVG_PER_RUN=10, RV_POS_PER_RUN=10;
-var rv={remote:null,local:[],err:'',old:false,busy:false,msg:'',at:0,avgTried:new Set(),req:new Set()};
+// Phase C: quem pede a análise do replay (POST /request no OpenDota) agora é o Worker, no POST /reviews.
+// O navegador não dispara mais essa chamada aqui; a posição aparece na próxima atualização, quando has_parsed=1.
+var rv={remote:null,local:[],err:'',old:false,busy:false,msg:'',at:0,avgTried:new Set()};
 const rvCut=()=>Math.floor(Date.now()/1e3)-RV_DAYS*86400;
 const rvFresh=list=>(list||[]).filter(m=>Array.isArray(m)&&m[1]>=rvCut());
 rv.local=rvFresh(load(RV_KEY,[]));
@@ -274,12 +276,6 @@ async function refreshReviews(){
           // não cria o slot negativo, senão ele vira um clone que sobrevive a toda mesclagem (chaves de conta diferentes).
           if(x.hero_id>0&&m[4].some(p=>p[0]>0&&p[1]===rad(x)&&p[2]===x.hero_id)) continue;
           m[4].push([-slot(x),rad(x),x.hero_id>0?x.hero_id:null,parsed?okPos(x.position_est):null]);
-        }
-        if(!parsed&&!rv.req.has(m[0])){
-          // não analisada: pede a análise e marca como pedida nesta sessão para não repetir
-          const t0=performance.now();
-          try{await fetch(`${API}/request/${m[0]}`,{method:'POST'})}catch(e){}
-          callDone(performance.now()-t0); odCount(); rv.req.add(m[0]);
         }
       }catch(e){if(e.rate)break}
     }

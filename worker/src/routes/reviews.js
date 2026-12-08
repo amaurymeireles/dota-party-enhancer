@@ -3,12 +3,27 @@ import { executeQuery, initializeTables } from '../infrastructure/database.js';
 
 const REVIEW_DAYS = 14;
 const REVIEW_MAX_MATCHES = 1000;
+// Phase C: quantas análises (POST /request no OpenDota) disparamos por POST /reviews, no máximo.
+// O OpenDota não publica um teto para /request; cada disparo enfileira uma análise que resolve em minutos.
+const PARSE_REQUESTS_PER_POST = 5;
+// Se o contador do dia (d2rv) já passou disto, não disparamos mais análises neste POST (evita rajada).
+const PARSE_DAILY_THRESHOLD = 100;
 
 function isIntegerInRange(value, minimum, maximum) {
   return Number.isInteger(value) && value >= minimum && value <= maximum;
 }
 
-export async function handleReviewRequests(request, env, url, usage) {
+// Fire-and-forget: pede ao OpenDota para analisar o replay. Chamado por context.waitUntil, então não bloqueia a resposta.
+// O contador d2rv já foi somado antes de agendar, para que persistUsageMetrics o veja mesmo se o fetch ainda estiver em voo.
+async function triggerOpenDotaParse(matchId) {
+  try {
+    await fetch('https://api.opendota.com/api/request/' + matchId, { method: 'POST' });
+  } catch (error) {
+    // melhor esforço: uma análise que falha aqui será pedida de novo numa próxima atualização
+  }
+}
+
+export async function handleReviewRequests(request, env, url, usage, context) {
   if (!env.DB) return jsonResponse({ error: 'Banco D1 não configurado (binding DB).' }, 503);
   await initializeTables(env, usage);
   const cutoffTimestamp = Math.floor(Date.now() / 1000) - REVIEW_DAYS * 86400;
@@ -50,6 +65,20 @@ export async function handleReviewRequests(request, env, url, usage) {
     await executeQuery(env, usage, 'DELETE FROM review_reports WHERE match_id IN (SELECT id FROM review_matches WHERE start < ?)', cutoffTimestamp);
     await executeQuery(env, usage, 'DELETE FROM review_players WHERE match_id IN (SELECT id FROM review_matches WHERE start < ?)', cutoffTimestamp);
     await executeQuery(env, usage, 'DELETE FROM review_matches WHERE start < ?', cutoffTimestamp);
+
+    // Phase C: dispara a análise do replay no OpenDota para partidas ainda não analisadas (has_parsed = 0),
+    // agora no servidor, em vez de o navegador chamar /request. Não bloqueia a resposta (context.waitUntil).
+    if (context && typeof context.waitUntil === 'function' && usage.d2rv < PARSE_DAILY_THRESHOLD) {
+      let fired = 0;
+      for (const row of matchesData) {
+        if (fired >= PARSE_REQUESTS_PER_POST) break;
+        if (row[4] !== 0) continue;
+        usage.d2rv++;
+        context.waitUntil(triggerOpenDotaParse(row[0]));
+        fired++;
+      }
+    }
+
     return jsonResponse({ saved: matchesData.length });
   }
 
