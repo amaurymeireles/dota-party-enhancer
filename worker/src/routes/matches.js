@@ -38,7 +38,11 @@ import { jsonResponse } from '../infrastructure/cors.js';
 import { executeQuery, initializeTables } from '../infrastructure/database.js';
 
 const MATCHES_RETENTION_DAYS = 365;
-const MATCHES_MAX_BATCH = 500;
+// Limite de partidas por POST /matches. Fica baixo de propósito: cada partida leva até
+// 10 jogadores, então o parâmetro do json_each(?) (JSON.stringify(playersData)) — em
+// bateladas grandes — pode passar do limite de tamanho da query/parâmetro do D1.
+// Sincronizações em massa devem fatiar em chamadas múltiplas.
+const MATCHES_MAX_BATCH = 100;
 const MAX_UINT32 = 4294967295;
 
 function isIntegerInRange(value, minimum, maximum) {
