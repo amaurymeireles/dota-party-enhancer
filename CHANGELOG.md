@@ -7,6 +7,12 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.49.3] - 2026-12-22
+
+### Novidades
+
+- **Lista de heróis servida pelo Worker (primeira visita / perfil novo):** o navegador não chama mais o OpenDota direto para `/heroes` (que retorna 429 em primeira visita e deixava os heróis sem nome/arte). O Worker responde `GET /heroes` com a mesma lista que o app espera (`id`, `name` = `npc_dota_hero_<slug>`, `localized_name`), reusando um único fetch do `constants/heroes` com cache Cloudflare de 24h. O cache local do navegador continua; se o Worker falhar, o app degrada exatamente como antes (sem crash).
+
 ## [2.49.2] - 2026-12-22
 
 ### Novidades

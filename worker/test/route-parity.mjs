@@ -213,6 +213,23 @@ try {
   check('required: ratings route wiring', false, 'could not read ' + ratingsFile);
 }
 
+// PR 4e — GET /heroes servido pelo Worker (source-level): reusa fetchHeroConstants (um só fetch do
+// constants/heroes com cache Cloudflare), devolve o formato do navegador {id,name,localized_name} e
+// usa workerGet/Worker no cliente, não o OpenDota direto.
+const heroesFile = join(ROOT, 'worker', 'src', 'routes', 'heroes.js');
+try {
+  const hw = readFileSync(heroesFile, 'utf8');
+  const hasReuse = /fetchHeroConstants/.test(hw) && /npc_dota_hero_/.test(hw);
+  const hasShape = /localized_name/.test(hw) && /jsonResponse\(out\)/.test(hw);
+  const hasCache = /cacheTtl: 86400/.test(readFileSync(join(ROOT, 'worker', 'src', 'lib', 'plan-helpers.js'), 'utf8'));
+  check('required: GET /heroes reuses the constants fetch (single source, cached)', hasReuse && hasCache,
+    hasReuse && hasCache ? 'heroes.js reuses fetchHeroConstants with cacheTtl 86400' : 'heroes.js/plan-helpers cache reuse missing');
+  check('required: GET /heroes returns [{id,name,localized_name}]', hasShape,
+    hasShape ? 'heroes.js returns the client shape' : 'heroes.js client shape missing');
+} catch (e) {
+  check('required: heroes route wiring', false, 'could not read ' + heroesFile);
+}
+
 // ---------------------------------------------------------------------------
 // Parity vs original monolith (git main@aa2917c)
 // ---------------------------------------------------------------------------
@@ -221,7 +238,7 @@ try {
 // em PRs posteriores. Só o que estiver listado aqui é aceito como extra; qualquer
 // rota não-listada fora do original ainda quebra a paridade. Os valores são o
 // REGEX de dispatch como aparece no código (routePatterns extrai do source).
-const INTENTIONAL_NEW_ROUTES = ['/^\/matches\/?$/', '/^\/ratings(?:\/recompute)?\/?$/'];
+const INTENTIONAL_NEW_ROUTES = ['/^\/matches\/?$/', '/^\/ratings(?:\/recompute)?\/?$/', '/^\/heroes\/?$/'];
 const intentionalToks = INTENTIONAL_NEW_ROUTES.map(norm);
 
 if (!original) {
