@@ -1,252 +1,704 @@
 // features/players.js — jogadores compartilhados (Worker + D1) e editor.
 // Conteúdo extraído de js/app.js (seções jogadores compartilhados e editor).
-// ---------- jogadores compartilhados (Worker + D1) ----------
-const toShared=p=>({name:p.name,prefs:p.prefs,vetos:p.vetos||[],accounts:p.accounts.map(a=>({url:a.url}))});
-const fromShared=(r,old)=>({id:r.id,name:r.name,prefs:r.prefs&&r.prefs.length===5?r.prefs:null,vetos:vetosOf(r.vetos),accounts:(r.accounts||[]).map(a=>mkAccount(a,old?.accounts.find(x=>x.url===a.url)))});
-const sync={online:null,cursor:0,timer:null,fails:0,err:''};
-function setSync(st,txt){sync.online=st;sync.txt=txt;const e=$('sync');e.className='sync '+(st===true?'on':st===false?'off':'');e.lastElementChild.textContent=t(txt);$('view-jogadores').classList.toggle('edit-off',st===false)}
-async function req(method,path='',body){
-  const t0=performance.now(); let r;
-  try{r=await fetch(SHARED+path,{method,headers:body?{'content-type':'application/json'}:{},body:body?JSON.stringify(body):undefined,cache:'no-store'})}
-  catch(e){svcMark('worker','down',0,'sem resposta');throw e}
-  const j=await r.json().catch(()=>({}));
-  svcMark('worker',r.ok?'ok':'err',performance.now()-t0,r.ok?'':/D1/.test(j.error||'')?'banco D1 não configurado':j.error||`respondeu ${r.status}`);
-  if(!r.ok) throw Object.assign(new Error(tw(j.error)||t('Servidor respondeu {s}',{s:r.status})),{d1:/D1/.test(j.error||'')});
-  return j;
+//
+// Duas seções:
+//   1. Sincronização + API — fala com o Worker (D1) e mantém a lista em dia.
+//   2. Editor — renderização dos cards, formulário, drag-and-drop, salvar/excluir.
+//
+// Funções e objetos externos (chamados por js/core/model.js e js/core/app.js)
+// mantêm o NOME e a ASSINATURA — não renomear: renderEditor, refreshChips,
+// applyRows, toShared, fromShared, pull, schedule, setSync, sync, state.
+
+// =================== Seção 1 — sincronização + API ===================
+
+/**
+ * Converte um jogador local do estado para a forma compartilhada enviada ao Worker.
+ * @param {Object} player - jogador do estado local
+ */
+const toShared = (player) => ({
+  name: player.name,
+  prefs: player.prefs,
+  vetos: player.vetos || [],
+  accounts: player.accounts.map((account) => ({ url: account.url }))
+});
+
+/**
+ * Converte um jogador recebido do Worker (com campo id) para a forma local.
+ * Completa as contas com os dados de perfil que já conhecemos (prev).
+ * @param {Object} row - jogador vindo do Worker
+ * @param {Object|undefined} previous - versão local prévia (para casar contas)
+ */
+const fromShared = (row, previous) => ({
+  id: row.id,
+  name: row.name,
+  prefs: row.prefs && row.prefs.length === 5 ? row.prefs : null,
+  vetos: vetosOf(row.vetos),
+  accounts: (row.accounts || []).map((account) =>
+    mkAccount(account, previous?.accounts.find((candidate) => candidate.url === account.url))
+  )
+});
+
+/** Estado da sincronização com o Worker (o objeto é lido por app.js, manter). */
+const sync = { online: null, cursor: 0, timer: null, fails: 0, err: '' };
+
+/**
+ * Atualiza o indicador de sincronização e libera/edita a edição conforme o status.
+ * @param {boolean|null} status - true on-line, false off-line, null indeterminado
+ * @param {string} message - texto a exibir no indicador
+ */
+function setSync(status, message) {
+  sync.online = status;
+  sync.txt = message;
+  const indicator = $('sync');
+  indicator.className = 'sync ' + (status === true ? 'on' : status === false ? 'off' : '');
+  indicator.lastElementChild.textContent = t(message);
+  $('view-jogadores').classList.toggle('edit-off', status === false);
 }
-function applyRows(rows,full){
-  const before=new Map(state.players.map(p=>[p.id,p])); const changed=new Set();
-  let list=full?[]:state.players.slice();
-  for(const r of rows){
-    list=list.filter(p=>p.id!==r.id);
-    if(!r.deleted){const old=before.get(r.id);const np=fromShared(r,old);list.push(np);if(!old||JSON.stringify(toShared(old))!==JSON.stringify(toShared(np)))changed.add(r.id)}
-    else if(before.has(r.id)) changed.add(r.id);
+
+/**
+ * Faz uma chamada à API compartilhada do Worker e devolve o JSON.
+ * Marca o serviço no painel (ok/err/down) e lança em caso de erro.
+ * @param {string} method - método HTTP (GET, PUT, DELETE…)
+ * @param {string} path - caminho (a partir do base compartilhado)
+ * @param {Object} [body] - corpo opcional, enviado como JSON
+ */
+async function sharedRequest(method, path = '', body) {
+  const start = performance.now();
+  let response;
+  try {
+    response = await fetch(SHARED + path, {
+      method,
+      headers: body ? { 'content-type': 'application/json' } : {},
+      body: body ? JSON.stringify(body) : undefined,
+      cache: 'no-store'
+    });
+  } catch (error) {
+    svcMark('worker', 'down', 0, 'sem resposta');
+    throw error;
   }
-  if(full) for(const id of before.keys()) if(!list.find(p=>p.id===id)) changed.add(id);
-  if(!changed.size&&!full) return;
-  state.players=list.sort(byName);
-  for(const id in state.sel) if(!list.find(p=>p.id===id)) delete state.sel[id];
-  persist(); renderRoster(); renderEditor(changed);
-  if(state.players.some(p=>p.accounts.some(a=>a.accountId==null||!a.persona))) hydrate(false);
+  const json = await response.json().catch(() => ({}));
+  svcMark('worker', response.ok ? 'ok' : 'err', performance.now() - start,
+    response.ok ? '' : /D1/.test(json.error || '') ? 'banco D1 não configurado' : json.error || `respondeu ${response.status}`);
+  if (!response.ok) {
+    throw Object.assign(new Error(tw(json.error) || t('Servidor respondeu {s}', { s: response.status })), { d1: /D1/.test(json.error || '') });
+  }
+  return json;
 }
-async function pull(){
-  try{
-    const full=!sync.cursor, j=await req('GET',`?since=${sync.cursor}`);
-    if(!Array.isArray(j.rows)) throw Object.assign(new Error(t('Worker desatualizado: publique o código novo do Worker')),{old:true});
-    if(full&&j.total===0){ // banco vazio: cria a partir da lista padrão do código
-      for(const p of normPlayers(DEFAULT_PLAYERS)) await req('PUT','/'+encodeURIComponent(p.id),toShared(p));
+
+/**
+ * Aplica as linhas recebidas do Worker ao estado local e re-renderiza.
+ * Marca como alterados apenas os jogadores que de fato mudaram.
+ * @param {Array} rows - linhas (jogadores) vindas do Worker
+ * @param {boolean} full - true se é a primeira carga (substitui a lista)
+ */
+function applyRows(rows, full) {
+  const previousById = new Map(state.players.map((player) => [player.id, player]));
+  const changedIds = new Set();
+  let list = full ? [] : state.players.slice();
+
+  for (const row of rows) {
+    list = list.filter((player) => player.id !== row.id);
+    if (!row.deleted) {
+      const previous = previousById.get(row.id);
+      const newPlayer = fromShared(row, previous);
+      list.push(newPlayer);
+      if (!previous || JSON.stringify(toShared(previous)) !== JSON.stringify(toShared(newPlayer))) {
+        changedIds.add(row.id);
+      }
+    } else if (previousById.has(row.id)) {
+      changedIds.add(row.id);
+    }
+  }
+
+  if (full) {
+    for (const id of previousById.keys()) {
+      if (!list.find((player) => player.id === id)) changedIds.add(id);
+    }
+  }
+
+  if (!changedIds.size && !full) return;
+
+  state.players = list.sort(byName);
+  for (const id in state.sel) {
+    if (!list.find((player) => player.id === id)) delete state.sel[id];
+  }
+  persist();
+  renderRoster();
+  renderEditor(changedIds);
+  if (state.players.some((player) => player.accounts.some((account) => account.accountId == null || !account.persona))) {
+    hydrate(false);
+  }
+}
+
+/**
+ * Busca as mudanças no Worker e sincroniza. Na primeira carga, se o banco está
+ * vazio, cria os jogadores padrão a partir da lista do código.
+ */
+async function pull() {
+  try {
+    const full = !sync.cursor;
+    const json = await sharedRequest('GET', `?since=${sync.cursor}`);
+    if (!Array.isArray(json.rows)) {
+      throw Object.assign(new Error(t('Worker desatualizado: publique o código novo do Worker')), { old: true });
+    }
+    if (full && json.total === 0) {
+      // banco vazio: cria a partir da lista padrão do código
+      for (const player of normPlayers(DEFAULT_PLAYERS)) {
+        await sharedRequest('PUT', '/' + encodeURIComponent(player.id), toShared(player));
+      }
       return pull();
     }
-    const first=sync.online===null;
-    sync.online=true; applyRows(j.rows,full);
-    sync.cursor=Math.max(0,j.now-5000); sync.fails=0;
-    setSync(true,'Sincronizado');
-    if(first) renderEditor();
-  }catch(e){
-    sync.fails++; sync.err=e.message;
-    const first=sync.online===null;
-    setSync(false,e.d1?'Banco não configurado':e.old?'Worker desatualizado':'Sem conexão');
-    if(first) renderEditor();
-    $('edMsg').innerHTML=`<span class="err">${t('Não foi possível falar com o servidor ({e}). Mostrando a última lista conhecida; edição desativada até a conexão voltar.',{e:esc(e.message)})}</span>`;
-  }
-  if(sync.online) $('edMsg').innerHTML='';
-}
-function schedule(){
-  clearTimeout(sync.timer);
-  if(document.visibilityState!=='visible') return;
-  sync.timer=setTimeout(async()=>{await pull();schedule()},sync.fails?15000:4000);
-}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){pull().then(schedule)}else clearTimeout(sync.timer)});
 
-// ---------- editor ----------
-const accRow=(url,pending)=>`<div class="accrow" data-url="${esc(url)}">${accChip(url,pending)}</div>`;
-function refreshChips(url){document.querySelectorAll(`#editor .acc[data-url="${CSS.escape(url)}"]`).forEach(c=>{c.outerHTML=accChip(url,c.classList.contains('pend'))});refreshHeads()}
-function accChip(url,pending){
-  const a=state.players.flatMap(p=>p.accounts).find(x=>x.url===url);
-  const nm=a?.persona||shortAcc(url);
-  if(a&&!accLoaded(a)) return `<span class="acc${pending?' pend':''}" data-url="${esc(url)}" title="${esc(url)}"><span class="av">${SK('100%',28,14,1)}</span>${SK('110px',14)}<button type="button" data-rmacc aria-label="${t('Remover conta')}">×</button></span>`;
-  const av=a?.avatar?`<img src="${esc(a.avatar)}" alt="">`:esc(nm.replace(/^…/,'').slice(0,1).toUpperCase());
-  return `<span class="acc${pending?' pend':''}" data-url="${esc(url)}" title="${esc(url)}"><span class="av">${av}</span><a href="${esc(url)}" target="_blank" rel="noopener">${esc(nm)}</a><button type="button" data-rmacc aria-label="${t('Remover conta')}" title="${t('Remover esta conta do jogador')}">×</button></span>`;
-}
-const PSHORT={1:'Carry',2:'Mid',3:'Off',4:'Sup 4',5:'Sup 5'};
-const LOCK_SVG='<svg class="vx" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M6.5 6.5l11 11"/></svg>';
-const pcTitle=(r,v)=>`Pos ${r} · ${POS[r]}${v?' · '+t('VETADA'):''} ${t(v?'(arraste para ordenar, toque para tirar o veto)':'(arraste para ordenar, toque para vetar)')}`;
-function prefHTML(prefs,vetos){
-  const order=prefs||[1,2,3,4,5], vt=vetos||[];
-  return `<div class="pref${prefs?'':' unset'}" data-set="${prefs?1:0}"><div class="pcs" role="list" aria-label="${t('Ordem de preferência')}">${order.map((r,i)=>{const v=vt.includes(r);return `<div class="pc${v?' veto':''}" role="listitem" tabindex="0" aria-pressed="${v}" data-r="${r}" style="--c:var(--p${r})" title="${pcTitle(r,v)}"><i>${ord(i+1,'m')}</i><b>${r}</b><span>${PSHORT[r]}</span>${LOCK_SVG}</div>`}).join('')}</div><small class="st">${prefs?'':t('a definir')}</small></div>`;
-}
-function toggleVeto(c){
-  const row=c.closest('.edrow'), msg=row.querySelector('.rmsg'), on=!c.classList.contains('veto');
-  if(on&&row.querySelectorAll('.pc.veto').length>=2){msg.innerHTML=`<span class="err">${t('Cada jogador pode vetar no máximo 2 posições.')}</span>`;c.classList.add('shake');setTimeout(()=>c.classList.remove('shake'),400);return}
-  c.classList.toggle('veto',on); c.setAttribute('aria-pressed',on); c.title=pcTitle(c.dataset.r,on);
-  markDirty(row); msg.innerHTML='';
-}
-// Cada jogador é um card recolhido com um resumo (contas e preferência); clicar abre a edição.
-const edOpen=new Set();
-const CHEV='<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
-function headHTML(p,isNew){
-  const accs=p.accounts.map(x=>state.players.flatMap(q=>q.accounts).find(a=>a.url===x.url)||x);
-  const loading=accs.some(a=>!accLoaded(a));
-  const avs=loading?SK('40px',40,12,1):accs.length?`<span class="avs">${accs.slice(0,3).map(a=>`<span class="av">${a.avatar?`<img src="${esc(a.avatar)}" alt="">`:esc((a.persona||shortAcc(a.url)).replace(/^…/,'').slice(0,1).toUpperCase())}</span>`).join('')}</span>`:`<span class="avs"><span class="av none">${esc((p.name||'?').slice(0,1).toUpperCase())}</span></span>`;
-  const n=accs.length;
-  const vt=p.vetos||[];
-  const mini=p.prefs?`<span class="mini" aria-label="${t('Preferência')}: ${p.prefs.map(r=>`${r}${vt.includes(r)?' '+t('vetada'):''}`).join(', ')}">${p.prefs.map(r=>`<i class="${vt.includes(r)?'veto':''}" style="--c:var(--p${r})" title="Pos ${r} · ${POS[r]}${vt.includes(r)?' · '+t('vetada'):''}">${r}</i>`).join('')}</span>`:`<span class="mini unset">${t('Preferência a definir')}</span>`;
-  return `${avs}<span class="who"><b>${esc(p.name||t('Novo jogador'))}</b><small>${n?tn(n,'{n} conta da Steam','{n} contas da Steam'):t('Nenhuma conta')}</small></span>${isNew?'':mini}<span class="ns">${t('Não salvo')}</span>${CHEV}`;
-}
-function refreshHeads(){
-  for(const row of document.querySelectorAll('#editor .edrow[data-id]:not([aria-hidden])')){
-    const p=state.players.find(x=>x.id===row.dataset.id), h=row.querySelector('.edhead');
-    if(p&&h&&!row.classList.contains('dirty')) h.innerHTML=headHTML(p);
+    const first = sync.online === null;
+    sync.online = true;
+    applyRows(json.rows, full);
+    sync.cursor = Math.max(0, json.now - 5000);
+    sync.fails = 0;
+    setSync(true, 'Sincronizado');
+    if (first) renderEditor();
+  } catch (error) {
+    sync.fails++;
+    sync.err = error.message;
+    const first = sync.online === null;
+    setSync(false,
+      error.d1 ? 'Banco não configurado' : error.old ? 'Worker desatualizado' : 'Sem conexão');
+    if (first) renderEditor();
+    $('edMsg').innerHTML =
+      `<span class="err">${t('Não foi possível falar com o servidor ({e}). Mostrando a última lista conhecida; edição desativada até a conexão voltar.', { e: esc(error.message) })}</span>`;
   }
+  if (sync.online) $('edMsg').innerHTML = '';
 }
-function setOpen(row,on){
-  row.classList.toggle('open',on); row.querySelector('.edhead').setAttribute('aria-expanded',on);
-  row.querySelector('.edbody').inert=!on; on?edOpen.add(row.dataset.id):edOpen.delete(row.dataset.id);
+
+/**
+ * Agenda a próxima sincronização (intervalo maior com falhas). Ignora janelas ocultas.
+ */
+function schedule() {
+  clearTimeout(sync.timer);
+  if (document.visibilityState !== 'visible') return;
+  sync.timer = setTimeout(async () => { await pull(); schedule(); }, sync.fails ? 15000 : 4000);
 }
-function rowHTML(p,isNew){
-  const open=isNew||edOpen.has(p.id), bid='edb-'+esc(p.id);
-  return `<div class="edrow${isNew?' new dirty':''}${open?' open':''}" data-id="${esc(p.id)}">
-    <button type="button" class="edhead" aria-expanded="${open}" aria-controls="${bid}">${headHTML(p,isNew)}</button>
-    <div class="edbody" id="${bid}"${open?'':' inert'}><div class="edin">
-      <label class="edsec"><span class="lbl">${t('Nome')}</span><input data-f="name" value="${esc(p.name)}" placeholder="${t('Nome do jogador')}"></label>
-      <div class="edsec"><span class="lbl">${t('Preferência de posição')} <small>${t('Arraste para ordenar, da mais para a menos preferida. Toque para vetar (até 2).')}</small></span>${prefHTML(p.prefs,p.vetos)}</div>
-      <div class="edsec"><span class="lbl">${t('Contas da Steam')}</span>
-        <div class="accs">${p.accounts.map(a=>accRow(a.url)).join('')}</div>
-        <button type="button" class="btn sm ghost showadd" data-showadd${isNew&&!p.accounts.length?' hidden':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>${t('Adicionar conta')}</button>
-        <span class="addacc"${isNew&&!p.accounts.length?'':' hidden'}><input data-f="newacc" placeholder="${t('Cole o link do perfil da Steam')}" aria-label="${t('Nova conta Steam')}"><button type="button" class="btn sm" data-addacc>${t('Adicionar')}</button></span>
-      </div>
-      <div class="rmsg"></div>
-      <div class="acts"><button class="btn sm ghost" data-del>${isNew?t('Descartar'):t('Remover jogador')}</button><button class="btn sm go" data-save ${isNew?'':'disabled'}>${t('Salvar')}</button></div>
-    </div></div></div>`;
-}
-const edSkeleton=()=>Array.from({length:5},()=>`<div class="edrow" aria-hidden="true"><div class="edhead">${SK('40px',40,12,1)}<span class="who">${SK('120px',18)}${SK('150px',13)}</span>${SK('152px',26,8)}<span></span></div></div>`).join('');
-function renderEditor(changed){
-  const box=$('editor'), keep=new Map();
-  if(sync.online===null){box.innerHTML=edSkeleton();$('addPl').disabled=true;return}
-  $('addPl').disabled=false;
-  if(box.querySelector('.edrow[aria-hidden]')) box.innerHTML='';
-  for(const row of box.querySelectorAll('.edrow')) if(row.classList.contains('dirty')||row.contains(document.activeElement)) keep.set(row.dataset.id,row);
-  const frag=document.createElement('div');
-  for(const p of state.players){
-    const k=keep.get(p.id);
-    if(k){keep.delete(p.id);if(changed?.has(p.id)&&k.classList.contains('dirty'))k.querySelector('.rmsg').innerHTML=`<span class="warn">${t('Outra pessoa alterou este jogador. Salvar vai sobrescrever com a sua versão.')}</span>`;frag.appendChild(k);continue}
-    frag.insertAdjacentHTML('beforeend',rowHTML(p,false));
-    if(changed?.has(p.id)) frag.lastElementChild.classList.add('flash');
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') {
+    pull().then(schedule);
+  } else {
+    clearTimeout(sync.timer);
   }
-  for(const [id,row] of keep){ // linhas novas ainda não salvas, ou removidas por outra pessoa durante a edição
-    if(!row.classList.contains('new')) row.querySelector('.rmsg').innerHTML=`<span class="warn">${t('Outra pessoa removeu este jogador. Salvar vai recriá-lo.')}</span>`;
-    frag.appendChild(row);
-  }
-  box.replaceChildren(...frag.children);
-}
-function readRow(row){
-  const name=row.querySelector('[data-f=name]').value.trim(), errs=[];
-  if(!name) errs.push(t('Informe o nome.'));
-  const pf=row.querySelector('.pref');
-  const prefs=pf.dataset.set==='1'?[...pf.querySelectorAll('.pc')].map(c=>Number(c.dataset.r)):null;
-  if(row.querySelector('[data-f=newacc]').value.trim()) errs.push(t('Há um link no campo de nova conta: clique em "Adicionar conta" ou apague o campo.'));
-  const accounts=[...row.querySelectorAll('.acc')].map(c=>({url:c.dataset.url}));
-  const vetos=[...row.querySelectorAll('.pc.veto')].map(c=>Number(c.dataset.r));
-  return {errs,data:{name,prefs,vetos,accounts}};
-}
-function markDirty(row){row.classList.add('dirty');row.querySelector('[data-save]').disabled=false;const d=row.querySelector('[data-del]');d.classList.remove('danger');d.textContent=t('Descartar alterações')}
-function addAcc(row){
-  const inp=row.querySelector('[data-f=newacc]'), msg=row.querySelector('.rmsg'), url=steamUrl(inp.value);
-  if(!url){msg.innerHTML=`<span class="err">${t('Cole o link de um perfil da Steam, como https://steamcommunity.com/id/nome/ ou /profiles/7656119…')}</span>`;inp.focus();return}
-  if([...row.querySelectorAll('.acc')].some(c=>c.dataset.url.toLowerCase()===url.toLowerCase())){msg.innerHTML=`<span class="err">${t('Essa conta já está neste jogador.')}</span>`;return}
-  const other=state.players.find(p=>p.id!==row.dataset.id&&p.accounts.some(a=>a.url.toLowerCase()===url.toLowerCase()));
-  row.querySelector('.accs').insertAdjacentHTML('beforeend',accRow(url,true));
-  inp.value=''; markDirty(row); row.querySelector('.addacc').hidden=true; row.querySelector('[data-showadd]').hidden=false;
-  msg.innerHTML=other?`<span class="warn">${t('Essa conta também está em {n}.',{n:esc(other.name)})}</span>`:'';
-}
-// Ordenação das preferências: arrastar (mouse ou toque) ou setas do teclado.
-function prefChanged(pcs){
-  const pf=pcs.closest('.pref'); pf.dataset.set='1'; pf.classList.remove('unset'); pf.querySelector('.st').textContent='';
-  [...pcs.children].forEach((c,i)=>c.querySelector('i').textContent=ord(i+1,'m'));
-  markDirty(pcs.closest('.edrow'));
-}
-function flip(pcs,mutate){
-  const before=new Map([...pcs.children].map(c=>[c,c.getBoundingClientRect().left]));
-  mutate();
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  for(const c of pcs.children){if(c.classList.contains('drag'))continue;const dx=before.get(c)-c.getBoundingClientRect().left;if(!dx)continue;
-    c.style.transition='none';c.style.transform=`translateX(${dx}px)`;requestAnimationFrame(()=>{c.style.transition='transform .18s ease';c.style.transform=''})}
-}
-let drag=null;
-$('editor').addEventListener('pointerdown',e=>{
-  const c=e.target.closest('.pc'); if(!c||e.button>0) return;
-  e.preventDefault(); c.setPointerCapture(e.pointerId); c.focus({preventScroll:true});
-  drag={c,moved:false,pcs:c.parentElement,x0:e.clientX,start:[...c.parentElement.children].map(x=>x.dataset.r).join(''),off:0};
-  c.classList.add('drag');
 });
-$('editor').addEventListener('pointermove',e=>{
-  if(!drag) return;
-  const {c,pcs}=drag;
-  if(!drag.moved&&Math.abs(e.clientX-drag.x0)<6) return;
-  drag.moved=true;
-  const others=[...pcs.children].filter(x=>x!==c);
-  let before=null; for(const o of others){const r=o.getBoundingClientRect();if(e.clientX<r.left+r.width/2){before=o;break}}
-  if((before?before.previousElementSibling:pcs.lastElementChild)!==c&&before!==c){
-    const left=c.getBoundingClientRect().left;
-    flip(pcs,()=>pcs.insertBefore(c,before));
-    drag.off+=c.getBoundingClientRect().left-left;
-  }
-  c.style.transform=`translateX(${e.clientX-drag.x0-drag.off}px)`;
-});
-function endDrag(){
-  if(!drag) return;
-  const {c,pcs,start,moved}=drag; drag=null;
-  c.classList.remove('drag');
-  if(!moved){toggleVeto(c);return} c.style.transition='transform .15s ease'; c.style.transform='';
-  setTimeout(()=>{c.style.transition=''},160);
-  if([...pcs.children].map(x=>x.dataset.r).join('')!==start) prefChanged(pcs);
+
+// =================== Seção 2 — editor ===================
+
+/** Linha de conta dentro do formulário do jogador. */
+const accRow = (url, isPending) =>
+  `<div class="accrow" data-url="${esc(url)}">${accChip(url, isPending)}</div>`;
+
+/** Se uma conta ficou pronta (perfil carregado), refaz os chips e os cabeçalhos. */
+function refreshChips(url) {
+  document.querySelectorAll(`#editor .acc[data-url="${CSS.escape(url)}"]`).forEach((chip) => {
+    chip.outerHTML = accChip(url, chip.classList.contains('pend'));
+  });
+  refreshHeads();
 }
-$('editor').addEventListener('pointerup',endDrag);
-$('editor').addEventListener('pointercancel',()=>{if(drag)drag.moved=true;endDrag()});
-$('editor').addEventListener('keydown',e=>{
-  const c=e.target.closest?.('.pc'); if(!c) return;
-  if(e.key==='Enter'||e.key===' '){e.preventDefault();toggleVeto(c);return}
-  if(!['ArrowLeft','ArrowRight'].includes(e.key)) return;
-  e.preventDefault(); const pcs=c.parentElement;
-  const to=e.key==='ArrowLeft'?c.previousElementSibling:c.nextElementSibling?.nextElementSibling;
-  if(e.key==='ArrowLeft'&&!to) return; if(e.key==='ArrowRight'&&!c.nextElementSibling) return;
-  flip(pcs,()=>pcs.insertBefore(c,to)); c.focus(); prefChanged(pcs);
-});
-$('editor').addEventListener('input',e=>{const row=e.target.closest('.edrow');if(!row||e.target.dataset.f==='newacc')return;markDirty(row);
-  if(e.target.dataset.f==='name'){const b=row.querySelector('.edhead .who b');if(b)b.textContent=e.target.value.trim()||t('Novo jogador')}});
-$('editor').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.f==='newacc'){e.preventDefault();addAcc(e.target.closest('.edrow'))}});
-$('editor').addEventListener('click',async e=>{
-  const row=e.target.closest('.edrow'); if(!row) return;
-  const msg=row.querySelector('.rmsg'), id=row.dataset.id;
-  if(e.target.closest('.edhead')){setOpen(row,!row.classList.contains('open'));return}
-  if(e.target.closest('[data-showadd]')){e.target.closest('[data-showadd]').hidden=true;const a=row.querySelector('.addacc');a.hidden=false;a.querySelector('input').focus();return}
-  if(e.target.closest('[data-addacc]')){addAcc(row);return}
-  if(e.target.closest('[data-rmacc]')){e.target.closest('.accrow').remove();markDirty(row);msg.innerHTML='';return}
-  if(e.target.closest('[data-save]')){
-    const {errs,data}=readRow(row);
-    if(errs.length){msg.innerHTML=`<span class="err">${errs.map(esc).join('<br>')}</span>`;return}
-    const b=e.target.closest('[data-save]'); b.disabled=true; b.textContent=t('Salvando…');
-    try{const r=await req('PUT','/'+encodeURIComponent(id),data);row.classList.remove('dirty','new');row.remove();applyRows([r],false);
-      const nr=$('editor').querySelector(`.edrow[data-id="${CSS.escape(id)}"]`);if(nr)nr.classList.add('flash')}
-    catch(err){b.disabled=false;b.textContent=t('Salvar');msg.innerHTML=`<span class="err">${esc(err.message)}</span>`}
+
+/**
+ * Desenha o chip de uma conta (avatar + nome + remover), com estado opcional de pendente.
+ * @param {string} url - URL do perfil da Steam
+ * @param {boolean} isPending - true enquanto aguarda o perfil da conta
+ */
+function accChip(url, isPending) {
+  const account = state.players.flatMap((player) => player.accounts).find((candidate) => candidate.url === url);
+  const name = account?.persona || shortAcc(url);
+  const pendClass = isPending ? ' pend' : '';
+  // Se ainda não baixamos o perfil, desenha o esqueleto do chip.
+  if (account && !accLoaded(account)) {
+    return `<span class="acc${pendClass}" data-url="${esc(url)}" title="${esc(url)}"><span class="av">${SK('100%', 28, 14, 1)}</span>${SK('110px', 14)}<button type="button" data-rmacc aria-label="${t('Remover conta')}">×</button></span>`;
+  }
+  const avatar = account?.avatar
+    ? `<img src="${esc(account.avatar)}" alt="">`
+    : esc(name.replace(/^…/, '').slice(0, 1).toUpperCase());
+  return `<span class="acc${pendClass}" data-url="${esc(url)}" title="${esc(url)}"><span class="av">${avatar}</span><a href="${esc(url)}" target="_blank" rel="noopener">${esc(name)}</a><button type="button" data-rmacc aria-label="${t('Remover conta')}" title="${t('Remover esta conta do jogador')}">×</button></span>`;
+}
+
+/** Nomes curtos das posições 1–5 usados nos chips de preferência. */
+const PSHORT = { 1: 'Carry', 2: 'Mid', 3: 'Off', 4: 'Sup 4', 5: 'Sup 5' };
+const LOCK_SVG =
+  '<svg class="vx" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M6.5 6.5l11 11"/></svg>';
+
+/** Título (tooltip) de um chip de posição, com indicação de veto. */
+const pcTitle = (rank, vetoed) =>
+  `Pos ${rank} · ${POS[rank]}${vetoed ? ' · ' + t('VETADA') : ''} ${t(vetoed ? '(arraste para ordenar, toque para tirar o veto)' : '(arraste para ordenar, toque para vetar)')}`;
+
+/**
+ * Desenha a linha de preferência de posição (chips 1–5, ordenáveis/vetáveis).
+ * @param {Array|null} prefs - ordem de preferência, ou null se ainda a definir
+ * @param {Array} [vetos] - posições vetadas
+ */
+function prefHTML(prefs, vetos) {
+  const order = prefs || [1, 2, 3, 4, 5];
+  const vetoed = vetos || [];
+  return (
+    `<div class="pref${prefs ? '' : ' unset'}" data-set="${prefs ? 1 : 0}">` +
+      `<div class="pcs" role="list" aria-label="${t('Ordem de preferência')}">` +
+        order.map((rank, index) => {
+          const veto = vetoed.includes(rank);
+          return `<div class="pc${veto ? ' veto' : ''}" role="listitem" tabindex="0" aria-pressed="${veto}" data-r="${rank}" style="--c:var(--p${rank})" title="${pcTitle(rank, veto)}"><i>${ord(index + 1, 'm')}</i><b>${rank}</b><span>${PSHORT[rank]}</span>${LOCK_SVG}</div>`;
+        }).join('') +
+      `</div><small class="st">${prefs ? '' : t('a definir')}</small>` +
+    `</div>`
+  );
+}
+
+/**
+ * Alterna o veto de uma posição (máximo de 2). Feedback de erro se exceder.
+ * @param {Element} chip - chip de posição (.pc) clicado
+ */
+function toggleVeto(chip) {
+  const row = chip.closest('.edrow');
+  const messageEl = row.querySelector('.rmsg');
+  const on = !chip.classList.contains('veto');
+  if (on && row.querySelectorAll('.pc.veto').length >= 2) {
+    messageEl.innerHTML = `<span class="err">${t('Cada jogador pode vetar no máximo 2 posições.')}</span>`;
+    chip.classList.add('shake');
+    setTimeout(() => chip.classList.remove('shake'), 400);
     return;
   }
-  const del=e.target.closest('[data-del]');
-  if(del){
-    if(row.classList.contains('new')){row.remove();return}
-    if(row.classList.contains('dirty')){ // descarta as mudanças e volta à versão salva
-      const p=state.players.find(x=>x.id===id);
-      if(!p){row.remove();return}
-      row.insertAdjacentHTML('afterend',rowHTML(p,false)); row.remove(); return;
+  chip.classList.toggle('veto', on);
+  chip.setAttribute('aria-pressed', on);
+  chip.title = pcTitle(chip.dataset.r, on);
+  markDirty(row);
+  messageEl.innerHTML = '';
+}
+
+// Cada jogador é um card recolhido com um resumo (contas e preferência); clicar abre a edição.
+const edOpen = new Set();
+const CHEV =
+  '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+
+/**
+ * Desenha o cabeçalho (resumo) de um card: avatar(s), nome, nº de contas, preferência.
+ * @param {Object} player - jogador
+ * @param {boolean} isNew - true se é um card ainda não salvo
+ */
+function headHTML(player, isNew) {
+  const accounts = player.accounts.map(
+    (account) => state.players.flatMap((candidate) => candidate.accounts).find((found) => found.url === account.url) || account
+  );
+  const loading = accounts.some((account) => !accLoaded(account));
+  const avatars = loading
+    ? SK('40px', 40, 12, 1)
+    : accounts.length
+      ? `<span class="avs">${accounts.slice(0, 3).map((account) => `<span class="av">${account.avatar ? `<img src="${esc(account.avatar)}" alt="">` : esc((account.persona || shortAcc(account.url)).replace(/^…/, '').slice(0, 1).toUpperCase())}</span>`).join('')}</span>`
+      : `<span class="avs"><span class="av none">${esc((player.name || '?').slice(0, 1).toUpperCase())}</span></span>`;
+  const count = accounts.length;
+  const vetoed = player.vetos || [];
+  const mini = player.prefs
+    ? `<span class="mini" aria-label="${t('Preferência')}: ${player.prefs.map((rank) => `${rank}${vetoed.includes(rank) ? ' ' + t('vetada') : ''}`).join(', ')}">` +
+        player.prefs.map((rank) => `<i class="${vetoed.includes(rank) ? 'veto' : ''}" style="--c:var(--p${rank})" title="Pos ${rank} · ${POS[rank]}${vetoed.includes(rank) ? ' · ' + t('vetada') : ''}">${rank}</i>`).join('') +
+      `</span>`
+    : `<span class="mini unset">${t('Preferência a definir')}</span>`;
+  return (
+    avatars +
+    `<span class="who"><b>${esc(player.name || t('Novo jogador'))}</b>` +
+    `<small>${count ? tn(count, '{n} conta da Steam', '{n} contas da Steam') : t('Nenhuma conta')}</small></span>` +
+    (isNew ? '' : mini) +
+    `<span class="ns">${t('Não salvo')}</span>${CHEV}`
+  );
+}
+
+/** Re-desenha os cabeçalhos dos cards que não estão sujos (para refletir perfil carregado). */
+function refreshHeads() {
+  for (const row of document.querySelectorAll('#editor .edrow[data-id]:not([aria-hidden])')) {
+    const player = state.players.find((candidate) => candidate.id === row.dataset.id);
+    const header = row.querySelector('.edhead');
+    if (player && header && !row.classList.contains('dirty')) {
+      header.innerHTML = headHTML(player);
     }
-    if(!del.classList.contains('danger')){del.classList.add('danger');del.textContent=t('Confirmar remoção');setTimeout(()=>{if(del.isConnected){del.classList.remove('danger');del.textContent=t('Remover jogador')}},4000);return}
-    del.disabled=true; del.textContent=t('Removendo…');
-    try{const r=await req('DELETE','/'+encodeURIComponent(id));row.remove();edOpen.delete(id);applyRows([r],false)}
-    catch(err){del.disabled=false;del.textContent=t('Remover jogador');msg.innerHTML=`<span class="err">${esc(err.message)}</span>`}
+  }
+}
+
+/** Abre/fecha o corpo de um card de edição. */
+function setOpen(editedRow, isOpen) {
+  editedRow.classList.toggle('open', isOpen);
+  editedRow.querySelector('.edhead').setAttribute('aria-expanded', isOpen);
+  editedRow.querySelector('.edbody').inert = !isOpen;
+  if (isOpen) edOpen.add(editedRow.dataset.id);
+  else edOpen.delete(editedRow.dataset.id);
+}
+
+/**
+ * Desenha o card completo de um jogador (cabeçalho + corpo de edição).
+ * @param {Object} player - jogador
+ * @param {boolean} isNew - true se é um card ainda não salvo
+ */
+function rowHTML(player, isNew) {
+  const isOpen = isNew || edOpen.has(player.id);
+  const bodyId = 'edb-' + esc(player.id);
+  return `<div class="edrow${isNew ? ' new dirty' : ''}${isOpen ? ' open' : ''}" data-id="${esc(player.id)}">
+    <button type="button" class="edhead" aria-expanded="${isOpen}" aria-controls="${bodyId}">${headHTML(player, isNew)}</button>
+    <div class="edbody" id="${bodyId}"${isOpen ? '' : ' inert'}><div class="edin">
+      <label class="edsec"><span class="lbl">${t('Nome')}</span><input data-f="name" value="${esc(player.name)}" placeholder="${t('Nome do jogador')}"></label>
+      <div class="edsec"><span class="lbl">${t('Preferência de posição')} <small>${t('Arraste para ordenar, da mais para a menos preferida. Toque para vetar (até 2).')}</small></span>${prefHTML(player.prefs, player.vetos)}</div>
+      <div class="edsec"><span class="lbl">${t('Contas da Steam')}</span>
+        <div class="accs">${player.accounts.map((account) => accRow(account.url)).join('')}</div>
+        <button type="button" class="btn sm ghost showadd" data-showadd${isNew && !player.accounts.length ? ' hidden' : ''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>${t('Adicionar conta')}</button>
+        <span class="addacc"${isNew && !player.accounts.length ? '' : ' hidden'}><input data-f="newacc" placeholder="${t('Cole o link do perfil da Steam')}" aria-label="${t('Nova conta Steam')}"><button type="button" class="btn sm" data-addacc>${t('Adicionar')}</button></span>
+      </div>
+      <div class="rmsg"></div>
+      <div class="acts"><button class="btn sm ghost" data-del>${isNew ? t('Descartar') : t('Remover jogador')}</button><button class="btn sm go" data-save ${isNew ? '' : 'disabled'}>${t('Salvar')}</button></div>
+    </div></div></div>`;
+}
+
+/** Esqueleto (placeholder) dos cards, desenhado enquanto o status da sincronização é desconhecido. */
+const edSkeleton = () =>
+  Array.from({ length: 5 }, () =>
+    `<div class="edrow" aria-hidden="true"><div class="edhead">${SK('40px', 40, 12, 1)}<span class="who">${SK('120px', 18)}${SK('150px', 13)}</span>${SK('152px', 26, 8)}<span></span></div></div>`
+  ).join('');
+
+/**
+ * Renderiza a lista de cards no editor, preservando linhas sujas/focadas e
+ * destacando jogadores alterados por outra pessoa (flash/aviso).
+ * @param {Set} [changed] - ids alterados neste pull
+ */
+function renderEditor(changed) {
+  const editorBox = $('editor');
+  const keptRows = new Map();
+
+  if (sync.online === null) {
+    editorBox.innerHTML = edSkeleton();
+    $('addPl').disabled = true;
+    return;
+  }
+  $('addPl').disabled = false;
+  if (editorBox.querySelector('.edrow[aria-hidden]')) editorBox.innerHTML = '';
+
+  for (const row of editorBox.querySelectorAll('.edrow')) {
+    if (row.classList.contains('dirty') || row.contains(document.activeElement)) {
+      keptRows.set(row.dataset.id, row);
+    }
+  }
+
+  const fragment = document.createElement('div');
+  for (const player of state.players) {
+    const kept = keptRows.get(player.id);
+    if (kept) {
+      keptRows.delete(player.id);
+      if (changed?.has(player.id) && kept.classList.contains('dirty')) {
+        kept.querySelector('.rmsg').innerHTML = `<span class="warn">${t('Outra pessoa alterou este jogador. Salvar vai sobrescrever com a sua versão.')}</span>`;
+      }
+      fragment.appendChild(kept);
+      continue;
+    }
+    fragment.insertAdjacentHTML('beforeend', rowHTML(player, false));
+    if (changed?.has(player.id)) fragment.lastElementChild.classList.add('flash');
+  }
+
+  // linhas novas ainda não salvas, ou removidas por outra pessoa durante a edição
+  for (const [id, row] of keptRows) {
+    if (!row.classList.contains('new')) {
+      row.querySelector('.rmsg').innerHTML = `<span class="warn">${t('Outra pessoa removeu este jogador. Salvar vai recriá-lo.')}</span>`;
+    }
+    fragment.appendChild(row);
+  }
+  editorBox.replaceChildren(...fragment.children);
+}
+
+/**
+ * Lê os dados do formulário de uma linha e valida.
+ * Devolve {errs, data} — erros e dados prontos para salvar.
+ * @param {Element} row - linha de edição (.edrow)
+ */
+function readRow(row) {
+  const name = row.querySelector('[data-f=name]').value.trim();
+  const errors = [];
+  if (!name) errors.push(t('Informe o nome.'));
+
+  const prefBox = row.querySelector('.pref');
+  const prefs = prefBox.dataset.set === '1' ? [...prefBox.querySelectorAll('.pc')].map((chip) => Number(chip.dataset.r)) : null;
+  if (row.querySelector('[data-f=newacc]').value.trim()) {
+    errors.push(t('Há um link no campo de nova conta: clique em "Adicionar conta" ou apague o campo.'));
+  }
+
+  const accounts = [...row.querySelectorAll('.acc')].map((chip) => ({ url: chip.dataset.url }));
+  const vetoed = [...row.querySelectorAll('.pc.veto')].map((chip) => Number(chip.dataset.r));
+  return { errs: errors, data: { name, prefs, vetos: vetoed, accounts } };
+}
+
+/** Marca uma linha como alterada e habilita o botão de salvar (limpa estado de remoção). */
+function markDirty(row) {
+  row.classList.add('dirty');
+  row.querySelector('[data-save]').disabled = false;
+  const delButton = row.querySelector('[data-del]');
+  delButton.classList.remove('danger');
+  delButton.textContent = t('Descartar alterações');
+}
+
+/**
+ * Adiciona uma conta Steam ao jogador da linha: valida a URL, evita duplicatas
+ * (na própria linha e em outros jogadores) e exibe avisos.
+ * @param {Element} row - linha de edição (.edrow)
+ */
+function addAcc(row) {
+  const input = row.querySelector('[data-f=newacc]');
+  const messageEl = row.querySelector('.rmsg');
+  const url = steamUrl(input.value);
+
+  if (!url) {
+    messageEl.innerHTML = `<span class="err">${t('Cole o link de um perfil da Steam, como https://steamcommunity.com/id/nome/ ou /profiles/7656119…')}</span>`;
+    input.focus();
+    return;
+  }
+  if ([...row.querySelectorAll('.acc')].some((chip) => chip.dataset.url.toLowerCase() === url.toLowerCase())) {
+    messageEl.innerHTML = `<span class="err">${t('Essa conta já está neste jogador.')}</span>`;
+    return;
+  }
+
+  const otherPlayer = state.players.find(
+    (player) => player.id !== row.dataset.id && player.accounts.some((account) => account.url.toLowerCase() === url.toLowerCase())
+  );
+  row.querySelector('.accs').insertAdjacentHTML('beforeend', accRow(url, true));
+  input.value = '';
+  markDirty(row);
+  row.querySelector('.addacc').hidden = true;
+  row.querySelector('[data-showadd]').hidden = false;
+  messageEl.innerHTML = otherPlayer
+    ? `<span class="warn">${t('Essa conta também está em {n}.', { n: esc(otherPlayer.name) })}</span>`
+    : '';
+}
+
+// Ordenação das preferências: arrastar (mouse ou toque) ou setas do teclado.
+
+/** Marca a preferência como "definida" e renumera os chips após uma mudança de ordem. */
+function prefChanged(chips) {
+  const prefBox = chips.closest('.pref');
+  prefBox.dataset.set = '1';
+  prefBox.classList.remove('unset');
+  prefBox.querySelector('.st').textContent = '';
+  [...chips.children].forEach((chip, index) => {
+    chip.querySelector('i').textContent = ord(index + 1, 'm');
+  });
+  markDirty(chips.closest('.edrow'));
+}
+
+/** Anima a movimentação dos chips do drag (ignorada com prefers-reduced-motion). */
+function flip(chips, mutate) {
+  const beforeRect = new Map([...chips.children].map((chip) => [chip, chip.getBoundingClientRect().left]));
+  mutate();
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  for (const chip of chips.children) {
+    if (chip.classList.contains('drag')) continue;
+    const deltaX = beforeRect.get(chip) - chip.getBoundingClientRect().left;
+    if (!deltaX) continue;
+    chip.style.transition = 'none';
+    chip.style.transform = `translateX(${deltaX}px)`;
+    requestAnimationFrame(() => {
+      chip.style.transition = 'transform .18s ease';
+      chip.style.transform = '';
+    });
+  }
+}
+
+// Drag and drop das posições — lógica frágil: apenas renomeio variáveis internas,
+// não reestruturo.
+
+let drag = null;
+$('editor').addEventListener('pointerdown', (event) => {
+  const chip = event.target.closest('.pc');
+  if (!chip || event.button > 0) return;
+  event.preventDefault();
+  chip.setPointerCapture(event.pointerId);
+  chip.focus({ preventScroll: true });
+  const chips = chip.parentElement;
+  drag = {
+    chip,
+    moved: false,
+    chips,
+    startX: event.clientX,
+    start: [...chips.children].map((item) => item.dataset.r).join(''),
+    offset: 0
+  };
+  chip.classList.add('drag');
+});
+
+$('editor').addEventListener('pointermove', (event) => {
+  if (!drag) return;
+  const { chip, chips } = drag;
+  if (!drag.moved && Math.abs(event.clientX - drag.startX) < 6) return;
+  drag.moved = true;
+
+  const otherChips = [...chips.children].filter((item) => item !== chip);
+  let nextChip = null;
+  for (const other of otherChips) {
+    const rect = other.getBoundingClientRect();
+    if (event.clientX < rect.left + rect.width / 2) { nextChip = other; break; }
+  }
+  if ((nextChip ? nextChip.previousElementSibling : chips.lastElementChild) !== chip && nextChip !== chip) {
+    const left = chip.getBoundingClientRect().left;
+    flip(chips, () => chips.insertBefore(chip, nextChip));
+    drag.offset += chip.getBoundingClientRect().left - left;
+  }
+  chip.style.transform = `translateX(${event.clientX - drag.startX - drag.offset}px)`;
+});
+
+/** Solta o drag: vira veto se não houve movimento, senão confirma a nova ordem. */
+function endDrag() {
+  if (!drag) return;
+  const { chip, chips, start, moved } = drag;
+  drag = null;
+  chip.classList.remove('drag');
+  if (!moved) { toggleVeto(chip); return; }
+  chip.style.transition = 'transform .15s ease';
+  chip.style.transform = '';
+  setTimeout(() => { chip.style.transition = ''; }, 160);
+  if ([...chips.children].map((item) => item.dataset.r).join('') !== start) prefChanged(chips);
+}
+$('editor').addEventListener('pointerup', endDrag);
+$('editor').addEventListener('pointercancel', () => { if (drag) drag.moved = true; endDrag(); });
+
+$('editor').addEventListener('keydown', (event) => {
+  const chip = event.target.closest?.('.pc');
+  if (!chip) return;
+  if (event.key === 'Enter' || event.key === ' ') {
+    event.preventDefault();
+    toggleVeto(chip);
+    return;
+  }
+
+  if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+  event.preventDefault();
+  const chips = chip.parentElement;
+  if (event.key === 'ArrowLeft') {
+    const prev = chip.previousElementSibling;
+    if (!prev) return;
+    flip(chips, () => chips.insertBefore(chip, prev));
+    chip.focus();
+    prefChanged(chips);
+  } else {
+    const next = chip.nextElementSibling;
+    if (!next) return;
+    flip(chips, () => chips.insertBefore(chip, next.nextElementSibling));
+    chip.focus();
+    prefChanged(chips);
   }
 });
-$('addPl').onclick=()=>{
-  const id='p-'+uid();
-  $('editor').insertAdjacentHTML('beforeend',rowHTML({id,name:'',prefs:null,accounts:[]},true));
-  const nr=$('editor').lastElementChild; edOpen.add(id); nr.querySelector('[data-f=name]').focus(); nr.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+
+// Edição: input marca sujo; Enter no campo de nova conta adiciona.
+$('editor').addEventListener('input', (event) => {
+  const row = event.target.closest('.edrow');
+  if (!row || event.target.dataset.f === 'newacc') return;
+  markDirty(row);
+  if (event.target.dataset.f === 'name') {
+    const nameEl = row.querySelector('.edhead .who b');
+    if (nameEl) nameEl.textContent = event.target.value.trim() || t('Novo jogador');
+  }
+});
+
+$('editor').addEventListener('keydown', (event) => {
+  if (event.key === 'Enter' && event.target.dataset.f === 'newacc') {
+    event.preventDefault();
+    addAcc(event.target.closest('.edrow'));
+  }
+});
+
+// Ações dos botões do card: abrir, remover botões, salvar, remover/descartar.
+$('editor').addEventListener('click', async (event) => {
+  const row = event.target.closest('.edrow');
+  if (!row) return;
+  const messageEl = row.querySelector('.rmsg');
+  const id = row.dataset.id;
+
+  if (event.target.closest('.edhead')) {
+    setOpen(row, !row.classList.contains('open'));
+    return;
+  }
+  if (event.target.closest('[data-showadd]')) {
+    event.target.closest('[data-showadd]').hidden = true;
+    const addBox = row.querySelector('.addacc');
+    addBox.hidden = false;
+    addBox.querySelector('input').focus();
+    return;
+  }
+  if (event.target.closest('[data-addacc]')) {
+    addAcc(row);
+    return;
+  }
+  if (event.target.closest('[data-rmacc]')) {
+    event.target.closest('.accrow').remove();
+    markDirty(row);
+    messageEl.innerHTML = '';
+    return;
+  }
+  if (event.target.closest('[data-save]')) {
+    const { errs, data } = readRow(row);
+    if (errs.length) {
+      messageEl.innerHTML = `<span class="err">${errs.map(esc).join('<br>')}</span>`;
+      return;
+    }
+    const saveButton = event.target.closest('[data-save]');
+    saveButton.disabled = true;
+    saveButton.textContent = t('Salvando…');
+    try {
+      const result = await sharedRequest('PUT', '/' + encodeURIComponent(id), data);
+      row.classList.remove('dirty', 'new');
+      row.remove();
+      applyRows([result], false);
+      const newRow = $('editor').querySelector(`.edrow[data-id="${CSS.escape(id)}"]`);
+      if (newRow) newRow.classList.add('flash');
+    } catch (error) {
+      saveButton.disabled = false;
+      saveButton.textContent = t('Salvar');
+      messageEl.innerHTML = `<span class="err">${esc(error.message)}</span>`;
+    }
+    return;
+  }
+
+  const delButton = event.target.closest('[data-del]');
+  if (delButton) {
+    if (row.classList.contains('new')) {
+      row.remove();
+      return;
+    }
+    if (row.classList.contains('dirty')) {
+      // descarta as mudanças e volta à versão salva
+      const player = state.players.find((candidate) => candidate.id === id);
+      if (!player) { row.remove(); return; }
+      row.insertAdjacentHTML('afterend', rowHTML(player, false));
+      row.remove();
+      return;
+    }
+    if (!delButton.classList.contains('danger')) {
+      delButton.classList.add('danger');
+      delButton.textContent = t('Confirmar remoção');
+      setTimeout(() => {
+        if (delButton.isConnected) {
+          delButton.classList.remove('danger');
+          delButton.textContent = t('Remover jogador');
+        }
+      }, 4000);
+      return;
+    }
+    delButton.disabled = true;
+    delButton.textContent = t('Removendo…');
+    try {
+      const result = await sharedRequest('DELETE', '/' + encodeURIComponent(id));
+      row.remove();
+      edOpen.delete(id);
+      applyRows([result], false);
+    } catch (error) {
+      delButton.disabled = false;
+      delButton.textContent = t('Remover jogador');
+      messageEl.innerHTML = `<span class="err">${esc(error.message)}</span>`;
+    }
+  }
+});
+
+// Adicionar um novo jogador (card em branco já aberto e em edição).
+$('addPl').onclick = () => {
+  const id = 'p-' + uid();
+  $('editor').insertAdjacentHTML('beforeend', rowHTML({ id, name: '', prefs: null, accounts: [] }, true));
+  const newRow = $('editor').lastElementChild;
+  edOpen.add(id);
+  newRow.querySelector('[data-f=name]').focus();
+  newRow.scrollIntoView({
+    block: 'nearest',
+    behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+  });
 };
