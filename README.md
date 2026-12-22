@@ -189,6 +189,18 @@ Na próxima vez que alguém abrir o app, a lista padrão é recriada.
 
 Pesos e a conta escolhida para cada jogador continuam salvos por navegador.
 
+### Backfill de partidas (uma vez)
+
+O script [`worker/scripts/backfill-matches.mjs`](worker/scripts/backfill-matches.mjs) carrega as partidas ranqueadas dos últimos 60 dias para o banco do Worker (`POST /matches`), a partir do OpenDota. É resumível: pula o que já está guardado.
+
+```bash
+node worker/scripts/backfill-matches.mjs              # 60 dias
+node worker/scripts/backfill-matches.mjs --days 30    # janela customizada
+node worker/scripts/backfill-matches.mjs --dry-run    # só mostra o plano, não envia
+```
+
+Custo OpenDota: 1 chamada `/players/{id}/matches` por conta + 1 chamada `/matches/{id}` por partida nova. O ritmo de ~1 chamada por segundo respeita o limite de 60/min; 429 são aguardados e repetidos. As estatísticas completas (GPM, XPM, last hits, etc.) só existem quando o replay já foi analisado (`has_parsed = 1`); o restante é enriquecido depois.
+
 ### Configurar o banco D1 (uma vez)
 
 1. Na Cloudflare, vá em **Storage & Databases → D1 → Create database** e crie um banco (por exemplo, `dota-roles`).
