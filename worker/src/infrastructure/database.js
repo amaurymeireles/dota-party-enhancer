@@ -49,6 +49,26 @@ export async function initializeTables(env, usage) {
   await executeQuery(env, usage, 'CREATE TABLE IF NOT EXISTS plans (key TEXT PRIMARY KEY, data TEXT NOT NULL, at INTEGER NOT NULL)');
   await executeQuery(env, usage, 'CREATE TABLE IF NOT EXISTS duo_days (day TEXT PRIMARY KEY, n INTEGER NOT NULL, data TEXT NOT NULL)');
   await executeQuery(env, usage, 'CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT NOT NULL)');
+  // PR 1 — armazenamento persistente de partidas (roteiro 5 PRs).
+  await executeQuery(env, usage,
+    'CREATE TABLE IF NOT EXISTS matches (' +
+    'match_id INTEGER PRIMARY KEY, start_time INTEGER NOT NULL, duration INTEGER, radiant_win INTEGER NOT NULL, ' +
+    'lobby_type INTEGER, average_rank INTEGER, radiant_score INTEGER, dire_score INTEGER, ' +
+    'has_parsed INTEGER NOT NULL DEFAULT 0, patch INTEGER, updated_at INTEGER NOT NULL)');
+  await executeQuery(env, usage, 'CREATE INDEX IF NOT EXISTS matches_start_time ON matches (start_time)');
+  await executeQuery(env, usage,
+    'CREATE TABLE IF NOT EXISTS match_player_stats (' +
+    'match_id INTEGER NOT NULL, account_id INTEGER NOT NULL, player_slot INTEGER NOT NULL, hero_id INTEGER NOT NULL, ' +
+    'lane_role INTEGER, is_roaming INTEGER, pos INTEGER, ' +
+    'kills INTEGER, deaths INTEGER, assists INTEGER, gold_per_min INTEGER, xp_per_min INTEGER, ' +
+    'last_hits INTEGER, denies INTEGER, hero_damage INTEGER, tower_damage INTEGER, hero_healing INTEGER, net_worth INTEGER, ' +
+    'obs_placed INTEGER, sen_placed INTEGER, camps_stacked INTEGER, stuns REAL, teamfight_participation REAL, ' +
+    'PRIMARY KEY (match_id, account_id))');
+  await executeQuery(env, usage,
+    'CREATE TABLE IF NOT EXISTS player_ratings (' +
+    'player_id TEXT NOT NULL, pos INTEGER NOT NULL, rating REAL NOT NULL, tier TEXT NOT NULL, games INTEGER NOT NULL, ' +
+    'n_eff REAL NOT NULL, win_rate REAL, formula_version INTEGER NOT NULL, computed_at INTEGER NOT NULL, ' +
+    'PRIMARY KEY (player_id, pos))');
   tableReady = true;
 }
 

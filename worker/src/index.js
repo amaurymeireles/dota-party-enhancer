@@ -14,6 +14,8 @@
 //   GET    /reviews                            partidas ranqueadas dos últimos 14 dias (Match Review), sem duplicar
 //   POST   /reviews                            guarda partidas buscadas pelo navegador {matches: [[match_id, início (s), radiant venceu 0/1, nível médio | null, [[account_id (ou -1 a -10 para quem é de fora do grupo), radiant 0/1, hero_id | null, posição 1-5 | null], ...]], ...]}
 //                                               (também pede ao OpenDota a análise do replay das partidas ainda não analisadas, no servidor)
+//   GET    /matches                            partidas armazenadas por janela de dias (POST/GET, retenção 365 dias; ?days=1..365, ?account_id=<32-bit>)
+//   POST   /matches                            guarda um lote de partidas + estatísticas do grupo {matches: [{match_id, start_time, radiant_win, players: [{account_id, player_slot, hero_id, ...}]}]}
 //   GET    /d2ai/<match>/scoreboard            placar da partida pelo dota2.ai (herói, K/D/A, GPM...) — só partidas do Match Review
 //   GET    /d2ai/<match>/status                se o replay já foi analisado pelo dota2.ai (trace) e o andamento da análise
 //   POST   /d2ai/<match>/prepare               pede ao dota2.ai para baixar e analisar o replay
@@ -47,6 +49,7 @@ import { handleUsageRequest } from './routes/usage.js';
 import { handleBenchRequests } from './routes/bench.js';
 import { handleHistoryRequests } from './routes/history.js';
 import { handleReviewRequests } from './routes/reviews.js';
+import { handleMatchRequests } from './routes/matches.js';
 import { getGameCoordinatorStatus } from './routes/dota2.js';
 import { lookupSteamProfile } from './routes/steam.js';
 import { handleDuoRequests, collectDuoPublicMatches } from './routes/duos.js';
@@ -87,6 +90,9 @@ export default {
       }
       if (/^\/reviews\/?$/.test(pathname)) {
         return finalize(await handleReviewRequests(request, env, url, usage, context));
+      }
+      if (/^\/matches\/?$/.test(pathname)) {
+        return finalize(await handleMatchRequests(request, env, url, usage));
       }
       if (/^\/plan\/?$/.test(pathname)) {
         return finalize(await orchestratePlanRequest(request, env, url, usage));
