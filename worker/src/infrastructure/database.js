@@ -43,6 +43,9 @@ export async function initializeTables(env, usage) {
   await ensureColumn(env, usage, 'review_players', 'pos', 'pos INTEGER');
   await executeQuery(env, usage, 'CREATE INDEX IF NOT EXISTS review_matches_start ON review_matches (start)');
   await executeQuery(env, usage, 'CREATE TABLE IF NOT EXISTS review_reports (match_id INTEGER NOT NULL, hero TEXT NOT NULL, data TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (match_id, hero))');
+  // Fix 2: coluna nova hero_id (INTEGER) para unificar o tipo com review_players.hero e permitir join.
+  // O slug TEXT continua como PRIMARY KEY na fase de saída; o hero_id é gravado em dual-write pelo dota2ai.js.
+  await ensureColumn(env, usage, 'review_reports', 'hero_id', 'hero_id INTEGER');
   await executeQuery(env, usage, 'CREATE TABLE IF NOT EXISTS plans (key TEXT PRIMARY KEY, data TEXT NOT NULL, at INTEGER NOT NULL)');
   await executeQuery(env, usage, 'CREATE TABLE IF NOT EXISTS duo_days (day TEXT PRIMARY KEY, n INTEGER NOT NULL, data TEXT NOT NULL)');
   await executeQuery(env, usage, 'CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT NOT NULL)');
