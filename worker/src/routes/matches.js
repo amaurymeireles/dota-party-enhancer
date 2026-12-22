@@ -120,7 +120,18 @@ function coerceMatch(match, cutoffTimestamp, now) {
     });
   }
 
-  return { match: matchRow, players };
+  // PR 4c — estranhos (não-grupo), para o portrait do herói no card. Garantia forte de privacidade:
+  // NUNCA aceitar account_id aqui. Se o cliente enviar account_id num item de strangers, o item é
+  // descartado (não gravamos identidade), mantendo a regra de não-guardar estranho identificado.
+  const strangers = [];
+  for (const s of (Array.isArray(match?.strangers) ? match.strangers : []).slice(0, 20)) {
+    const playerSlot = s?.player_slot, heroId = s?.hero_id, side = s?.side;
+    if (s == null || s.account_id != null) continue; // item de estranho não pode carregar account_id
+    if (!isIntegerInRange(playerSlot, 0, 255) || !isIntegerInRange(heroId, 1, 1e6) || !(side === 0 || side === 1)) continue;
+    strangers.push({ match_id: matchId, player_slot: playerSlot, hero_id: heroId, side });
+  }
+
+  return { match: matchRow, players, strangers };
 }
 
 // Coluna de matches devolvida na seleção (aliases → nomes canônicos).
@@ -167,6 +178,25 @@ function playerStatsFromRow(row) {
   };
 }
 
+// Linha de estranho (PR 4c) -> objeto de resposta. SÓ match_id+slot+herói+lado; nunca account_id.
+function strangerFromRow(row) {
+  return { player_slot: row.player_slot, hero_id: row.hero_id, side: row.side };
+}
+// Anexa os estranhos das partidas já montadas (uma query acessória por página/lista).
+async function attachStrangers(env, usage, output, matchMap) {
+  if (!matchMap.size) return;
+  const ids = [...matchMap.keys()];
+  const sRows = await executeQuery(env, usage,
+    'SELECT match_id, player_slot, hero_id, side FROM match_strangers ' +
+    'WHERE match_id IN (SELECT value FROM json_each(?))',
+    JSON.stringify(ids)
+  );
+  for (const sr of sRows) {
+    const m = matchMap.get(sr.match_id);
+    if (m) { m.strangers = m.strangers || []; m.strangers.push(strangerFromRow(sr)); }
+  }
+}
+
 const MATCH_COLUMNS =
   'm.match_id, m.start_time, m.duration, m.radiant_win, m.lobby_type, m.average_rank, ' +
   'm.radiant_score, m.dire_score, m.has_parsed, m.patch, m.updated_at, ' +
@@ -184,12 +214,14 @@ export async function handleMatchRequests(request, env, url, usage) {
     const cutoffTimestamp = now - MATCHES_RETENTION_DAYS * 86400;
     const matchesData = [];
     const playersData = [];
+    const strangersData = [];
 
     for (const match of (body && Array.isArray(body.matches) ? body.matches : []).slice(0, MATCHES_MAX_BATCH)) {
       const coerced = coerceMatch(match, cutoffTimestamp, now);
       if (!coerced) continue;
       matchesData.push(coerced.match);
       for (const playerRow of coerced.players) playersData.push(playerRow);
+      for (const strangerRow of coerced.strangers) strangersData.push(strangerRow);
     }
 
     if (matchesData.length) {
@@ -261,10 +293,26 @@ export async function handleMatchRequests(request, env, url, usage) {
       );
     }
 
+    if (strangersData.length) {
+      // PR 4c — upsert de estranhos: só match_id + slot + herói + lado. Sem account_id (privacidade).
+      // hero_id usa COALESCE defensivo; side acompanha o payload (não é rebaixado com null).
+      await executeQuery(env, usage,
+        `INSERT INTO match_strangers (match_id, player_slot, hero_id, side) ` +
+        `SELECT json_extract(value, '$.match_id'), json_extract(value, '$.player_slot'), ` +
+        `json_extract(value, '$.hero_id'), json_extract(value, '$.side') ` +
+        `FROM json_each(?) WHERE true ` +
+        `ON CONFLICT(match_id, player_slot) DO UPDATE SET ` +
+        `hero_id = COALESCE(excluded.hero_id, match_strangers.hero_id), ` +
+        `side = excluded.side`,
+        JSON.stringify(strangersData)
+      );
+    }
+
     await executeQuery(env, usage, 'DELETE FROM match_player_stats WHERE match_id IN (SELECT match_id FROM matches WHERE start_time < ?)', cutoffTimestamp);
+    await executeQuery(env, usage, 'DELETE FROM match_strangers WHERE match_id IN (SELECT match_id FROM matches WHERE start_time < ?)', cutoffTimestamp);
     await executeQuery(env, usage, 'DELETE FROM matches WHERE start_time < ?', cutoffTimestamp);
 
-    return jsonResponse({ saved: matchesData.length, players: playersData.length });
+    return jsonResponse({ saved: matchesData.length, players: playersData.length, strangers: strangersData.length });
   }
 
   if (request.method === 'GET') {
@@ -301,12 +349,13 @@ export async function handleMatchRequests(request, env, url, usage) {
       for (const row of rows) {
         let matchEntry = matchMap.get(row.match_id);
         if (!matchEntry) {
-          matchEntry = Object.assign(matchFromRow(row), { players: [] });
+          matchEntry = Object.assign(matchFromRow(row), { players: [], strangers: [] });
           matchMap.set(row.match_id, matchEntry);
           output.push(matchEntry);
         }
         matchEntry.players.push(playerStatsFromRow(row));
       }
+      await attachStrangers(env, usage, output, matchMap);
       return jsonResponse({ now: Date.now(), days, matches: output });
     }
 
@@ -334,12 +383,15 @@ export async function handleMatchRequests(request, env, url, usage) {
     for (const row of rows) {
       let matchEntry = matchMap.get(row.match_id);
       if (!matchEntry) {
-        matchEntry = Object.assign(matchFromRow(row), { players: [] });
+        matchEntry = Object.assign(matchFromRow(row), { players: [], strangers: [] });
         matchMap.set(row.match_id, matchEntry);
         output.push(matchEntry);
       }
       matchEntry.players.push(playerStatsFromRow(row));
     }
+
+    // PR 4c: anexar os estranhos das partidas desta lista (query acessória).
+    await attachStrangers(env, usage, output, matchMap);
     const hasMore = offset + output.length < total;
     return jsonResponse({ now: Date.now(), days, limit, offset, total, has_more: hasMore, matches: output });
   }

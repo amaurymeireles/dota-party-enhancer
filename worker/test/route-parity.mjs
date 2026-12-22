@@ -177,6 +177,18 @@ try {
   const hasPaged = /paged\s*=\s*limit\s*!=\s*null/.test(mw);
   check('required: GET /matches reads optional limit/offset (paging)', hasLimit && hasOffset && hasPaged,
     hasLimit && hasOffset && hasPaged ? 'matches.js GET paging present' : 'matches.js GET lacks limit/offset/paged');
+
+  // PR 4c — wiring de estranhos (source-level): o POST aceita a coleção `strangers` e monta um
+  // upsert próprio; o GET junta os estranhos por match_id (query acessória) SEM alterar
+  // limit/offset/total/has_more. Privacidade: a coerção de estranho descarta item com account_id.
+  const hasStrangersCoerce = /strangers\s*=\s*\[\]/.test(mw) && /\.account_id\s*!=\s*null/.test(mw);
+  const hasStrangersWrite = /INSERT INTO match_strangers/.test(mw) && /ON CONFLICT\(match_id, player_slot\)/.test(mw);
+  const hasStrangersRead = /attachStrangers\(env, usage, output, matchMap\)/.test(mw) && /\.strangers/.test(mw);
+  check('required: POST /matches accepts strangers (privacy: no account_id)',
+    hasStrangersCoerce && hasStrangersWrite,
+    hasStrangersCoerce && hasStrangersWrite ? 'matches.js strangers write + privacy present' : 'matches.js strangers write/privacy missing');
+  check('required: GET /matches joins strangers by match_id (paging intact)', hasStrangersRead,
+    hasStrangersRead ? 'matches.js strangers read present' : 'matches.js strangers read missing');
 } catch (e) {
   check('required: GET /matches reads optional limit/offset (paging)', false,
     'could not read ' + matchesFile);

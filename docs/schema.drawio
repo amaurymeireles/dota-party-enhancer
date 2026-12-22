@@ -235,6 +235,9 @@
         <mxCell id="note_risk" value="⚠️ Notas de arquitetura&#10;• Sem migrations versionadas: schema criado por CREATE TABLE IF NOT EXISTS + ALTER TABLE em try/catch (database.js)&#10;• Sem FOREIGN KEY: relações acima são apenas convenção do código&#10;• Muitas tabelas guardam JSON em uma coluna 'data' (sem índice/join interno)&#10;• usage e duo_days crescem por dia (duo_days tem retention; usage aparenta não)" style="shape=note;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;spacingLeft=6;fontSize=11;" vertex="1" parent="1">
           <mxGeometry x="40" y="540" width="620" height="120" as="geometry" />
         </mxCell>
+        <mxCell id="note_strangers" value="🗂️ match_strangers (PR 4c)&#10;• Colunas: match_id, player_slot, hero_id, side — PK (match_id, player_slot)&#10;• Estranho = jogador fora do grupo: guarda SÓ slot+herói+lado (portrait no card).&#10;• PRIVACIDADE: NUNCA grava account_id de estranho; radiant_win é lido de matches por match_id." style="shape=note;whiteSpace=wrap;html=1;fillColor=#e8f5e9;strokeColor=#66bb6a;align=left;spacingLeft=6;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="40" y="680" width="620" height="110" as="geometry" />
+        </mxCell>
 
       </root>
     </mxGraphModel>

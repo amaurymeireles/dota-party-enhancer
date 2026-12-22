@@ -275,7 +275,17 @@ async function rvEnrichMatchDetail(d){
       net_worth:num(x.net_worth),obs_placed:num(x.obs_placed),sen_placed:num(x.sen_placed),
       camps_stacked:num(x.camps_stacked),stuns:real(x.stuns),teamfight_participation:real(x.teamfight_participation)});
   }
-  if(!match.players.length) return;
+  // PR 4c — estranhos (não-grupo): portrait do herói no card, sem identidade. Guarda SÓ match_id +
+  // player_slot + hero_id + lado (player_slot<128 => Radiante). NUNCA o account_id do estranho.
+  match.strangers=[];
+  for(const x of (d.players||[])){
+    if(grp.has(x.account_id)) continue;   // não é estranho: é do grupo
+    if(!Number.isInteger(x.player_slot)||x.player_slot<0||x.player_slot>255) continue;
+    const h=Number.isInteger(x.hero_id)&&x.hero_id>0?x.hero_id:null;
+    if(!h) continue;
+    match.strangers.push({match_id:d.match_id,player_slot:x.player_slot,hero_id:h,side:x.player_slot<128?1:0});
+  }
+  if(!match.players.length&&!match.strangers.length) return;
   try{const t0=performance.now(); let r,j;
     try{r=await fetch(WORKER+'/matches',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({matches:[match]})});j=await r.json().catch(()=>({}))}finally{callDone(performance.now()-t0)}
     if(!r.ok) throw new Error(tw(j.error)||t('Worker respondeu {s}',{s:r.status}));
