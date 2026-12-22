@@ -7,10 +7,14 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
-## [2.46.0] - 2026-12-22
+## [2.47.0] - 2026-12-22
 
 ### Novidades
 
+- **Rating híbrido calculado no servidor (Skill + vitórias):** a nota da aba **Jogadores** passa a ser uma combinação **65/35** entre o Skill (percentis por herói, 0–100) e a **taxa de vitória ajustada** (`winc = (vitórias + 5)/(jogos + 10)`), calculada no Worker a partir do histórico na D1. O `player_ratings` é recalculado de uma vez (`POST /ratings/recompute`) e lido por `GET /ratings`, com a versão da fórmula (`formula_version`) separando base antiga e nova. Se o servidor ainda não tiver a nota de uma conta, o app usa o cálculo local de antes, com um aviso discreto de “Recálculo”. Radar e confiança continuam calculados no navegador.
+- **Parity full com o navegador:** o Skill do servidor usa o **mesmo** bench por herói (percentis), os mesmos pesos de posição (`COMP_W`) e a mesma média robusta, encolhimento bayesiano e escala do navegador — a nota é idêntica quando os mesmos jogos alimentam ambos. Partidas não analisadas (`has_parsed=0`) ou sem posição ficam fora tanto do Skill quanto da vitória, para não enviesar.
+
+## [2.46.0] - 2026-12-22
 - **Portraits de estranhos voltam aos cards da lista:** jogadores de fora do grupo (“Aleatório”) aparecem de novo em **Análise de Partidas** com o **portrait do herói** que escolheram. A identidade continua anônima: nenhum nome, Steam, avatar ou perfil; sem selo de posição. Novo banco `match_strangers` guarda **só** `match_id + player_slot + hero_id + lado` — **nunca** o `account_id` do estranho (privacidade). O resultado (Vitória/Derrota) continua vindo do `radiant_win` da partida.
 - **Preenchimento dos 560 jogos anteriores:** um passe incremental (`--no-strangers` no `backfill-matches.mjs`) re-busca o detalhe das partidas já guardadas sem estranho (1 chamada `/matches/{id}` por partida, respeitando o limite do OpenDota) e grava os portraits.
 
