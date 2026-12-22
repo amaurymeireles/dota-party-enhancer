@@ -18,6 +18,7 @@
 //   POST   /matches                            guarda um lote de partidas + estatísticas do grupo {matches: [{match_id, start_time, radiant_win, players: [{account_id, player_slot, hero_id, ...}]}]}
 //   GET    /ratings                            rating híbrido calculado no Worker (skill 0-100 + win rate ajustada 65/35), filtrado pela formula_version vigente
 //   POST   /ratings/recompute                  recalcula e grava o player_ratings de todas as contas do grupo (on-demand, idempotente, re-executável)
+//   GET    /heroes                             lista de heróis no formato do navegador [{id, name:'npc_dota_hero_<slug>', localized_name}] (cache Cloudflare 86400s; o navegador não chama o OpenDota)
 //   GET    /d2ai/<match>/scoreboard            placar da partida pelo dota2.ai (herói, K/D/A, GPM...) — só partidas do Match Review
 //   GET    /d2ai/<match>/status                se o replay já foi analisado pelo dota2.ai (trace) e o andamento da análise
 //   POST   /d2ai/<match>/prepare               pede ao dota2.ai para baixar e analisar o replay
@@ -53,6 +54,7 @@ import { handleHistoryRequests } from './routes/history.js';
 import { handleReviewRequests } from './routes/reviews.js';
 import { handleMatchRequests } from './routes/matches.js';
 import { handleRatingsRequests } from './routes/ratings.js';
+import { handleHeroesRequests } from './routes/heroes.js';
 import { getGameCoordinatorStatus } from './routes/dota2.js';
 import { lookupSteamProfile } from './routes/steam.js';
 import { handleDuoRequests, collectDuoPublicMatches } from './routes/duos.js';
@@ -99,6 +101,9 @@ export default {
       }
       if (/^\/ratings(?:\/recompute)?\/?$/.test(pathname)) {
         return finalize(await handleRatingsRequests(request, env, url, usage));
+      }
+      if (/^\/heroes\/?$/.test(pathname)) {
+        return finalize(await handleHeroesRequests(request, env, url, usage));
       }
       if (/^\/plan\/?$/.test(pathname)) {
         return finalize(await orchestratePlanRequest(request, env, url, usage));

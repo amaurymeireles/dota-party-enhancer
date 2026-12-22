@@ -32,7 +32,9 @@ renderSvc();
 function renderAll(){renderRoster();renderSettings();renderEditor()}
 // Checagem leve do OpenDota ao abrir (1 chamada); a lista de heróis serve também às referências.
 checkDota();setInterval(()=>{if(document.visibilityState==='visible')checkDota()},D2_EVERY);
-api('/heroes').then(list=>{if(Array.isArray(list)){saveHeroes(list);renderReview()}}).catch(()=>{HEROES.failed=true;renderReview()});
+// Lista de heróis servida pelo Worker (PR 4e): evita chamar o OpenDota direto para /heroes (429 em
+// primeira visita/perfil novo). O Worker reusa um só fetch do constants/heroes com cache Cloudflare.
+workerGet('/heroes').then(list=>{if(Array.isArray(list)){saveHeroes(list);renderReview()}}).catch(()=>{HEROES.failed=true;renderReview()});
 renderAll();
 loadStreaks();
 pull().then(schedule);
