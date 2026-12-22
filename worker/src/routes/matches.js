@@ -203,7 +203,7 @@ export async function handleMatchRequests(request, env, url, usage) {
         `json_extract(value, '$.lobby_type'), json_extract(value, '$.average_rank'), ` +
         `json_extract(value, '$.radiant_score'), json_extract(value, '$.dire_score'), ` +
         `json_extract(value, '$.has_parsed'), json_extract(value, '$.patch'), json_extract(value, '$.updated_at') ` +
-        `FROM json_each(?) ` +
+        `FROM json_each(?) WHERE true ` +
         `ON CONFLICT(match_id) DO UPDATE SET ` +
         `start_time = excluded.start_time, ` +
         `duration = COALESCE(excluded.duration, matches.duration), radiant_win = excluded.radiant_win, ` +
@@ -235,7 +235,7 @@ export async function handleMatchRequests(request, env, url, usage) {
         `json_extract(value, '$.hero_healing'), json_extract(value, '$.net_worth'), ` +
         `json_extract(value, '$.obs_placed'), json_extract(value, '$.sen_placed'), json_extract(value, '$.camps_stacked'), ` +
         `json_extract(value, '$.stuns'), json_extract(value, '$.teamfight_participation') ` +
-        `FROM json_each(?) ` +
+        `FROM json_each(?) WHERE true ` +
         `ON CONFLICT(match_id, account_id) DO UPDATE SET ` +
         `player_slot = excluded.player_slot, hero_id = excluded.hero_id, ` +
         `lane_role = COALESCE(excluded.lane_role, match_player_stats.lane_role), ` +
