@@ -7,6 +7,11 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.45.0] - 2026-12-22
+
+### Novidades
+- **Estatísticas analisadas ganham detalhe sem gastar mais o limite do OpenDota:** quando a tela **Análise de Partidas** já busca o detalhe de cada replay para conferir posição e nível médio, esse detalhe — abates, mortes, assistências, ouro e XP por minuto, last hits, denies, dano, patrimônio, visão, stuns, participação em lutas, papéis de rota e posição — passa a ser reenviado ao histórico de partidas do grupo (`/matches`). A tela mostra quantas partidas ganharam estatísticas analisadas. Não há chamada extra ao OpenDota: só reenvia o que já foi baixado, e valores que faltam entram como vazios (nunca zeram o que já está analisado, pois o Worker preserva o valor guardado via `COALESCE` e o marcador de “replay analisado” só avança via `MAX`).
+
 ## [2.44.0] - 2026-12-22
 
 ### Novidades

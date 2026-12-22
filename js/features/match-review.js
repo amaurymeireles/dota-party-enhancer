@@ -228,6 +228,9 @@ async function refreshReviews(){
     const parsedMatches=rv.parsed instanceof Set?rv.parsed:new Set((rv.remote||[]).filter(m=>m[5]===1).map(m=>m[0]));
     // has_parsed que vamos mandar ao Worker no POST (6º elemento de cada partida). Começa pelo que o GET já trouxe.
     const hasParsedOf=new Map(); for(const m of (rv.remote||[])) hasParsedOf.set(m[0], m[5]===1?1:0);
+    // PR 3: partidas cujo detalhe /matches/{id} este refresh já buscou (avg ou posição). Guarda o
+    // objeto detalhado para reenviar as estatísticas analisadas ao POST /matches, sem chamada extra.
+    const enrich=new Map();
     // Nível médio que o OpenDota não trouxe na lista: calcula pelos ranks dos jogadores da partida (poucas por vez).
     // (Se rvMerge já trouxe o nível médio do rv.remote, m[3]!=null e a partida nem entra em noAvg.)
     const noAvg=all.filter(m=>m[3]==null&&!rv.avgTried.has(m[0])).slice(0,RV_AVG_PER_RUN);
@@ -236,6 +239,7 @@ async function refreshReviews(){
       say(t('Calculando o nível médio: partida {i} de {n}…',{i:++n,n:noAvg.length})); rv.avgTried.add(m[0]);
       try{const d=await api(`/matches/${m[0]}`);
         if(d&&d.od_data) hasParsedOf.set(m[0], d.od_data.has_parsed===true?1:0);
+        if(d&&typeof d==='object'&&d.players) enrich.set(m[0], d);
         const t=Number.isInteger(d.average_rank)&&d.average_rank>=10?d.average_rank:tierFromMmr(avgN((d.players||[]).map(p=>mmr(p.rank_tier))));
         if(t){m[3]=t;const g=got.find(x=>x[0]===m[0]);if(g)g[3]=t;else got.push([m[0],m[1],m[2],t,m[4].filter(p=>p[0]>0).slice(0,1)])}
       }catch(e){if(e.rate)break}
@@ -255,6 +259,7 @@ async function refreshReviews(){
       say(t('Conferindo posições: partida {i} de {n}…',{i:++np,n:needPos.length}));
       try{
         const d=await api(`/matches/${m[0]}`);
+        if(d&&typeof d==='object'&&d.players) enrich.set(m[0], d);
         const od=d&&d.od_data, parsed=!!(od&&od.has_parsed===true);
         if(od) hasParsedOf.set(m[0], parsed?1:0);
         const dp=(d.players||[]).filter(x=>Number.isInteger(x.player_slot));
@@ -283,7 +288,7 @@ async function refreshReviews(){
     const known=new Map((rv.remote||[]).map(m=>[m[0],m]));
     const send=fresh.filter(m=>{const o=known.get(m[0]);return !o||(m[3]!=null&&o[3]==null)||m[4].some(p=>{const x=o[4].find(x=>x[0]===p[0]);return !x||(p[2]!=null&&x[2]==null)||(p[3]!=null&&x[3]==null)})}).map(m=>[...m, hasParsedOf.get(m[0])===1?1:0]);
     rv.local=rvMerge(rv.local,fresh).filter(m=>m[1]>=rvCut()); save(RV_KEY,rv.local);
-    let saveErr='';
+    let saveErr='', enrichNote='';
     if(send.length&&!rv.old){
       try{const t0=performance.now(); let r,j;
         try{r=await fetch(WORKER+'/reviews',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({matches:send})});j=await r.json().catch(()=>({}))}finally{callDone(performance.now()-t0)}
@@ -291,10 +296,59 @@ async function refreshReviews(){
         if(j.saved==null) rv.old=true;
       }catch(e){saveErr=e.message}
     }
+    // PR 3 — enriquecimento de estatísticas já analisadas, sem chamada extra ao OpenDota:
+    // reenvia o detalhe /matches/{id} (que este refresh já buscou acima) para o POST /matches.
+    // Só contas do grupo entram; valores ausentes vão como null (nunca 0), e o COALESCE/MAX do
+    // Worker preserva os dados já analisados. Re-executar é idempotente.
+    if(enrich.size&&!rv.old){
+      const num=v=>Number.isInteger(v)?v:null, real=v=>Number.isFinite(v)?v:null;
+      const enrichData=[];
+      for(const d of enrich.values()){
+        if(!d||!Number.isInteger(d.match_id)||!Number.isInteger(d.start_time)||typeof d.radiant_win!=='boolean') continue;
+        const od=d.od_data, parsed=!!(od&&od.has_parsed===true);
+        const match={match_id:d.match_id,start_time:d.start_time,duration:num(d.duration),
+          radiant_win:d.radiant_win?1:0,lobby_type:num(d.lobby_type),
+          average_rank:Number.isInteger(d.average_rank)&&d.average_rank>=1?d.average_rank:null,
+          radiant_score:num(d.radiant_score),dire_score:num(d.dire_score),
+          has_parsed:parsed?1:0,patch:num(d.patch),players:[]};
+        for(const x of (d.players||[])){
+          if(!grp.has(x.account_id)) continue; // só contas do grupo (igual ao fluxo existente)
+          match.players.push({account_id:x.account_id,player_slot:num(x.player_slot),hero_id:num(x.hero_id),
+            lane_role:num(x.lane_role),is_roaming:num(x.is_roaming),pos:okPos(x.position_est),
+            kills:num(x.kills),deaths:num(x.deaths),assists:num(x.assists),
+            gold_per_min:num(x.gold_per_min),xp_per_min:num(x.xp_per_min),
+            last_hits:num(x.last_hits),denies:num(x.denies),
+            hero_damage:num(x.hero_damage),tower_damage:num(x.tower_damage),hero_healing:num(x.hero_healing),
+            net_worth:num(x.net_worth),obs_placed:num(x.obs_placed),sen_placed:num(x.sen_placed),
+            camps_stacked:num(x.camps_stacked),stuns:real(x.stuns),teamfight_participation:real(x.teamfight_participation)});
+        }
+        if(match.players.length) enrichData.push(match);
+      }
+      if(enrichData.length){
+        // Medidor de ganho (Worker, não OpenDota): contagem de /matches antes → depois.
+        const cnt=async()=>{try{const r=await fetch(WORKER+'/matches?days=365',{cache:'no-store'});const j=await r.json().catch(()=>({}));return Array.isArray(j.matches)?j.matches.length:null}catch(e){return null}};
+        const before=await cnt(); let saved=0;
+        try{const t0=performance.now(); let r,j;
+          for(let i=0;i<enrichData.length;i+=100){
+            try{r=await fetch(WORKER+'/matches',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({matches:enrichData.slice(i,i+100)})});j=await r.json().catch(()=>({}))}finally{callDone(performance.now()-t0)}
+            if(!r.ok) throw new Error(tw(j.error)||t('Worker respondeu {s}',{s:r.status}));
+            saved+=Number(j.saved??0);
+          }
+          const after=await cnt();
+          if(Number.isFinite(after)&&Number.isFinite(before)){
+            const gain=Math.max(0,after-before); // partidas criadas agora no /matches
+            enrichNote=gain
+              ?t('{n} partida(s) nova(s) com estatísticas analisadas guardadas.',{n:gain})
+              :(saved?t('Estatísticas analisadas de {n} partida(s) atualizadas.',{n:saved}):'');
+          }
+        }catch(e){saveErr=e.message} // junta ao mesmo aviso de erro
+      }
+    }
     rv.msg=''; rv.at=Date.now();
     if(!rv.old) await loadReviews();
     const notes=[];
     if(fails.length) notes.push(`<span class="warn">${t('Não consegui buscar as partidas de: {list}. Tente de novo em um minuto.',{list:esc([...new Set(fails)].join(', '))})}</span>`);
+    if(enrichNote) notes.push(`<span class="ok">${enrichNote}</span>`);
     if(saveErr) notes.push(`<span class="err">${t('As partidas novas não foram salvas no histórico do grupo: {e}',{e:esc(saveErr)})}</span>`);
     rv.msg=notes.join('<br>');
   }catch(e){rv.msg=`<span class="err">${esc(e.message)}</span>`}
