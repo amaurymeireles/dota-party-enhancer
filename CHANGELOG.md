@@ -7,6 +7,12 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.49.2] - 2026-12-22
+
+### Novidades
+
+- **Cabecalho do card de Análise de Partidas à prova de 6º tile:** cada partida agora desenha as tiles de heróis **por lado** (uma linha Radiant, uma linha Dire), com **no máximo 5 por lado**. Um eventual 6º jogador num lado já não “encerra” numa linha nova lida como duplicado — os extras são descartados (com um `console.warn` em dev), sem mudar a deduplicação por (lado, slot) em que o jogador do grupo sempre vence.
+
 ## [2.49.1] - 2026-12-22
 
 ### Correções
