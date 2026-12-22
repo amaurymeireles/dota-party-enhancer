@@ -194,6 +194,25 @@ try {
     'could not read ' + matchesFile);
 }
 
+// PR 4 — ratings híbrido (source-level): o recompute reescreve todas as linhas de uma vez e o GET
+// filtra pela formula_version vigente (datas antigas não se misturam); a fórmula 65/35 está presente.
+const ratingsFile = join(ROOT, 'worker', 'src', 'routes', 'ratings.js');
+try {
+  const rw = readFileSync(ratingsFile, 'utf8');
+  const hasRecomputeRewrite = /DELETE FROM player_ratings/.test(rw) && /ON CONFLICT\(player_id, pos\)/.test(rw);
+  const hasVersionFilter = /formula_version = \?/.test(rw) || /formula_version\s*=\s*FORMULA_VERSION/.test(rw);
+  const hasHybrid = /0\.65\s*\*\s*skill/.test(rw) && /WR_K\s*\*\s*\.?5/.test(rw);
+  const hasFullParityBench = /loadBenchByHero/.test(rw) && /COMP_W/.test(rw);
+  check('required: POST /ratings/recompute rewrites all rows idempotently', hasRecomputeRewrite,
+    hasRecomputeRewrite ? 'ratings.js recompute rewrite present' : 'ratings.js recompute rewrite missing');
+  check('required: GET /ratings filters by current formula_version', hasVersionFilter,
+    hasVersionFilter ? 'ratings.js version filter present' : 'ratings.js version filter missing');
+  check('required: hybrid 65/35 Skill:WinRate with WR_K=10', hasHybrid && hasFullParityBench,
+    hasHybrid && hasFullParityBench ? 'ratings.js hybrid + bench parity present' : 'ratings.js hybrid/bench missing');
+} catch (e) {
+  check('required: ratings route wiring', false, 'could not read ' + ratingsFile);
+}
+
 // ---------------------------------------------------------------------------
 // Parity vs original monolith (git main@aa2917c)
 // ---------------------------------------------------------------------------
@@ -202,7 +221,7 @@ try {
 // em PRs posteriores. Só o que estiver listado aqui é aceito como extra; qualquer
 // rota não-listada fora do original ainda quebra a paridade. Os valores são o
 // REGEX de dispatch como aparece no código (routePatterns extrai do source).
-const INTENTIONAL_NEW_ROUTES = ['/^\/matches\/?$/'];
+const INTENTIONAL_NEW_ROUTES = ['/^\/matches\/?$/', '/^\/ratings(?:\/recompute)?\/?$/'];
 const intentionalToks = INTENTIONAL_NEW_ROUTES.map(norm);
 
 if (!original) {

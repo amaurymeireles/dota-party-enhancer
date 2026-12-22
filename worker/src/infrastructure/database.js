@@ -78,6 +78,11 @@ export async function initializeTables(env, usage) {
     'player_id TEXT NOT NULL, pos INTEGER NOT NULL, rating REAL NOT NULL, tier TEXT NOT NULL, games INTEGER NOT NULL, ' +
     'n_eff REAL NOT NULL, win_rate REAL, formula_version INTEGER NOT NULL, computed_at INTEGER NOT NULL, ' +
     'PRIMARY KEY (player_id, pos))');
+  // PR 4 — colunas novas (skill e adjusted_win_rate) para o rating híbrido 65/35; PRAGMA-guarded,
+  // não destrutivas. `recomputed_at` chega via `computed_at`. FORMULA_VERSION começa em 2; qualquer
+  // mudança de pesos/fórmula/WR_K faz o bump e o recompute reescreve todas as linhas de uma vez.
+  await ensureColumn(env, usage, 'player_ratings', 'skill', 'skill REAL');
+  await ensureColumn(env, usage, 'player_ratings', 'adjusted_win_rate', 'adjusted_win_rate REAL');
   tableReady = true;
 }
 

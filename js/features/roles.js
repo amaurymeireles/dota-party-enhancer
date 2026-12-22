@@ -180,10 +180,34 @@ async function run(force,{scroll=true}={}){
   const bench=await ensureBench(okIds.flatMap(p=>heroesOf(data[p.id].raw))), benchMissing=bench.missing;
   if(stale()) return;
   for(const p of okIds){data[p.id].an=analyze(data[p.id].raw);data[p.id].rt=rate(data[p.id].an)}
+  // PR 4 — rating híbrido do servidor (65/35 Skill:WinRate): se houver linha pré-computada para a
+  // conta, a nota numérica exibida passa a ser a híbrida; confiança/radar/jogos continuam derivados
+  // no navegador. Sem linha, mantém o rate() local e mostra um aviso discreto (use Recálculo).
+  const RATINGS_KEY='dota-roles-ratings'; let srvRatings=[];
+  try{
+    const rj=await workerGet('/ratings');
+    const cache={at:Date.now(),r:rj.ratings||[]}; try{save(RATINGS_KEY,cache)}catch(e){}
+    srvRatings=Array.isArray(rj.ratings)?rj.ratings:[];
+  }catch(e){
+    const c=load(RATINGS_KEY,null); if(c&&c.r) srvRatings=c.r; // fallback do último fetch
+  }
+  const srvByAcc=new Map(srvRatings.map(r=>[r.account_id,r.positions||[]]));
+  let merged=0;
+  for(const p of okIds){
+    const acc=activeAcc(p); if(!acc||!Number.isInteger(acc.accountId)) continue;
+    const posAry=srvByAcc.get(acc.accountId); if(!posAry||!data[p.id].rt) continue;
+    for(const s of posAry){
+      const rt=data[p.id].rt.pos[s.pos];
+      if(rt&&Number.isFinite(s.rating)){ rt.skill=s.rating; rt.srv=true; merged++; }
+    }
+  }
+  const srvMissing=okIds.length-merged>0 && !okIds.some(p=>data[p.id]?.rt&&data[p.id].rt.pos&&Object.values(data[p.id].rt.pos).some(q=>q&&q.srv));
   if(state.settings.rot){progLabel(t('Lendo o histórico do rodízio…'));await loadHistory(true);if(stale())return}
   running=false; progEnd();
   const errs=ps.filter(p=>data[p.id]?.status!=='ok').length;
-    setStatus(errs?tn(errs,'{n} jogador sem dados: usando só preferência para ele.','{n} jogadores sem dados: usando só preferência para eles.'):benchMissing?t('Referências de desempenho: {ok} de {n} heróis prontos. O restante está sendo baixado em segundo plano e entra no próximo cálculo; até lá, essas partidas contam só para jogos e vitórias.',{ok:bench.total-benchMissing,n:bench.total}):t('Dados atualizados ({s}).',{s:'OpenDota'}),!!errs);
+  const base=(errs?tn(errs,'{n} jogador sem dados: usando só preferência para ele.','{n} jogadores sem dados: usando só preferência para eles.'):benchMissing?t('Referências de desempenho: {ok} de {n} heróis prontos. O restante está sendo baixado em segundo plano e entra no próximo cálculo; até lá, essas partidas contam só para jogos e vitórias.',{ok:bench.total-benchMissing,n:bench.total}):t('Dados atualizados ({s}).',{s:'OpenDota'}))
+    +(srvMissing?' '+t('Rating do servidor ainda não disponível para todas as contas — use Recálculo.'):'');
+  setStatus(base,!!errs);
   renderRoster(); compute(); $('resultSec').style.minHeight='';
   pinResult(false,1000); // a barra de progresso some logo depois
   }catch(e){
