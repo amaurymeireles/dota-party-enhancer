@@ -292,6 +292,13 @@ function headHTML(player, isNew) {
       : `<span class="avs"><span class="av none">${esc((player.name || '?').slice(0, 1).toUpperCase())}</span></span>`;
   const count = accounts.length;
   const vetoed = player.vetos || [];
+  // [PR 4d] Notas por posição do Worker (rating híbrido). Sem notas ainda (nenhuma conta recalculada),
+  // um aviso discreto; se alguma conta tem nota mas esta não, fica em silêncio.
+  const chips = ratingChips(player);
+  const notes = chips ? chips
+    : ratingsByAccount.size === 0
+      ? `<span class="nr">${t('Sem notas ainda. Clique em Recalcular Notas.')}</span>`
+      : '';
   const mini = player.prefs
     ? `<span class="mini" aria-label="${t('Preferência')}: ${player.prefs.map((rank) => `${rank}${vetoed.includes(rank) ? ' ' + t('vetada') : ''}`).join(', ')}">` +
         player.prefs.map((rank) => `<i class="${vetoed.includes(rank) ? 'veto' : ''}" style="--c:var(--p${rank})" title="Pos ${rank} · ${POS[rank]}${vetoed.includes(rank) ? ' · ' + t('vetada') : ''}">${rank}</i>`).join('') +
@@ -300,7 +307,7 @@ function headHTML(player, isNew) {
   return (
     avatars +
     `<span class="who"><b>${esc(player.name || t('Novo jogador'))}</b>` +
-    `<small>${count ? tn(count, '{n} conta da Steam', '{n} contas da Steam') : t('Nenhuma conta')}</small></span>` +
+    `<small>${count ? tn(count, '{n} conta da Steam', '{n} contas da Steam') : t('Nenhuma conta')}</small>${notes}</span>` +
     (isNew ? '' : mini) +
     `<span class="ns">${t('Não salvo')}</span>${CHEV}`
   );
@@ -890,3 +897,69 @@ $('editor').addEventListener('click', (event) => {
   if (!player) return;
   syncMatches(matchesAccountIds([player]));
 });
+
+// ---------- Notas por posição (PR 4d / Recálculo) ----------
+// O Worker calcula o rating híbrido (65/35 Skill:WinRate) por posição em player_ratings e o expõe em
+// GET /ratings. Aqui puxamos esse resultado e mostramos, em cada card de Jogadores, a nota por posição
+// (chips "1: 78"…"5: 65"). Opção (estado aqui no código): para um jogador com várias contas, usamos a
+// PRIMEIRA conta resolvida que tenha nota (a mais ativa na lista); é determinística e simples. Manual
+// (CTO): não roda na carga da página — só ao clicar em Recalcular Notas.
+let ratingsByAccount = new Map(); // account_id -> positions[{pos,rating,tier,skill,games,confidence}]
+
+async function fetchRatings() {
+  const res = await fetch(WORKER + '/ratings', { cache: 'no-store' });
+  const j = await res.json().catch(() => null);
+  if (!res.ok) throw new Error(tw((j && j.error) || t('Worker respondeu {s}', { s: res.status })));
+  ratingsByAccount = new Map((Array.isArray(j.ratings) ? j.ratings : []).map(r => [r.account_id, r.positions || []]));
+  return ratingsByAccount.size;
+}
+
+// Nota por posição (1..5) de um jogador, pela primeira conta resolvida com nota.
+function playerPosRatings(player) {
+  if (!player) return null;
+  for (const a of player.accounts) if (Number.isInteger(a.accountId) && ratingsByAccount.has(a.accountId))
+    return { accountId: a.accountId, positions: ratingsByAccount.get(a.accountId) };
+  return null;
+}
+
+// Chips compactos "1: 78" das notas por posição para o cabeçalho do card (headHTML).
+function ratingChips(player) {
+  const r = playerPosRatings(player);
+  if (!r) return null;
+  const pos = r.positions;
+  if (!pos.length) return null;
+  const chips = pos.map(p => {
+    const g = p.tier && GRADE_C[p.tier] ? p.tier : grade(p.rating);
+    const c = GRADE_C[g] || '#7d8695';
+    return `<i class="rchip" style="--gc:${c};--c:var(--p${p.pos})" title="${esc(t('Pos {n} · nota {r} · jogos {g}', { n: p.pos, r: Math.round(p.rating), g: p.games || 0 }))}">${p.pos}:${Math.round(p.rating)}</i>`;
+  }).join('');
+  return `<span class="rvrat">${chips}</span>`;
+}
+
+async function recalcRatings() {
+  const btn = $('recalcRatings');
+  if (!btn || btn.classList.contains('busy')) return;
+  const btnIc = btn.querySelector('.ic'), btnLb = btn.querySelector('.lb');
+  btn.classList.add('busy'); btn.disabled = true;
+  btnIc.innerHTML = '<span class="spin"></span>'; btnLb.textContent = t('Recalculando…');
+  const st = $('recalcRatingsState');
+  try {
+    const t0 = performance.now(); let r, j;
+    try {
+      r = await fetch(WORKER + '/ratings/recompute', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
+      j = await r.json().catch(() => ({}));
+    } finally { callDone(performance.now() - t0); }
+    if (!r.ok) throw new Error(tw(j.error) || t('Worker respondeu {s}', { s: r.status }));
+    const accs = await fetchRatings();
+    const n = Number.isInteger(j.recomputed) ? j.recomputed : accs;
+    if (st) st.textContent = t('Notas recalculadas para {n} jogador(es).', { n });
+    refreshHeads();
+  } catch (e) {
+    if (st) st.textContent = t('Não foi possível recalcular as notas: {e}', { e: e.message || t('erro desconhecido') });
+  } finally {
+    btn.classList.remove('busy'); btn.disabled = false;
+    btnIc.innerHTML = btn.dataset.ic || btnIc.innerHTML; btnLb.textContent = t('Recalcular Notas');
+  }
+}
+const recalcBtn = $('recalcRatings');
+if (recalcBtn) { recalcBtn.dataset.ic = recalcBtn.querySelector('.ic').innerHTML; recalcBtn.onclick = () => recalcRatings(); }

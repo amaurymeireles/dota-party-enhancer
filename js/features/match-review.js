@@ -21,13 +21,20 @@ function rvMerge(...lists){
     const o=by.get(m[0]);
     if(!o){by.set(m[0],[m[0],m[1],m[2],m[3]??null,m[4].map(p=>p.slice())]);continue}
     if(o[3]==null&&m[3]!=null) o[3]=m[3];
-    for(const p of m[4]){const x=o[4].find(x=>x[0]===p[0]); if(!x) o[4].push(p.slice()); else{if(x[2]==null&&p[2]!=null) x[2]=p[2]; if(x[3]==null&&p[3]!=null) x[3]=p[3]}}
+    for(const p of m[4]){const x=o[4].find(x=>x[0]===p[0]); if(!x) o[4].push(p.slice()); else{if(x[2]==null&&p[2]!=null) x[2]=p[2]; if(x[3]==null&&p[3]!=null) x[3]=p[3]; if(x[4]==null&&p[4]!=null) x[4]=p[4]}}
   }
-  // Descarta slots de fora (id negativo) que são clones de um jogador do grupo: mesmo herói e mesmo lado.
-  // Um herói não pode aparecer duas vezes no mesmo time, então quando isso acontece o slot de fora é o clone.
-  // Isto também limpa o que já estava guardado no navegador (localStorage), que não passa pelo loop de posições.
+  // Descarta slots de fora (id negativo) que duplicam um jogador do grupo OU outro estranho no mesmo
+  // (lado,slot): uma partida renderiza no máximo UMA entrada por slot, preferindo o jogador do grupo
+  // (account>0). [PR 4d fix] O filtro antigo por herói+lado não pega clones com herói diferente no mesmo
+  // slot; agora comparamos o player_slot (5º elemento) que rvTupleFromD1/rvRawToTuple passam a guardar.
   for(const o of by.values())
-    o[4]=o[4].filter(p=>p[0]>0||!(p[2]!=null&&o[4].some(q=>q[0]>0&&q[1]===p[1]&&q[2]===p[2])));
+    o[4]=o[4].filter((p,ix)=>{
+      if(p[0]>0) return true;                       // jogador do grupo sempre fica
+      const slot=p[4], side=p[1];                   // estranho: id negativo, slot no 5º elemento
+      if(!Number.isInteger(slot)) return !(p[2]!=null&&o[4].some(q=>q[0]>0&&q[1]===side&&q[2]===p[2]));
+      // outro estranho (mesmo slot) já ficou antes, ou um jogador do grupo ocupa o mesmo slot -> este é duplicado
+      return o[4].findIndex(q=>q[0]===p[0]||(q[4]===slot&&q[1]===side))===ix;
+    });
   return [...by.values()].sort((a,b)=>b[1]-a[1]||a[0]-b[0]);
 }
 // Média de rank pelos jogadores da partida (fallback quando o OpenDota não traz average_rank): média em MMR estimado, de volta para medalha.
@@ -113,12 +120,20 @@ const RV_USER='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><
 // Quem aparece no card: os jogadores do grupo e, nos times em que o grupo jogou, quem é de fora (com o herói).
 // Partida analisada (alguma posição conhecida): ordena por posição, 1 a 5 (em partidas divididas, primeiro o lado do primeiro
 // jogador do grupo). Sem posição nenhuma, mantém a ordem em que os jogadores foram guardados.
+// [PR 4d fix] Passo defensivo final: colapsa entradas com o mesmo (lado,slot) para UMA, preferindo o jogador do grupo.
 function rvLineup(m,accs){
   const sides=new Set(m[4].filter(p=>accs.has(p[0])).map(p=>p[1]));
   const list=m[4].filter(p=>accs.has(p[0])||(p[0]<0&&sides.has(p[1])));
-  if(!list.some(p=>p[3]!=null)) return list;
-  const first=list.find(p=>accs.has(p[0]))[1];
-  return list.map((p,i)=>({p,i})).sort((a,b)=>(a.p[1]!==first)-(b.p[1]!==first)||(a.p[3]??9)-(b.p[3]??9)||a.i-b.i).map(x=>x.p);
+  const dedup=[]; const seen=new Set();
+  for(const p of list){
+    const key=p[0]>0?p[4]:-p[0]; // grupo: slot do 5º elem; estranho: -id já é o slot
+    const k=p[0]>0||!Number.isInteger(key)?`${p[1]}:${p[0]}`:`${p[1]}:${key}`;
+    if(seen.has(k)) continue;   // mantém a primeira (grupo vem antes dos estranhos)
+    seen.add(k); dedup.push(p);
+  }
+  if(!dedup.some(p=>p[3]!=null)) return dedup;
+  const first=dedup.find(p=>accs.has(p[0]))[1];
+  return dedup.map((p,i)=>({p,i})).sort((a,b)=>(a.p[1]!==first)-(b.p[1]!==first)||(a.p[3]??9)-(b.p[3]??9)||a.i-b.i).map(x=>x.p);
 }
 function rvCard({m,who,r,sel},accs){
   const [id,start,,avg]=m;
@@ -209,20 +224,26 @@ $('rvRows').addEventListener('click',e=>{if(e.target.closest('[data-rv-more]'))l
 // sem badge de posição (pos null). Lado pelo CÓDIGO: player_slot < 128 => Radiante = 1.
 function rvTupleFromD1(j){
   return (j&&Array.isArray(j.matches)?j.matches:[]).map(me=>{
+    // who player = [account_id, side(0/1), hero_id|null, pos|null, player_slot]. Guardamos o slot
+    // (PR 4d fix) para dedup por (lado,slot), não por herói: uma partida tem no máximo UMA entrada por slot.
     const who=(me.players||[]).map(p=>[
       p.account_id,
       Number.isInteger(p.player_slot)?(p.player_slot<128?1:0):0,
       Number.isInteger(p.hero_id)&&p.hero_id>0?p.hero_id:null,
-      Number.isInteger(p.pos)&&p.pos>=1&&p.pos<=5?p.pos:null
+      Number.isInteger(p.pos)&&p.pos>=1&&p.pos<=5?p.pos:null,
+      Number.isInteger(p.player_slot)?p.player_slot:null
     ]);
-    // PR 4c defensivo: se /matches já trouxer estranhos, desenha-os como slot negativo sem posição.
+    // Slots já ocupados por jogadores do grupo + estranhos já adicionados (para dedup por slot).
+    const groupSlots=new Set(who.map(p=>p[4]).filter(Number.isInteger));
+    // PR 4c/4d defensivo: estranhos entram como slot negativo sem posição. Um estranho cujo slot já
+    // está ocupado por um jogador do grupo (ou por outro estranho) NÃO pode duplicar a mesma entrada
+    // (o clone pode trazer herói diferente no mesmo slot, antes iledível pelo filtro de herói+lado).
     if(Array.isArray(me.strangers)) for(const s of me.strangers){
-      if(!Number.isInteger(s.player_slot)) continue;
+      if(!Number.isInteger(s.player_slot)||groupSlots.has(s.player_slot)) continue;
       const side=s.player_slot<128?1:0;
       const h=Number.isInteger(s.hero_id)&&s.hero_id>0?s.hero_id:null;
-      // não duplica jogador do grupo já presente com o mesmo slot
-      if(who.some(p=>p[1]===side&&p[2]!=null&&p[2]===h)) continue;
-      who.push([-s.player_slot,side,h,null]);
+      who.push([-s.player_slot,side,h,null,s.player_slot]);
+      groupSlots.add(s.player_slot);
     }
     // Auto-checagem de lado (dev apenas): o resultado (rvRes) compara who[][1] com m[2]=radiant_win.
     // Se a convenção player_slot<128=>Radiante=1 estiver invertida, todo resultado fica errado; este warn
@@ -235,10 +256,11 @@ function rvTupleFromD1(j){
   });
 }
 // Partida nova descoberta na lista do OpenDota (fora do D1) -> tupla interna p/ exibir já.
+// Próprio jogador do grupo num slot positivo; slot guardado como 5º elemento para dedup por (lado,slot).
 function rvRawToTuple(m,acc){
   return [m.match_id,m.start_time,m.radiant_win?1:0,
     Number.isInteger(m.average_rank)&&m.average_rank>=10?m.average_rank:null,
-    [[acc,m.player_slot<128?1:0,Number.isInteger(m.hero_id)&&m.hero_id>0?m.hero_id:null]],0];
+    [[acc,m.player_slot<128?1:0,Number.isInteger(m.hero_id)&&m.hero_id>0?m.hero_id:null,null,Number.isInteger(m.player_slot)?m.player_slot:null]],0];
 }
 // Partida nova -> contrato do POST /matches (valores ausentes como null, nunca 0).
 function rvRawToContract(m,acc){

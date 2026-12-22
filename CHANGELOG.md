@@ -7,6 +7,13 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.49.0] - 2026-12-22
+
+### Novidades
+
+- **Notas por posição em Jogadores:** novo botão **Recalcular Notas** no cabeçalho da tela **Jogadores**. Ele recalcula no servidor o **rating híbrido** (65/35 Skill:WinRate, já calculado pelo Worker) e mostra em cada card a nota por posição (chips “1: 78 … 5: 65”), com a cor do nível (grau) e o número de partidas no detalhe. Se ainda não houver notas, aparece um aviso discreto “Sem notas ainda. Clique em Recalcular Notas.” Sem nota, o app não trava. Manual (não roda automaticamente ao carregar a página). Para jogadores com várias contas, usa a primeira conta resolvida que tenha nota.
+- **Correção: “Aleatório” duplicado em Análise de Partidas:** uma partida agora renderiza **no máximo uma entrada por posição (lado + slot)**. Estranhos (jogadores de fora do grupo) que duplicassem um slot já ocupado por um jogador do grupo — ou outro estranho — são ignorados no desenho (em `rvMerge` e `rvLineup`), preferindo sempre o jogador do grupo com o retrato já guardado. Nenhum cache local é apagado: os retratos continuam sendo usados.
+
 ## [2.48.0] - 2026-12-22
 
 ### Novidades
