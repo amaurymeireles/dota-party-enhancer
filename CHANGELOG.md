@@ -7,6 +7,13 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.44.0] - 2026-12-22
+
+### Novidades
+- **Atualizar todas as partidas na tela de Jogadores:** um botão novo no cabeçalho da tela "Jogadores" busca as partidas ranqueadas recentes de todas as contas do grupo no OpenDota e as guarda no banco do Worker (a mesma tabela de partidas do `/matches`), com tudo o que já está disponível sem baixar cada replay. Assim o histórico compartilhado passa a ser preenchido por qualquer pessoa, não só pelo processo de carga inicial. Ao lado do botão aparece quando foi a última sincronização.
+- **Atualização por jogador:** cada card de jogador ganhou um botão para atualizar as partidas só daquele jogador.
+- **Uso seguro do limite do OpenDota:** a busca usa apenas a lista de partidas de cada conta (não baixa o detalhe de cada replay), respeita o limite diário — se restarem menos de 300 chamadas no dia, ela não é executada e informa o motivo — e, se o OpenDota responder "limite atingido" no meio do caminho, a busca é interrompida com uma mensagem clara em vez de continuar a gastar o limite. Re-executar não duplica partidas.
+
 ## [2.43.0] - 2026-12-22
 
 ### Novidades

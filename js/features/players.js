@@ -53,6 +53,8 @@ function setSync(status, message) {
   indicator.className = 'sync ' + (status === true ? 'on' : status === false ? 'off' : '');
   indicator.lastElementChild.textContent = t(message);
   $('view-jogadores').classList.toggle('edit-off', status === false);
+  const allBtn = $('syncMatchesAll');
+  if (allBtn) allBtn.disabled = !(status === true);
 }
 
 /**
@@ -343,7 +345,7 @@ function rowHTML(player, isNew) {
         <span class="addacc"${isNew && !player.accounts.length ? '' : ' hidden'}><input data-f="newacc" placeholder="${t('Cole o link do perfil da Steam')}" aria-label="${t('Nova conta Steam')}"><button type="button" class="btn sm" data-addacc>${t('Adicionar')}</button></span>
       </div>
       <div class="rmsg"></div>
-      <div class="acts"><button class="btn sm ghost" data-del>${isNew ? t('Descartar') : t('Remover jogador')}</button><button class="btn sm go" data-save ${isNew ? '' : 'disabled'}>${t('Salvar')}</button></div>
+      <div class="acts"><button class="btn sm ghost" data-del>${isNew ? t('Descartar') : t('Remover jogador')}</button><button class="btn sm ghost" data-syncplayer title="${t('Atualizar as partidas deste jogador')}"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></span><span class="lb">${t('Atualizar')}</span></button><button class="btn sm go" data-save ${isNew ? '' : 'disabled'}>${t('Salvar')}</button></div>
     </div></div></div>`;
 }
 
@@ -702,3 +704,189 @@ $('addPl').onclick = () => {
     behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
   });
 };
+
+// =================== Atualizar todas as partidas (PR 2) ===================
+// Envia as partidas recentes do grupo ao banco do Worker (POST /matches). Usa APENAS
+// a lista de partidas de cada conta (/players/{acc}/matches) — nunca o detalhe de cada
+// replay — e aplica três defesas contra o limite do OpenDota: list-only, parar em 429
+// e travar por orçamento diário. Re-executar não duplica (os upserts do /matches são
+// COALESCE/MAX-guardados).
+
+const SYNC_MATCHES_DAYS = 60;        // janela, igual à retenção das partidas
+const SYNC_MATCHES_DAILY_FLOOR = 300; // para de antemão se restarem < 300 chamadas no dia
+let syncMatchesBusy = false;          // impede execuções simultâneas
+// Campos projetados da lista do OpenDota (mesmos de model.js FIELDS, que são válidos).
+// O account_id não precisa vir da resposta: já sabemos qual conta consultamos.
+const SYNC_MATCHES_PROJECT = ['match_id', 'start_time', 'duration', 'radiant_win', 'lobby_type',
+  'average_rank', 'player_slot', 'hero_id', 'kills', 'deaths', 'assists'];
+
+// Contagem total e "updated_at" mais novo das partidas guardadas (um só GET /matches).
+// Usado para medir quantas partidas são realmente novas e para a linha "última sincronização".
+async function syncMatchesSummary() {
+  try {
+    const res = await fetch(WORKER + '/matches?days=365', { cache: 'no-store' });
+    const json = await res.json().catch(() => null);
+    const list = json && Array.isArray(json.matches) ? json.matches : [];
+    return {
+      count: list.length,
+      last: list.length ? Math.max(...list.map(m => m.updated_at)) : null
+    };
+  } catch (e) {
+    return { count: null, last: null };
+  }
+}
+
+// Reaproveita o .msg/estado do cabeçalho para progresso/erro durante a sincronização.
+function syncMatchesStatus(text) {
+  const el = $('syncMatchesState');
+  if (el) el.textContent = text || '';
+}
+
+// Extrai os accounts de um jogador (ou de todos) já resolvidos (accountId 32-bit).
+function matchesAccountIds(players) {
+  const ids = new Set();
+  for (const player of players) {
+    if (!player.accounts) continue;
+    for (const acc of player.accounts) {
+      if (acc.accountId) ids.add(acc.accountId);
+    }
+  }
+  return [...ids];
+}
+
+// Reshape de uma partida da LISTA do OpenDota para o contrato do POST /matches.
+// Cada linha da lista traz as estatísticas inline de uma conta do grupo naquela partida;
+// montamos um jogador por linha (e o upsert junta as demais contas do grupo depois).
+function reshapeMatchListRecord(record, accountId) {
+  const radiantWin = record.radiant_win === true || record.radiant_win === 1 ? 1 : 0;
+  const num = v => Number.isInteger(v) ? v : null;
+  return {
+    match_id: record.match_id,
+    start_time: record.start_time,
+    duration: num(record.duration),
+    radiant_win: radiantWin,
+    lobby_type: num(record.lobby_type),
+    average_rank: num(record.average_rank),
+    radiant_score: null,
+    dire_score: null,
+    has_parsed: 0, // a lista não traz a versão do replay; o MAX no Worker nunca rebaixa 1 → 0
+    patch: null,
+    players: [{
+      account_id: accountId,
+      player_slot: num(record.player_slot),
+      hero_id: num(record.hero_id),
+      lane_role: null, is_roaming: null, pos: null,
+      kills: num(record.kills), deaths: num(record.deaths), assists: num(record.assists),
+      gold_per_min: null, xp_per_min: null, last_hits: null, denies: null,
+      hero_damage: null, tower_damage: null, hero_healing: null, net_worth: null,
+      obs_placed: null, sen_placed: null, camps_stacked: null, stuns: null, teamfight_participation: null
+    }]
+  };
+}
+
+// Envia um lote ao POST /matches, em pacotes de até MATCHES_MAX_BATCH (Worker).
+async function flushMatches(matches) {
+  let saved = 0, players = 0;
+  for (let i = 0; i < matches.length; i += 100) {
+    const chunk = matches.slice(i, i + 100);
+    const body = { matches: chunk };
+    const res = await fetch(WORKER + '/matches', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw Object.assign(new Error(tw(json.error) || t('Servidor respondeu {s}', { s: res.status })), { d1: /D1/.test(json.error || '') });
+    }
+    saved += Number(json.saved ?? 0);
+    players += Number(json.players ?? 0);
+  }
+  return { saved, players };
+}
+
+// Orquestra a atualização de partidas. accountIds opcional restringe a um jogador.
+async function syncMatches(accountIds) {
+  if (syncMatchesBusy) return;
+  if (accountIds && !accountIds.length) return; // botão por jogador sem contas: nada a fazer
+  syncMatchesBusy = true;
+  syncMatchesStatus('');
+  const allButton = $('syncMatchesAll');
+  if (allButton) allButton.disabled = true; // trava enquanto roda (setSync volta a habilitar)
+  try {
+    // Defesa 3 — orçamento diário: não começa se restarem poucas chamadas hoje.
+    const od = load(OD_USE, {});
+    if (od && Number.isFinite(od.remDay) && od.remDay < SYNC_MATCHES_DAILY_FLOOR) {
+      syncMatchesStatus(t('Limite do dia do OpenDota baixo ({n} restantes); tente de novo amanhã.', { n: od.remDay }));
+      return;
+    }
+
+    // Contas a consultar. Se foram passados accountIds (botão por jogador), usa só eles;
+    // senão usa todas as contas do grupo. IDs curtos (vanity) pendentes são resolvidos.
+    const scopedPlayers = accountIds && accountIds.length
+      ? state.players.filter(p => p.accounts.some(a => a.accountId && accountIds.includes(a.accountId)))
+      : state.players;
+    if (scopedPlayers.some(p => p.accounts.some(a => a.accountId == null))) {
+      await hydrate(false);
+    }
+    const ids = accountIds && accountIds.length
+      ? accountIds
+      : matchesAccountIds(state.players);
+
+    if (!ids.length) {
+      syncMatchesStatus(t('Nenhuma conta avaliada. Salve os jogadores e atualize a página.'));
+      return;
+    }
+
+    // Defesa 1 — list-only: não há /matches/{id} aqui, então o teto é ~1 chamada por conta.
+    const before = await syncMatchesSummary();
+    const all = [];
+    for (let i = 0; i < ids.length; i++) {
+      syncMatchesStatus(t('conta {i} de {n}: {acc}', { i: i + 1, n: ids.length, acc: ids[i] }));
+      let list;
+      try {
+        list = await api(`/players/${ids[i]}/matches`, { date: SYNC_MATCHES_DAYS, lobby_type: 7, project: SYNC_MATCHES_PROJECT });
+      } catch (error) {
+        if (error && error.rate) {
+          // Defesa 2 — parar em 429: aborta o restante e informa.
+          syncMatchesStatus(t('Limite do OpenDota atingido; tente de novo em um minuto.'));
+          return;
+        }
+        if (error && error.d1) throw error;
+        continue; // conta sem resposta (sem perfil etc.) — segue para a próxima
+      }
+      for (const rec of Array.isArray(list) ? list : []) {
+        const shaped = reshapeMatchListRecord(rec, ids[i]);
+        if (shaped) all.push(shaped);
+      }
+    }
+
+    if (all.length) await flushMatches(all);
+    const after = await syncMatchesSummary();
+    const isNew = Number.isFinite(before.count) && Number.isFinite(after.count) ? after.count - before.count : 0;
+    const when = after.last ? new Date(after.last * 1000).toLocaleString(LOC()) : null;
+    const newPart = Math.max(0, isNew);
+    syncMatchesStatus(
+      t('{n} partidas novas.', { n: newPart }) + (when ? ' ' + t('Última sincronização: {t}', { t: when }) : '')
+    );
+  } catch (error) {
+    syncMatchesStatus(t('Erro ao atualizar partidas: {e}', { e: error.message }));
+  } finally {
+    syncMatchesBusy = false;
+    if (allButton && sync.online === true) allButton.disabled = false;
+  }
+}
+
+// Botões: atualizar todas as partidas do grupo.
+if ($('syncMatchesAll')) $('syncMatchesAll').onclick = () => syncMatches();
+
+// Atualizar as partidas de um jogador, a partir do botão no card.
+$('editor').addEventListener('click', (event) => {
+  const syncBtn = event.target.closest('[data-syncplayer]');
+  if (!syncBtn) return;
+  const row = syncBtn.closest('.edrow');
+  const pid = row && row.dataset.id;
+  const player = pid && state.players.find(p => p.id === pid);
+  if (!player) return;
+  syncMatches(matchesAccountIds([player]));
+});
