@@ -8,7 +8,7 @@
 const RV_DAYS=14, RV_KEY='dota-roles-review', RV_AVG_PER_RUN=10, RV_POS_PER_RUN=10;
 // Phase C: quem pede a análise do replay (POST /request no OpenDota) agora é o Worker, no POST /reviews.
 // O navegador não dispara mais essa chamada aqui; a posição aparece na próxima atualização, quando has_parsed=1.
-var rv={remote:null,local:[],err:'',old:false,busy:false,msg:'',at:0,avgTried:new Set()};
+var rv={remote:null,local:[],err:'',old:false,busy:false,loadingMore:false,msg:'',at:0,avgTried:new Set(),page:0,hasMore:false,total:null,pageSize:30};
 const rvCut=()=>Math.floor(Date.now()/1e3)-RV_DAYS*86400;
 const rvFresh=list=>(list||[]).filter(m=>Array.isArray(m)&&m[1]>=rvCut());
 rv.local=rvFresh(load(RV_KEY,[]));
@@ -190,18 +190,128 @@ function renderReview(){
   if(!rows.length){$('rvRows').innerHTML=`<div class="rvempty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 10h16M4 15h9M4 20h6"/><circle cx="18" cy="17.5" r="3"/><path d="M20.2 19.7 22 21.5"/></svg><span>${rv.err&&!rv.local.length?t('Sem dados para mostrar.'):t('Nenhuma partida ranqueada nos últimos {d} dias.',{d:RV_DAYS})+' '+t('Clique em <b>Atualizar</b> para buscar no OpenDota.')}</span></div>`;return}
   const days=[];
   for(const x of rows){const d=rvDay(x.m[1]);if(!days.length||days[days.length-1].d!==d)days.push({d,label:rvDayLabel(x.m[1]),list:[]});days[days.length-1].list.push(x)}
-  $('rvRows').innerHTML=days.map(g=>{const w=g.list.filter(x=>x.r==='w').length, l=g.list.filter(x=>x.r==='l').length;
+  let listHtml=days.map(g=>{const w=g.list.filter(x=>x.r==='w').length, l=g.list.filter(x=>x.r==='l').length;
     return `<h3 class="rvday">${esc(g.label)} <span>${tn(g.list.length,'{n} partida','{n} partidas')}</span><span class="rec" aria-label="${t('{w} vitórias e {l} derrotas',{w,l})}"><span class="w">${w}${t('V')}</span> · <span class="l">${l}${t('D')}</span></span></h3><div class="rvg">${g.list.map(x=>rvCard(x,accs)).join('')}</div>`}).join('');
+  // "Carregar mais": mostra o próximo bloco de 30 enquanto o D1 tiver mais partidas na janela.
+  if(rv.hasMore&&(rv.loadingMore||!rv.busy)){
+    const spin=rv.loadingMore?'<span class="spin"></span>':'';
+    listHtml+=`<button type="button" class="btn sm rvmore" data-rv-more${rv.loadingMore?' disabled':''}>${spin}${t('Carregar mais')}</button>`;
+  }
+  $('rvRows').innerHTML=listHtml;
 }
+$('rvRows').addEventListener('click',e=>{if(e.target.closest('[data-rv-more]'))loadMoreReview()});
+// Reshape de uma resposta do GET /matches (D1) para o formato interno da tela:
+//   x.m = [match_id, start_time, radiant_win(0/1), average_rank|null, players[], has_parsed(0/1)]
+//   who player = [account_id, side(0/1), hero_id|null, pos|null]
+// O D1 guarda só contas do grupo; quando houver chave `strangers` (PR 4c) também entram no time,
+// sem badge de posição (pos null). Lado pelo CÓDIGO: player_slot < 128 => Radiante = 1.
+function rvTupleFromD1(j){
+  return (j&&Array.isArray(j.matches)?j.matches:[]).map(me=>{
+    const who=(me.players||[]).map(p=>[
+      p.account_id,
+      Number.isInteger(p.player_slot)?(p.player_slot<128?1:0):0,
+      Number.isInteger(p.hero_id)&&p.hero_id>0?p.hero_id:null,
+      Number.isInteger(p.pos)&&p.pos>=1&&p.pos<=5?p.pos:null
+    ]);
+    // PR 4c defensivo: se /matches já trouxer estranhos, desenha-os como slot negativo sem posição.
+    if(Array.isArray(me.strangers)) for(const s of me.strangers){
+      if(!Number.isInteger(s.player_slot)) continue;
+      const side=s.player_slot<128?1:0;
+      const h=Number.isInteger(s.hero_id)&&s.hero_id>0?s.hero_id:null;
+      // não duplica jogador do grupo já presente com o mesmo slot
+      if(who.some(p=>p[1]===side&&p[2]!=null&&p[2]===h)) continue;
+      who.push([-s.player_slot,side,h,null]);
+    }
+    // Auto-checagem de lado (dev apenas): o resultado (rvRes) compara who[][1] com m[2]=radiant_win.
+    // Se a convenção player_slot<128=>Radiante=1 estiver invertida, todo resultado fica errado; este warn
+    // só ajuda a pegar dados corrompidos (radiant_win fora de 0/1), já que a virada em si só aparece num
+    // smoke: abrir uma partida conhecida e conferir o selo Vitória/Derrota.
+    if(me.radiant_win!==0&&me.radiant_win!==1&&typeof console!=='undefined'&&console.warn){console.warn('rvTupleFromD1: radiant_win inválido', me.match_id, me.radiant_win)}
+    return [me.match_id, me.start_time, me.radiant_win,
+      Number.isInteger(me.average_rank)&&me.average_rank>=1?me.average_rank:null, who,
+      me.has_parsed===1?1:0];
+  });
+}
+// Partida nova descoberta na lista do OpenDota (fora do D1) -> tupla interna p/ exibir já.
+function rvRawToTuple(m,acc){
+  return [m.match_id,m.start_time,m.radiant_win?1:0,
+    Number.isInteger(m.average_rank)&&m.average_rank>=10?m.average_rank:null,
+    [[acc,m.player_slot<128?1:0,Number.isInteger(m.hero_id)&&m.hero_id>0?m.hero_id:null]],0];
+}
+// Partida nova -> contrato do POST /matches (valores ausentes como null, nunca 0).
+function rvRawToContract(m,acc){
+  return {match_id:m.match_id,start_time:m.start_time,duration:null,radiant_win:m.radiant_win?1:0,lobby_type:null,
+    average_rank:Number.isInteger(m.average_rank)&&m.average_rank>=10?m.average_rank:null,
+    radiant_score:null,dire_score:null,has_parsed:0,patch:null,
+    players:[{account_id:acc,player_slot:m.player_slot,
+      hero_id:Number.isInteger(m.hero_id)&&m.hero_id>0?m.hero_id:null,
+      lane_role:null,is_roaming:null,pos:null,kills:null,deaths:null,assists:null,
+      gold_per_min:null,xp_per_min:null,last_hits:null,denies:null,hero_damage:null,
+      tower_damage:null,hero_healing:null,net_worth:null,obs_placed:null,sen_placed:null,
+      camps_stacked:null,stuns:null,teamfight_participation:null}]};
+}
+// PR 3 — enriquecimento: reenvia um detalhe /matches/{id} já baixado para o POST /matches, sem chamada
+// extra além da busca acima (option (b): refresh-time, limitada a partidas recentes não analisadas).
+// Só contas do grupo entram; valores ausentes vão como null (nunca 0); o COALESCE/MAX do Worker preserva
+// dados já analisados. Re-executar é idempotente.
+async function rvEnrichMatchDetail(d){
+  if(!d||!Number.isInteger(d.match_id)||!Number.isInteger(d.start_time)||typeof d.radiant_win!=='boolean') return;
+  const grp=rvAccounts(), okPos=x=>Number.isInteger(x)&&x>=1&&x<=5?x:null;
+  const num=v=>Number.isInteger(v)?v:null, real=v=>Number.isFinite(v)?v:null;
+  const od=d.od_data, parsed=!!(od&&od.has_parsed===true);
+  const match={match_id:d.match_id,start_time:d.start_time,duration:num(d.duration),
+    radiant_win:d.radiant_win?1:0,lobby_type:num(d.lobby_type),
+    average_rank:Number.isInteger(d.average_rank)&&d.average_rank>=1?d.average_rank:null,
+    radiant_score:num(d.radiant_score),dire_score:num(d.dire_score),
+    has_parsed:parsed?1:0,patch:num(d.patch),players:[]};
+  for(const x of (d.players||[])){
+    if(!grp.has(x.account_id)) continue; // só contas do grupo
+    match.players.push({account_id:x.account_id,player_slot:num(x.player_slot),hero_id:num(x.hero_id),
+      lane_role:num(x.lane_role),is_roaming:num(x.is_roaming),pos:okPos(x.position_est),
+      kills:num(x.kills),deaths:num(x.deaths),assists:num(x.assists),
+      gold_per_min:num(x.gold_per_min),xp_per_min:num(x.xp_per_min),
+      last_hits:num(x.last_hits),denies:num(x.denies),
+      hero_damage:num(x.hero_damage),tower_damage:num(x.tower_damage),hero_healing:num(x.hero_healing),
+      net_worth:num(x.net_worth),obs_placed:num(x.obs_placed),sen_placed:num(x.sen_placed),
+      camps_stacked:num(x.camps_stacked),stuns:real(x.stuns),teamfight_participation:real(x.teamfight_participation)});
+  }
+  if(!match.players.length) return;
+  try{const t0=performance.now(); let r,j;
+    try{r=await fetch(WORKER+'/matches',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({matches:[match]})});j=await r.json().catch(()=>({}))}finally{callDone(performance.now()-t0)}
+    if(!r.ok) throw new Error(tw(j.error)||t('Worker respondeu {s}',{s:r.status}));
+    return Number(j.saved??0);
+  }catch(e){return 0} // falha silenciosa: o enriquecimento é retomado na próxima visita
+}
+// Carrega a primeira página do histórico do grupo direto do banco D1 (/matches).
 async function loadReviews(){
-  try{const j=await workerGet('/reviews');
-    if(!Array.isArray(j.rows)){rv.old=true;rv.remote=null}else{rv.old=false;rv.remote=rvFresh(j.rows);rv.at=rv.at||Date.now()}
-    // Phase A: o Worker devolve has_parsed por partida (índice 5, 1=analisada). Estas partidas já têm as posições
-    // guardadas; não precisam buscar /matches/{id} de novo nas próximas atualizações.
+  try{
+    const j=await workerGet(`/matches?days=${RV_DAYS}&limit=${rv.pageSize||30}&offset=0`);
+    if(!Array.isArray(j.matches)){rv.old=true;rv.remote=null}
+    else{
+      rv.old=false; rv.page=0;
+      rv.remote=rvFresh(rvTupleFromD1(j));
+      rv.hasMore=!!j.has_more; rv.total=Number.isInteger(j.total)?j.total:null;
+      rv.at=rv.at||Date.now();
+    }
+    // Phase A: partidas analisadas (has_parsed=1) já têm as posições; não rebuscar /matches/{id}.
     rv.parsed=new Set((rv.remote||[]).filter(m=>m[5]===1).map(m=>m[0]));
     rv.err='';
   }catch(e){rv.err=e.message}
   renderReview();
+}
+// "Carregar mais": busca a próxima página (30) e anexa à lista já carregada.
+async function loadMoreReview(){
+  if(rv.busy||!rv.hasMore) return;
+  rv.busy=true; rv.loadingMore=true; renderReview();
+  try{
+    const j=await workerGet(`/matches?days=${RV_DAYS}&limit=${rv.pageSize||30}&offset=${(rv.page+1)*(rv.pageSize||30)}`);
+    if(Array.isArray(j.matches)){
+      const next=rvFresh(rvTupleFromD1(j));
+      rv.remote=rvMerge(rv.remote,next).filter(m=>m[1]>=rvCut());
+      rv.page+=1; rv.hasMore=!!j.has_more; rv.total=Number.isInteger(j.total)?j.total:null;
+    }
+  }catch(e){rv.err=e.message}
+  finally{rv.busy=false;rv.loadingMore=false;renderReview()}
 }
 async function refreshReviews(){
   if(rv.busy) return; rv.busy=true; rv.msg=''; renderReview();
@@ -210,145 +320,91 @@ async function refreshReviews(){
     if(state.players.some(p=>p.accounts.some(a=>a.accountId==null))){say(t('Conferindo as contas da Steam…'));await hydrate(false)}
     const accs=[...rvAccounts().keys()];
     if(!accs.length) throw new Error(t('Nenhuma conta do grupo tem ID da Steam resolvido. Confira os links em Jogadores.'));
-    const got=[], fails=[]; let k=0;
+    // PR 4b: a lista lê o histórico do grupo direto do D1 (/matches), não mais o OpenDota.
+    const first=await workerGet(`/matches?days=${RV_DAYS}&limit=${rv.pageSize||30}&offset=0`);
+    if(!Array.isArray(first.matches)){rv.old=true;rv.remote=null}
+    else{
+      rv.old=false; rv.page=0;
+      rv.remote=rvFresh(rvTupleFromD1(first));
+      rv.hasMore=!!first.has_more; rv.total=Number.isInteger(first.total)?first.total:null;
+      rv.at=rv.at||Date.now();
+    }
+    rv.parsed=new Set((rv.remote||[]).filter(m=>m[5]===1).map(m=>m[0]));
+
+    // PR 3 (option b): busca de detalhe pequena e limitada SÓ para partidas recentes não analisadas,
+    // para re-alimentar o POST /matches (estatísticas analisadas). Cap baixo para o uso do OpenDota
+    // ficar mínimo (tier livre ~60 req/min). Nunca busca as já analisadas; só a janela de 14 dias.
+    const RV_ENRICH_PER_RUN=8;      // por refresh (OpenDota detalhe minúsculo sob rate-limit do tier livre)
+    let enrichCount=0;
+    for(const m of (rv.remote||[])){
+      if(m[5]===1) continue;                  // já analisada: nada a enriquecer
+      if(!(m[1]>=rvCut())) continue;          // recente (janela de 14 dias)
+      if(enrichCount>=RV_ENRICH_PER_RUN) break;
+      if(rv.enrichTried&&rv.enrichTried.has(m[0])) continue; // não repete no mesmo refresh
+      rv.enrichTried=rv.enrichTried||new Set(); rv.enrichTried.add(m[0]);
+      let d;
+      try{d=await api(`/matches/${m[0]}`)}catch(e){if(e&&e.rate){break}continue}
+      if(d&&d.players){ await rvEnrichMatchDetail(d); enrichCount++; }
+    }
+
+    // Recuperação seletiva (catch-up): o OpenDota serve só para descobrir o que o D1 ainda não
+    // tem (partida nova) ou que ainda não foi analisado (has_parsed=0), em ~1 chamada por conta na
+    // lista. Partidas que já estão no D1 E já foram analisadas NÃO são rebuscadas nem re-disparadas.
+    const knownD1=new Set((rv.remote||[]).map(m=>m[0]));
+    const knownParsed=rv.parsed;
+    const newRaw=[], parseTuples=[], fails=[]; let k=0;
+    const parseSeen=new Set();
     for(const acc of accs){
       say(t('Buscando partidas no OpenDota: conta {i} de {n}…',{i:++k,n:accs.length}));
       try{
         const list=await api(`/players/${acc}/matches`,{date:RV_DAYS,lobby_type:7,project:['match_id','start_time','radiant_win','player_slot','average_rank','hero_id']});
         for(const m of list||[]){
           if(!m.match_id||!(m.start_time>=rvCut())||m.radiant_win==null) continue;
-          const avg=Number.isInteger(m.average_rank)&&m.average_rank>=10?m.average_rank:null;
-          got.push([m.match_id,m.start_time,m.radiant_win?1:0,avg,[[acc,m.player_slot<128?1:0,Number.isInteger(m.hero_id)&&m.hero_id>0?m.hero_id:null]]]);
+          if(knownParsed.has(m.match_id)) continue; // já analisada no D1: pula
+          if(knownD1.has(m.match_id)){
+            // está no D1 mas ainda não analisada: só precisa do trigger de análise
+            if(!parseSeen.has(m.match_id)){parseSeen.add(m.match_id);parseTuples.push(rvRawToTuple(m,acc))}
+            continue;
+          }
+          // partida nova (fora do D1): grava para inserir no /matches e disparar análise
+          newRaw.push({m,acc});
+          if(!parseSeen.has(m.match_id)){parseSeen.add(m.match_id);parseTuples.push(rvRawToTuple(m,acc))}
+          knownD1.add(m.match_id);
         }
       }catch(e){fails.push(rvAccounts().get(acc).p.name);if(e.rate){fails.push(...accs.slice(k).map(x=>rvAccounts().get(x).p.name));break}}
     }
-    let all=rvMerge(rv.remote||[],rv.local,got).filter(m=>m[1]>=rvCut());
-    // Phase B: partidas já analisadas (has_parsed=1) não precisam de /matches/{id} de novo.
-    // Usa o conjunto montado em loadReviews (rv.parsed); reconstrói por segurança se ainda não existir.
-    const parsedMatches=rv.parsed instanceof Set?rv.parsed:new Set((rv.remote||[]).filter(m=>m[5]===1).map(m=>m[0]));
-    // has_parsed que vamos mandar ao Worker no POST (6º elemento de cada partida). Começa pelo que o GET já trouxe.
-    const hasParsedOf=new Map(); for(const m of (rv.remote||[])) hasParsedOf.set(m[0], m[5]===1?1:0);
-    // PR 3: partidas cujo detalhe /matches/{id} este refresh já buscou (avg ou posição). Guarda o
-    // objeto detalhado para reenviar as estatísticas analisadas ao POST /matches, sem chamada extra.
-    const enrich=new Map();
-    // Nível médio que o OpenDota não trouxe na lista: calcula pelos ranks dos jogadores da partida (poucas por vez).
-    // (Se rvMerge já trouxe o nível médio do rv.remote, m[3]!=null e a partida nem entra em noAvg.)
-    const noAvg=all.filter(m=>m[3]==null&&!rv.avgTried.has(m[0])).slice(0,RV_AVG_PER_RUN);
-    let n=0;
-    for(const m of noAvg){
-      say(t('Calculando o nível médio: partida {i} de {n}…',{i:++n,n:noAvg.length})); rv.avgTried.add(m[0]);
-      try{const d=await api(`/matches/${m[0]}`);
-        if(d&&d.od_data) hasParsedOf.set(m[0], d.od_data.has_parsed===true?1:0);
-        if(d&&typeof d==='object'&&d.players) enrich.set(m[0], d);
-        const t=Number.isInteger(d.average_rank)&&d.average_rank>=10?d.average_rank:tierFromMmr(avgN((d.players||[]).map(p=>mmr(p.rank_tier))));
-        if(t){m[3]=t;const g=got.find(x=>x[0]===m[0]);if(g)g[3]=t;else got.push([m[0],m[1],m[2],t,m[4].filter(p=>p[0]>0).slice(0,1)])}
-      }catch(e){if(e.rate)break}
-    }
-    // Posição de cada conta (OpenDota position_est) e quem completou o time sem ser do grupo: confere o /matches só das
-    // partidas mais recentes ainda incompletas (sem posição ou com menos de 5 jogadores guardados no lado do grupo).
-    // Se não analisada (has_parsed !== true), pede a análise (POST /request); a posição aparece na próxima visita.
-    const fresh=rvMerge(got).filter(m=>m[1]>=rvCut());
-    const grp=rvAccounts();
-    const full=m=>{const sides=new Set(m[4].filter(p=>p[0]>0).map(p=>p[1]));return [...sides].every(sd=>m[4].filter(p=>p[1]===sd).length>=5)};
-    const done=new Set(all.filter(m=>m[4].every(p=>p[3]!=null)&&full(m)).map(m=>m[0]));
-    // Pula partidas já analisadas: as posições/jogadores já estão no Worker (rv.remote).
-    const needPos=fresh.filter(m=>!done.has(m[0])&&!parsedMatches.has(m[0])).slice(0,RV_POS_PER_RUN);
-    const okPos=x=>Number.isInteger(x)&&x>=1&&x<=5?x:null;
-    let np=0;
-    for(const m of needPos){
-      say(t('Conferindo posições: partida {i} de {n}…',{i:++np,n:needPos.length}));
-      try{
-        const d=await api(`/matches/${m[0]}`);
-        if(d&&typeof d==='object'&&d.players) enrich.set(m[0], d);
-        const od=d&&d.od_data, parsed=!!(od&&od.has_parsed===true);
-        if(od) hasParsedOf.set(m[0], parsed?1:0);
-        const dp=(d.players||[]).filter(x=>Number.isInteger(x.player_slot));
-        const rad=x=>x.player_slot<128?1:0, slot=x=>x.player_slot<128?x.player_slot+1:x.player_slot-127;
-        // jogador do grupo na partida: pela conta ou, se o perfil for privado, pelo lado + herói
-        const used=new Set();
-        for(const p of m[4]){
-          const x=dp.find(x=>x.account_id===p[0])||dp.find(x=>x.account_id==null&&rad(x)===p[1]&&p[2]!=null&&x.hero_id===p[2]&&!used.has(x));
-          if(!x) continue; used.add(x);
-          if(p[2]==null&&x.hero_id>0) p[2]=x.hero_id;
-          if(parsed&&p[3]==null) p[3]=okPos(x.position_est);
+
+    let saveErr='';
+    // Insere partidas novas no histórico compartilhado (/matches), em lotes de até 100.
+    if(newRaw.length&&!rv.old){
+      const insertBody=newRaw.map(({m,acc})=>rvRawToContract(m,acc));
+      try{const t0=performance.now(); let r,j;
+        for(let i=0;i<insertBody.length;i+=100){
+          try{r=await fetch(WORKER+'/matches',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({matches:insertBody.slice(i,i+100)})});j=await r.json().catch(()=>({}))}finally{callDone(performance.now()-t0)}
+          if(!r.ok) throw new Error(tw(j.error)||t('Worker respondeu {s}',{s:r.status}));
         }
-        // de fora do grupo, no mesmo time do grupo: guarda só o slot (como id negativo), o herói e a posição
-        const sides=new Set(m[4].map(p=>p[1]));
-        for(const x of dp){
-          if(used.has(x)||!sides.has(rad(x))||(x.account_id!=null&&grp.has(x.account_id))) continue;
-          // Um herói não pode aparecer duas vezes no mesmo time. Se este slot de fora tem o mesmo herói de um
-          // jogador do grupo no mesmo lado, é o mesmo jogador (o casamento por herói acima pegou a linha errada):
-          // não cria o slot negativo, senão ele vira um clone que sobrevive a toda mesclagem (chaves de conta diferentes).
-          if(x.hero_id>0&&m[4].some(p=>p[0]>0&&p[1]===rad(x)&&p[2]===x.hero_id)) continue;
-          m[4].push([-slot(x),rad(x),x.hero_id>0?x.hero_id:null,parsed?okPos(x.position_est):null]);
-        }
-      }catch(e){if(e.rate)break}
+      }catch(e){saveErr=e.message}
     }
-    // envia ao Worker só o que é novo ou mudou
-    const known=new Map((rv.remote||[]).map(m=>[m[0],m]));
-    const send=fresh.filter(m=>{const o=known.get(m[0]);return !o||(m[3]!=null&&o[3]==null)||m[4].some(p=>{const x=o[4].find(x=>x[0]===p[0]);return !x||(p[2]!=null&&x[2]==null)||(p[3]!=null&&x[3]==null)})}).map(m=>[...m, hasParsedOf.get(m[0])===1?1:0]);
-    rv.local=rvMerge(rv.local,fresh).filter(m=>m[1]>=rvCut()); save(RV_KEY,rv.local);
-    let saveErr='', enrichNote='';
-    if(send.length&&!rv.old){
+    // Trigger de análise (POST /reviews) só para as partidas ainda não analisadas encontradas.
+    if(parseTuples.length&&!rv.old){
+      const reviewTuples=[...parseTuples, ...(rv.remote||[]).filter(m=>m[5]===0&&!parseSeen.has(m[0]))];
+      const by=new Map(); for(const t of reviewTuples) if(!by.has(t[0])) by.set(t[0], [...t, 0]);
+      const send=[...by.values()].filter(m=>m[1]>=rvCut()).sort((a,b)=>b[1]-a[1]).slice(0,40);
       try{const t0=performance.now(); let r,j;
         try{r=await fetch(WORKER+'/reviews',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({matches:send})});j=await r.json().catch(()=>({}))}finally{callDone(performance.now()-t0)}
         if(!r.ok) throw new Error(tw(j.error)||t('Worker respondeu {s}',{s:r.status}));
         if(j.saved==null) rv.old=true;
       }catch(e){saveErr=e.message}
     }
-    // PR 3 — enriquecimento de estatísticas já analisadas, sem chamada extra ao OpenDota:
-    // reenvia o detalhe /matches/{id} (que este refresh já buscou acima) para o POST /matches.
-    // Só contas do grupo entram; valores ausentes vão como null (nunca 0), e o COALESCE/MAX do
-    // Worker preserva os dados já analisados. Re-executar é idempotente.
-    if(enrich.size&&!rv.old){
-      const num=v=>Number.isInteger(v)?v:null, real=v=>Number.isFinite(v)?v:null;
-      const enrichData=[];
-      for(const d of enrich.values()){
-        if(!d||!Number.isInteger(d.match_id)||!Number.isInteger(d.start_time)||typeof d.radiant_win!=='boolean') continue;
-        const od=d.od_data, parsed=!!(od&&od.has_parsed===true);
-        const match={match_id:d.match_id,start_time:d.start_time,duration:num(d.duration),
-          radiant_win:d.radiant_win?1:0,lobby_type:num(d.lobby_type),
-          average_rank:Number.isInteger(d.average_rank)&&d.average_rank>=1?d.average_rank:null,
-          radiant_score:num(d.radiant_score),dire_score:num(d.dire_score),
-          has_parsed:parsed?1:0,patch:num(d.patch),players:[]};
-        for(const x of (d.players||[])){
-          if(!grp.has(x.account_id)) continue; // só contas do grupo (igual ao fluxo existente)
-          match.players.push({account_id:x.account_id,player_slot:num(x.player_slot),hero_id:num(x.hero_id),
-            lane_role:num(x.lane_role),is_roaming:num(x.is_roaming),pos:okPos(x.position_est),
-            kills:num(x.kills),deaths:num(x.deaths),assists:num(x.assists),
-            gold_per_min:num(x.gold_per_min),xp_per_min:num(x.xp_per_min),
-            last_hits:num(x.last_hits),denies:num(x.denies),
-            hero_damage:num(x.hero_damage),tower_damage:num(x.tower_damage),hero_healing:num(x.hero_healing),
-            net_worth:num(x.net_worth),obs_placed:num(x.obs_placed),sen_placed:num(x.sen_placed),
-            camps_stacked:num(x.camps_stacked),stuns:real(x.stuns),teamfight_participation:real(x.teamfight_participation)});
-        }
-        if(match.players.length) enrichData.push(match);
-      }
-      if(enrichData.length){
-        // Medidor de ganho (Worker, não OpenDota): contagem de /matches antes → depois.
-        const cnt=async()=>{try{const r=await fetch(WORKER+'/matches?days=365',{cache:'no-store'});const j=await r.json().catch(()=>({}));return Array.isArray(j.matches)?j.matches.length:null}catch(e){return null}};
-        const before=await cnt(); let saved=0;
-        try{const t0=performance.now(); let r,j;
-          for(let i=0;i<enrichData.length;i+=100){
-            try{r=await fetch(WORKER+'/matches',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({matches:enrichData.slice(i,i+100)})});j=await r.json().catch(()=>({}))}finally{callDone(performance.now()-t0)}
-            if(!r.ok) throw new Error(tw(j.error)||t('Worker respondeu {s}',{s:r.status}));
-            saved+=Number(j.saved??0);
-          }
-          const after=await cnt();
-          if(Number.isFinite(after)&&Number.isFinite(before)){
-            const gain=Math.max(0,after-before); // partidas criadas agora no /matches
-            enrichNote=gain
-              ?t('{n} partida(s) nova(s) com estatísticas analisadas guardadas.',{n:gain})
-              :(saved?t('Estatísticas analisadas de {n} partida(s) atualizadas.',{n:saved}):'');
-          }
-        }catch(e){saveErr=e.message} // junta ao mesmo aviso de erro
-      }
+    // Exibe as partidas novas já nesta tela (guardadas também no navegador, como antes).
+    if(newRaw.length){
+      const newTuples=newRaw.map(({m,acc})=>rvRawToTuple(m,acc));
+      rv.local=rvMerge(rv.local,newTuples).filter(m=>m[1]>=rvCut()); save(RV_KEY,rv.local);
     }
     rv.msg=''; rv.at=Date.now();
     if(!rv.old) await loadReviews();
     const notes=[];
     if(fails.length) notes.push(`<span class="warn">${t('Não consegui buscar as partidas de: {list}. Tente de novo em um minuto.',{list:esc([...new Set(fails)].join(', '))})}</span>`);
-    if(enrichNote) notes.push(`<span class="ok">${enrichNote}</span>`);
     if(saveErr) notes.push(`<span class="err">${t('As partidas novas não foram salvas no histórico do grupo: {e}',{e:esc(saveErr)})}</span>`);
     rv.msg=notes.join('<br>');
   }catch(e){rv.msg=`<span class="err">${esc(e.message)}</span>`}
