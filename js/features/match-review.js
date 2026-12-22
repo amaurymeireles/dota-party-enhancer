@@ -138,10 +138,20 @@ function rvLineup(m,accs){
 function rvCard({m,who,r,sel},accs){
   const [id,start,,avg]=m;
   const nm=x=>x.a.persona||x.p.name;
-  const ppl=rvLineup(m,accs).map(([acc,,h,pos])=>{const x=accs.get(acc), hn=h!=null&&HEROES.names&&HEROES.names[h]?HEROES.names[h][1]:'';
+  // uma tile por jogador (grupo ou estranho) — mesmo desenho de antes, só que por lado.
+  const tile=([acc,,h,pos])=>{const x=accs.get(acc), hn=h!=null&&HEROES.names&&HEROES.names[h]?HEROES.names[h][1]:'';
     const c=pos!=null?` style="--c:var(--p${pos})"`:'', pl=pos!=null?`Pos ${pos} · ${POS[pos]}`:t('Posição desconhecida'), pp=pos!=null?`<span class="rvpos" title="${esc(pl)}" aria-label="${esc(pl)}">${POS_SVG[pos]}<b>${pos}</b></span>`:'';
     if(!x) return `<div class="rvpl ext${sel?' dim':''}"${c} title="${esc(t('Jogador de fora do grupo')+(hn?' · '+hn:'')+' · '+pl)}"><div class="rvph">${rvHeroHTML(h)}${pp}</div><div class="rvwho"><i class="av" role="img" aria-label="${esc(t('Jogador de fora do grupo')+' · '+pl)}">${RV_USER}</i><span class="rvnm">${t('Aleatório')}</span></div></div>`;
-    return `<div class="rvpl${sel&&!sel.has(acc)?' dim':''}"${c} title="${esc(x.p.name+(x.a.persona&&x.a.persona!==x.p.name?` (${x.a.persona})`:'')+(hn?' · '+hn:'')+' · '+pl)}"><div class="rvph">${rvHeroHTML(h)}${pp}</div><div class="rvwho">${x.a.avatar?`<img class="av" src="${esc(x.a.avatar)}" alt="${esc(nm(x)+' · '+pl)}" loading="lazy">`:`<i class="av" role="img" aria-label="${esc(nm(x)+' · '+pl)}">${esc(nm(x).slice(0,1).toUpperCase())}</i>`}<span class="rvnm">${esc(nm(x))}</span></div></div>`}).join('');
+    return `<div class="rvpl${sel&&!sel.has(acc)?' dim':''}"${c} title="${esc(x.p.name+(x.a.persona&&x.a.persona!==x.p.name?` (${x.a.persona})`:'')+(hn?' · '+hn:'')+' · '+pl)}"><div class="rvph">${rvHeroHTML(h)}${pp}</div><div class="rvwho">${x.a.avatar?`<img class="av" src="${esc(x.a.avatar)}" alt="${esc(nm(x)+' · '+pl)}" loading="lazy">`:`<i class="av" role="img" aria-label="${esc(nm(x)+' · '+pl)}">${esc(nm(x).slice(0,1).toUpperCase())}</i>`}<span class="rvnm">${esc(nm(x))}</span></div></div>`};
+  // [PR 4e fix] Layout à prova de 6º tile: separa por lado e limita a 5 tiles por lado.
+  // rvLineup já dedupa por (lado,slot); mesmo assim, um lado nunca pode renderizar mais de 5
+  // (um 6º na mesma linha das 80px enceraria numa linha nova, lido como duplicado). Extras são
+  // descartados (console.warn em dev); cada lado vira sua própria linha de grade.
+  const lineup=rvLineup(m,accs);
+  const cap5=list=>list.length>5?(typeof console!=='undefined'&&console.warn('rvLineup: lado com mais de 5 entradas, cortando extras',list.length),list.slice(0,5)):list;
+  const rad=cap5(lineup.filter(p=>p[1]===1)), dire=cap5(lineup.filter(p=>p[1]===0));
+  const rowHTML=list=>`<div class="rvrow">${list.map(tile).join('')}</div>`;
+  const ppl=(rad.length?rowHTML(rad):'')+(dire.length?rowHTML(dire):'');
   const lvl=avg?medal(avg):`<span class="nod" title="${t('O OpenDota não informou o rank dos jogadores desta partida.')}">${t('Nível médio sem dados')}</span>`;
   const sides=new Set(who.map(p=>p[1])), side=sides.size>1?`<span class="rvside">${t('Dois lados')}</span>`:sides.has(1)?'<span class="rvside rad">Radiant</span>':'<span class="rvside dire">Dire</span>';
   return `<article class="rvc ${r}">
