@@ -7,6 +7,12 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.49.1] - 2026-12-22
+
+### Correções
+
+- **Cache do navegador (JS/CSS antigos):** os arquivos locais (`css/app.css` e todos os `js/**`) agora são carregados com `?v=2.49.1` no `index.html`. Isso força o navegador a baixar a versão nova a cada release, evitando que um arquivo antigo em cache (por exemplo, o `match-review.js` anterior à correção do “Aleatório” duplicado) continue sendo executado. Não havia service worker; o problema era só cache HTTP.
+
 ## [2.49.0] - 2026-12-22
 
 ### Novidades
