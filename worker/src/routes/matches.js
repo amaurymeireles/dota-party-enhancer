@@ -279,13 +279,58 @@ export async function handleMatchRequests(request, env, url, usage) {
 
     const where = accountId != null ? 'WHERE m.start_time >= ? AND s.account_id = ?' : 'WHERE m.start_time >= ?';
     const binds = accountId != null ? [cutoffTimestamp, accountId] : [cutoffTimestamp];
-    const rows = await executeQuery(env, usage,
-      `SELECT ${MATCH_COLUMNS} FROM matches m JOIN match_player_stats s ON s.match_id = m.match_id ${where} ORDER BY m.start_time DESC, m.match_id DESC`,
-      ...binds
-    );
+
+    // Paginação opcional do GET /matches. limit/offset só valem quando limit é um inteiro em
+    // 1..200; sem limit (ou inválido) o GET devolve todas as partidas da janela, exatamente como
+    // antes, mantendo o formato legado (PR 2 syncMatchesSummary continua funcionando de igual).
+    const requestedLimit = url.searchParams.get('limit');
+    const requestedOffset = url.searchParams.get('offset');
+    const limit = requestedLimit == null ? null : (isIntegerInRange(Number(requestedLimit), 1, 200) ? Number(requestedLimit) : null);
+    const offset = limit != null && requestedOffset != null && isIntegerInRange(Number(requestedOffset), 0, 100000) ? Number(requestedOffset) : 0;
+    const paged = limit != null;
 
     const output = [];
     const matchMap = new Map();
+
+    if (!paged) {
+      // Caminho legado: mesma query e mesma forma de resposta de sempre.
+      const rows = await executeQuery(env, usage,
+        `SELECT ${MATCH_COLUMNS} FROM matches m JOIN match_player_stats s ON s.match_id = m.match_id ${where} ORDER BY m.start_time DESC, m.match_id DESC`,
+        ...binds
+      );
+      for (const row of rows) {
+        let matchEntry = matchMap.get(row.match_id);
+        if (!matchEntry) {
+          matchEntry = Object.assign(matchFromRow(row), { players: [] });
+          matchMap.set(row.match_id, matchEntry);
+          output.push(matchEntry);
+        }
+        matchEntry.players.push(playerStatsFromRow(row));
+      }
+      return jsonResponse({ now: Date.now(), days, matches: output });
+    }
+
+    // Página sobre partidas DISTINCT (não sobre linhas de jogador, para 30 partidas de fato) e
+    // na ordem cronológica inversa; depois busca as linhas de jogador só dessas partidas.
+    const pageRows = await executeQuery(env, usage,
+      `SELECT m.match_id, MAX(m.start_time) AS st FROM matches m JOIN match_player_stats s ON s.match_id = m.match_id ${where} ` +
+      `GROUP BY m.match_id ORDER BY st DESC, m.match_id DESC LIMIT ? OFFSET ?`,
+      ...[...binds, limit, offset]
+    );
+    const pageIds = pageRows.map(r => r.match_id);
+
+    const [totRow] = await executeQuery(env, usage,
+      `SELECT COUNT(DISTINCT m.match_id) AS total FROM matches m JOIN match_player_stats s ON s.match_id = m.match_id ${where}`,
+      ...binds
+    );
+    const total = totRow ? Number(totRow.total) : 0;
+
+    const rows = pageIds.length ? await executeQuery(env, usage,
+      `SELECT ${MATCH_COLUMNS} FROM matches m JOIN match_player_stats s ON s.match_id = m.match_id ` +
+      `WHERE m.match_id IN (SELECT value FROM json_each(?)) ORDER BY m.start_time DESC, m.match_id DESC`,
+      JSON.stringify(pageIds)
+    ) : [];
+
     for (const row of rows) {
       let matchEntry = matchMap.get(row.match_id);
       if (!matchEntry) {
@@ -295,7 +340,8 @@ export async function handleMatchRequests(request, env, url, usage) {
       }
       matchEntry.players.push(playerStatsFromRow(row));
     }
-    return jsonResponse({ now: Date.now(), days, matches: output });
+    const hasMore = offset + output.length < total;
+    return jsonResponse({ now: Date.now(), days, limit, offset, total, has_more: hasMore, matches: output });
   }
 
   return jsonResponse({ error: 'Método não suportado.' }, 405);

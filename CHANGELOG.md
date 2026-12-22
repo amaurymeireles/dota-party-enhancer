@@ -11,6 +11,9 @@ Numeração `MAJOR.MINOR.PATCH`:
 
 ### Novidades
 - **Estatísticas analisadas ganham detalhe sem gastar mais o limite do OpenDota:** quando a tela **Análise de Partidas** já busca o detalhe de cada replay para conferir posição e nível médio, esse detalhe — abates, mortes, assistências, ouro e XP por minuto, last hits, denies, dano, patrimônio, visão, stuns, participação em lutas, papéis de rota e posição — passa a ser reenviado ao histórico de partidas do grupo (`/matches`). A tela mostra quantas partidas ganharam estatísticas analisadas. Não há chamada extra ao OpenDota: só reenvia o que já foi baixado, e valores que faltam entram como vazios (nunca zeram o que já está analisado, pois o Worker preserva o valor guardado via `COALESCE` e o marcador de “replay analisado” só avança via `MAX`).
+- **Análise de Partidas lê o histórico guardado (D1), não mais o OpenDota:** a lista de partidas agora vem do banco do Worker (`/matches`), que já guarda os últimos 14 dias do grupo. O OpenDota só é consultado para descobrir partidas novas ainda fora do histórico ou que ainda não foram analisadas — uma coisa por conta, só a lista. Partidas já guardadas e analisadas não são rebuscadas nem re-disparadas.
+- **Paginação: “Carregar mais”:** a tela mostra as 30 partidas mais recentes primeiro e, ao tocar no botão **Carregar mais**, busca o próximo bloco de 30 sem recarregar a lista. Respeita `prefers-reduced-motion` e usa esqueletos de carregamento (SK) enquanto busca.
+- **Nota de fidelidade:** enquanto o histórico vem do D1, os jogadores de fora do grupo (“Aleatório”) deixam de aparecer nos cards da lista (o banco guarda só contas do grupo); eles continuam dentro do relatório de cada partida e voltam à lista em uma próxima versão.
 
 ## [2.44.0] - 2026-12-22
 

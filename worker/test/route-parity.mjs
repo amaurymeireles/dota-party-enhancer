@@ -166,6 +166,22 @@ try {
     'could not read ' + playersFile);
 }
 
+// GET /matches paginação (PR 4b): o handler deve ler limit/offset opcionais na rota, de modo
+// que o front-end possa paginar o histórico (30 de cada vez) sem quebrar a paridade — como o
+// GET não muda o dispatch, confere-se aqui apenas a presença da leitura no source.
+const matchesFile = join(ROOT, 'worker', 'src', 'routes', 'matches.js');
+try {
+  const mw = readFileSync(matchesFile, 'utf8');
+  const hasLimit = /get\(['"]limit['"]/.test(mw);
+  const hasOffset = /get\(['"]offset['"]/.test(mw);
+  const hasPaged = /paged\s*=\s*limit\s*!=\s*null/.test(mw);
+  check('required: GET /matches reads optional limit/offset (paging)', hasLimit && hasOffset && hasPaged,
+    hasLimit && hasOffset && hasPaged ? 'matches.js GET paging present' : 'matches.js GET lacks limit/offset/paged');
+} catch (e) {
+  check('required: GET /matches reads optional limit/offset (paging)', false,
+    'could not read ' + matchesFile);
+}
+
 // ---------------------------------------------------------------------------
 // Parity vs original monolith (git main@aa2917c)
 // ---------------------------------------------------------------------------
