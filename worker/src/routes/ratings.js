@@ -129,7 +129,7 @@ export async function handleRatingsRequests(request, env, url, usage) {
     const accounts = accRows.map(r => r.account_id).filter(Number.isInteger);
     // Linhas (has_parsed=1) de todas as contas de uma vez, com os campos e o resultado.
     const rows = await executeQuery(env, usage,
-      'SELECT s.account_id, s.player_slot, s.hero_id, s.pos, s.gpm, s.xpm, s.last_hits, s.kills, s.deaths, s.assists, ' +
+      'SELECT s.account_id, s.player_slot, s.hero_id, s.pos, s.gold_per_min AS gpm, s.xp_per_min AS xpm, s.last_hits, s.kills, s.deaths, s.assists, ' +
         's.hero_damage, s.tower_damage, s.hero_healing, m.duration, m.radiant_win ' +
         'FROM match_player_stats s JOIN matches m ON m.match_id = s.match_id ' +
         "WHERE m.has_parsed = 1 AND s.pos IS NOT NULL AND m.start_time >= ?",
