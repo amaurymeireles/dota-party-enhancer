@@ -7,6 +7,12 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.48.0] - 2026-12-22
+
+### Novidades
+
+- **Botão “Analisar” em Análise de Partidas:** além de **Atualizar**, a tela ganha um botão que **pede a análise** das 10 partidas mais recentes do histórico (D1) que ainda não foram processadas — manualmente, quando você quiser. Ele só dispara os pedidos: o OpenDota processa em segundo plano e as posições aparecem após alguns minutos, ao atualizar. Os pedidos são enviados em lotes de 5 (o Worker dispara até 5 análises por envio), sem tocar no fluxo do **Atualizar**, na paginação ou no enriquecimento já existentes.
+
 ## [2.47.0] - 2026-12-22
 
 ### Novidades
