@@ -7,6 +7,19 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.42.0] - 2026-12-22
+
+### Novidades
+- **Análise de Partidas sem depender do navegador:** quem pede a análise do replay ao OpenDota agora é o Worker, no envio do histórico, em vez de cada navegador. O app não dispara mais essa chamada a cada visita; a posição dos jogadores aparece na próxima atualização, quando a partida já está analisada. Isso reduz chamadas repetidas e evita rajadas quando várias pessoas abrem a tela ao mesmo tempo. O envio respeita um teto (até 5 análises por envio e um limite diário).
+
+### Correções
+- **Relatórios por herói mais confiáveis no banco:** a tabela `review_reports` (que guarda o relatório de cada partida por herói) agora grava também o **id numérico do herói** (`hero_id`), além do nome usado antes. Isso alinha o tipo com o resto do banco e permite cruzar os relatórios com os dados salvos dos jogadores. Se a consulta de heróis estiver fora do ar, o relatório continua funcionando normalmente pelo nome e o id é preenchido na próxima visita. Relatórios antigos ganham o id sozinhos.
+
+## [2.41.1] - 2026-12-22
+
+### Ajustes
+- **Insígnias de rank com a medalha inteira:** as sete medalhas (Herald a Divine) foram extraídas de novo a partir da arte original do jogo, agora com o formato completo (asas, escudo e cauda inferior) e sem corte. O fundo foi recortado para transparente, então a medalha se funde com o card em vez de aparecer num quadrado escuro.
+
 ## [2.41.0] - 2026-12-07
 
 ### Novidades
