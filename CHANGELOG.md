@@ -7,6 +7,13 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.46.0] - 2026-12-22
+
+### Novidades
+
+- **Portraits de estranhos voltam aos cards da lista:** jogadores de fora do grupo (“Aleatório”) aparecem de novo em **Análise de Partidas** com o **portrait do herói** que escolheram. A identidade continua anônima: nenhum nome, Steam, avatar ou perfil; sem selo de posição. Novo banco `match_strangers` guarda **só** `match_id + player_slot + hero_id + lado` — **nunca** o `account_id` do estranho (privacidade). O resultado (Vitória/Derrota) continua vindo do `radiant_win` da partida.
+- **Preenchimento dos 560 jogos anteriores:** um passe incremental (`--no-strangers` no `backfill-matches.mjs`) re-busca o detalhe das partidas já guardadas sem estranho (1 chamada `/matches/{id}` por partida, respeitando o limite do OpenDota) e grava os portraits.
+
 ## [2.45.0] - 2026-12-22
 
 ### Novidades

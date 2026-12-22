@@ -65,6 +65,14 @@ export async function initializeTables(env, usage) {
     'obs_placed INTEGER, sen_placed INTEGER, camps_stacked INTEGER, stuns REAL, teamfight_participation REAL, ' +
     'PRIMARY KEY (match_id, account_id))');
   await executeQuery(env, usage, 'CREATE INDEX IF NOT EXISTS match_player_stats_account ON match_player_stats (account_id, match_id)');
+  // PR 4c — portraits de estranhos (não-grupo) nos cards da lista. Guarda SÓ match_id + player_slot +
+  // hero_id + side (lado). NENHUM account_id de estranho é gravado (privacidade); o resultado
+  // (radiant_win) é lido de matches por match_id no card.
+  await executeQuery(env, usage,
+    'CREATE TABLE IF NOT EXISTS match_strangers (' +
+    'match_id INTEGER NOT NULL, player_slot INTEGER NOT NULL, hero_id INTEGER NOT NULL, ' +
+    'side INTEGER NOT NULL, PRIMARY KEY (match_id, player_slot))');
+  await executeQuery(env, usage, 'CREATE INDEX IF NOT EXISTS match_strangers_match ON match_strangers (match_id)');
   await executeQuery(env, usage,
     'CREATE TABLE IF NOT EXISTS player_ratings (' +
     'player_id TEXT NOT NULL, pos INTEGER NOT NULL, rating REAL NOT NULL, tier TEXT NOT NULL, games INTEGER NOT NULL, ' +
