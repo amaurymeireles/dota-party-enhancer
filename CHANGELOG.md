@@ -7,6 +7,12 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.49.4] - 2026-12-22
+
+### Novidades
+
+- **Recalcular Notas funcionando:** corrige um erro que fazia o **Recalcular Notas** falhar com “não há coluna s.gpm” no servidor. A recomputação (`POST /ratings/recompute`) lia as colunas erradas (`gpm`/`xpm`) que não existem no banco (o correto é `gold_per_min`/`xp_per_min`); o `SELECT` agora faz o alias para `gpm`/`xpm`, preservando todo o cálculo de nota por posição.
+
 ## [2.49.2] - 2026-12-22
 
 ### Novidades
