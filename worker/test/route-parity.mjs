@@ -170,28 +170,39 @@ try {
 // Parity vs original monolith (git main@aa2917c)
 // ---------------------------------------------------------------------------
 
+// Rotas adicionadas intencionalmente após o refactor (fora do monólito original),
+// em PRs posteriores. Só o que estiver listado aqui é aceito como extra; qualquer
+// rota não-listada fora do original ainda quebra a paridade. Os valores são o
+// REGEX de dispatch como aparece no código (routePatterns extrai do source).
+const INTENTIONAL_NEW_ROUTES = ['/^\/matches\/?$/'];
+const intentionalToks = INTENTIONAL_NEW_ROUTES.map(norm);
+
 if (!original) {
   check('parity vs original monolith', false, 'original source unavailable — could not compare');
 } else {
   const origPatterns = routePatterns(fetchBody(original));
   const origToks = origPatterns.map(norm);
 
-  check('parity: same number of dispatched routes', origPatterns.length === refPatterns.length,
-    `original=${origPatterns.length} refactored=${refPatterns.length}`);
+  // Exclui as rotas intencionais do conjunto refatorado: removendo-as, o restante
+  // precisa continuar byte-idêntico ao original (mesma quantidade e mesma ordem).
+  const refWithoutIntentional = refPatterns.filter(p => !intentionalToks.includes(norm(p)));
+
+  check('parity: same number of dispatched routes', refWithoutIntentional.length === origPatterns.length,
+    `original=${origPatterns.length} refactored=${refPatterns.length} (intentional extra: ${INTENTIONAL_NEW_ROUTES.join(', ')})`);
 
   check('parity: dispatch regexes match original exactly (order preserved)',
-    origPatterns.length === refPatterns.length &&
-      origPatterns.every((p, i) => p === refPatterns[i]),
-    refPatterns.length === origPatterns.length
-      ? 'verified byte-identical'
+    refWithoutIntentional.length === origPatterns.length &&
+      origPatterns.every((p, i) => p === refWithoutIntentional[i]),
+    refWithoutIntentional.length === origPatterns.length
+      ? 'verified byte-identical (after removing intentional routes)'
       : 'counts differ — see above');
 
   // Absent strict match, still surface which tokens differ.
   const missing = origToks.filter(o => o && !refToks.some(t => t === o || (t && o && (t.includes(o) || o.includes(t)))));
-  const extra = refToks.filter(r => r && !origToks.some(o => o === r || (o && (o.includes(r) || r.includes(o)))));
+  const extra = refToks.filter(r => r && !origToks.some(o => o === r || (o && (o.includes(r) || r.includes(o)))) && !intentionalToks.includes(r));
   check('parity: every original route present in refactor', missing.length === 0,
     missing.length ? 'missing: ' + missing.join(' | ') : '');
-  check('parity: refactored adds no route beyond original', extra.length === 0,
+  check('parity: refactored adds no route beyond original + allowed intentional routes', extra.length === 0,
     extra.length ? 'unexpected: ' + extra.join(' | ') : '');
 
   check('parity: original handles OPTIONS/CORS', /method\s*===\s*'OPTIONS'/.test(original));
