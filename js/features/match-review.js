@@ -173,6 +173,8 @@ function renderReview(){
   if(rd&&rd.id){renderReport();return}
   const b=$('rvRefresh');
   b.disabled=rv.busy; b.querySelector('.ic').innerHTML=rv.busy?'<span class="spin"></span>':b.dataset.ic; b.querySelector('.lb').textContent=rv.busy?t('Atualizando…'):t('Atualizar');
+  const bp=$('rvParse'); if(bp) bp.disabled=rv.busy; // o Analisar também trava durante qualquer ação longa (Atualizar, Carregar mais)
+
   const loading=rv.remote==null&&!rv.err&&!rv.old;
   const notes=[];
   if(rv.old) notes.push(`<span class="warn">${t('O Worker publicado ainda não tem a Análise de Partidas. A lista mostra só as partidas que este navegador buscou e ainda não é compartilhada com o grupo.')}</span>`);
@@ -422,6 +424,56 @@ async function refreshReviews(){
 }
 $('rvRefresh').dataset.ic=$('rvRefresh').querySelector('.ic').innerHTML;
 $('rvRefresh').onclick=refreshReviews;
+
+// ---------- Analisar manual (PR 4d) ----------
+// Botão "Analisar": pede a análise (POST /reviews) das 10 partidas mais recentes do D1 que ainda
+// não foram processadas (has_parsed=0). Só DISPARA os pedidos — a análise no OpenDota é assíncrona
+// e leva alguns minutos; a tela não espera nem atualiza o has_parsed aqui, o usuário atualiza depois.
+// O Worker aceita até PARSE_REQUESTS_PER_POST (5) pedidos de parse por POST, então enviamos em lotes de 5.
+const RV_PARSE_PER_RUN=10, RV_PARSE_POST_COUNT=5;
+async function parseRecentReview(){
+  if(rv.busy) return; rv.busy=true; rv.msg='';
+  const bp=$('rvParse');
+  const bpIc=bp&&bp.querySelector('.ic'), bpLb=bp&&bp.querySelector('.lb');
+  if(bp){bp.dataset.ic=bp.dataset.ic||bpIc.innerHTML;} // guarda o ícone original na 1ª vez
+  if(bpIc)bpIc.innerHTML='<span class="spin"></span>'; if(bpLb)bpLb.textContent=t('Analisando…');
+  renderReview();
+  const say=msg=>{rv.msg=msg;renderReview()};
+  try{
+    // 1) Lê as 10 mais recentes do D1 e fica só com as ainda não analisadas (has_parsed=0).
+    const j=await workerGet(`/matches?days=${RV_DAYS}&limit=10&offset=0`);
+    rv.old=!Array.isArray(j.matches);
+    const recent=(Array.isArray(j.matches)?j.matches:[]).map(m=>rvTupleFromD1({matches:[m]})[0]).filter(m=>m&&m[5]===0);
+    if(!recent.length) say(t('Não há partida recente ainda não analisada para processar. Clique em<b> Atualizar</b> se acabou de jogar.'));
+    else{
+      // Construção das tuplas do POST /reviews: [match_id, start_time, radiant_win, average_rank|null, players[], 0].
+      const by=new Map(); for(const m of recent) if(m&&!by.has(m[0])) by.set(m[0],[m[0],m[1],m[2],m[3],m[4],0]);
+      const tuples=[...by.values()].sort((a,b)=>b[1]-a[1]).slice(0,RV_PARSE_PER_RUN);
+      // Envia em lotes de 5: o Worker só dispara até 5 parses por POST (PARSE_REQUESTS_PER_POST).
+      let done=0, blocked=0;
+      for(let i=0;i<tuples.length;i+=RV_PARSE_POST_COUNT){
+        const chunk=tuples.slice(i,i+RV_PARSE_POST_COUNT);
+        const t0=performance.now(); let r,j;
+        try{r=await fetch(WORKER+'/reviews',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({matches:chunk})});j=await r.json().catch(()=>({}))}
+        catch(e){blocked++;continue}
+        finally{callDone(performance.now()-t0)}
+        if(r.status===429){blocked++;continue}
+        if(!r.ok){blocked++;continue}
+        if(j.saved==null) rv.old=true; else done+=chunk.length;
+      }
+      rv.msg=blocked
+        ? `<span class="warn">${t('Pedimos a análise de {n} partida(s), mas o OpenDota está no limite por enquanto. As posições aparecem após alguns minutos, ao atualizar.',{n:done})}</span>`
+        : t('Análise pedida para {n} partida(s). As posições aparecem após alguns minutos, ao atualizar.',{n:done});
+      renderReview();
+    }
+  }catch(e){
+    rv.msg=`<span class="err">${esc(e.message||t('erro desconhecido'))}</span>`;
+  }finally{
+    if(bpIc)bpIc.innerHTML=bp.dataset.ic||bpIc.innerHTML; if(bpLb)bpLb.textContent=t('Analisar');
+    rv.busy=false; renderReview();
+  }
+}
+$('rvParse').onclick=parseRecentReview;
 
 // ---------- Relatório da partida (dota2.ai) ----------
 // Ao abrir #review/<match>, o app pede ao Worker o placar (herói de cada jogador) e, para cada jogador do grupo,
