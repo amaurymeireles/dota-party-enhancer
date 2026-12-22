@@ -2,6 +2,7 @@
 //
 // POST /matches  — lote (batch) de partidas + estatísticas dos jogadores do grupo.
 // GET  /matches  — consulta por janela de dias (default 365) e por conta (account_id opcional).
+//                  account_id inválido (não é um id de 32 bits) devolve uma lista vazia, nunca todas as contas.
 //
 // Schema do payload do POST /matches ({ matches: [...], lotes de até MATCHES_MAX_BATCH }):
 //
@@ -271,7 +272,10 @@ export async function handleMatchRequests(request, env, url, usage) {
     const days = isIntegerInRange(requestedDays, 1, 365) ? requestedDays : 365;
     const cutoffTimestamp = now - days * 86400;
     const accountParam = url.searchParams.get('account_id');
-    const accountId = isIntegerInRange(Number(accountParam), 1, MAX_UINT32) ? Number(accountParam) : null;
+    // account_id informado mas inválido (não é um id de 32 bits): devolve vazio, nunca a lista
+    // inteira. Sem o parâmetro (null) devolve todas as contas da janela.
+    const accountId = accountParam == null ? null : (isIntegerInRange(Number(accountParam), 1, MAX_UINT32) ? Number(accountParam) : undefined);
+    if (accountId === undefined) return jsonResponse({ now: Date.now(), days, matches: [] });
 
     const where = accountId != null ? 'WHERE m.start_time >= ? AND s.account_id = ?' : 'WHERE m.start_time >= ?';
     const binds = accountId != null ? [cutoffTimestamp, accountId] : [cutoffTimestamp];

@@ -64,6 +64,7 @@ export async function initializeTables(env, usage) {
     'last_hits INTEGER, denies INTEGER, hero_damage INTEGER, tower_damage INTEGER, hero_healing INTEGER, net_worth INTEGER, ' +
     'obs_placed INTEGER, sen_placed INTEGER, camps_stacked INTEGER, stuns REAL, teamfight_participation REAL, ' +
     'PRIMARY KEY (match_id, account_id))');
+  await executeQuery(env, usage, 'CREATE INDEX IF NOT EXISTS match_player_stats_account ON match_player_stats (account_id, match_id)');
   await executeQuery(env, usage,
     'CREATE TABLE IF NOT EXISTS player_ratings (' +
     'player_id TEXT NOT NULL, pos INTEGER NOT NULL, rating REAL NOT NULL, tier TEXT NOT NULL, games INTEGER NOT NULL, ' +
