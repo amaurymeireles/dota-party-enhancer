@@ -7,6 +7,12 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.43.0] - 2026-12-22
+
+### Novidades
+- **Partidas guardadas no banco do Worker:** as partidas do grupo e as estatísticas de cada jogador (abates, mortes, assistências, ouro por minuto, dano, posição etc.) passam a ficar guardadas no banco D1, em vez de viverem só no navegador de quem atualizou a tela. Um envio antigo nunca apaga o que já foi analisado: os campos que chegam vazios mantêm o valor guardado e a marca de “replay analisado” só avança, nunca volta atrás. Uma regra de retenção de 365 dias remove o que é mais antigo que isso.
+- **Nova API de partidas (`/matches`):** o Worker ganhou um endereço para guardar um lote de partidas (`POST /matches`) e para consultá-las por janela de dias (`GET /matches?days=1..365`, padrão 365) e por conta (`?account_id=`). É a base para os próximos passos do histórico compartilhado. Um `account_id` inválido devolve uma lista vazia em vez de vazar as partidas de todas as contas.
+
 ## [2.42.0] - 2026-12-22
 
 ### Novidades
