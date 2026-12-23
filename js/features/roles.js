@@ -298,7 +298,7 @@ function renderResult(){
     const i=byPos[r];
     if(i==null) return `<div class="slot empty" style="--c:var(--p${r})"><span class="pos">Pos ${r} · ${POS[r]}</span><span class="who">${t('Aleatório')}</span>
       <div class="rt"><b>—</b></div>${skBar(null)}
-      <dl class="kv"><dt>${t('Confiança')}</dt><dd>—</dd><dt>${t('Preferência')}</dt><dd>—</dd><dt>${t('Jogos')}</dt><dd>—</dd></dl><div class="tags"><span>${t('completada no matchmaking')}</span></div></div>`;
+      <dl class="kv"><dt>${t('Confiança')}</dt><dd>—</dd><dt>${t('Preferência')}</dt><dd>—</dd><dt>${t('Jogos')}</dt><dd>—</dd></dl><div class="tags"><span>${t('completada no matchmaking')}</span></div><div class="picks"></div></div>`;
     const p=ps[i], sc=scores[i][r], rk=p.prefs?p.prefs.indexOf(r)+1:null, g=isLow(sc)?'low':gradeOf(sc.skill);
     const tags=[p.lock?`<span>${t('fixado')}</span>`:'', last.def&&last.def[i]>=.2?`<span class="rot">${t('prioridade de rodízio')}</span>`:''].join('');
     return `<div class="slot fresh t${g}" style="--c:var(--p${r});--gc:${gradeColor(sc)};--d:${(r-1)*.08}s"><span class="pos">Pos ${r} · ${POS[r]}</span><span class="who" title="${esc(p.name)}">${esc(p.name)}</span>
@@ -307,9 +307,10 @@ function renderResult(){
       <dl class="kv"><dt>${t('Confiança')}</dt><dd>${sc.srvOnly?'—':confBars(sc.conf)+confShort(sc.conf)}</dd>
         <dt>${t('Preferência')}</dt><dd>${rk?ord(rk):t('a definir')}</dd>
         <dt>${t('Jogos')}</dt><dd>${sc.g&&sc.g>0?nf(sc.g):t('nenhum')}</dd></dl>
-      <div class="tags">${tags}</div></div>`;
+      <div class="tags">${tags}</div><div class="picks" data-pos="${r}"></div></div>`;
   }).join('');
   countUp($('board'));
+  renderPicks();
   const CP={1:'Carry',2:'Mid',3:'Off',4:'Sup 4',5:'Sup 5'};
   const txt=best.a.map((r,i)=>({r,n:ps[i].name})).sort((a,b)=>a.r-b.r).map(x=>`${CP[x.r]} - ${x.n}`).join('\n');
   const teamSkill=best.a.reduce((s,r,i)=>s+scores[i][r].skill,0)/ps.length;
