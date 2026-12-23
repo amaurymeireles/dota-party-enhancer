@@ -54,11 +54,12 @@ Para traduzir um texto novo: no JavaScript, use `t('texto em português')` (com 
 
 O app mantém três indicadores por jogador e posição:
 
-- **Skill (0–100):** habilidade individual. Cada partida vira percentis contra quem jogou o mesmo herói (referências do OpenDota): farm (GPM e last hits/min), experiência (XPM), luta (abates/min e dano em heróis/min) e push (dano em torres). O peso de cada componente depende da posição (veja `COMP_W`). A média é robusta (descarta os 10% extremos) e encolhida para o nível geral do jogador quando há poucas partidas na posição; esse nível geral, por sua vez, é puxado para 50 quando o jogador tem poucas partidas no total. Partidas com menos de 15 minutos ficam de fora. Escala: percentil médio 0,5 → 50, 0,7 → 75, 0,82 → 90.
+- **Skill (0–100):** habilidade individual. Cada partida vira percentis contra quem jogou o mesmo herói (referências do OpenDota): farm (GPM e last hits/min), experiência (XPM), luta (abates/min e dano em heróis/min) e push (dano em torres). O peso de cada componente depende da posição (veja `COMP_W`). A média é robusta (descarta os 10% extremos) e encolhida para o nível geral do jogador quando há poucas partidas na posição; esse nível geral, por sua vez, é puxado para 50 quando o jogador tem poucas partidas no total. Partidas com menos de 15 minutos ficam de fora. Partidas recentes pesam mais (metade do peso a cada 90 dias), depois do descarte dos extremos; a quantidade de jogos usada para encolher a nota não muda. Escala: percentil médio 0,5 → 50, 0,7 → 75, 0,82 → 90.
+- **Mortes e assistências:** comparadas com o esperado (média por minuto da posição, nos jogos do grupo, vezes um fator do herói puxado para 1 com k=20). Mortes: `0,5 + (esperado − real) / (2 × esperado)`, valendo 10% de cada partida. Assistências: `real / (2 × esperado)`, ocupando 15% (carry e mid), 25% (offlane) ou 50% (suportes) da parte de luta. A referência é gravada a cada **Recalcular Notas**; antes disso, o cálculo ignora as duas.
 - **Confiança:** partidas avaliadas ÷ (partidas avaliadas + 10). 10 partidas → 50%, 30 → 75%.
 - **Contribuição para vitórias:** taxa de vitória na posição ajustada para poucas partidas: `(vitórias + 5) / (partidas + 10)`.
 
-**Nota do servidor:** depois de **Recalcular Notas**, o número mostrado é `65% skill + 35% vitórias`, e é ele que a distribuição usa. Sem nota do servidor, o número é o skill calculado no navegador.
+**Nota do servidor:** depois de **Recalcular Notas**, o número mostrado é `65% skill + 35% vitórias` (a taxa de vitória aqui também pesa mais as partidas recentes), e é ele que a distribuição usa. Sem nota do servidor, o número é o skill calculado no navegador.
 
 **Letras:** com nota do servidor aparecem duas: a primeira é a do número (nota), a segunda a do skill. A letra segue o número arredondado. Com menos de 5 partidas avaliadas na posição, aparece `!` (amostra pequena) no lugar das letras.
 

@@ -1,6 +1,6 @@
 // Segurança do recálculo: o D1 aceita no máximo 100 parâmetros por consulta, e o DELETE + INSERTs de
 // player_ratings precisa ser tudo ou nada. Roda com `node test/ratings-safety.mjs` (ou `npm test`).
-import { handleRatingsRequests, computeAccount } from '../src/routes/ratings.js';
+import { handleRatingsRequests, computeAccount, buildReference } from '../src/routes/ratings.js';
 import { handleBenchRequests } from '../src/routes/bench.js';
 
 let fails = 0;
@@ -62,7 +62,7 @@ check('uso do D1 contado no batch', u.d1w >= 11, `d1w=${u.d1w}`);
 
 const table = Object.fromEntries(ids.concat(Array.from({ length: 50 }, (_, i) => 201 + i)).map(h => [h, { gpm: pts, xpm: pts, lhpm: [], kpm: [], hdpm: [], hhpm: [], td: [] }]));
 const same = [1, 2].every(acc => {
-  const { pos } = computeAccount(stats.filter(r => r.account_id === acc), table);
+  const { pos } = computeAccount(stats.filter(r => r.account_id === acc), table, buildReference(stats));
   return [1, 2, 3, 4, 5].every(p => {
     const row = ratings.find(r => r[0] === 'acc:' + acc && r[1] === p);
     return row && row[2] === pos[p].hybrid && row[4] === pos[p].g && row[5] === pos[p].n && row[9] === pos[p].skill;

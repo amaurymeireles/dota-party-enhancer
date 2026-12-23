@@ -8,7 +8,7 @@
 /* Cache-busting robusto (PR cache-busting-version): a versão dos assets locais é fonte única
    (window.APP_V) e é aplicada no carregamento — nada fica preso num ?v= antigo (como o ?v=2.49.1
    de antes), que deixou browsers com cópia em cache mesmo após releases novas. */
-window.APP_V = '2.50.0';
+window.APP_V = '2.51.0';
 (function () {
   var v = window.APP_V;
   var css = document.createElement('link');
@@ -199,13 +199,15 @@ window.APP_V = '2.50.0';
     </figure>
     <p>Os percentis são agrupados em quatro componentes, e o peso de cada um depende da posição:</p>
     <div class="cw" id="abWeights"></div>
-    <p class="mute">Farm = GPM e last hits por minuto · Experiência = XPM · Luta = abates e dano em heróis por minuto · Push = dano em torres. Partidas com menos de 15 minutos não entram na nota (abandonos e atropelos), mas contam como jogos.</p>
+    <p class="mute">Farm = GPM e last hits por minuto · Experiência = XPM · Luta = abates, dano em heróis e assistências · Push = dano em torres. Partidas com menos de 15 minutos não entram na nota (abandonos e atropelos), mas contam como jogos.</p>
+    <p><b>Mortes e assistências:</b> são comparadas com o esperado para aquela posição e aquele herói nos jogos do próprio grupo. Morrer menos que o esperado sobe a nota (vale 10% de cada partida); as assistências entram na parte de luta, principalmente nos suportes.</p>
   </section>
 
   <section class="ab">
     <h2>3. Da partida para a nota da posição</h2>
     <p>A nota de uma posição é a média das partidas jogadas nela, com dois cuidados:</p>
     <ul>
+      <li><b>Partidas recentes pesam mais:</b> um jogo de 3 meses atrás vale metade de um jogo de hoje.</li>
       <li><b>Partidas atípicas pesam menos:</b> com 10 ou mais partidas, os 10% melhores e os 10% piores são descartados.</li>
       <li><b>Poucas partidas não decidem sozinhas:</b> a nota é puxada para o nível geral do jogador, um pouco abaixo, pela falta de experiência naquela posição. Quanto mais partidas, menos esse ajuste pesa.</li>
     </ul>
@@ -214,7 +216,7 @@ window.APP_V = '2.50.0';
     <p>Junto com a nota, o app mostra a <b>Confiança</b>, que cresce com o número de partidas avaliadas:</p>
     <figure class="figc"><svg id="abConf" viewBox="0 0 520 188" role="img" aria-label="Curva de confiança pelo número de partidas"></svg>
       <figcaption>Confiança baixa não quer dizer que o jogador é ruim; quer dizer que ainda há pouca informação para afirmar.</figcaption></figure>
-    <p>A <b>Contribuição para vitórias</b> (taxa de vitória ajustada) aparece só como referência: ela depende dos outros nove jogadores da partida e não entra na nota.</p>
+    <p>Depois de <b>Recalcular Notas</b>, a nota mostrada é 65% desse resultado e 35% da taxa de vitória ajustada, com as partidas recentes pesando mais. A <b>Contribuição para vitórias</b> da tabela mostra a taxa de todo o período, sem esse peso.</p>
   </section>
 
   <section class="ab">

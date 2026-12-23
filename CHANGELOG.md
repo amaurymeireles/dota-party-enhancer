@@ -7,6 +7,14 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.51.0] - 2026-12-23
+
+### Ajustes na nota
+- Mortes agora contam: morrer menos que o esperado para a posição e o herói sobe a nota (10% de cada partida).
+- Assistências entram na parte de luta, principalmente nos suportes.
+- Partidas recentes pesam mais: um jogo de 3 meses atrás vale metade de um de hoje.
+- Depois da publicação, clique em **Recalcular Notas** (em Jogadores).
+
 ## [2.50.0] - 2026-12-23
 
 ### Novidades

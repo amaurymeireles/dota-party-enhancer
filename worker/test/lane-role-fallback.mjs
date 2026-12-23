@@ -24,7 +24,7 @@ function row(pos, hero, slot, radiantWin, dur, gpm, xpm, lh, k, hd, td, hh, lane
   return { pos, hero_id: hero, player_slot: slot, radiant_win: radiantWin, duration: dur, gpm, xpm, last_hits: lh, kills: k, hero_damage: hd, tower_damage: td, hero_healing: hh, lane_role, is_roaming };
 }
 
-check('formula_version is 3', FORMULA_VERSION === 3);
+check('formula_version is 4', FORMULA_VERSION === 4);
 
 // ---- A) Caso Thales: pos=null, lane_role=3, lh=88, duration=3157 => 1.67 lh/min < 2.6 => NOT core => lane3 => pos 4 ----
 const thales = row(null, 74, 2, 1, 3157, 271, 439, 88, 4, 16200, 1118, 320, 3, 0);

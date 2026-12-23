@@ -244,22 +244,44 @@ const avgN=a=>{const v=a.filter(x=>x!=null);return v.length?v.reduce((s,x)=>s+x,
 // Peso de cada componente por posição: escolha justificada (não há dados para estimá-los
 // estatisticamente com o tamanho do grupo). Componentes sem dado são redistribuídos.
 const COMP_W={1:{farm:.50,xp:.15,fight:.25,push:.10},2:{farm:.35,xp:.25,fight:.30,push:.10},3:{farm:.30,xp:.25,fight:.30,push:.15},4:{farm:.20,xp:.35,fight:.45,push:0},5:{farm:.20,xp:.45,fight:.35,push:0}};
-function matchMetrics(r){
+// Mortes, assistências e partidas recentes (paridade com worker/src/routes/ratings.js).
+const DEATH_W=.10, ASSIST_SHARE={1:.15,2:.15,3:.25,4:.50,5:.50};
+const clamp01=v=>Math.max(0,Math.min(1,v));
+// `ref` vem de GET /ratings: mortes e assistências por minuto da posição e um fator por herói.
+function deathAssist(r,ref,mins){
+  const base=ref&&ref.pos[r.pos];
+  if(!base) return {death:null,assist:null};
+  const f=ref.hero[r.hero]||[1,1], ed=base[0]*f[0]*mins, ea=base[1]*f[1]*mins;
+  return {death:r.d!=null&&ed>0?clamp01(.5+(ed-r.d)/(2*ed)):null, assist:r.a!=null&&ea>0?clamp01(r.a/(2*ea)):null};
+}
+function matchMetrics(r,ref){
   const b=BENCH[r.hero]; if(!b||!r.dur||r.dur<MIN_DUR) return null;
   const mins=r.dur/60;
   const c={farm:avgN([pct(b.gpm,r.gpm),pct(b.lhpm,r.lh!=null?r.lh/mins:null)]), xp:pct(b.xpm,r.xpm),
     fight:avgN([pct(b.kpm,r.k!=null?r.k/mins:null),pct(b.hdpm,r.hd!=null?r.hd/mins:null)]), push:pct(b.td,r.td),
     heal:b.hhpm&&b.hhpm.length&&b.hhpm[b.hhpm.length-1][1]>1?pct(b.hhpm,r.hh!=null?r.hh/mins:null):null};
+  // As assistências entram só na nota; o radar Fighting continua com abates e dano.
+  const {death,assist}=deathAssist(r,ref,mins);
+  const x=assist!=null&&c.fight!=null?{...c,fight:(1-ASSIST_SHARE[r.pos])*c.fight+ASSIST_SHARE[r.pos]*assist}:c;
   const W=COMP_W[r.pos]; let s=0,w=0;
-  for(const k of ['farm','xp','fight','push']) if(W[k]&&c[k]!=null){s+=W[k]*c[k];w+=W[k]}
+  for(const k of ['farm','xp','fight','push']) if(W[k]&&x[k]!=null){s+=W[k]*x[k];w+=W[k]}
   if(!w) return null;
-  c.score=s/w; return c;
+  c.score=death==null?s/w:(1-DEATH_W)*(s/w)+DEATH_W*death; return c;
 }
 // Média robusta: com 10+ partidas, descarta os 10% extremos de cada lado (partidas atípicas).
 function robust(a){
   if(!a.length) return null;
   const v=a.slice().sort((x,y)=>x-y), cut=a.length>=10?Math.floor(a.length*.1):0, m=v.slice(cut,v.length-cut);
   return m.reduce((s,x)=>s+x,0)/m.length;
+}
+// Partidas recentes pesam mais: metade do peso a cada HALF_LIFE_DAYS. Sem data, peso 1.
+const HALF_LIFE_DAYS=90;
+const recencyW=(t,now)=>t?Math.pow(.5,Math.max(0,now/1000-t)/86400/HALF_LIFE_DAYS):1;
+// Mesmo corte dos 10% de robust(), seguido da média pesada pelas datas. `l` = [{v,w}].
+function robustW(l){
+  if(!l.length) return null;
+  const v=l.slice().sort((x,y)=>x.v-y.v), cut=l.length>=10?Math.floor(l.length*.1):0, m=v.slice(cut,v.length-cut);
+  return m.reduce((s,x)=>s+x.v*x.w,0)/m.reduce((s,x)=>s+x.w,0);
 }
 const toScale=m=>Math.max(0,Math.min(100,50+(m-.5)*125)); // percentil médio .5 → 50, .7 → 75, .82 → 90
 function grade(n){return n>=90?'S':n>=80?'A':n>=70?'B':n>=60?'C':n>=50?'D':'F'}
@@ -272,20 +294,21 @@ const LOW_N=5, LOW_C='#9aa3b2';
 const GRADE_C={S:'#a8e6ff',A:'#f2c53d',B:'#f0c93c',C:'#c4ccd6',D:'#d98c5f',F:'#7d8695'};
 const SHRINK_K=8, NEW_POS_PENALTY=.04, CONF_K=10, WR_K=10;
 // Gera os três indicadores por posição (Skill Rating, Confidence, Win Contribution) e o radar.
-function rate(an){
+function rate(an,ref=null,now=Date.now()){
   if(!an) return null;
   const by={1:[],2:[],3:[],4:[],5:[]};
-  for(const r of an.recs){ r.m=matchMetrics(r); if(r.pos) by[r.pos].push(r) }
+  for(const r of an.recs){ r.m=matchMetrics(r,ref); if(r.pos) by[r.pos].push(r) }
   const scored=an.recs.filter(r=>r.m&&r.pos);
-  const overall=scored.length?robust(scored.map(r=>r.m.score)):.5;
+  const weigh=r=>({v:r.m.score,w:recencyW(r.t,now)});
+  const overall=scored.length?robustW(scored.map(weigh)):.5;
   // Com poucas partidas no total, o nível geral também é puxado para 50 (paridade com o Worker).
   const overallAdj=(scored.length*overall+SHRINK_K*.5)/(scored.length+SHRINK_K);
   const pos={};
   for(const p of [1,2,3,4,5]){
-    const all=by[p], sc=all.filter(r=>r.m).map(r=>r.m.score), n=sc.length, g=all.length, w=all.reduce((s,r)=>s+r.win,0);
+    const all=by[p], sc=all.filter(r=>r.m).map(weigh), n=sc.length, g=all.length, w=all.reduce((s,r)=>s+r.win,0);
     // Encolhimento bayesiano: com poucas partidas, a nota se aproxima do nível geral do jogador
     // (um pouco abaixo, pela falta de experiência na posição).
-    const prior=overallAdj-NEW_POS_PENALTY, m=n?(n*robust(sc)+SHRINK_K*prior)/(n+SHRINK_K):prior;
+    const prior=overallAdj-NEW_POS_PENALTY, m=n?(n*robustW(sc)+SHRINK_K*prior)/(n+SHRINK_K):prior;
     pos[p]={g,n,skill:toScale(m),conf:n/(n+CONF_K),winc:(w+WR_K*.5)/(g+WR_K),wr:g?w/g:null};
   }
   const dim=k=>{const v=scored.map(r=>r.m[k]).filter(x=>x!=null);return v.length>=5?Math.round(toScale(robust(v))):null};

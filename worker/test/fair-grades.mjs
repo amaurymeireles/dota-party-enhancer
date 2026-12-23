@@ -78,7 +78,7 @@ const env = { DB: { prepare, batch: async l => l.map(s => s.exec()) } };
 const usage = () => ({ req: 0, steam: 0, d1r: 0, d1w: 0, stratz: 0, d2ai: 0, d2rv: 0, d2lim: 0 });
 const call = async (method, path) => { const url = new URL('https://x' + path); return (await handleRatingsRequests(new Request(url, { method }), env, url, usage())).json(); };
 await call('POST', '/ratings/recompute');
-check('versão da fórmula 3', FORMULA_VERSION === 3);
+check('versão da fórmula 4', FORMULA_VERSION === 4);
 check('recálculo grava o palpite sem colisão (1 e 5)', saved.map(a => a[1]).join() === '1,5', saved.map(a => a[1]).join());
 const got = (await call('GET', '/ratings')).ratings.flatMap(r => r.positions);
 check('tier vem do número e skill_tier do skill', got.length === 2 && got.every(p => p.tier === gradeOf(p.rating) && p.skill_tier === gradeOf(p.skill)));
