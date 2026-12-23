@@ -15,7 +15,7 @@ O frontend não tem build nem dependências — é só HTML, CSS e JavaScript es
 | Caminho | Conteúdo |
 |---|---|
 | `js/core/` | Base do app: `i18n.js` (traduções e máquina de idioma), `config.js` (constantes e configuração), `dom.js` (helpers de DOM), `model.js` (dados e motor de cálculo), `app.js` (estado compartilhado e serviços) e `router.js` |
-| `js/features/` | Cada funcionalidade: `roles.js` (Assistente de Funções), `draft.js` (Assistente de Seleção), `match-review.js` (Análise de Partidas e relatórios do dota2.ai), `players.js` (jogadores e editor) e `usage.js` (Consumo, Novidades e Sobre) |
+| `js/features/` | Cada funcionalidade: `roles.js` (Assistente de Funções), `role-picks.js` (heróis sugeridos na composição), `draft.js` (Assistente de Seleção), `match-review.js` (Análise de Partidas e relatórios do dota2.ai), `players.js` (jogadores e editor) e `usage.js` (Consumo, Novidades e Sobre) |
 | `js/app.js` | Inicialização do app e seletor de idioma (carrega por último) |
 
 Por padrão ele fala com o Worker já publicado (`STEAM_PROXY`), então a interface já funciona de verdade, sem subir nada local.
@@ -83,6 +83,10 @@ As estatísticas vêm do **OpenDota**, consultado direto do navegador. A posiç�
 ## Status no rodapé
 
 Acima da lista de serviços, o rodapé mostra se o **Dota 2** está no ar. O Worker consulta a rota oficial da Valve `IGCVersion_570/GetServerVersion` (rota `/dota2` do Worker, a cada 5 minutos com a página aberta), que é respondida pelo Game Coordinator, o servidor que forma as partidas. Abaixo, os serviços que o app usa: OpenDota e Worker.
+
+## Heróis sugeridos na composição
+
+Cada card da composição sugerida mostra 3 heróis para o jogador naquela posição (`js/features/role-picks.js`; a pontuação fica em `js/core/picks.js`, a mesma do Assistente de Seleção). Entram o meta da faixa de rank do time (`GET /heroStats`, sem filtro por patch), o encaixe na posição, os jogos do jogador nos últimos 365 dias (`GET /players/<id>/heroes?date=365`, cache de 6 horas) e o equilíbrio do time. Heróis com 5 ou mais jogos vêm antes; o 1º de cada jogador é escolhido em conjunto e nenhum herói se repete. **A sinergia entre duplas de heróis ainda não entra:** a coleta de partidas públicas do Worker está sem dados (OpenDota responde 429).
 
 ## Assistente de Seleção (Draft Assistant)
 

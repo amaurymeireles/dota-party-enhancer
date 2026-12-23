@@ -2,6 +2,22 @@
 // A ordem importa: I18N_EN é lido pela máquina abaixo, por isso vem primeiro.
 const I18N_EN={
 dict:{
+"Heróis sugeridos": "Suggested heroes",
+"Heróis sugeridos: meta recente na faixa de rank do time e o histórico de cada um no último ano. Ainda não consideram sinergia entre heróis: a coleta de partidas públicas está sem dados porque o OpenDota recusa as chamadas por limite.": "Suggested heroes: recent meta in the team's rank bracket and each player's history over the last year. Hero synergy is not included yet: public match collection has no data because OpenDota rejects the calls with a rate limit.",
+"Não foi possível buscar os heróis: {e}": "Could not load the heroes: {e}",
+"pelo meta": "from the meta",
+"pouco jogado": "rarely played",
+"vit.": "wins",
+"no último ano": "in the last year",
+"sem jogos no último ano": "no games in the last year",
+"sem dados deste jogador": "no data for this player",
+"Ajuda o time com {l}": "Gives the team {l}",
+"{w}% de vitórias": "{w}% wins",
+"controle": "control",
+"iniciação": "initiation",
+"resistência": "durability",
+"dano explosivo": "burst damage",
+"pressão nas torres": "tower pressure",
 "Amostra pequena": "Low sample",
 "letra da nota {a}, letra do skill {b}": "rating letter {a}, skill letter {b}",
 "letra da nota {a}": "rating letter {a}",
@@ -741,7 +757,7 @@ const ord=(n,g)=>LANG==='en'?n+(({1:'st',2:'nd',3:'rd'})[[11,12,13].includes(n%1
 const trObj=o=>new Proxy(o,{get:(x,k)=>typeof x[k]==='string'?t(x[k]):x[k]});
 // Textos fixos do HTML: traduzidos pelo conteúdo (innerHTML ou texto) e atributos, guardando o original para voltar.
 // As áreas preenchidas pelo JavaScript ficam de fora (já usam t()).
-const I18N_SKIP='script,style,#roster,#dots,#count,#progLabel,#progEta,#status,#board,#total,#alts,#matrix,#stats,#rvFilter,#rvSum,#rvMsg,#rvRows,#rdView,#editor,#edMsg,#drRoot,#ugrid,#uNote,#utip,#uCount,#uAt,#uDayPct,#abWeights,#abScale,#abPref,#abConf,#clog,#rotX,#synX,#tokWarn,#sync,[data-svc],[data-ver],[data-lang],[data-ab]';
+const I18N_SKIP='script,style,#roster,#dots,#count,#progLabel,#progEta,#status,#board,#pkNote,#total,#alts,#matrix,#stats,#rvFilter,#rvSum,#rvMsg,#rvRows,#rdView,#editor,#edMsg,#drRoot,#ugrid,#uNote,#utip,#uCount,#uAt,#uDayPct,#abWeights,#abScale,#abPref,#abConf,#clog,#rotX,#synX,#tokWarn,#sync,[data-svc],[data-ver],[data-lang],[data-ab]';
 const I18N_ATTR=['title','aria-label','placeholder','alt'];
 const i18nOrig=new WeakMap();
 const norm=s=>String(s).replace(/\s+/g,' ').trim();
