@@ -37,12 +37,31 @@ checkDota();setInterval(()=>{if(document.visibilityState==='visible')checkDota()
 // Guard (v2.49.9): só SAVE quando a lista vem completa (array com >100 heróis; Dota tem ~120+).
 // Lista vazia ou curta (upstream 429 → Worker devolve 503/{error}[]) NÃO substitui a lista boa em
 // cache: entra no caminho de falha (HEROES.failed) e a UI degrada como hoje.
-workerGet('/heroes')
-  .then(list => {
-    if (Array.isArray(list) && list.length > 100) { saveHeroes(list); renderReview(); }
-    else { HEROES.failed = true; renderReview(); }
-  })
-  .catch(() => { HEROES.failed = true; renderReview(); });
+//
+// Cache-first (v2.49.10): a lista de heróis é servida do cache entre visitas; só re-fetch em
+// background quando o cache está ausente/inválido OU velho > HEROES_TTL. Nunca sobrescreve um cache
+// bom com uma resposta ruim, e falha de fetch (503/rede) mantém o cache em silêncio.
+const HEROES_TTL = 30 * 864e5; // 30 dias: a lista de heróis muda raramente, TTL longo é ok
+const heroCacheUsable = () => HEROES && HEROES.names && Object.keys(HEROES.names).length > 100;
+const heroCacheFresh = () => heroCacheUsable() && Number.isInteger(HEROES.at) && (Date.now() - HEROES.at) < HEROES_TTL;
+// (1) cache presente e válido (>= ~100 heróis): renderiza JÁ da cache, sem bloquear a UI em rede.
+if (heroCacheUsable()) {
+  renderReview(); // serve do cache, imediato
+  // re-fetch em background apenas se estale; falha mantém o cache em silêncio.
+  if (!heroCacheFresh()) {
+    workerGet('/heroes')
+      .then(list => { if (Array.isArray(list) && list.length > 100) { saveHeroes(list); renderReview(); } })
+      .catch(() => {});
+  }
+} else {
+  // (2)/(3) cache ausente/inválida: busca; guarda só em lista saudável, mantém cache em falha.
+  workerGet('/heroes')
+    .then(list => {
+      if (Array.isArray(list) && list.length > 100) { saveHeroes(list); renderReview(); }
+      else { HEROES.failed = true; renderReview(); }
+    })
+    .catch(() => { HEROES.failed = true; renderReview(); });
+}
 renderAll();
 loadStreaks();
 pull().then(schedule);

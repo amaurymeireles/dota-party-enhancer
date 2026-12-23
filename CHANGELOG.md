@@ -7,6 +7,12 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.49.10] - 2026-12-22
+
+### Novidades
+
+- **Retratos de herói servidos primeiro do cache:** a lista de heróis fica no navegador (localStorage) como fonte de verdade entre visitas — quando o cache está presente e válido (mais de 100 heróis), a tela renderiza **imediatamente** do cache, sem bloquear a UI numa chamada de rede. O `GET /heroes` só é refeito em segundo plano quando o cache está ausente/inválido ou **mais velho que 30 dias** (a lista de heróis muda pouco). Falha no fetch (OpenDota 503/429 etc.) mantém o cache em silêncio, e um cache bom nunca é sobrescrito por uma resposta vazia/curta (mesmo guard de >100).
+
 ## [2.49.9] - 2026-12-22
 
 ### Correções

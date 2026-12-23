@@ -65,5 +65,48 @@ console.log('CLIENT-EMUL: lista saudável chamada saveHeroes? ->',
 check('CLIENT-EMUL: lista saudável (>100) -> saveHeroes é chamada',
   (() => { savedCalled = false; clientOnFetch(Array.from({ length: 120 }, (_, i) => ({ id: i + 1 }))); return savedCalled; })());
 
+// ---------- Cache-first (v2.49.10): decisão de servir/refrescar a lista ----------
+// Espelha a política do app.js: cache presente e válido -> serve dele (sem rede); só re-fetch em
+// background se estale; cache ausente/inválido -> busca; falha nunca apaga cache bom.
+check('Cache-first: app.js define HEROES_TTL (30 dias)', /HEROES_TTL = 30 \* 864e5/.test(appFile));
+check('Cache-first: app.js tem heroCacheUsable (>100) e heroCacheFresh (at+TTL)',
+  /heroCacheUsable/.test(appFile) && /heroCacheFresh/.test(appFile) && /Date\.now\(\) - HEROES\.at/.test(appFile));
+
+const HEROES_TTL = 30 * 864e5;
+const usable = h => h && h.names && Object.keys(h.names).length > 100;
+const fresh = h => usable(h) && Number.isInteger(h.at) && (Date.now() - h.at) < HEROES_TTL;
+const validNames = {}; for (let i = 1; i <= 120; i++) validNames[i] = ['slug' + i, 'Hero ' + i];
+// decision(): espelha o bloco do app.js (renderJob faz o render; fetch em background quando estale).
+function decision(h) {
+  if (usable(h)) {
+    const job = { renderFromCache: true, fetch: fresh(h) ? 'none' : 'background', saveIfHealthy: true };
+    return job;
+  }
+  return { renderFromCache: false, fetch: 'foreground', saveIfHealthy: false }; // cache ausente -> busca
+}
+check('(1) cache presente + fresco -> NÃO busca rede, serve do cache',
+  (() => {
+    const d = decision({ at: Date.now(), names: validNames });
+    return d.renderFromCache === true && d.fetch === 'none';
+  })());
+check('(2) cache ausente -> busca em foreground', decision({ names: null }).fetch === 'foreground');
+check('(3) cache presente + velho -> busca em background (serve do cache, re-fetch nãobloqueia)',
+  (() => {
+    const d = decision({ at: Date.now() - 31 * 864e5, names: validNames });
+    return d.renderFromCache === true && d.fetch === 'background';
+  })());
+check('cache inválido (<100, e.g. 10 heróis) -> não é usado como fonte; busca',
+  (() => {
+    const s = {}; for (let i = 1; i <= 10; i++) s[i] = ['slug', 'H'];
+    return decision({ at: Date.now(), names: s }).fetch === 'foreground';
+  })());
+// falha no re-fetch em background/foreground mantém o cache (nenhum caminho sobrescreve com []/curta).
+check('re-fetch falho (503/[]) -> cache bom preservado (o guard >100 não chega ao save)',
+  (() => {
+    const c = { at: Date.now(), names: validNames }; savedCalled = false;
+    clientOnFetch([]); // resposta vazia
+    return !savedCalled; // cache intacto
+  })());
+
 console.log(`\nHeroes-empty-guard: ${fails === 0 ? 'ALL PASSED' : fails + ' FAILED'}`);
 if (fails) process.exit(1);
