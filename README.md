@@ -54,13 +54,19 @@ Para traduzir um texto novo: no JavaScript, use `t('texto em português')` (com 
 
 O app mantém três indicadores por jogador e posição:
 
-- **Skill Rating (0–100):** habilidade individual. Cada partida vira percentis contra quem jogou o mesmo herói (referências do OpenDota): farm (GPM e last hits/min), experiência (XPM), luta (abates/min e dano em heróis/min) e push (dano em torres). O peso de cada componente depende da posição (veja `COMP_W`). A média é robusta (descarta os 10% extremos) e encolhida para o nível geral do jogador quando há poucas partidas. Partidas com menos de 15 minutos ficam de fora. Escala: percentil médio 0,5 → 50, 0,7 → 75, 0,82 → 90.
+- **Skill (0–100):** habilidade individual. Cada partida vira percentis contra quem jogou o mesmo herói (referências do OpenDota): farm (GPM e last hits/min), experiência (XPM), luta (abates/min e dano em heróis/min) e push (dano em torres). O peso de cada componente depende da posição (veja `COMP_W`). A média é robusta (descarta os 10% extremos) e encolhida para o nível geral do jogador quando há poucas partidas na posição; esse nível geral, por sua vez, é puxado para 50 quando o jogador tem poucas partidas no total. Partidas com menos de 15 minutos ficam de fora. Escala: percentil médio 0,5 → 50, 0,7 → 75, 0,82 → 90.
 - **Confiança:** partidas avaliadas ÷ (partidas avaliadas + 10). 10 partidas → 50%, 30 → 75%.
-- **Contribuição para vitórias:** taxa de vitória na posição ajustada para poucas partidas. É só referência e não entra na distribuição.
+- **Contribuição para vitórias:** taxa de vitória na posição ajustada para poucas partidas: `(vitórias + 5) / (partidas + 10)`.
+
+**Nota do servidor:** depois de **Recalcular Notas**, o número mostrado é `65% skill + 35% vitórias`, e é ele que a distribuição usa. Sem nota do servidor, o número é o skill calculado no navegador.
+
+**Letras:** com nota do servidor aparecem duas: a primeira é a do número (nota), a segunda a do skill. A letra segue o número arredondado. Com menos de 5 partidas avaliadas na posição, aparece `!` (amostra pequena) no lugar das letras.
+
+**Posição sem replay analisado:** é estimada pela lane e pelo farm. No servidor, se dois companheiros caem na mesma posição estimada, quem teve mais GPM fica e o outro vai para o suporte (1→5, 2 e 3→4, 4↔5), desde que a vaga esteja livre.
 
 | Classificação | S | A | B | C | D | F |
 |---|---|---|---|---|---|---|
-| Skill | 90–100 | 80–89 | 70–79 | 60–69 | 50–59 | 0–49 |
+| Número | 90–100 | 80–89 | 70–79 | 60–69 | 50–59 | 0–49 |
 
 **Radar:** Fighting, Farming, Pushing e Versatility (variedade de heróis e de posições) são medidos. Supporting só mede cura, porque visão (wards) não está disponível sem replay analisado; sem dados suficientes, aparece como "sem dados".
 

@@ -205,7 +205,7 @@ async function run(force,{scroll=true}={}){
       for(const s of posAry){
         if(!Number.isFinite(s.rating)) continue;
         // +PR4e games: a nota do servidor traz o nº de partidas usadas (s.games) — mostramos esse valor.
-        rt.pos[s.pos]={g:Number.isInteger(s.games)?s.games:0,n:Number.isInteger(s.games)?s.games:0,skill:s.rating,conf:null,winc:null,wr:null,srv:true,srvOnly:true};
+        rt.pos[s.pos]={g:Number.isInteger(s.games)?s.games:0,n:Number.isInteger(s.games)?s.games:0,skill:s.rating,conf:null,winc:null,wr:null,srv:true,srvOnly:true,srvSkill:Number.isFinite(s.skill)?s.skill:null,srvN:Number.isFinite(s.n_eff)?s.n_eff:null};
       }
       data[p.id].rt=rt;
     }else{
@@ -213,6 +213,8 @@ async function run(force,{scroll=true}={}){
         if(!Number.isFinite(s.rating)) continue;
         const rt=data[p.id].rt.pos[s.pos]||(data[p.id].rt.pos[s.pos]={g:0,n:0,skill:50,conf:0,winc:null,wr:null,srv:true});
         rt.skill=s.rating; rt.srv=true;
+        // rt.skill passa a ser a nota híbrida (número e distribuição); o skill de verdade fica à parte.
+        rt.srvSkill=Number.isFinite(s.skill)?s.skill:null; rt.srvN=Number.isFinite(s.n_eff)?s.n_eff:null;
         if(Number.isInteger(s.games)) rt.g=s.games; // servidor tem o nº de partidas -> mostra esse
       }
     }
@@ -254,7 +256,21 @@ function compute(){
   last={ps,scores,sol,syn,def,rts,groupRank,pick:0,confirmed:false};
   renderResult();renderMatrix();renderStats();
 }
-const gradeChip=n=>{const g=grade(n);return `<span class="gr g${g}" style="--gc:${GRADE_C[g]}">${g}</span>`};
+// Letras de uma nota: 1ª do número mostrado, 2ª do skill do servidor (sem servidor, só uma).
+// Menos de LOW_N partidas avaliadas na posição: "!" neutro no lugar das letras.
+const isLow=s=>(s.srvN??s.n??0)<LOW_N;
+const gradeColor=s=>isLow(s)?LOW_C:GRADE_C[gradeOf(s.skill)];
+const gradeText=s=>isLow(s)?t('Amostra pequena'):s.srvSkill!=null?t('letra da nota {a}, letra do skill {b}',{a:gradeOf(s.skill),b:gradeOf(s.srvSkill)}):gradeOf(s.skill);
+const gradeChip=n=>{const g=gradeOf(n);return `<span class="gr g${g}" style="--gc:${GRADE_C[g]}">${g}</span>`};
+function gradeMarks(s,caps){
+  if(isLow(s)) return `<button type="button" class="gr glow" data-lowtip="${t('Amostra pequena')}" aria-label="${t('Amostra pequena')}">!</button>`;
+  if(s.srvSkill==null) return gradeChip(s.skill);
+  const one=(v,cap)=>caps?`<span class="gcap">${gradeChip(v)}<small>${cap}</small></span>`:gradeChip(v);
+  return `<span class="gpair">${one(s.skill,t('nota'))}${one(s.srvSkill,t('skill'))}</span>`;
+}
+const gradeLegend=list=>{const two=list.some(s=>!isLow(s)&&s.srvSkill!=null), low=list.some(isLow);
+  const txt=[two?t('Letras: nota, depois skill'):'',low?'! = '+t('Amostra pequena'):''].filter(Boolean).join(' · ');
+  return txt?`<p class="meta glegend">${txt}</p>`:''};
 const confBars=c=>`<span class="conf" title="${t('Confiança {p}%',{p:Math.round(c*100)})}">${[.25,.5,.75].map(t=>`<i class="${c>=t?'on':''}"></i>`).join('')}</span>`;
 // Barra do rating com divisores nos limites de cada classe (F|D|C|B|A|S).
 const GRADE_CUTS=[50,60,70,80,90];
@@ -280,10 +296,10 @@ function renderResult(){
     if(i==null) return `<div class="slot empty" style="--c:var(--p${r})"><span class="pos">Pos ${r} · ${POS[r]}</span><span class="who">${t('Aleatório')}</span>
       <div class="rt"><b>—</b></div>${skBar(null)}
       <dl class="kv"><dt>${t('Confiança')}</dt><dd>—</dd><dt>${t('Preferência')}</dt><dd>—</dd><dt>${t('Jogos')}</dt><dd>—</dd></dl><div class="tags"><span>${t('completada no matchmaking')}</span></div></div>`;
-    const p=ps[i], sc=scores[i][r], rk=p.prefs?p.prefs.indexOf(r)+1:null, g=grade(sc.skill);
+    const p=ps[i], sc=scores[i][r], rk=p.prefs?p.prefs.indexOf(r)+1:null, g=isLow(sc)?'low':gradeOf(sc.skill);
     const tags=[p.lock?`<span>${t('fixado')}</span>`:'', last.def&&last.def[i]>=.2?`<span class="rot">${t('prioridade de rodízio')}</span>`:''].join('');
-    return `<div class="slot fresh t${g}" style="--c:var(--p${r});--gc:${GRADE_C[g]};--d:${(r-1)*.08}s"><span class="pos">Pos ${r} · ${POS[r]}</span><span class="who" title="${esc(p.name)}">${esc(p.name)}</span>
-      <div class="rt" title="${t('Skill Rating {v} de 100 · classe {g}',{v:Math.round(sc.skill),g})}"><b data-v="${Math.round(sc.skill)}">${Math.round(sc.skill)}</b>${gradeChip(sc.skill)}</div>
+    return `<div class="slot fresh t${g}" style="--c:var(--p${r});--gc:${gradeColor(sc)};--d:${(r-1)*.08}s"><span class="pos">Pos ${r} · ${POS[r]}</span><span class="who" title="${esc(p.name)}">${esc(p.name)}</span>
+      <div class="rt" title="${t('Skill Rating {v} de 100 · classe {g}',{v:Math.round(sc.skill),g:gradeText(sc)})}"><b data-v="${Math.round(sc.skill)}">${Math.round(sc.skill)}</b>${gradeMarks(sc,true)}</div>
       ${skBar(sc.skill)}
       <dl class="kv"><dt>${t('Confiança')}</dt><dd>${sc.srvOnly?'—':confBars(sc.conf)+confShort(sc.conf)}</dd>
         <dt>${t('Preferência')}</dt><dd>${rk?ord(rk):t('a definir')}</dd>
@@ -294,6 +310,9 @@ function renderResult(){
   const CP={1:'Carry',2:'Mid',3:'Off',4:'Sup 4',5:'Sup 5'};
   const txt=best.a.map((r,i)=>({r,n:ps[i].name})).sort((a,b)=>a.r-b.r).map(x=>`${CP[x.r]} - ${x.n}`).join('\n');
   const teamSkill=best.a.reduce((s,r,i)=>s+scores[i][r].skill,0)/ps.length;
+  // Média: duas letras só quando os cinco têm skill do servidor.
+  const picked=best.a.map((r,i)=>scores[i][r]);
+  const team={skill:teamSkill,n:LOW_N,srvSkill:picked.every(s=>s.srvSkill!=null)?picked.reduce((a,s)=>a+s.srvSkill,0)/picked.length:null};
   let synHtml='';
   if(last.syn){
     const at={};best.a.forEach((r,k)=>at[r]=k);
@@ -305,10 +324,10 @@ function renderResult(){
         <div class="wbar" role="img" aria-label="${wr==null?t('sem jogos juntos'):t('{p}% de vitórias',{p:wr})}">${wr==null?'':`<i style="--v:${wr}%"></i>`}<s></s></div></div>`}).join('');
     if(duos) synHtml=`<div class="syn"><h3>${t('Sinergia das duplas')}</h3><div class="duos">${duos}</div></div>`;
   }
-  const tg=grade(teamSkill), cpI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>', okI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  const tg=gradeOf(teamSkill), cpI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>', okI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   $('total').innerHTML=`<div class="tm fresh t${tg}" style="--gc:${GRADE_C[tg]};--d:.45s"><div class="tmr"><span class="lbl">${t('Skill médio do time')}</span>
-      <div class="rt" title="${t('Média de {v} de 100 · classe {g}',{v:Math.round(teamSkill),g:tg})}"><b data-v="${Math.round(teamSkill)}">${Math.round(teamSkill)}</b>${gradeChip(teamSkill)}</div>${skBar(teamSkill)}</div>
-    <div class="tma"><button class="btn sm cp" id="copyRes"><span class="ci">${cpI}<svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="cl"><span>${t('Copiar')}</span><span aria-hidden="true">${t('Copiado')}</span></span><span class="srh" id="copyLive" aria-live="polite"></span></button><button type="button" class="btn sm drgo" id="drGo" style="--hold:${DR_HOLD_MS}ms" aria-label="${t('Escolher composição: segure para abrir o Assistente de Seleção com estes jogadores.')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h6v7H4zM14 13h6v7h-6z"/><path d="M14 4h6v5h-6zM4 15h6v5H4z" opacity=".6"/></svg><span class="hl"><span>${t('Escolher composição')}</span><span aria-hidden="true">${t('Segurando…')}</span><span aria-hidden="true">${t('Segure até completar')}</span></span><i class="fill" aria-hidden="true"></i></button>${state.settings.rot?`<button class="btn sm cf${last.confirmed?' ok':''}" id="confirmRes" ${last.confirmed?'disabled':''}>${okI}<span>${last.confirmed?t('Composição confirmada ✓'):t('Confirmar composição')}</span></button>`:''}<span class="mute" id="copyMsg" aria-live="polite"></span></div></div>${synHtml}`;
+      <div class="rt" title="${t('Média de {v} de 100 · classe {g}',{v:Math.round(teamSkill),g:gradeText(team)})}"><b data-v="${Math.round(teamSkill)}">${Math.round(teamSkill)}</b>${gradeMarks(team,true)}</div>${skBar(teamSkill)}</div>
+    <div class="tma"><button class="btn sm cp" id="copyRes"><span class="ci">${cpI}<svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="cl"><span>${t('Copiar')}</span><span aria-hidden="true">${t('Copiado')}</span></span><span class="srh" id="copyLive" aria-live="polite"></span></button><button type="button" class="btn sm drgo" id="drGo" style="--hold:${DR_HOLD_MS}ms" aria-label="${t('Escolher composição: segure para abrir o Assistente de Seleção com estes jogadores.')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h6v7H4zM14 13h6v7h-6z"/><path d="M14 4h6v5h-6zM4 15h6v5H4z" opacity=".6"/></svg><span class="hl"><span>${t('Escolher composição')}</span><span aria-hidden="true">${t('Segurando…')}</span><span aria-hidden="true">${t('Segure até completar')}</span></span><i class="fill" aria-hidden="true"></i></button>${state.settings.rot?`<button class="btn sm cf${last.confirmed?' ok':''}" id="confirmRes" ${last.confirmed?'disabled':''}>${okI}<span>${last.confirmed?t('Composição confirmada ✓'):t('Confirmar composição')}</span></button>`:''}<span class="mute" id="copyMsg" aria-live="polite"></span></div></div>${gradeLegend(picked)}${synHtml}`;
   countUp($('total'));
   holdButton($('drGo'),DR_HOLD_MS,drFromRoles);
   // Ao copiar, o próprio botão confirma: pulso + check desenhado; volta a ficar clicável quando a animação termina.
@@ -384,9 +403,13 @@ function renderMatrix(){
   $('matrix').innerHTML=`<thead><tr><th>${t('Jogador')}</th>${[1,2,3,4,5].map(r=>`<th style="--c:var(--p${r})"><span><i>${r}</i>${POS[r]}</span></th>`).join('')}</tr></thead><tbody>`+
   ps.map((p,i)=>`<tr><th scope="row" title="${esc(p.name)}">${esc(p.name)}</th>${[1,2,3,4,5].map(r=>{const s=scores[i][r];
     if(p.vetos?.includes(r)) return `<td class="vt" title="${t('Posição vetada por {n}',{n:esc(p.name)})}">${t('vetada')}</td>`;
-    const tip=t('Skill {s} ({g}) · {r} no grupo · Confiança {c}% ({n} partidas avaliadas) · Preferência {p}',{s:Math.round(s.skill),g:grade(s.skill),r:ord(groupRank[i][r],'m'),c:Math.round(s.conf*100),n:s.n,p:(s.prefPts>=0?'+':'')+Math.round(s.prefPts)})+(s.rotPts?' · '+t('Rodízio +{v}',{v:Math.round(s.rotPts)}):'')+' · '+t('Pontuação na distribuição {v}',{v:Math.round(s.total)});
-    const g=grade(s.skill), top=Math.round(s.skill)===colTop[r];
-    return `<td class="${sol[last.pick||0].a[i]===r?'best':''}${top?' top':''}" style="--gc:${GRADE_C[g]};--a:${Math.round(6+s.skill*.2)}%;--c:var(--p${r})" title="${tip}">${top?`<svg class="star" viewBox="0 0 24 24" role="img" aria-label="${t('Maior nota da posição')}"><title>${t('Maior nota da posição')}</title><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg>`:''}<span class="mc"><b>${Math.round(s.skill)}</b>${gradeChip(s.skill)}</span></td>`}).join('')}</tr>`).join('')+'</tbody>';
+    const tip=t('Skill {s} ({g}) · {r} no grupo · Confiança {c}% ({n} partidas avaliadas) · Preferência {p}',{s:Math.round(s.skill),g:gradeText(s),r:ord(groupRank[i][r],'m'),c:Math.round(s.conf*100),n:s.n,p:(s.prefPts>=0?'+':'')+Math.round(s.prefPts)})+(s.rotPts?' · '+t('Rodízio +{v}',{v:Math.round(s.rotPts)}):'')+' · '+t('Pontuação na distribuição {v}',{v:Math.round(s.total)});
+    const top=Math.round(s.skill)===colTop[r];
+    return `<td class="${sol[last.pick||0].a[i]===r?'best':''}${top?' top':''}" style="--gc:${gradeColor(s)};--a:${Math.round(6+s.skill*.2)}%;--c:var(--p${r})" title="${tip}">${top?`<svg class="star" viewBox="0 0 24 24" role="img" aria-label="${t('Maior nota da posição')}"><title>${t('Maior nota da posição')}</title><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg>`:''}<span class="mc"><b>${Math.round(s.skill)}</b>${gradeMarks(s)}</span></td>`}).join('')}</tr>`).join('')+'</tbody>';
+  matrixLegend(gradeLegend(scores.flatMap(o=>Object.values(o))));
+}
+function matrixLegend(html){
+  const sec=$('matrixSec'); sec.querySelector('.glegend')?.remove(); sec.insertAdjacentHTML('beforeend',html);
 }
 // Radar com as 5 dimensões; dimensões sem dados aparecem como "sem dados", nunca preenchidas.
 function radarSVG(rd){
@@ -418,8 +441,8 @@ function serverTableHTML(rt,withNote){
   if(!rt||!rt.srvOnly||!rt.pos) return '';
   const rows=[1,2,3,4,5].filter(r=>rt.pos[r]).map(r=>{const s=rt.pos[r];
     // +PR4e games: o servidor traz o nº de partidas usadas (s.g) — mostra esse valor em Jogos; confiança não.
-    return `<tr style="--c:var(--p${r});--gc:${GRADE_C[grade(s.skill)]}"><td><span class="pn">${POS[r]}</span></td><td><span class="sv"><b>${Math.round(s.skill)}</b>${gradeChip(s.skill)}</span></td><td class="nod">—</td><td>${s.g&&s.g>0?nf(s.g):t('nenhum')}</td></tr>`}).join('');
-  return `<div class="stbody">${withNote?`<p class="meta">${t('Nota do servidor (sem dados locais do OpenDota) — confiança não disponível, jogos conforme o servidor.')}</p>`:''}<table class="pt"><tr><th>${t('Pos')}</th><th>${t('Skill')}</th><th>${t('Conf.')}</th><th>${t('Jogos')}</th></tr>${rows}</table></div>`;
+    return `<tr style="--c:var(--p${r});--gc:${gradeColor(s)}"><td><span class="pn">${POS[r]}</span></td><td><span class="sv"><b>${Math.round(s.skill)}</b>${gradeMarks(s)}</span></td><td class="nod">—</td><td>${s.g&&s.g>0?nf(s.g):t('nenhum')}</td></tr>`}).join('');
+  return `<div class="stbody">${withNote?`<p class="meta">${t('Nota do servidor (sem dados locais do OpenDota) — confiança não disponível, jogos conforme o servidor.')}</p>`:''}<table class="pt"><tr><th>${t('Pos')}</th><th>${t('Skill')}</th><th>${t('Conf.')}</th><th>${t('Jogos')}</th></tr>${rows}</table>${gradeLegend(Object.values(rt.pos))}</div>`;
 }
 function renderStats(){
   const {ps}=last; $('statsSec').hidden=false;
@@ -440,7 +463,7 @@ function renderStats(){
       const notes=[an.unk?t('{n} sem lane (posição estimada)',{n:an.unk}):'',raw.source==='recent'?t('só últimas 20'):'',raw.truncated?t('limitado às 3.000 mais recentes'):''].filter(Boolean).join(' · ');
       const meta=`<div class="facts">${facts}</div><p class="meta">${notes}</p>`;
       const bestR=an.tot?[1,2,3,4,5].reduce((b,r)=>rt.pos[r].skill>rt.pos[b].skill?r:b,1):0;
-      const table=an.tot?`<table class="pt"><tr><th>Pos</th><th>${t('Jogos')}</th><th title="${t('Skill Rating: 0–100 contra quem joga o mesmo herói (50 = típico)')}">Skill</th><th title="${t('Confiança da nota, pelo número de partidas avaliadas')}">${t('Conf.')}</th><th title="${t('Contribuição para vitórias: taxa de vitória ajustada para poucas partidas')}">${t('Vit. aj.')}</th></tr>${[1,2,3,4,5].map(r=>{const s=rt.pos[r];return `<tr style="--c:var(--p${r});--gc:${GRADE_C[grade(s.skill)]}"${r===bestR?` class="top" title="${t('Melhor posição')}"`:''}><td><span class="pn">${POS[r]}</span></td><td>${nf(s.g)}</td><td><span class="sv"><b>${Math.round(s.skill)}</b>${gradeChip(s.skill)}<i style="--v:${Math.round(s.skill)}%"></i></span></td><td>${confBars(s.conf)}</td><td>${Math.round(s.winc*100)}%</td></tr>`}).join('')}</table>`:`<p class="mute">${t('Sem partidas no período (perfil privado ou inativo). Skill fica em 50 com confiança zero.')}</p>`;
+      const table=an.tot?`<table class="pt"><tr><th>Pos</th><th>${t('Jogos')}</th><th title="${t('Skill Rating: 0–100 contra quem joga o mesmo herói (50 = típico)')}">Skill</th><th title="${t('Confiança da nota, pelo número de partidas avaliadas')}">${t('Conf.')}</th><th title="${t('Contribuição para vitórias: taxa de vitória ajustada para poucas partidas')}">${t('Vit. aj.')}</th></tr>${[1,2,3,4,5].map(r=>{const s=rt.pos[r];return `<tr style="--c:var(--p${r});--gc:${gradeColor(s)}"${r===bestR?` class="top" title="${t('Melhor posição')}"`:''}><td><span class="pn">${POS[r]}</span></td><td>${nf(s.g)}</td><td><span class="sv"><b>${Math.round(s.skill)}</b>${gradeMarks(s)}<i style="--v:${Math.round(s.skill)}%"></i></span></td><td>${confBars(s.conf)}</td><td>${Math.round(s.winc*100)}%</td></tr>`}).join('')}</table>${gradeLegend(Object.values(rt.pos))}`:`<p class="mute">${t('Sem partidas no período (perfil privado ou inativo). Skill fica em 50 com confiança zero.')}</p>`;
       const radar=rt.scoredN?`<div class="radar">${radarSVG(rt.radar)}<small>${t('Perfil em todas as partidas avaliadas.')} ${rt.radar.Supporting==null?t('Supporting: sem dados suficientes (visão não está disponível; só cura é medida).'):t('Supporting mede só cura.')}</small></div>`:'';
       body=meta+`<div class="stbody"><div>${table}</div>${radar}</div>`;
     }

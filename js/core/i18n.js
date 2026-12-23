@@ -2,6 +2,12 @@
 // A ordem importa: I18N_EN é lido pela máquina abaixo, por isso vem primeiro.
 const I18N_EN={
 dict:{
+"Amostra pequena": "Low sample",
+"letra da nota {a}, letra do skill {b}": "rating letter {a}, skill letter {b}",
+"letra da nota {a}": "rating letter {a}",
+"Letras: nota, depois skill": "Letters: rating, then skill",
+"nota": "rating",
+"skill": "skill",
 "{n} partida": "{n} match",
 "{n} partidas": "{n} matches",
 "Verificando.": "Checking.",

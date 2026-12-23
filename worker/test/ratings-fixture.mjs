@@ -43,7 +43,7 @@ const posNull = row(null, 1, 2, 1, 40 * 60, 999, 999, 999, 99, 9999, 9999, 0, 1)
 const rows = [...validPos1, hasParsed0, posNull].filter(r => r.has_parsed === 1 && r.pos != null);
 
 const res = computeAccount(rows, bench);
-check('formula_version is 2 (bump strategy)', FORMULA_VERSION === 2, `got ${FORMULA_VERSION}`);
+check('formula_version is 3 (bump strategy)', FORMULA_VERSION === 3, `got ${FORMULA_VERSION}`);
 
 // O recompute NUNCA deve ver hasParsed0/posNull como partidas contadas por posição (they stay excluded).
 const p1 = res.pos[1];

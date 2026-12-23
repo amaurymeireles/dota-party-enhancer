@@ -7,6 +7,19 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.50.0] - 2026-12-23
+
+### Novidades
+- Cada nota do servidor agora mostra duas letras: a primeira vem do número (65% skill e 35% vitórias), a segunda só do skill. Sem nota do servidor, aparece uma letra só.
+- Com menos de 5 partidas avaliadas na posição, as letras dão lugar a um "!" (amostra pequena). O número continua visível.
+
+### Ajustes na nota
+- Quem tem poucas partidas no histórico é puxado para o 50, para não aparecer como destaque (ou fraco demais) por acaso.
+- Quando dois companheiros caíam no palpite da mesma posição, quem farmou mais fica nela e o outro vai para o suporte.
+- A letra segue o número arredondado que aparece na tela.
+
+**Depois de publicar, clique em Recalcular Notas:** as notas antigas do servidor deixam de ser exibidas até o recálculo.
+
 ## [2.49.13] - 2026-12-23
 
 ### Correções

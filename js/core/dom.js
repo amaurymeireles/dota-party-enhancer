@@ -36,3 +36,19 @@ const vetosOf=X=>(Array.isArray(X)?[...new Set(X.map(Number).filter(n=>n>=1&&n<=
 const normPlayers=list=>list.map(p=>({id:p.id||slug(p.name),name:p.name,prefs:p.prefs&&p.prefs.length===5?p.prefs:null,vetos:vetosOf(p.vetos),accounts:(p.accounts||[]).map(a=>mkAccount(a))}));
 // Bloco de carregamento (skeleton). Use sempre que um dado ainda não chegou.
 const SK=(w='100%',h=12,r=6,blk)=>`<span class="sk${blk?' blk':''}" style="width:${w};height:${h}px;border-radius:${r}px" aria-hidden="true"></span>`;
+
+// Explicação do "!" (amostra pequena): aparece com mouse, toque e teclado.
+(function(){
+  let tip=null;
+  const hide=()=>{if(tip){tip.remove();tip=null}};
+  const show=el=>{hide();tip=document.createElement('div');tip.className='lowtip';tip.setAttribute('role','tooltip');tip.textContent=el.dataset.lowtip;document.body.appendChild(tip);
+    const r=el.getBoundingClientRect(), w=tip.offsetWidth;
+    tip.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';tip.style.top=Math.max(8,r.top-tip.offsetHeight-6)+'px'};
+  const hit=e=>e.target.closest&&e.target.closest('[data-lowtip]');
+  for(const ev of ['mouseover','focusin']) document.addEventListener(ev,e=>{const el=hit(e);if(el)show(el)});
+  for(const ev of ['mouseout','focusout']) document.addEventListener(ev,e=>{if(hit(e))hide()});
+  // captura: o toque no "!" só mostra a explicação, sem acionar o que está em volta (abrir o card).
+  document.addEventListener('click',e=>{const el=hit(e);if(el){e.preventDefault();e.stopPropagation();show(el)}else hide()},true);
+  addEventListener('keydown',e=>{if(e.key==='Escape')hide()});
+  addEventListener('scroll',hide,true);
+})();
