@@ -7,6 +7,13 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.49.13] - 2026-12-23
+
+### Correções
+
+- **Recalcular Notas mais seguro:** se o recálculo falhar no meio, as notas anteriores continuam lá, em vez de a tela ficar vazia ou pela metade.
+- **Grupos com muitos heróis:** o recálculo e a leitura das referências de herói deixam de falhar quando passam de 100 heróis. As notas e as classes não mudam.
+
 ## [2.49.12] - 2026-12-23
 
 ### Correções
