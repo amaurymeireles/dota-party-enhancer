@@ -8,6 +8,14 @@ function isValidBenchmarkPoints(data) {
     data.every(entry => Array.isArray(entry) && entry.length === 2 && entry.every(value => typeof value === 'number' && isFinite(value)));
 }
 
+// Formato atual da referência: `v: 2`, o marcador que o navegador e o rating procuram. Até a v2.49.11 o
+// POST gravava `version: 2`; essas linhas continuam no D1 e são traduzidas na leitura, sem migração.
+export function parseBenchData(text) {
+  const { version, ...data } = JSON.parse(text);
+  if (data.v === undefined && version !== undefined) data.v = version;
+  return data;
+}
+
 export async function handleBenchRequests(request, env, url, usage) {
   if (!env.DB) return jsonResponse({ error: 'Banco D1 não configurado (binding DB).' }, 503);
   await initializeTables(env, usage);
@@ -19,7 +27,7 @@ export async function handleBenchRequests(request, env, url, usage) {
     for (const [heroId, heroData] of Object.entries((body && body.heroes) || {}).slice(0, 60)) {
       const hero = Number(heroId);
       if (!(hero > 0 && hero < 1000) || !heroData || !isValidBenchmarkPoints(heroData.gpm) || !isValidBenchmarkPoints(heroData.xpm)) continue;
-      const preserve = { version: 2 };
+      const preserve = { v: 2 };
       for (const key of ['gpm', 'xpm', 'lhpm', 'kpm', 'hdpm', 'hhpm', 'td']) {
         preserve[key] = isValidBenchmarkPoints(heroData[key]) ? heroData[key] : [];
       }
@@ -37,7 +45,7 @@ export async function handleBenchRequests(request, env, url, usage) {
   const heroes = {};
   const now = Date.now();
   for (const row of rows) {
-    heroes[row.hero] = { ...JSON.parse(row.data), _at: row.at };
+    heroes[row.hero] = { ...parseBenchData(row.data), _at: row.at };
   }
   return jsonResponse({
     heroes,

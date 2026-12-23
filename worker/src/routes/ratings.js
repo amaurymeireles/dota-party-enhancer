@@ -19,6 +19,7 @@
 
 import { jsonResponse } from '../infrastructure/cors.js';
 import { executeQuery, initializeTables } from '../infrastructure/database.js';
+import { parseBenchData } from './bench.js';
 
 // Forma a mesma referência que o navegador guarda no cache/bench (arrays [percentile, value]).
 function benchPoint(p) { return Array.isArray(p) && p.length >= 2 && Number.isFinite(p[0]) && Number.isFinite(p[1]) ? [p[0], p[1]] : null; }
@@ -104,14 +105,14 @@ function matchMetrics(r, bench) {
   return s / w;
 }
 
-async function loadBenchByHero(env, usage, heroes) {
+export async function loadBenchByHero(env, usage, heroes) {
   const ids = [...new Set(heroes.filter(h => h != null))];
   const out = {};
   if (!ids.length) return out;
   const rows = await executeQuery(env, usage, `SELECT hero, data, at FROM bench WHERE hero IN (${ids.map(() => '?').join(',')})`, ...ids);
   for (const row of rows) {
     try {
-      const d = JSON.parse(row.data);
+      const d = parseBenchData(row.data);
       if (d && d.v === 2) {
         out[row.hero] = {
           gpm: (d.gpm || []).map(benchPoint).filter(Boolean), xpm: (d.xpm || []).map(benchPoint).filter(Boolean),

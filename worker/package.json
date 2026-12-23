@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Cloudflare Worker do Dota Roles Assistant (backend em worker/src/). Sem dependências.",
   "scripts": {
-    "test": "node test/route-parity.mjs"
+    "test": "node test/route-parity.mjs && node test/bench-format.mjs"
   },
   "engines": {
     "node": ">=18"
