@@ -17,6 +17,12 @@ export async function handleHeroesRequests(request, env, url, usage) {
     return jsonResponse({ error: 'Método não suportado.' }, 405);
   }
   const constants = await fetchHeroConstants(); // {id -> {name(localized), slug, roles, attackType}}
+  // Defensa: se o upstream falhou (OpenDota 429/etc.), fetchHeroConstants devolve {}. NUNCA serve 200
+  // com array vazio — isso apagaria a lista boa no navegador. Nesse caso respondemos 503 com erro,
+  // e o cliente mantém a sua lista em cache.
+  if (!constants || Object.keys(constants).length === 0) {
+    return jsonResponse({ error: 'lista de heróis do OpenDota indisponível (upstream falhou); tente de novo em breve.' }, 503);
+  }
   const out = [];
   for (const [id, v] of Object.entries(constants)) {
     if (Number.isInteger(Number(id)) && v && v.slug && v.name) {
@@ -24,5 +30,10 @@ export async function handleHeroesRequests(request, env, url, usage) {
     }
   }
   out.sort((a, b) => a.id - b.id);
+  // Defensa extra: mesmo com constants preenchido, se o reshape/loop não gerou nada (dados inesperados),
+  // não serve 200-[]. Melhor 503 para o cliente preservar o cache e degradar graciosamente.
+  if (out.length === 0) {
+    return jsonResponse({ error: 'lista de heróis indisponível no momento.' }, 503);
+  }
   return jsonResponse(out);
 }

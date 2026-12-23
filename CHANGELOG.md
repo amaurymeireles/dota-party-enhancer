@@ -7,6 +7,18 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.49.10] - 2026-12-22
+
+### Novidades
+
+- **Retratos de herói servidos primeiro do cache:** a lista de heróis fica no navegador (localStorage) como fonte de verdade entre visitas — quando o cache está presente e válido (mais de 100 heróis), a tela renderiza **imediatamente** do cache, sem bloquear a UI numa chamada de rede. O `GET /heroes` só é refeito em segundo plano quando o cache está ausente/inválido ou **mais velho que 30 dias** (a lista de heróis muda pouco). Falha no fetch (OpenDota 503/429 etc.) mantém o cache em silêncio, e um cache bom nunca é sobrescrito por uma resposta vazia/curta (mesmo guard de >100).
+
+## [2.49.9] - 2026-12-22
+
+### Correções
+
+- **Heróis sem retrato na Análise de Partidas:** quando o OpenDota atingia o limite diário (429), o Worker devolvia `200 []` para `GET /heroes` e o navegador, entendendo como sucesso, **sobrescrevia a lista boa em cache com uma vazia** — sumindo os retratos em toda a tela. Agora o Worker **não serve 200 com array vazio**: se o upstream falhou (fetchHeroConstants devolve `{}`) ou o reshape não gera nada, responde `503 {error}`, e o cliente só guarda a lista quando ela vem completa (`array` com mais de 100 heróis; Dota tem ~120+). Em lista vazia/curta o navegador **preserva a lista em cache** e entra no caminho de falha da UI (degrade como hoje).
+
 ## [2.49.8] - 2026-12-22
 
 ### Correções
