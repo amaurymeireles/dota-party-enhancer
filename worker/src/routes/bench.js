@@ -1,5 +1,5 @@
 import { jsonResponse } from '../infrastructure/cors.js';
-import { executeQuery, initializeTables } from '../infrastructure/database.js';
+import { executeQuery, queryByIds, initializeTables } from '../infrastructure/database.js';
 
 const BENCH_RETENTION_MS = 30 * 864e5;
 
@@ -11,7 +11,7 @@ function isValidBenchmarkPoints(data) {
 // Formato atual da referência: `v: 2`, o marcador que o navegador e o rating procuram. Até a v2.49.11 o
 // POST gravava `version: 2`; essas linhas continuam no D1 e são traduzidas na leitura, sem migração.
 export function parseBenchData(text) {
-  const { version, ...data } = JSON.parse(text);
+  const { version, ...data } = JSON.parse(text) || {};
   if (data.v === undefined && version !== undefined) data.v = version;
   return data;
 }
@@ -40,8 +40,7 @@ export async function handleBenchRequests(request, env, url, usage) {
   const heroIds = [...new Set((url.searchParams.get('heroes') || '').split(',').map(Number).filter(num => num > 0 && num < 1000))].slice(0, 200);
   if (!heroIds.length) return jsonResponse({ heroes: {}, missing: [] });
 
-  const placeholders = heroIds.map(() => '?').join(',');
-  const rows = await executeQuery(env, usage, `SELECT hero, data, at FROM bench WHERE hero IN (${placeholders})`, ...heroIds);
+  const rows = await queryByIds(env, usage, marks => `SELECT hero, data, at FROM bench WHERE hero IN (${marks})`, heroIds);
   const heroes = {};
   const now = Date.now();
   for (const row of rows) {

@@ -42,7 +42,7 @@ const DEFAULT_PLAYERS=[
 // Fonte única da versão: window.APP_V é definido num script inline do <head> do index.html e é o
 // mesmo valor usado para o ?v= dos assets locais (cache-busting). APP_VERSION vem de lá, com falta
 // para rodar standalone (testes); os dois só divergem se alguém editar os dois lugares ao mesmo tempo.
-const APP_VERSION = (typeof window !== 'undefined' && window.APP_V) || '2.49.12';
+const APP_VERSION = (typeof window !== 'undefined' && window.APP_V) || '2.49.13';
 const APP_DATE = '2026-12-23';
 // Configuração (só pelo código-fonte)
 const STEAM_PROXY='https://steam-proxy.amaurymeireles.workers.dev'; // Cloudflare Worker em worker/src/ (rotas em worker/src/routes/)

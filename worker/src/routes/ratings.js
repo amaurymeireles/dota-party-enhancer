@@ -18,7 +18,7 @@
 //   radar continua calculado no navegador (roles.js), não entra aqui.
 
 import { jsonResponse } from '../infrastructure/cors.js';
-import { executeQuery, initializeTables } from '../infrastructure/database.js';
+import { executeQuery, queryByIds, executeBatch, initializeTables } from '../infrastructure/database.js';
 import { parseBenchData } from './bench.js';
 
 // Forma a mesma referência que o navegador guarda no cache/bench (arrays [percentile, value]).
@@ -109,7 +109,7 @@ export async function loadBenchByHero(env, usage, heroes) {
   const ids = [...new Set(heroes.filter(h => h != null))];
   const out = {};
   if (!ids.length) return out;
-  const rows = await executeQuery(env, usage, `SELECT hero, data, at FROM bench WHERE hero IN (${ids.map(() => '?').join(',')})`, ...ids);
+  const rows = await queryByIds(env, usage, marks => `SELECT hero, data, at FROM bench WHERE hero IN (${marks})`, ids);
   for (const row of rows) {
     try {
       const d = parseBenchData(row.data);
@@ -191,7 +191,8 @@ export async function handleRatingsRequests(request, env, url, usage) {
     for (const r of rows) (byAcc[r.account_id] = byAcc[r.account_id] || []).push(r);
     let written = 0, recomputed = 0;
     // Apaga as linhas atuais (todas as versões) para regravar com a versão vigente — evita mistura.
-    await executeQuery(env, usage, 'DELETE FROM player_ratings');
+    // Calcula tudo antes e grava num único batch: se algo falhar, as notas antigas continuam lá.
+    const statements = [['DELETE FROM player_ratings']];
     for (const accountId of accounts) {
       const res = computeAccount(byAcc[accountId] || [], bench);
       if (!res) continue;
@@ -200,16 +201,17 @@ export async function handleRatingsRequests(request, env, url, usage) {
       for (const p of [1, 2, 3, 4, 5]) {
         const v = res.pos[p];
         if (!v || !(v.g > 0)) continue;
-        await executeQuery(env, usage,
+        statements.push([
           'INSERT INTO player_ratings (player_id, pos, rating, tier, games, n_eff, win_rate, formula_version, computed_at, skill, adjusted_win_rate) ' +
           'VALUES (?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(player_id, pos) DO UPDATE SET ' +
           'rating=excluded.rating, tier=excluded.tier, games=excluded.games, n_eff=excluded.n_eff, win_rate=excluded.win_rate, ' +
           'formula_version=excluded.formula_version, computed_at=excluded.computed_at, skill=excluded.skill, adjusted_win_rate=excluded.adjusted_win_rate',
-          playerId, p, v.hybrid == null ? v.skill : v.hybrid, grade(v.skill), v.g, v.n, v.wr, FORMULA_VERSION, now, v.skill, v.hybrid == null ? null : toScale(v.winc));
+          playerId, p, v.hybrid == null ? v.skill : v.hybrid, grade(v.skill), v.g, v.n, v.wr, FORMULA_VERSION, now, v.skill, v.hybrid == null ? null : toScale(v.winc)]);
         n++; written++;
       }
       if (n) recomputed++;
     }
+    await executeBatch(env, usage, statements);
     return jsonResponse({ recomputed, written, formula_version: FORMULA_VERSION, recomputed_at: now });
   }
 

@@ -11,6 +11,28 @@ export async function executeQuery(env, usage, sql, ...binds) {
   return result.results || [];
 }
 
+// O D1 aceita no máximo 100 parâmetros por consulta. Consultas `IN (...)` com lista de ids são feitas em
+// grupos desse tamanho; `sql` recebe os `?` do grupo e devolve a consulta.
+export const D1_MAX_PARAMS = 100;
+
+export async function queryByIds(env, usage, sql, ids) {
+  const rows = [];
+  for (let i = 0; i < ids.length; i += D1_MAX_PARAMS) {
+    const group = ids.slice(i, i + D1_MAX_PARAMS);
+    rows.push(...await executeQuery(env, usage, sql(group.map(() => '?').join(',')), ...group));
+  }
+  return rows;
+}
+
+// Grava tudo ou nada: o D1 executa o batch como uma única transação. `statements` = [[sql, ...binds], ...].
+export async function executeBatch(env, usage, statements) {
+  const results = await env.DB.batch(statements.map(([sql, ...binds]) => env.DB.prepare(sql).bind(...binds)));
+  for (const result of results) {
+    usage.d1r += result.meta?.rows_read || 0;
+    usage.d1w += result.meta?.rows_written || 0;
+  }
+}
+
 function getCurrentDateString() {
   return new Date().toISOString().slice(0, 10);
 }
