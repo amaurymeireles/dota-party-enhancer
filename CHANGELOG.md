@@ -7,6 +7,12 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.49.12] - 2026-12-23
+
+### Correções
+
+- **Partidas que ficavam fora da nota:** parte das referências de herói era salva num formato que o cálculo não reconhecia, e as partidas com esses heróis não contavam para o Skill Rating. Agora as referências já salvas voltam a ser lidas e as novas são gravadas no formato certo, o que também evita baixá-las de novo do OpenDota. Depois de publicar, use **Recalcular Notas** em **Jogadores** para atualizar as notas.
+
 ## [2.49.11] - 2026-12-22
 
 ### Correções
