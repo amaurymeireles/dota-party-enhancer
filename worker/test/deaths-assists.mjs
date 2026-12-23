@@ -83,7 +83,7 @@ check('GET antes do recálculo: ref nula', (await call('GET', '/ratings')).ref =
 await call('POST', '/ratings/recompute');
 const got = (await call('GET', '/ratings')).ref;
 check('GET devolve a referência do recálculo', got && got.v === FORMULA_VERSION && near(got.pos[5][0], 5 / 40));
-meta = JSON.stringify({ v: 3, pos: {}, hero: {} });
+meta = JSON.stringify({ v: FORMULA_VERSION - 1, pos: {}, hero: {} });
 check('referência de outra versão é ignorada', (await call('GET', '/ratings')).ref === null);
 
 console.log(fails ? `\nDeaths and assists: ${fails} FAILED` : '\nDeaths and assists: ALL PASSED');

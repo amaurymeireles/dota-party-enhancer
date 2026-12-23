@@ -8,7 +8,7 @@
 /* Cache-busting robusto (PR cache-busting-version): a versão dos assets locais é fonte única
    (window.APP_V) e é aplicada no carregamento — nada fica preso num ?v= antigo (como o ?v=2.49.1
    de antes), que deixou browsers com cópia em cache mesmo após releases novas. */
-window.APP_V = '2.51.0';
+window.APP_V = '2.52.0';
 (function () {
   var v = window.APP_V;
   var css = document.createElement('link');
@@ -201,6 +201,7 @@ window.APP_V = '2.51.0';
     <div class="cw" id="abWeights"></div>
     <p class="mute">Farm = GPM e last hits por minuto · Experiência = XPM · Luta = abates, dano em heróis e assistências · Push = dano em torres. Partidas com menos de 15 minutos não entram na nota (abandonos e atropelos), mas contam como jogos.</p>
     <p><b>Mortes e assistências:</b> são comparadas com o esperado para aquela posição e aquele herói nos jogos do próprio grupo. Morrer menos que o esperado sobe a nota (vale 10% de cada partida); as assistências entram na parte de luta, principalmente nos suportes.</p>
+    <p><b>Wards e stacks:</b> contam só para os suportes, comparados com o que o grupo costuma fazer naquela posição: wards observer 4%, wards sentry 4% e stacks 2% de cada partida. O app conta quantas foram colocadas, não se o lugar era bom. Só entram na nota mostrada depois de <b>Recalcular Notas</b>.</p>
   </section>
 
   <section class="ab">
@@ -227,7 +228,7 @@ window.APP_V = '2.51.0';
       <li><b>Farming:</b> GPM e last hits.</li>
       <li><b>Pushing:</b> dano em torres.</li>
       <li><b>Versatility:</b> variedade de heróis e quantas posições o jogador joga com regularidade.</li>
-      <li><b>Supporting:</b> só cura. Visão (wards) não está disponível nas fontes gratuitas sem replay analisado, então, sem dados suficientes, aparece como "sem dados" em vez de ser inventado.</li>
+      <li><b>Supporting:</b> só cura. Wards não entram no radar, só na nota dos suportes. Sem dados suficientes, aparece como "sem dados" em vez de ser inventado.</li>
     </ul>
   </section>
 
