@@ -7,6 +7,12 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.49.7] - 2026-12-22
+
+### Correções
+
+- **Cache do navegador (JS/CSS antigos) volta a quebrar de verdade:** a versão usada no `?v=` dos assets locais estava travada em `?v=2.49.1` no `index.html`, então após aquele release os URLs nunca mudavam — browsers que visitaram antes continuavam servindo `players.js`/`roles.js` antigos (em cache) e telas como Jogadores quebravam, mesmo com os arquivos no servidor já novos. Agora a versão é fonte única (`window.APP_V` definido num script inline no `<head>`) e o `?v=` de cada asset (CSS e scripts) é aplicado no carregamento a partir desse valor, que acompanha `APP_VERSION`. Corrige o bug para quem já tem a cópia velha em cache (o URL muda) e impede que volte a ficar preso no futuro. Um teste (`test/cache-busting-version.mjs`) falha se alguém volta a hard-codar um `?v=` literal nos tags ou editar a versão só num dos lugares.
+
 ## [2.49.6] - 2026-12-22
 
 ### Novidades
