@@ -307,7 +307,8 @@ function headHTML(player, isNew) {
   return (
     avatars +
     `<span class="who"><b>${esc(player.name || t('Novo jogador'))}</b>` +
-    `<small>${count ? tn(count, '{n} conta da Steam', '{n} contas da Steam') : t('Nenhuma conta')}</small>${notes}</span>` +
+    `<small>${count ? tn(count, '{n} conta da Steam', '{n} contas da Steam') : t('Nenhuma conta')}</small>${notes}` +
+    `<span class="cnts">${matchCountsHTML(player)}</span></span>` +
     (isNew ? '' : mini) +
     `<span class="ns">${t('Não salvo')}</span>${CHEV}`
   );
@@ -352,7 +353,7 @@ function rowHTML(player, isNew) {
         <span class="addacc"${isNew && !player.accounts.length ? '' : ' hidden'}><input data-f="newacc" placeholder="${t('Cole o link do perfil da Steam')}" aria-label="${t('Nova conta Steam')}"><button type="button" class="btn sm" data-addacc>${t('Adicionar')}</button></span>
       </div>
       <div class="rmsg"></div>
-      <div class="acts"><button class="btn sm ghost" data-del>${isNew ? t('Descartar') : t('Remover jogador')}</button><button class="btn sm ghost" data-syncplayer title="${t('Atualizar as partidas deste jogador')}"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></span><span class="lb">${t('Atualizar')}</span></button><button class="btn sm go" data-save ${isNew ? '' : 'disabled'}>${t('Salvar')}</button></div>
+      <div class="acts"><button class="btn sm ghost" data-del>${isNew ? t('Descartar') : t('Remover jogador')}</button><button class="btn sm ghost" data-syncplayer title="${t('Atualizar as partidas deste jogador')}"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></span><span class="lb">${t('Atualizar')}</span></button><button class="btn sm ghost" data-parseplayer title="${t('Atualizar e pedir análise das partidas deste jogador')}"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14M5 16h14M8 2v6M16 2v6M8 16v6M16 16v6"/></svg></span><span class="lb">${t('Atualizar e analisar')}</span></button><button class="btn sm go" data-save ${isNew ? '' : 'disabled'}>${t('Salvar')}</button></div>
     </div></div></div>`;
 }
 
@@ -408,6 +409,8 @@ function renderEditor(changed) {
     fragment.appendChild(row);
   }
   editorBox.replaceChildren(...fragment.children);
+  // Contagens do card (atualizar-analyisar): carrega uma vez (a leitura já é true no início); re-carga só no botão do card.
+  if (countsState === 'idle' && sync.online !== null) loadMatchCounts();
 }
 
 /**
@@ -897,6 +900,137 @@ $('editor').addEventListener('click', (event) => {
   if (!player) return;
   syncMatches(matchesAccountIds([player]));
 });
+
+// Botão "Atualizar e analisar" — por jogador: atualiza o D1 e dispara a análise das
+// ainda não analisadas daquele jogador (POST /reviews em lotes de 5). Manual; mensagem no .rmsg.
+$('editor').addEventListener('click', (event) => {
+  const pb = event.target.closest('[data-parseplayer]');
+  if (!pb) return;
+  const row = pb.closest('.edrow');
+  const pid = row && row.dataset.id;
+  const player = pid && state.players.find(p => p.id === pid);
+  if (!player) return;
+  updatePlayerAndParse(player, row.querySelector('.rmsg'), pb);
+});
+
+// ---------- Quantidade de partidas por jogador — contagens no card ----------
+// Totais vindos de GET /matches (D1) para a janela de retenção; contamos uma partida para o jogador
+// quando qualquer uma das contas resolvidas dele aparece no players[] da partida (has_parsed 0|1).
+// Não roda parse nenhum aqui — só leitura; a nota de "parsadas" reflete o que já está no D1.
+const MATCHES_COUNT_DAYS = SYNC_MATCHES_DAYS; // janela igual à retenção (fica clara no texto do card)
+let countsByAccount = new Map(); // account_id -> {total, parsed}
+let countsState = 'idle'; // idle | loading | done | err
+async function loadMatchCounts() {
+  if (countsState === 'loading' || countsState === 'done') return;
+  countsState = 'loading'; refreshHeads();
+  try {
+    const j = await workerGet(`/matches?days=${MATCHES_COUNT_DAYS}`);
+    const list = Array.isArray(j.matches) ? j.matches : [];
+    const m = new Map();
+    for (const ms of list) {
+      const parsed = Number(ms.has_parsed) === 1 ? 1 : 0;
+      for (const pl of ms.players || []) {
+        if (!Number.isInteger(pl.account_id)) continue;
+        const e = m.get(pl.account_id) || { total: 0, parsed: 0 };
+        e.total += 1; e.parsed += parsed; m.set(pl.account_id, e);
+      }
+    }
+    countsByAccount = m; countsState = 'done'; refreshHeads();
+  } catch (e) {
+    countsState = 'err'; refreshHeads();
+  }
+}
+// Conta total/parsadas para um jogador somando as contas resolvidas (per-account).
+function playerMatchCounts(player) {
+  if (!player || !player.accounts) return null;
+  let total = 0, parsed = 0, any = false;
+  for (const a of player.accounts) {
+    if (!Number.isInteger(a.accountId)) continue; any = true;
+    const c = countsByAccount.get(a.accountId); if (!c) continue;
+    total += c.total; parsed += c.parsed;
+  }
+  return any ? { total, parsed } : null;
+}
+// Chile "Partidas: N · analisadas: M" do cabeçalho (PERDA A). Neutro quando sem conta resolvida,
+// sem partidas na janela, ou apenas ainda carregando/erro — nunca um 0 que pareça dado.
+function matchCountsHTML(player) {
+  const c = playerMatchCounts(player);
+  if (!c) return `<span class="pcnt">${t('sem partidas')}</span>`; // sem conta resolvida
+  if (countsState === 'loading') return `<span class="pcnt">${SK('90px', 12, 5, 1)}</span>`;
+  if (countsState === 'err') return `<span class="pcnt">${t('partidas indisponíveis')}</span>`;
+  if (c.total <= 0) return `<span class="pcnt">${t('sem partidas')}</span>`; // nenhuma na janela
+  return `<span class="pcnt">${t('Partidas: {total} · analisadas: {parsed}', { total: c.total, parsed: c.parsed })}</span>`;
+}
+
+// ---------- Atualizar + analisar um jogador (botão no card) ----------
+// Para o jogador daquele card: (1) busca as partidas recentes na janela de retenção (mesmo caminho do
+// botão Atualizar existente), (2) POST /matches para deixar o D1 em dia, (3) dispara análise das ainda
+// não analisadas via POST /reviews em lotes de 5 (mesmo contrato do botão Analisar do rodízio).
+// Manual só; sem cron. O parse é assíncrono (OpenDota): posições aparecem em alguns minutos,
+// no próximo refresh. Idempotente e seguro: o Worker usa MAX, nunca rebaixa has_parsed=1 → 0.
+const RV_PARSE_POST_COUNT = 5; // Worker dispara até 5 parses por POST (PARSE_REQUESTS_PER_POST)
+let updatePlayersBusy = new Set(); // por id, para idempotência
+async function updatePlayerAndParse(player, messageEl, btn) {
+  if (!player || updatePlayersBusy.has(player.id)) return;
+  const ids = player.accounts.filter(a => Number.isInteger(a.accountId)).map(a => a.accountId);
+  if (!ids.length) { messageEl.innerHTML = `<span class="err">${t('Sem conta Steam resolvida para atualizar.')}</span>`; return; }
+  updatePlayersBusy.add(player.id); btn.disabled = true;
+  const ic = btn.querySelector('.ic'), lb = btn.querySelector('.lb');
+  if (btn.dataset.ic === undefined && ic) btn.dataset.ic = ic.innerHTML; // guarda o ícone original na 1ª vez
+  if (ic) ic.innerHTML = '<span class="spin"></span>'; if (lb) lb.textContent = t('Atualizando…');
+  try {
+    // 1+2) busca + POST /matches (reusa o caminho/reshape do botão Atualizar; respeita o 429 global).
+    await syncMatches(ids);
+    // 3) dispara análise das ainda não analisadas DESTE jogador, via POST /reviews em lotes de 5.
+    const j = await workerGet(`/matches?days=${MATCHES_COUNT_DAYS}`);
+    const list = Array.isArray(j.matches) ? j.matches : [];
+    const mine = [], mineAll = [];
+    const idset = new Set(ids);
+    for (const ms of list) {
+      if (!(ms.players || []).some(pl => idset.has(pl.account_id))) continue;
+      mineAll.push(ms); // todas as partidas deste jogador na janela (para o "Atualizado: N")
+      if (Number(ms.has_parsed) === 1) continue; // nunca rebaixa; já analisada fica fora do parse
+      mine.push(ms);
+    }
+    // mais recentes primeiro; até 10 por clique (mesmo teto do Analisar) — sem loop infinito.
+    mine.sort((a, b) => b.start_time - a.start_time);
+    const send = mine.slice(0, 10);
+    let asked = 0, rateBlocked = false;
+    for (let i = 0; i < send.length; i += RV_PARSE_POST_COUNT) {
+      const chunk = send.slice(i, i + RV_PARSE_POST_COUNT);
+      const tuples = chunk.map(ms => {
+        const who = (ms.players || []).map(p => [
+          p.account_id, Number.isInteger(p.player_slot) ? (p.player_slot < 128 ? 1 : 0) : 0,
+          Number.isInteger(p.hero_id) && p.hero_id > 0 ? p.hero_id : null,
+          Number.isInteger(p.pos) && p.pos >= 1 && p.pos <= 5 ? p.pos : null,
+          Number.isInteger(p.player_slot) ? p.player_slot : null
+        ]);
+        return [ms.match_id, ms.start_time, ms.radiant_win, Number.isInteger(ms.average_rank) && ms.average_rank >= 1 ? ms.average_rank : null, who, 0];
+      });
+      let r;
+      try {
+        r = await fetch(WORKER + '/reviews', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ matches: tuples }) });
+      } catch (e) { continue; }
+      if (!r.ok) { if (r.status === 429) { rateBlocked = true; } continue; }
+      asked += tuples.length;
+    }
+    await loadMatchCountsNow(); // conta fica em dia com o que foi guardado
+    const parseTxt = mine.length === 0
+      ? t('sem novas para analisar.')
+      : t('análise pedida para {asked}.', { asked });
+    messageEl.innerHTML =
+      `<span>${t('Atualizado: {total} partidas · {parse}', { total: mineAll.length, parse: parseTxt })}` +
+      `${asked ? ` ${t('Posições aparecem em alguns minutos, no próximo refresh.')}` : ''}` +
+      `${rateBlocked ? ` ${t('Limite do OpenDota atingido; o restante ficou para depois.')}` : ''}</span>`;
+  } catch (e) {
+    messageEl.innerHTML = `<span class="err">${t('Erro ao atualizar: {e}', { e: e.message || t('erro desconhecido') })}</span>`;
+  } finally {
+    updatePlayersBusy.delete(player.id); btn.disabled = false;
+    if (ic && btn.dataset.ic !== undefined) ic.innerHTML = btn.dataset.ic; if (lb) lb.textContent = t('Atualizar e analisar');
+  }
+}
+// Recalcula as contagens (lembrando de somar o que acabou de ser guardado) e redesenha cabaçalhos.
+async function loadMatchCountsNow() { countsState = 'idle'; await loadMatchCounts(); }
 
 // ---------- Notas por posição (PR 4d / Recálculo) ----------
 // O Worker calcula o rating híbrido (65/35 Skill:WinRate) por posição em player_ratings e o expõe em
