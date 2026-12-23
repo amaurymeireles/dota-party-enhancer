@@ -968,7 +968,8 @@ function matchCountsHTML(player) {
 // não analisadas via POST /reviews em lotes de 5 (mesmo contrato do botão Analisar do rodízio).
 // Manual só; sem cron. O parse é assíncrono (OpenDota): posições aparecem em alguns minutos,
 // no próximo refresh. Idempotente e seguro: o Worker usa MAX, nunca rebaixa has_parsed=1 → 0.
-const RV_PARSE_POST_COUNT = 5; // Worker dispara até 5 parses por POST (PARSE_REQUESTS_PER_POST)
+// Nota: RV_PARSE_POST_COUNT já é declarado em match-review.js — declará-lo aqui de novo quebraria
+// o script (const global duplicada: SyntaxError) no carregamento em qualquer ordem.
 let updatePlayersBusy = new Set(); // por id, para idempotência
 async function updatePlayerAndParse(player, messageEl, btn) {
   if (!player || updatePlayersBusy.has(player.id)) return;
