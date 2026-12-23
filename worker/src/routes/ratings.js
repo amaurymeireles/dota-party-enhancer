@@ -6,7 +6,7 @@
 //   reescritas de uma vez (idempotente e re-executável); formula_version segue FORMULA_VERSION.
 //   Retorna { recomputed, accounts } com o nº de contas recalibradas e o de linhas gravadas.
 // GET /ratings — devolve os ratings atuais filtrados pela formula_version vigente (antigos nunca
-//   se misturam): { now, formula_version, recomputed_at, ratings:[{account_id, player_id, positions,
+//   se misturam): { ref, now, formula_version, recomputed_at, ratings:[{account_id, player_id, positions,
 //   radar}] }. Se não houver linha pré-computada, ratings vem vazio e a UI cai no fallback local.
 //
 // Fórmula híbrida (decisão CTO: 65/35 Skill:WinRate, reusando o winc existente com WR_K=10):
@@ -14,6 +14,12 @@
 //           matchMetrics(), robust(), toScale() reproduzidos aqui, com o bench vindo de GET /bench)
 //   winc  = (w + WR_K*0.5) / (g + WR_K)  -> escala 0-100 como toScale
 //   hybrid= 0.65*skill + 0.35*winc_adj
+//   mortes e assistências (v4): comparadas com o esperado da posição x herói no próprio grupo
+//           (buildReference). Mortes pesam 10% da partida; assistências entram na parte de luta
+//           (15% carry/mid, 25% offlane, 50% suportes). A referência é gravada em meta no recálculo e
+//           devolvida em GET /ratings (campo ref) para o navegador calcular igual.
+//   partidas recentes (v4): peso 0,5^(idade em dias/90) na média do skill e na taxa de vitória que
+//           entra na nota. Quantidade de jogos (encolhimento, conf, "!") continua sem peso.
 //   tier  = grade S-F do rating (cortes 90/80/70/60/50, sobre o número arredondado);
 //   skill_tier = o mesmo para o skill; conf = n/(n+CONF_K)
 //   radar continua calculado no navegador (roles.js), não entra aqui.
@@ -27,7 +33,7 @@ function benchPoint(p) { return Array.isArray(p) && p.length >= 2 && Number.isFi
 
 const MIN_DUR = 15 * 60;
 const SHRINK_K = 8, NEW_POS_PENALTY = 0.04, CONF_K = 10, WR_K = 10;
-export const FORMULA_VERSION = 3; // bump a cada mudança de pesos/fórmula/WR_K/bench bin.
+export const FORMULA_VERSION = 4; // bump a cada mudança de pesos/fórmula/WR_K/bench bin.
 
 // Fallback de posição a partir da LANE (v2.49.11). Espelha EXATAMENTE o classify() do navegador
 // (js/core/model.js) para paridade: mesmos thresholds e mesmas ramificações de lane_role.
@@ -69,6 +75,46 @@ function makeAmbiguityResolver(knownCount) {
 }
 const COMP_W = { 1: { farm: .50, xp: .15, fight: .25, push: .10 }, 2: { farm: .35, xp: .25, fight: .30, push: .10 }, 3: { farm: .30, xp: .25, fight: .30, push: .15 }, 4: { farm: .20, xp: .35, fight: .45, push: 0 }, 5: { farm: .20, xp: .45, fight: .35, push: 0 } };
 
+// Mortes, assistências e partidas recentes (v4). IMPORTANTE: manter igual a js/core/model.js.
+const DEATH_W = .10, ASSIST_SHARE = { 1: .15, 2: .15, 3: .25, 4: .50, 5: .50 }, HERO_K = 20, HALF_LIFE_DAYS = 90;
+const clamp01 = v => Math.max(0, Math.min(1, v));
+// Sem data, a partida pesa 1. Como a média é normalizada, só a diferença de idade entre partidas importa.
+const recencyW = (t, now) => t ? Math.pow(.5, Math.max(0, now / 1000 - t) / 86400 / HALF_LIFE_DAYS) : 1;
+const weighted = l => l.reduce((s, x) => s + x.v * x.w, 0) / l.reduce((s, x) => s + x.w, 0);
+
+// Referência do grupo: mortes e assistências por minuto de cada posição, e um fator por herói
+// (total real do herói / total que as posições em que ele foi jogado esperariam), puxado para 1.
+// Só entram partidas com posição (real ou estimada, já sem colisão): chame depois de resolveCollisions.
+export function buildReference(rows) {
+  const used = rows.filter(r => (r.pos ?? r.guess) != null && r.duration >= MIN_DUR && r.deaths != null && r.assists != null);
+  if (!used.length) return null;
+  const sum = {};
+  for (const r of used) {
+    const s = sum[r.pos ?? r.guess] = sum[r.pos ?? r.guess] || { d: 0, a: 0, m: 0 };
+    s.d += r.deaths; s.a += r.assists; s.m += r.duration / 60;
+  }
+  const pos = {}, heroes = {}, hero = {};
+  for (const [p, s] of Object.entries(sum)) pos[p] = [s.d / s.m, s.a / s.m];
+  for (const r of used) {
+    const h = heroes[r.hero_id] = heroes[r.hero_id] || { n: 0, d: 0, a: 0, ed: 0, ea: 0 }, [d, a] = pos[r.pos ?? r.guess], mins = r.duration / 60;
+    h.n++; h.d += r.deaths; h.a += r.assists; h.ed += d * mins; h.ea += a * mins;
+  }
+  const factor = (n, real, expected) => expected > 0 ? (n * (real / expected) + HERO_K) / (n + HERO_K) : 1;
+  for (const [id, h] of Object.entries(heroes)) hero[id] = [factor(h.n, h.d, h.ed), factor(h.n, h.a, h.ea)];
+  return { v: FORMULA_VERSION, pos, hero };
+}
+
+// Notas (0-1) de mortes e assistências da partida; null quando não há referência ou dado.
+function deathAssist(r, ref, mins) {
+  const base = ref && ref.pos[r.pos];
+  if (!base) return { death: null, assist: null };
+  const f = ref.hero[r.hero] || [1, 1], ed = base[0] * f[0] * mins, ea = base[1] * f[1] * mins;
+  return {
+    death: r.d != null && ed > 0 ? clamp01(.5 + (ed - r.d) / (2 * ed)) : null,
+    assist: r.a != null && ea > 0 ? clamp01(r.a / (2 * ea)) : null
+  };
+}
+
 const avgV = a => { const v = (a || []).filter(x => x != null); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null; };
 
 // Percentil (interpolação linear) — idêntico ao pct() do navegador.
@@ -78,11 +124,11 @@ function pct(arr, v) {
   for (let k = 1; k < arr.length; k++) { const [p0, v0] = arr[k - 1], [p1, v1] = arr[k]; if (v <= v1) return v1 === v0 ? p1 : p0 + (p1 - p0) * (v - v0) / (v1 - v0); }
   return arr[arr.length - 1][0];
 }
-// Média robusta (descarta os 10% extremos quando há 10+ pontos).
-function robust(a) {
-  if (!a.length) return null;
-  const v = a.slice().sort((x, y) => x - y), cut = a.length >= 10 ? Math.floor(a.length * .1) : 0, m = v.slice(cut, v.length - cut);
-  return m.reduce((s, x) => s + x, 0) / m.length;
+// Média robusta: descarta os 10% extremos quando há 10+ partidas; depois pesa pelas datas. `l` = [{v,w}].
+function robust(l) {
+  if (!l.length) return null;
+  const v = l.slice().sort((x, y) => x.v - y.v), cut = l.length >= 10 ? Math.floor(l.length * .1) : 0;
+  return weighted(v.slice(cut, v.length - cut));
 }
 const toScale = m => Math.max(0, Math.min(100, 50 + (m - .5) * 125));
 const grade = n => n >= 90 ? 'S' : n >= 80 ? 'A' : n >= 70 ? 'B' : n >= 60 ? 'C' : n >= 50 ? 'D' : 'F';
@@ -92,7 +138,7 @@ const gradeOf = n => grade(Math.round(n));
 // matchMetrics replicado: usa o bench do herói (arrays [percentile,value]) + os campos guardados.
 // Retorna null quando a partida não pode ser avaliada (sem bench, sem duração, sem componente), igual
 // ao navegador — essas partidas contam para games/wins mas não para o skill.
-function matchMetrics(r, bench) {
+function matchMetrics(r, bench, ref) {
   const b = bench; if (!b || !r.dur || r.dur < MIN_DUR) return null;
   const mins = r.dur / 60;
   const c = {
@@ -102,10 +148,12 @@ function matchMetrics(r, bench) {
     push: pct(b.td, r.td),
     heal: b.hhpm && b.hhpm.length && b.hhpm[b.hhpm.length - 1][1] > 1 ? pct(b.hhpm, r.hh != null ? r.hh / mins : null) : null
   };
+  const { death, assist } = deathAssist(r, ref, mins);
+  if (assist != null && c.fight != null) c.fight = (1 - ASSIST_SHARE[r.pos]) * c.fight + ASSIST_SHARE[r.pos] * assist;
   const W = COMP_W[r.pos]; let s = 0, w = 0;
   for (const k of ['farm', 'xp', 'fight', 'push']) if (W[k] && c[k] != null) { s += W[k] * c[k]; w += W[k]; }
   if (!w) return null;
-  return s / w;
+  return death == null ? s / w : (1 - DEATH_W) * (s / w) + DEATH_W * death;
 }
 
 export async function loadBenchByHero(env, usage, heroes) {
@@ -168,7 +216,7 @@ function resolverFor(rows) {
 
 // Recalcula por conta. `rows` = match_player_stats JOIN matches para has_parsed=1 da conta, com pos.
 // Exportado para o fixture de teste (worker/test/ratings-fixture.mjs).
-export function computeAccount(rows, bench) {
+export function computeAccount(rows, bench, ref = null, now = Date.now()) {
   // Fallback v2.49.11: posições REAIS (pos conhecida) do jogador resolvem os buckets ambíguos
   // (J/C/S) do fallback de lane.
   const resolve = resolverFor(rows);
@@ -180,22 +228,23 @@ export function computeAccount(rows, bench) {
     let pos = r.pos ?? r.guess;
     if (pos == null) pos = classifyLaneFallback(r.lane_role, r.is_roaming, r.gpm, r.last_hits, r.duration, resolve);
     if (pos == null) continue; // sem pos real e sem lane para fallback: fora do skill e do winc
-    const rec = { hero: r.hero_id, pos, dur: r.duration, gpm: r.gpm, xpm: r.xpm, lh: r.last_hits, k: r.kills, d: r.deaths, a: r.assists, hd: r.hero_damage, td: r.tower_damage, hh: r.hero_healing, win: Number((r.player_slot < 128) === (r.radiant_win === 1)) };
+    const rec = { hero: r.hero_id, pos, dur: r.duration, gpm: r.gpm, xpm: r.xpm, lh: r.last_hits, k: r.kills, d: r.deaths, a: r.assists, hd: r.hero_damage, td: r.tower_damage, hh: r.hero_healing, win: Number((r.player_slot < 128) === (r.radiant_win === 1)), w: recencyW(r.start_time, now) };
     recs.push(rec);
   }
   if (!recs.length) return null;
   const by = { 1: [], 2: [], 3: [], 4: [], 5: [] };
-  for (const r of recs) { r.m = matchMetrics(r, bench[r.hero]); if (r.pos) by[r.pos].push(r); }
+  for (const r of recs) { r.m = matchMetrics(r, bench[r.hero], ref); if (r.pos) by[r.pos].push(r); }
   const scored = recs.filter(r => r.m && r.pos);
-  const overall = scored.length ? robust(scored.map(r => r.m)) : .5;
+  const overall = scored.length ? robust(scored.map(r => ({ v: r.m, w: r.w }))) : .5;
   // Com poucas partidas no total, o nível geral do jogador também é puxado para o típico (50).
   const overallAdj = (scored.length * overall + SHRINK_K * .5) / (scored.length + SHRINK_K);
   const pos = {};
   for (const p of [1, 2, 3, 4, 5]) {
-    const all = by[p], sc = all.filter(r => r.m).map(r => r.m), n = sc.length, g = all.length, w = all.reduce((s, r) => s + r.win, 0);
+    const all = by[p], sc = all.filter(r => r.m).map(r => ({ v: r.m, w: r.w })), n = sc.length, g = all.length, w = all.reduce((s, r) => s + r.win, 0);
     const prior = overallAdj - NEW_POS_PENALTY, m = n ? (n * robust(sc) + SHRINK_K * prior) / (n + SHRINK_K) : prior;
     const skill = toScale(m);
-    const winc = g ? (w + WR_K * .5) / (g + WR_K) : null; // na mesma faixa 0-100 do navegador
+    // Partidas recentes pesam mais na taxa, mas a puxada para 50 usa a quantidade real de jogos.
+    const winc = g ? (g * weighted(all.map(r => ({ v: r.win, w: r.w }))) + WR_K * .5) / (g + WR_K) : null;
     const wincAdj = winc == null ? null : toScale(winc);
     pos[p] = {
       g, n, skill,
@@ -221,7 +270,7 @@ export async function handleRatingsRequests(request, env, url, usage) {
     // de posição derivado da lane (pos real continua sempre ganhando; linhas sem pos e sem lane ficam fora).
     const rows = await executeQuery(env, usage,
       'SELECT s.account_id, s.match_id, s.player_slot, s.hero_id, s.pos, s.lane_role, s.is_roaming, s.gold_per_min AS gpm, s.xp_per_min AS xpm, s.last_hits, s.kills, s.deaths, s.assists, ' +
-        's.hero_damage, s.tower_damage, s.hero_healing, m.duration, m.radiant_win ' +
+        's.hero_damage, s.tower_damage, s.hero_healing, m.duration, m.radiant_win, m.start_time ' +
         'FROM match_player_stats s JOIN matches m ON m.match_id = s.match_id ' +
         'WHERE m.has_parsed = 1 AND (s.pos IS NOT NULL OR s.lane_role IS NOT NULL) AND m.start_time >= ?',
       Math.floor(Date.now() / 1000) - 365 * 86400
@@ -230,13 +279,14 @@ export async function handleRatingsRequests(request, env, url, usage) {
     const now = Date.now();
     const byAcc = {};
     resolveCollisions(rows);
+    const ref = buildReference(rows);
     for (const r of rows) (byAcc[r.account_id] = byAcc[r.account_id] || []).push(r);
     let written = 0, recomputed = 0;
     // Apaga as linhas atuais (todas as versões) para regravar com a versão vigente — evita mistura.
     // Calcula tudo antes e grava num único batch: se algo falhar, as notas antigas continuam lá.
     const statements = [['DELETE FROM player_ratings']];
     for (const accountId of accounts) {
-      const res = computeAccount(byAcc[accountId] || [], bench);
+      const res = computeAccount(byAcc[accountId] || [], bench, ref, now);
       if (!res) continue;
       const playerId = 'acc:' + accountId;
       let n = 0;
@@ -253,6 +303,8 @@ export async function handleRatingsRequests(request, env, url, usage) {
       }
       if (n) recomputed++;
     }
+    // A referência de mortes/assistências vai no mesmo batch: notas e referência nunca se desencontram.
+    if (ref) statements.push(["INSERT OR REPLACE INTO meta (k, v) VALUES ('rating_ref', ?)", JSON.stringify(ref)]);
     await executeBatch(env, usage, statements);
     return jsonResponse({ recomputed, written, formula_version: FORMULA_VERSION, recomputed_at: now });
   }
@@ -277,7 +329,10 @@ export async function handleRatingsRequests(request, env, url, usage) {
         })).sort((a, b) => a.pos - b.pos)
       });
     }
-    return jsonResponse({ now: Date.now(), formula_version: FORMULA_VERSION, recomputed_at: rows.length ? rows[0].computed_at : null, ratings });
+    const stored = await executeQuery(env, usage, "SELECT v FROM meta WHERE k = 'rating_ref'");
+    let ref = null;
+    try { const d = stored.length ? JSON.parse(stored[0].v) : null; if (d && d.v === FORMULA_VERSION) ref = d; } catch (e) { /* referência corrompida: o navegador calcula sem ela */ }
+    return jsonResponse({ ref, now: Date.now(), formula_version: FORMULA_VERSION, recomputed_at: rows.length ? rows[0].computed_at : null, ratings });
   }
 
   return jsonResponse({ error: 'Método não suportado.' }, 405);

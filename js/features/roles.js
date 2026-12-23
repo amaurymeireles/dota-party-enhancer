@@ -179,18 +179,21 @@ async function run(force,{scroll=true}={}){
   const okIds=ps.filter(p=>data[p.id]?.status==='ok');
   const bench=await ensureBench(okIds.flatMap(p=>heroesOf(data[p.id].raw))), benchMissing=bench.missing;
   if(stale()) return;
-  for(const p of okIds){data[p.id].an=analyze(data[p.id].raw);data[p.id].rt=rate(data[p.id].an)}
   // PR 4 — rating híbrido do servidor (65/35 Skill:WinRate): se houver linha pré-computada para a
   // conta, a nota numérica exibida passa a ser a híbrida; confiança/radar/jogos continuam derivados
   // no navegador. Sem linha, mantém o rate() local e mostra um aviso discreto (use Recálculo).
-  const RATINGS_KEY='dota-roles-ratings'; let srvRatings=[]; // (A) busca /ratings independente do fetchAccount
+  const RATINGS_KEY='dota-roles-ratings'; let srvRatings=[], srvRef=null; // (A) busca /ratings independente do fetchAccount
   try{
     const rj=await workerGet('/ratings');
-    const cache={at:Date.now(),r:rj.ratings||[]}; try{save(RATINGS_KEY,cache)}catch(e){}
+    srvRef=rj.ref||null;
+    const cache={at:Date.now(),r:rj.ratings||[],ref:srvRef}; try{save(RATINGS_KEY,cache)}catch(e){}
     srvRatings=Array.isArray(rj.ratings)?rj.ratings:[];
   }catch(e){
-    const c=load(RATINGS_KEY,null); if(c&&c.r) srvRatings=c.r; // fallback do último fetch
+    const c=load(RATINGS_KEY,null); if(c&&c.r){srvRatings=c.r; srvRef=c.ref||null} // fallback do último fetch
   }
+  if(stale()) return;
+  // srvRef: referência de mortes e assistências do grupo; sem ela o cálculo local ignora as duas.
+  for(const p of okIds){data[p.id].an=analyze(data[p.id].raw);data[p.id].rt=rate(data[p.id].an,srvRef)}
   const srvByAcc=new Map(srvRatings.map(r=>[r.account_id,r.positions||[]]));
   // [PR 4e] Merge para TODOS os selecionados com conta ativa e notas no servidor (não só os okIds):
   // se a busca local falhou (fetchAccount -> 429) não deixamos a nota sumir — a nota híbrida do
