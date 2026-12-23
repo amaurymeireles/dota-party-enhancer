@@ -86,7 +86,7 @@ Acima da lista de serviços, o rodapé mostra se o **Dota 2** está no ar. O Wor
 
 ## Heróis sugeridos na composição
 
-Cada card da composição sugerida mostra 3 heróis para o jogador naquela posição (`js/features/role-picks.js`; a pontuação fica em `js/core/picks.js`, a mesma do Assistente de Seleção). Entram o meta da faixa de rank do time (`GET /heroStats`, sem filtro por patch), o encaixe na posição, os jogos do jogador nos últimos 365 dias (`GET /players/<id>/heroes?date=365`, cache de 6 horas) e o equilíbrio do time. Heróis com 5 ou mais jogos vêm antes; o 1º de cada jogador é escolhido em conjunto e nenhum herói se repete. **A sinergia entre duplas de heróis ainda não entra:** a coleta de partidas públicas do Worker está sem dados (OpenDota responde 429).
+Cada card da composição sugerida mostra 3 heróis para o jogador naquela posição (`js/features/role-picks.js`; a pontuação fica em `js/core/picks.js`, a mesma do Assistente de Seleção). Entram o meta da faixa de rank do time (`GET /heroStats`, sem filtro por patch), o encaixe na posição, os jogos do jogador nos últimos 365 dias (`GET /players/<id>/heroes?date=365`, cache de 6 horas) e o equilíbrio do time. Heróis com 5 ou mais jogos e taxa de vitória suavizada de 47% ou mais vêm antes (os demais disputam só pela nota); o 1º de cada jogador é escolhido em conjunto e nenhum herói se repete. **A sinergia entre duplas de heróis ainda não entra.**
 
 ## Assistente de Seleção (Draft Assistant)
 

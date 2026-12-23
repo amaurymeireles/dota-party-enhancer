@@ -3,7 +3,7 @@
 const I18N_EN={
 dict:{
 "Heróis sugeridos": "Suggested heroes",
-"Heróis sugeridos: meta recente na faixa de rank do time e o histórico de cada um no último ano. Ainda não consideram sinergia entre heróis: a coleta de partidas públicas está sem dados porque o OpenDota recusa as chamadas por limite.": "Suggested heroes: recent meta in the team's rank bracket and each player's history over the last year. Hero synergy is not included yet: public match collection has no data because OpenDota rejects the calls with a rate limit.",
+"Heróis sugeridos: meta recente na faixa de rank do time e o histórico de cada um no último ano. Ainda não consideram sinergia entre heróis.": "Suggested heroes: recent meta in the team's rank bracket and each player's history over the last year. Hero synergy is not included yet.",
 "Não foi possível buscar os heróis: {e}": "Could not load the heroes: {e}",
 "pelo meta": "from the meta",
 "pouco jogado": "rarely played",
