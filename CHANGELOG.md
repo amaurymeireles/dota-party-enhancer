@@ -7,6 +7,16 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.49.11] - 2026-12-22
+
+### Correções
+
+- **Nota de jogadores sem posição nas Análises:** quando a posição real (`position_est`) vem ausente no enrich, a linha ficava sem `pos` e a partida nunca alimentava o Skill Rating — jogadores como o Thales (58 partidas em D1, todas sem `pos`) ficavam sem nota no `GET /ratings`. Agora o Worker, no `POST /ratings/recompute`, **deriva a posição da lane** quando `pos` é null mas `lane_role` existe, espelhando EXATAMENTE o `classify()` do navegador (`js/core/model.js`): `lh/min ≥ 2.6` (ou `gpm ≥ 430`) marca core; `lane_role` 1/2/3/4 + roam → posições 1–5; e os buckets ambíguos (core na jungle `J`, core sem lane `C`, suporte sem lane `S`) resolvem para a posição **mais jogada do jogador** nas outras partidas, com padrão documentado `J→1`, `C→1`, `S→5`. A posição real, quando existe, **sempre ganha** — o fallback nunca a sobrescreve, e nada destrutivo é gravado nas linhas (`match_player_stats` permanece intacto).
+
+### Observação
+
+- `lane_role` indica **lane**, não posição — o fallback é uma **aproximação**; quando um `position_est` real chegar no enrich, ele passa à frente do fallback.
+
 ## [2.49.10] - 2026-12-22
 
 ### Novidades

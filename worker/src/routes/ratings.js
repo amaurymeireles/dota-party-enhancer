@@ -26,6 +26,45 @@ function benchPoint(p) { return Array.isArray(p) && p.length >= 2 && Number.isFi
 const MIN_DUR = 15 * 60;
 const SHRINK_K = 8, NEW_POS_PENALTY = 0.04, CONF_K = 10, WR_K = 10;
 export const FORMULA_VERSION = 2; // bump a cada mudança de pesos/fórmula/WR_K/bench bin.
+
+// Fallback de posição a partir da LANE (v2.49.11). Espelha EXATAMENTE o classify() do navegador
+// (js/core/model.js) para paridade: mesmos thresholds e mesmas ramificações de lane_role.
+// IMPORTANTE — ficar em sincronia com js/core/model.js classify():
+//   * lane_role é LANE, não posição: o resultado é uma APROXIMAÇÃO (o comentário de precisão fica aqui).
+//   * Uma posição real (position_est / s.pos) sempre ganha — este fallback só roda quando s.pos é null.
+// Ambiguidade (buckets J/C/S): o navegador distribui essas partidas entre posições na proporção do
+// histórico conhecido (allocate()). No servidor resolvemos num 1-5 concreto com a regra documentada:
+//   J (core na jungle -> carry ou offlane)  : posição mais jogada entre {1,3}; padrão 1.
+//   C (core 1/2/3)                         : posição mais jogada entre {1,2,3}; padrão 1.
+//   S (suporte 4/5)                        : posição mais jogada entre {4,5}; padrão 5.
+function classifyLaneFallback(role, roam, gpm, lh, dur, resolve) {
+  const mins = dur ? dur / 60 : null; let core;
+  if (lh != null && mins) core = lh / mins >= 2.6;
+  else if (gpm != null) core = gpm >= 430;
+  else return null; // sem lh e sem gpm: não dá para classificar (mesmo que o navegador)
+  if (roam) return 4;
+  if (role === 2) return core ? 2 : 4;
+  if (role === 1) return core ? 1 : 5;
+  if (role === 3) return core ? 3 : 4;
+  if (role === 4) return core ? resolve('J') : 4;
+  return core ? resolve('C') : resolve('S');
+}
+
+// Resolve um bucket ambíguo (J/C/S) para 1-5 pela posição mais jogada do jogador nas suas OUTRAS
+// partidas (com pos conhecida). Sem histórico, usa o padrão documentado (J->1, C->1, S->5).
+function makeAmbiguityResolver(knownCount) {
+  return (bucket) => {
+    if (bucket === 'J') return knownCount[1] + knownCount[3] === 0 ? 1 : (knownCount[1] >= knownCount[3] ? 1 : 3);
+    if (bucket === 'C') {
+      const sum = knownCount[1] + knownCount[2] + knownCount[3];
+      if (sum === 0) return 1;
+      let best = 1; for (const p of [2, 3]) if (knownCount[p] > knownCount[best]) best = p;
+      return best;
+    }
+    if (bucket === 'S') return knownCount[4] + knownCount[5] === 0 ? 5 : (knownCount[4] >= knownCount[5] ? 4 : 5);
+    return 1;
+  };
+}
 const COMP_W = { 1: { farm: .50, xp: .15, fight: .25, push: .10 }, 2: { farm: .35, xp: .25, fight: .30, push: .10 }, 3: { farm: .30, xp: .25, fight: .30, push: .15 }, 4: { farm: .20, xp: .35, fight: .45, push: 0 }, 5: { farm: .20, xp: .45, fight: .35, push: 0 } };
 
 const avgV = a => { const v = (a || []).filter(x => x != null); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null; };
@@ -89,11 +128,19 @@ async function loadBenchByHero(env, usage, heroes) {
 // Recalcula por conta. `rows` = match_player_stats JOIN matches para has_parsed=1 da conta, com pos.
 // Exportado para o fixture de teste (worker/test/ratings-fixture.mjs).
 export function computeAccount(rows, bench) {
-  // rec por partida (has_parsed=1 e pos conhecida). win = (slot<128) === radiant_win (lado do jogador == lado vencedor).
+  // Fallback v2.49.11: posições REAIS (pos conhecida) do jogador para resolver buckets ambíguos
+  // (J/C/S) do fallback de lane. Só usa pos conhecida das OUTRAS partidas — nunca a própria linha.
+  const knownCount = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+  for (const r of rows) if (r.pos != null && knownCount[r.pos] != null) knownCount[r.pos]++;
+  const resolve = makeAmbiguityResolver(knownCount);
+  // rec por partida (has_parsed=1). win = (slot<128) === radiant_win (lado do jogador == lado vencedor).
+  // pos REAL sempre ganha; só usa o fallback de lane quando pos é null (e não sobrescreve nunca).
   const recs = [];
   for (const r of rows) {
-    if (r.pos == null) continue;
-    const rec = { hero: r.hero_id, pos: r.pos, dur: r.duration, gpm: r.gpm, xpm: r.xpm, lh: r.last_hits, k: r.kills, d: r.deaths, a: r.assists, hd: r.hero_damage, td: r.tower_damage, hh: r.hero_healing, win: Number((r.player_slot < 128) === (r.radiant_win === 1)) };
+    let pos = r.pos;
+    if (pos == null) pos = classifyLaneFallback(r.lane_role, r.is_roaming, r.gpm, r.last_hits, r.duration, resolve);
+    if (pos == null) continue; // sem pos real e sem lane para fallback: fora do skill e do winc
+    const rec = { hero: r.hero_id, pos, dur: r.duration, gpm: r.gpm, xpm: r.xpm, lh: r.last_hits, k: r.kills, d: r.deaths, a: r.assists, hd: r.hero_damage, td: r.tower_damage, hh: r.hero_healing, win: Number((r.player_slot < 128) === (r.radiant_win === 1)) };
     recs.push(rec);
   }
   if (!recs.length) return null;
@@ -128,11 +175,13 @@ export async function handleRatingsRequests(request, env, url, usage) {
     const accRows = await executeQuery(env, usage, 'SELECT DISTINCT account_id FROM match_player_stats');
     const accounts = accRows.map(r => r.account_id).filter(Number.isInteger);
     // Linhas (has_parsed=1) de todas as contas de uma vez, com os campos e o resultado.
+    // v2.49.11: inclui lane_role/is_roaming e aceita linhas sem pos mas COM lane_role, para o fallback
+    // de posição derivado da lane (pos real continua sempre ganhando; linhas sem pos e sem lane ficam fora).
     const rows = await executeQuery(env, usage,
-      'SELECT s.account_id, s.player_slot, s.hero_id, s.pos, s.gold_per_min AS gpm, s.xp_per_min AS xpm, s.last_hits, s.kills, s.deaths, s.assists, ' +
+      'SELECT s.account_id, s.player_slot, s.hero_id, s.pos, s.lane_role, s.is_roaming, s.gold_per_min AS gpm, s.xp_per_min AS xpm, s.last_hits, s.kills, s.deaths, s.assists, ' +
         's.hero_damage, s.tower_damage, s.hero_healing, m.duration, m.radiant_win ' +
         'FROM match_player_stats s JOIN matches m ON m.match_id = s.match_id ' +
-        "WHERE m.has_parsed = 1 AND s.pos IS NOT NULL AND m.start_time >= ?",
+        'WHERE m.has_parsed = 1 AND (s.pos IS NOT NULL OR s.lane_role IS NOT NULL) AND m.start_time >= ?',
       Math.floor(Date.now() / 1000) - 365 * 86400
     );
     const bench = await loadBenchByHero(env, usage, rows.map(r => r.hero_id));
