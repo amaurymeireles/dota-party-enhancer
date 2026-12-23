@@ -3,24 +3,62 @@ import { executeQuery, initializeTables } from '../infrastructure/database.js';
 
 const REVIEW_DAYS = 14;
 const REVIEW_MAX_MATCHES = 1000;
-// Phase C: quantas análises (POST /request no OpenDota) disparamos por POST /reviews, no máximo.
-// O OpenDota não publica um teto para /request; cada disparo enfileira uma análise que resolve em minutos.
+// Phase C: análises de replay (POST /request no OpenDota). Cada pedido pesa 10 chamadas no limite do OpenDota,
+// por isso há teto por envio, por dia (UTC) e por partida, com uma espera entre uma tentativa e outra.
 const PARSE_REQUESTS_PER_POST = 5;
-// Se o contador do dia (d2rv) já passou disto, não disparamos mais análises neste POST (evita rajada).
-const PARSE_DAILY_THRESHOLD = 100;
+const PARSE_DAILY_CAP = 100;
+const PARSE_MAX_TRIES = 3;
+const PARSE_COOLDOWN_SECONDS = 6 * 3600;
 
 function isIntegerInRange(value, minimum, maximum) {
   return Number.isInteger(value) && value >= minimum && value <= maximum;
 }
 
-// Fire-and-forget: pede ao OpenDota para analisar o replay. Chamado por context.waitUntil, então não bloqueia a resposta.
-// O contador d2rv já foi somado antes de agendar, para que persistUsageMetrics o veja mesmo se o fetch ainda estiver em voo.
-async function triggerOpenDotaParse(matchId) {
-  try {
-    await fetch('https://api.opendota.com/api/request/' + matchId, { method: 'POST' });
-  } catch (error) {
-    // melhor esforço: uma análise que falha aqui será pedida de novo numa próxima atualização
+// Quem ainda pode ter a análise pedida. O estado "analisada" vem do banco, nunca do navegador: o app grava em
+// `matches` o que o OpenDota respondeu no detalhe da partida. Parâmetros: ids (JSON), corte da espera, tentativas.
+const PARSE_ELIGIBLE =
+  'id IN (SELECT value FROM json_each(?)) AND has_parsed = 0 AND (parse_asked IS NULL OR parse_asked <= ?) AND parse_tries < ? ' +
+  'AND NOT EXISTS (SELECT 1 FROM matches WHERE matches.match_id = review_matches.id AND matches.has_parsed = 1)';
+
+// Reserva as partidas e a cota do dia antes de chamar o OpenDota, para dois amigos atualizando ao mesmo tempo
+// não pedirem a mesma análise. Devolve os ids reservados (os mais recentes primeiro).
+async function claimParseRequests(env, usage, matchIds) {
+  const now = Math.floor(Date.now() / 1000);
+  const eligible = [JSON.stringify(matchIds), now - PARSE_COOLDOWN_SECONDS, PARSE_MAX_TRIES];
+  const found = await executeQuery(env, usage,
+    `SELECT id FROM review_matches WHERE ${PARSE_ELIGIBLE} ORDER BY start DESC LIMIT ?`,
+    ...eligible, PARSE_REQUESTS_PER_POST);
+  if (!found.length) return [];
+
+  const dayKey = 'parse:' + new Date().toISOString().slice(0, 10);
+  const [counter] = await executeQuery(env, usage,
+    'INSERT INTO meta (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = CAST(meta.v AS INTEGER) + CAST(excluded.v AS INTEGER) RETURNING v',
+    dayKey, found.length);
+  const before = Number(counter.v) - found.length;
+  if (before === 0) await executeQuery(env, usage, "DELETE FROM meta WHERE k LIKE 'parse:%' AND k < ?", dayKey);
+
+  const granted = Math.min(found.length, Math.max(0, PARSE_DAILY_CAP - before));
+  const claimed = granted ? await executeQuery(env, usage,
+    `UPDATE review_matches SET parse_asked = ?, parse_tries = parse_tries + 1
+     WHERE id IN (SELECT id FROM review_matches WHERE ${PARSE_ELIGIBLE} ORDER BY start DESC LIMIT ?) RETURNING id`,
+    now, ...eligible, granted) : [];
+  // Devolve ao contador o que foi reservado e não vai ser pedido.
+  if (claimed.length < found.length) {
+    await executeQuery(env, usage, 'UPDATE meta SET v = CAST(v AS INTEGER) - ? WHERE k = ?', found.length - claimed.length, dayKey);
   }
+  return claimed.map(row => row.id);
+}
+
+// Chamado por context.waitUntil, então não bloqueia a resposta. Pedido recusado (429 etc.) ou que falhou mantém a
+// espera de 6 h, mas não gasta uma das tentativas da partida. A cota do dia continua contando a chamada.
+async function triggerOpenDotaParse(env, usage, matchId) {
+  try {
+    const response = await fetch('https://api.opendota.com/api/request/' + matchId, { method: 'POST' });
+    if (response.ok) return;
+  } catch (error) {
+    // segue para devolver a tentativa
+  }
+  await executeQuery(env, usage, 'UPDATE review_matches SET parse_tries = MAX(parse_tries - 1, 0) WHERE id = ?', matchId);
 }
 
 export async function handleReviewRequests(request, env, url, usage, context) {
@@ -66,20 +104,16 @@ export async function handleReviewRequests(request, env, url, usage, context) {
     await executeQuery(env, usage, 'DELETE FROM review_players WHERE match_id IN (SELECT id FROM review_matches WHERE start < ?)', cutoffTimestamp);
     await executeQuery(env, usage, 'DELETE FROM review_matches WHERE start < ?', cutoffTimestamp);
 
-    // Phase C: dispara a análise do replay no OpenDota para partidas ainda não analisadas (has_parsed = 0),
-    // agora no servidor, em vez de o navegador chamar /request. Não bloqueia a resposta (context.waitUntil).
-    if (context && typeof context.waitUntil === 'function' && usage.d2rv < PARSE_DAILY_THRESHOLD) {
-      let fired = 0;
-      for (const row of matchesData) {
-        if (fired >= PARSE_REQUESTS_PER_POST) break;
-        if (row[4] !== 0) continue;
-        usage.d2rv++;
-        context.waitUntil(triggerOpenDotaParse(row[0]));
-        fired++;
-      }
+    // Phase C: pede a análise do replay no OpenDota para partidas ainda não analisadas, no servidor.
+    // As chamadas não bloqueiam a resposta (context.waitUntil).
+    let asked = 0;
+    if (matchesData.length && context && typeof context.waitUntil === 'function') {
+      const claimed = await claimParseRequests(env, usage, matchesData.map(row => row[0]));
+      for (const matchId of claimed) context.waitUntil(triggerOpenDotaParse(env, usage, matchId));
+      asked = claimed.length;
     }
 
-    return jsonResponse({ saved: matchesData.length });
+    return jsonResponse({ saved: matchesData.length, asked });
   }
 
   if (request.method === 'GET') {

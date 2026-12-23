@@ -18,6 +18,7 @@ binding = "DB"
 database_name = "dota-roles"
 database_id = "8a3c17fb-953f-4dba-bbc9-cb2e87e31740"
 
-# Coleta de partidas públicas para a sinergia e o counter do Assistente de Seleção (collectDuoPublicMatches em src/routes/duos.js).
+# Coleta de partidas públicas para a sinergia e o counter (collectDuoPublicMatches em src/routes/duos.js): PAUSADA,
+# porque não estava juntando partidas. A lista vazia remove o agendamento publicado; apagar o bloco o manteria ativo.
 [triggers]
-crons = ["* * * * *"]
+crons = []

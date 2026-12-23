@@ -60,6 +60,9 @@ export async function initializeTables(env, usage) {
   await executeQuery(env, usage, 'CREATE TABLE IF NOT EXISTS history (id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, data TEXT NOT NULL)');
   await executeQuery(env, usage, 'CREATE TABLE IF NOT EXISTS review_matches (id INTEGER PRIMARY KEY, start INTEGER NOT NULL, rw INTEGER NOT NULL, avg INTEGER)');
   await ensureColumn(env, usage, 'review_matches', 'has_parsed', 'has_parsed INTEGER NOT NULL DEFAULT 0');
+  // Controle dos pedidos de análise ao OpenDota: quando foi o último e quantas tentativas já gastou.
+  await ensureColumn(env, usage, 'review_matches', 'parse_asked', 'parse_asked INTEGER');
+  await ensureColumn(env, usage, 'review_matches', 'parse_tries', 'parse_tries INTEGER NOT NULL DEFAULT 0');
   await executeQuery(env, usage, 'CREATE TABLE IF NOT EXISTS review_players (match_id INTEGER NOT NULL, account_id INTEGER NOT NULL, radiant INTEGER NOT NULL, PRIMARY KEY (match_id, account_id))');
   await ensureColumn(env, usage, 'review_players', 'hero', 'hero INTEGER');
   await ensureColumn(env, usage, 'review_players', 'pos', 'pos INTEGER');

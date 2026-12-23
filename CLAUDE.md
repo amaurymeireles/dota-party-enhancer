@@ -15,7 +15,7 @@ worker/src/infrastructure/ — cors.js, database.js
 worker/src/lib/         — anthropic.js, dota2ai-api.js, duo-statistics.js, plan-helpers.js
 worker/test/            — route-parity.mjs (19/19), executado com `npm test`
 worker/package.json     — name dota-worker, engine node>=18, script test
-worker/wrangler.toml    — binding DB → dota-roles (D1), cron * * * * *, main src/index.js
+worker/wrangler.toml    — binding DB → dota-roles (D1), cron pausado (`crons = []`), main src/index.js
 docs/schema.drawio      — diagrama do banco (atualizado pelo Tech Lead)
 ```
 
