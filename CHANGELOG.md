@@ -12,8 +12,8 @@ Numeração `MAJOR.MINOR.PATCH`:
 ### Assistente de Funções
 - Cada jogador da composição sugerida agora vem com **3 heróis sugeridos** para a posição, com retrato e um motivo curto (jogos e vitórias no último ano, "pouco jogado" ou "pelo meta").
 - Os heróis são escolhidos para o time todo: nenhum se repete entre os jogadores e o 1º de cada um leva em conta o equilíbrio do time.
-- Heróis com pelo menos 5 jogos do jogador no último ano vêm primeiro. Trocar para uma composição alternativa atualiza as sugestões.
-- **Ainda não entra:** sinergia entre heróis. A coleta de partidas públicas está sem dados porque o OpenDota recusa as chamadas por limite; a tela avisa isso.
+- Heróis que o jogador usou pelo menos 5 vezes no último ano e com os quais vai bem (taxa de vitória ajustada de 47% ou mais) vêm primeiro; os de resultado ruim disputam só pela nota. Trocar para uma composição alternativa atualiza as sugestões.
+- **Ainda não entra:** sinergia entre heróis. A tela avisa isso.
 
 ## [2.53.0] - 2026-12-23
 

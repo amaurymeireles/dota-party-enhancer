@@ -31,6 +31,12 @@ check('3 heróis para cada um dos 5', team.length === 5 && team.every(l => l.len
 check('nenhum herói repetido entre os 15', new Set(all).size === 15, String(all));
 check('os três conhecidos são usados', [3, 7, 9].every(h => all.includes(h)));
 check('4 jogos não conta como conhecido', team.flat().every(x => x.h !== 11 || !x.known));
+// herói muito jogado e perdido (1 vitória em 10) não passa na frente de um forte que o jogador nunca jogou
+const bad = P.pkCandidates(1, { 1: [10, 1], 3: [10, 5] }, null, 3);
+const loser = bad.find(x => x.h === 1), strong = bad.find(x => x.h === 40);
+check('5+ jogos com resultado ruim não conta como conhecido', !loser.known && bad.find(x => x.h === 3).known);
+check('herói forte nunca jogado fica à frente do perdedor', bad.indexOf(strong) < bad.indexOf(loser));
+check('herói perdedor não é sugerido', P.pkTeam([bad], null)[0].every(x => x.h !== 1));
 check('com 1 jogador também dá 3', P.pkTeam([lists[2]], null)[0].length === 3);
 const rest = P.pkTeam([P.pkCandidates(1, null, null, 0), P.pkCandidates(5, null, null, 0)], null);
 check('sem dados do jogador usa o meta', rest.flat().length === 6 && rest.flat().every(x => !x.known));

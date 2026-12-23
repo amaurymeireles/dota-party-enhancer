@@ -108,8 +108,10 @@ function pkComfort(h,pos,heroes,recs){
 
 // ---------- sugestões para a composição ----------
 // Três heróis por posição, sem repetir entre os jogadores. "Conhecido" = o jogador tem pelo menos PK_MIN jogos com o
-// herói no período; os conhecidos vêm antes e os de meta só completam quando faltam.
-const PK_MIN=5, PK_POOL=8;
+// herói no período e vai bem com ele (taxa de vitória suavizada de PK_WR ou mais); os conhecidos vêm antes. Os demais,
+// inclusive os muito jogados com resultado ruim, disputam as vagas que sobram só pela nota.
+const PK_MIN=5, PK_WR=.47, PK_POOL=8;
+const pkKnown=(g,w)=>g>=PK_MIN&&(w+10*.5)/(g+10)>=PK_WR;
 // Candidatos de um jogador numa posição. heroes: mapa herói → [jogos, vitórias], ou null quando não há dados do jogador.
 function pkCandidates(pos,heroes,recs,b){
   const out=[];
@@ -117,7 +119,7 @@ function pkCandidates(pos,heroes,recs,b){
     const h=+id, f=DRD.fit[h]?.[pos]??0, cf=pkComfort(h,pos,heroes,recs);
     if(f<.45&&cf.gp<3) continue;
     const meta=drMeta(h,b);
-    out.push({h,pos,g:cf.g,w:cf.w,meta,known:cf.g>=PK_MIN,base:meta+(heroes?cf.v:0)-(1-f)*6});
+    out.push({h,pos,g:cf.g,w:cf.w,meta,known:pkKnown(cf.g,cf.w),base:meta+(heroes?cf.v:0)-(1-f)*6});
   }
   return out.sort((x,y)=>y.known-x.known||y.base-x.base);
 }
