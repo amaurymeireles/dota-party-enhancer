@@ -7,6 +7,13 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.49.5] - 2026-12-22
+
+### Novidades
+
+- **Notas do servidor continuam visíveis sem o OpenDota (Roles):** se a busca local falhar (limite do OpenDota) a nota híbrida calculada no servidor **não desaparece** — cada posição mostra o número + classe do servidor, com confiança neutra (“—”, sem valor inventado). Radar/confiança/jogos continuam vindos de dados locais quando existem; sem nada, o estado neutro. O aviso discreto “use Recálculo” aparece só para contas que realmente não têm nota no servidor.
+- **Número de partidas da nota por posição:** a tela Roles agora mostra, junto de cada nota, quantas partidas o servidor usou para calcular aquele valor (ex.: `2: 63 · 5 jogos`). Quando há nota do servidor, é esse número (não um recalculado local); quando só há dado local, continua o de antes. Jogadores sem dado ficam neutros (“nenhum”).
+
 ## [2.49.4] - 2026-12-22
 
 ### Novidades

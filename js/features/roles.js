@@ -183,7 +183,7 @@ async function run(force,{scroll=true}={}){
   // PR 4 — rating híbrido do servidor (65/35 Skill:WinRate): se houver linha pré-computada para a
   // conta, a nota numérica exibida passa a ser a híbrida; confiança/radar/jogos continuam derivados
   // no navegador. Sem linha, mantém o rate() local e mostra um aviso discreto (use Recálculo).
-  const RATINGS_KEY='dota-roles-ratings'; let srvRatings=[];
+  const RATINGS_KEY='dota-roles-ratings'; let srvRatings=[]; // (A) busca /ratings independente do fetchAccount
   try{
     const rj=await workerGet('/ratings');
     const cache={at:Date.now(),r:rj.ratings||[]}; try{save(RATINGS_KEY,cache)}catch(e){}
@@ -192,16 +192,34 @@ async function run(force,{scroll=true}={}){
     const c=load(RATINGS_KEY,null); if(c&&c.r) srvRatings=c.r; // fallback do último fetch
   }
   const srvByAcc=new Map(srvRatings.map(r=>[r.account_id,r.positions||[]]));
-  let merged=0;
-  for(const p of okIds){
+  // [PR 4e] Merge para TODOS os selecionados com conta ativa e notas no servidor (não só os okIds):
+  // se a busca local falhou (fetchAccount -> 429) não deixamos a nota sumir — a nota híbrida do
+  // servidor (sem OpenDota) aparece no card, com confiança/jogos neutros ("—"). Montamos um holder
+  // mínimo quando não há data[p.id].rt. Sem dados locais NÃO fabricamos radar/confiança/jogos.
+  for(const p of ps){
     const acc=activeAcc(p); if(!acc||!Number.isInteger(acc.accountId)) continue;
-    const posAry=srvByAcc.get(acc.accountId); if(!posAry||!data[p.id].rt) continue;
-    for(const s of posAry){
-      const rt=data[p.id].rt.pos[s.pos];
-      if(rt&&Number.isFinite(s.rating)){ rt.skill=s.rating; rt.srv=true; merged++; }
+    const posAry=srvByAcc.get(acc.accountId); if(!posAry||!posAry.length) continue;
+    // holder mínimo quando a busca local falhou (sem data[p.id].rt): só posições do servidor.
+    if(!data[p.id]?.rt){
+      const rt={pos:{},radar:null,effHeroes:0,scoredN:0,overall:null,srvOnly:true};
+      for(const s of posAry){
+        if(!Number.isFinite(s.rating)) continue;
+        // +PR4e games: a nota do servidor traz o nº de partidas usadas (s.games) — mostramos esse valor.
+        rt.pos[s.pos]={g:Number.isInteger(s.games)?s.games:0,n:Number.isInteger(s.games)?s.games:0,skill:s.rating,conf:null,winc:null,wr:null,srv:true,srvOnly:true};
+      }
+      data[p.id].rt=rt;
+    }else{
+      for(const s of posAry){
+        if(!Number.isFinite(s.rating)) continue;
+        const rt=data[p.id].rt.pos[s.pos]||(data[p.id].rt.pos[s.pos]={g:0,n:0,skill:50,conf:0,winc:null,wr:null,srv:true});
+        rt.skill=s.rating; rt.srv=true;
+        if(Number.isInteger(s.games)) rt.g=s.games; // servidor tem o nº de partidas -> mostra esse
+      }
     }
   }
-  const srvMissing=okIds.length-merged>0 && !okIds.some(p=>data[p.id]?.rt&&data[p.id].rt.pos&&Object.values(data[p.id].rt.pos).some(q=>q&&q.srv));
+  // Só mostrar o aviso "use Recálculo" para contas que REALMENTE não têm nota no servidor.
+  // (algum selecionado com conta válida ficou sem linha no /ratings).
+  const srvMissing=ps.some(p=>{const a=activeAcc(p); return a&&Number.isInteger(a.accountId)&&!srvByAcc.has(a.accountId)});
   if(state.settings.rot){progLabel(t('Lendo o histórico do rodízio…'));await loadHistory(true);if(stale())return}
   running=false; progEnd();
   const errs=ps.filter(p=>data[p.id]?.status!=='ok').length;
@@ -267,9 +285,9 @@ function renderResult(){
     return `<div class="slot fresh t${g}" style="--c:var(--p${r});--gc:${GRADE_C[g]};--d:${(r-1)*.08}s"><span class="pos">Pos ${r} · ${POS[r]}</span><span class="who" title="${esc(p.name)}">${esc(p.name)}</span>
       <div class="rt" title="${t('Skill Rating {v} de 100 · classe {g}',{v:Math.round(sc.skill),g})}"><b data-v="${Math.round(sc.skill)}">${Math.round(sc.skill)}</b>${gradeChip(sc.skill)}</div>
       ${skBar(sc.skill)}
-      <dl class="kv"><dt>${t('Confiança')}</dt><dd>${confBars(sc.conf)}${confShort(sc.conf)}</dd>
+      <dl class="kv"><dt>${t('Confiança')}</dt><dd>${sc.srvOnly?'—':confBars(sc.conf)+confShort(sc.conf)}</dd>
         <dt>${t('Preferência')}</dt><dd>${rk?ord(rk):t('a definir')}</dd>
-        <dt>${t('Jogos')}</dt><dd>${sc.g?nf(sc.g):t('nenhum')}</dd></dl>
+        <dt>${t('Jogos')}</dt><dd>${sc.g&&sc.g>0?nf(sc.g):t('nenhum')}</dd></dl>
       <div class="tags">${tags}</div></div>`;
   }).join('');
   countUp($('board'));
@@ -394,6 +412,15 @@ function radarSVG(rd){
     ${vals.map((v,k)=>v==null?'':`<circle cx="${pt(k,v/100)[0].toFixed(1)}" cy="${pt(k,v/100)[1].toFixed(1)}" r="3.4" fill="var(--p2)" stroke="#e9ecf1" stroke-width="1"/>`).join('')}
     ${labels}</svg>`;
 }
+// [PR 4e] Tabela só com as notas do servidor (sem dados locais/OpenDota): número + classe por posição,
+// confiança/jogos neutros ("—"). Usada no card de Estatísticas quando a busca local falhou.
+function serverTableHTML(rt,withNote){
+  if(!rt||!rt.srvOnly||!rt.pos) return '';
+  const rows=[1,2,3,4,5].filter(r=>rt.pos[r]).map(r=>{const s=rt.pos[r];
+    // +PR4e games: o servidor traz o nº de partidas usadas (s.g) — mostra esse valor em Jogos; confiança não.
+    return `<tr style="--c:var(--p${r});--gc:${GRADE_C[grade(s.skill)]}"><td><span class="pn">${POS[r]}</span></td><td><span class="sv"><b>${Math.round(s.skill)}</b>${gradeChip(s.skill)}</span></td><td class="nod">—</td><td>${s.g&&s.g>0?nf(s.g):t('nenhum')}</td></tr>`}).join('');
+  return `<div class="stbody">${withNote?`<p class="meta">${t('Nota do servidor (sem dados locais do OpenDota) — confiança não disponível, jogos conforme o servidor.')}</p>`:''}<table class="pt"><tr><th>${t('Pos')}</th><th>${t('Skill')}</th><th>${t('Conf.')}</th><th>${t('Jogos')}</th></tr>${rows}</table></div>`;
+}
 function renderStats(){
   const {ps}=last; $('statsSec').hidden=false;
   $('stats').innerHTML=ps.map(p=>{
@@ -405,7 +432,7 @@ function renderStats(){
       <div class="row"><button class="small" data-retry="1">${t('Tentar de novo')}</button></div>
       <div class="row"><input id="lnk-${esc(p.id)}" placeholder="${t('ou cole o Friend ID / link do Dotabuff')}"><button class="small" data-link="${esc(p.id)}">${t('Vincular')}</button></div>`;
     }else if(d.accId!==a.accountId) body=`<div class="facts">${SK('70%',14)}</div>${SK('100%',150,10,1)}`;
-    else if(d.status==='err') body=`<p class="err">${esc(d.msg)}</p>`;
+    else if(d.status==='err'){ body=serverTableHTML(d.rt,true)+`<p class="err">${esc(d.msg)}</p>`; }
     else if(d.status==='ok'){
       const an=d.an, raw=d.raw, rt=d.rt;
       const wrp=Math.round(an.wr*100);

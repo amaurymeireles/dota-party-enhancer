@@ -357,7 +357,9 @@ function utility(pl,rt,r,deficit){
   const pref=pl.prefs?PREF_W[pl.prefs.indexOf(r)]:.5;
   const sk=rt?rt.pos[r]:null, skill=sk?sk.skill:50;
   const prefPts=PREF_PTS*(pref-.5), rotPts=state.settings.rot?ROT_PTS*deficit*pref:0;
-  return {total:skill+prefPts+rotPts,skill,pref,prefPts,rotPts,conf:sk?sk.conf:0,g:sk?sk.g:0,n:sk?sk.n:0,winc:sk?sk.winc:null};
+  // srv/srvOnly (PR 4e): srv = a nota numérica veio do servidor; srvOnly = sem dados locais (fetch
+  // falhou) — a interface mostra o número/classe do servidor mas com confiança/jogos neutros ("—").
+  return {total:skill+prefPts+rotPts,skill,pref,prefPts,rotPts,conf:sk?sk.conf:0,g:sk?sk.g:0,n:sk?sk.n:0,winc:sk?sk.winc:null,srv:sk?(sk.srv||false):false,srvOnly:sk?(sk.srvOnly||false):false};
 }
 const PARTNER={1:5,5:1,3:4,4:3};
 function solve(players,scores,syn){
