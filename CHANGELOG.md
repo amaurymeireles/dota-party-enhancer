@@ -7,6 +7,12 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.49.9] - 2026-12-22
+
+### Correções
+
+- **Heróis sem retrato na Análise de Partidas:** quando o OpenDota atingia o limite diário (429), o Worker devolvia `200 []` para `GET /heroes` e o navegador, entendendo como sucesso, **sobrescrevia a lista boa em cache com uma vazia** — sumindo os retratos em toda a tela. Agora o Worker **não serve 200 com array vazio**: se o upstream falhou (fetchHeroConstants devolve `{}`) ou o reshape não gera nada, responde `503 {error}`, e o cliente só guarda a lista quando ela vem completa (`array` com mais de 100 heróis; Dota tem ~120+). Em lista vazia/curta o navegador **preserva a lista em cache** e entra no caminho de falha da UI (degrade como hoje).
+
 ## [2.49.8] - 2026-12-22
 
 ### Correções

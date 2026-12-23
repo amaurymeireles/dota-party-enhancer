@@ -34,7 +34,15 @@ function renderAll(){renderRoster();renderSettings();renderEditor()}
 checkDota();setInterval(()=>{if(document.visibilityState==='visible')checkDota()},D2_EVERY);
 // Lista de heróis servida pelo Worker (PR 4e): evita chamar o OpenDota direto para /heroes (429 em
 // primeira visita/perfil novo). O Worker reusa um só fetch do constants/heroes com cache Cloudflare.
-workerGet('/heroes').then(list=>{if(Array.isArray(list)){saveHeroes(list);renderReview()}}).catch(()=>{HEROES.failed=true;renderReview()});
+// Guard (v2.49.9): só SAVE quando a lista vem completa (array com >100 heróis; Dota tem ~120+).
+// Lista vazia ou curta (upstream 429 → Worker devolve 503/{error}[]) NÃO substitui a lista boa em
+// cache: entra no caminho de falha (HEROES.failed) e a UI degrada como hoje.
+workerGet('/heroes')
+  .then(list => {
+    if (Array.isArray(list) && list.length > 100) { saveHeroes(list); renderReview(); }
+    else { HEROES.failed = true; renderReview(); }
+  })
+  .catch(() => { HEROES.failed = true; renderReview(); });
 renderAll();
 loadStreaks();
 pull().then(schedule);
