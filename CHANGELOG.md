@@ -7,6 +7,13 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.52.0] - 2026-12-23
+
+### Ajustes na nota
+- Wards e stacks agora contam para os suportes: wards observer 4%, sentry 4% e stacks 2% de cada partida.
+- Carry, mid e offlane não mudam.
+- Depois da publicação, clique em **Recalcular Notas** (em Jogadores).
+
 ## [2.51.0] - 2026-12-23
 
 ### Ajustes na nota

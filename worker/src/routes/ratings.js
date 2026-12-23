@@ -20,6 +20,9 @@
 //           devolvida em GET /ratings (campo ref) para o navegador calcular igual.
 //   partidas recentes (v4): peso 0,5^(idade em dias/90) na média do skill e na taxa de vitória que
 //           entra na nota. Quantidade de jogos (encolhimento, conf, "!") continua sem peso.
+//   wards e stacks (v5): só suportes (4 e 5). Wards observer 4%, sentry 4% e stacks 2% da partida,
+//           comparados com o esperado da posição no grupo. Só o Worker usa: o navegador não recebe
+//           esses campos do OpenDota, então o skill calculado nele (sem nota do servidor) os ignora.
 //   tier  = grade S-F do rating (cortes 90/80/70/60/50, sobre o número arredondado);
 //   skill_tier = o mesmo para o skill; conf = n/(n+CONF_K)
 //   radar continua calculado no navegador (roles.js), não entra aqui.
@@ -33,7 +36,7 @@ function benchPoint(p) { return Array.isArray(p) && p.length >= 2 && Number.isFi
 
 const MIN_DUR = 15 * 60;
 const SHRINK_K = 8, NEW_POS_PENALTY = 0.04, CONF_K = 10, WR_K = 10;
-export const FORMULA_VERSION = 4; // bump a cada mudança de pesos/fórmula/WR_K/bench bin.
+export const FORMULA_VERSION = 5; // bump a cada mudança de pesos/fórmula/WR_K/bench bin.
 
 // Fallback de posição a partir da LANE (v2.49.11). Espelha EXATAMENTE o classify() do navegador
 // (js/core/model.js) para paridade: mesmos thresholds e mesmas ramificações de lane_role.
@@ -77,6 +80,8 @@ const COMP_W = { 1: { farm: .50, xp: .15, fight: .25, push: .10 }, 2: { farm: .3
 
 // Mortes, assistências e partidas recentes (v4). IMPORTANTE: manter igual a js/core/model.js.
 const DEATH_W = .10, ASSIST_SHARE = { 1: .15, 2: .15, 3: .25, 4: .50, 5: .50 }, HERO_K = 20, HALF_LIFE_DAYS = 90;
+// Wards e stacks (v5): peso na partida dos suportes. Cada item: [coluna, peso].
+const SUPPORT_PARTS = [['obs', .04], ['sen', .04], ['st', .02]], SUPPORT_POS = [4, 5];
 const clamp01 = v => Math.max(0, Math.min(1, v));
 // Sem data, a partida pesa 1. Como a média é normalizada, só a diferença de idade entre partidas importa.
 const recencyW = (t, now) => t ? Math.pow(.5, Math.max(0, now / 1000 - t) / 86400 / HALF_LIFE_DAYS) : 1;
@@ -101,7 +106,16 @@ export function buildReference(rows) {
   }
   const factor = (n, real, expected) => expected > 0 ? (n * (real / expected) + HERO_K) / (n + HERO_K) : 1;
   for (const [id, h] of Object.entries(heroes)) hero[id] = [factor(h.n, h.d, h.ed), factor(h.n, h.a, h.ea)];
-  return { v: FORMULA_VERSION, pos, hero };
+  // Média por minuto de wards e stacks de cada posição de suporte. Campo ausente fica fora da média.
+  const sup = {};
+  for (const p of SUPPORT_POS) {
+    const list = used.filter(r => (r.pos ?? r.guess) === p);
+    sup[p] = SUPPORT_PARTS.map(([k]) => {
+      const with_ = list.filter(r => r[k] != null), mins = with_.reduce((s, r) => s + r.duration / 60, 0);
+      return mins ? with_.reduce((s, r) => s + r[k], 0) / mins : null;
+    });
+  }
+  return { v: FORMULA_VERSION, pos, hero, sup };
 }
 
 // Notas (0-1) de mortes e assistências da partida; null quando não há referência ou dado.
@@ -113,6 +127,18 @@ function deathAssist(r, ref, mins) {
     death: r.d != null && ed > 0 ? clamp01(.5 + (ed - r.d) / (2 * ed)) : null,
     assist: r.a != null && ea > 0 ? clamp01(r.a / (2 * ea)) : null
   };
+}
+
+// Aplica wards e stacks à nota (0-1) de uma partida de suporte; sem dado ou referência, não muda nada.
+function withSupport(m, r, ref, mins) {
+  const base = ref && ref.sup && ref.sup[r.pos];
+  if (!base) return m;
+  let used = 0, sum = 0;
+  SUPPORT_PARTS.forEach(([k, w], i) => {
+    if (r[k] == null || !(base[i] > 0)) return;
+    used += w; sum += w * clamp01(r[k] / (2 * base[i] * mins));
+  });
+  return (1 - used) * m + sum;
 }
 
 const avgV = a => { const v = (a || []).filter(x => x != null); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null; };
@@ -153,7 +179,7 @@ function matchMetrics(r, bench, ref) {
   const W = COMP_W[r.pos]; let s = 0, w = 0;
   for (const k of ['farm', 'xp', 'fight', 'push']) if (W[k] && c[k] != null) { s += W[k] * c[k]; w += W[k]; }
   if (!w) return null;
-  return death == null ? s / w : (1 - DEATH_W) * (s / w) + DEATH_W * death;
+  return withSupport(death == null ? s / w : (1 - DEATH_W) * (s / w) + DEATH_W * death, r, ref, mins);
 }
 
 export async function loadBenchByHero(env, usage, heroes) {
@@ -228,7 +254,7 @@ export function computeAccount(rows, bench, ref = null, now = Date.now()) {
     let pos = r.pos ?? r.guess;
     if (pos == null) pos = classifyLaneFallback(r.lane_role, r.is_roaming, r.gpm, r.last_hits, r.duration, resolve);
     if (pos == null) continue; // sem pos real e sem lane para fallback: fora do skill e do winc
-    const rec = { hero: r.hero_id, pos, dur: r.duration, gpm: r.gpm, xpm: r.xpm, lh: r.last_hits, k: r.kills, d: r.deaths, a: r.assists, hd: r.hero_damage, td: r.tower_damage, hh: r.hero_healing, win: Number((r.player_slot < 128) === (r.radiant_win === 1)), w: recencyW(r.start_time, now) };
+    const rec = { hero: r.hero_id, pos, dur: r.duration, gpm: r.gpm, xpm: r.xpm, lh: r.last_hits, k: r.kills, d: r.deaths, a: r.assists, hd: r.hero_damage, td: r.tower_damage, hh: r.hero_healing, obs: r.obs, sen: r.sen, st: r.st, win: Number((r.player_slot < 128) === (r.radiant_win === 1)), w: recencyW(r.start_time, now) };
     recs.push(rec);
   }
   if (!recs.length) return null;
@@ -270,7 +296,7 @@ export async function handleRatingsRequests(request, env, url, usage) {
     // de posição derivado da lane (pos real continua sempre ganhando; linhas sem pos e sem lane ficam fora).
     const rows = await executeQuery(env, usage,
       'SELECT s.account_id, s.match_id, s.player_slot, s.hero_id, s.pos, s.lane_role, s.is_roaming, s.gold_per_min AS gpm, s.xp_per_min AS xpm, s.last_hits, s.kills, s.deaths, s.assists, ' +
-        's.hero_damage, s.tower_damage, s.hero_healing, m.duration, m.radiant_win, m.start_time ' +
+        's.hero_damage, s.tower_damage, s.hero_healing, s.obs_placed AS obs, s.sen_placed AS sen, s.camps_stacked AS st, m.duration, m.radiant_win, m.start_time ' +
         'FROM match_player_stats s JOIN matches m ON m.match_id = s.match_id ' +
         'WHERE m.has_parsed = 1 AND (s.pos IS NOT NULL OR s.lane_role IS NOT NULL) AND m.start_time >= ?',
       Math.floor(Date.now() / 1000) - 365 * 86400
