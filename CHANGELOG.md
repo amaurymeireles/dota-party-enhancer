@@ -7,6 +7,12 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.54.1] - 2026-12-23
+
+### Assistente de Funções
+- Heróis sugeridos: só vêm na frente os que o jogador usou pelo menos 5 vezes no último ano **e** com os quais vai bem (taxa de vitória ajustada de 47% ou mais). Os de resultado ruim disputam as vagas só pela nota.
+- O aviso da tela agora diz apenas que a sinergia entre heróis ainda não é considerada.
+
 ## [2.54.0] - 2026-12-23
 
 ### Assistente de Funções

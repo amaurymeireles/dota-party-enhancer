@@ -20,7 +20,7 @@ const RP_FILL={Disabler:'controle',Initiator:'iniciação',Durable:'resistência
 function rpRow(x,hasData){
   const hs=DRD.hs[x.h], name=hs.n||HEROES.names[x.h]?.[1]||'';
   const games=x.g?tn(x.g,'{n} jogo','{n} jogos'):t('nunca jogou'), wr=x.g?Math.round(x.w/x.g*100):0;
-  const why=!hasData?esc(t('pelo meta')):x.known?`${esc(games)} · ${wr}%<span class="wv"> ${t('vit.')}</span>`:esc(t('pouco jogado'));
+  const why=!hasData?esc(t('pelo meta')):x.g>=PK_MIN?`${esc(games)} · ${wr}%<span class="wv"> ${t('vit.')}</span>`:esc(t('pouco jogado'));
   const tip=[name, hasData?(x.g?`${games} ${t('no último ano')}, ${t('{w}% de vitórias',{w:wr})}`:t('sem jogos no último ano')):t('sem dados deste jogador'),
     t('Meta na faixa de rank: {v}',{v:drNum(x.meta)}), x.fills?.length?t('Ajuda o time com {l}',{l:x.fills.map(f=>t(RP_FILL[f])).join(', ')}):''].filter(Boolean).join('\n');
   return `<li title="${esc(tip)}" aria-label="${esc(tip.replace(/\n/g,'. '))}"><img src="${heroIcon(hs.s)}" alt="" width="44" height="25" loading="lazy"><b>${esc(name)}</b><small>${why}</small></li>`;
@@ -33,7 +33,7 @@ function renderPicks(){
   if(!last) return;
   const slots=rpSlots(), box=s=>document.querySelector(`#board .picks[data-pos="${s.pos}"]`);
   const note=$('pkNote');
-  note.textContent=t('Heróis sugeridos: meta recente na faixa de rank do time e o histórico de cada um no último ano. Ainda não consideram sinergia entre heróis: a coleta de partidas públicas está sem dados porque o OpenDota recusa as chamadas por limite.');
+  note.textContent=t('Heróis sugeridos: meta recente na faixa de rank do time e o histórico de cada um no último ano. Ainda não consideram sinergia entre heróis.');
   const fill=(s,html)=>{const el=box(s);if(el)el.innerHTML=html};
   if(DRD.err&&!DRD.hs){slots.forEach(s=>fill(s,rpErr(DRD.err)));return}
   if(!rpReady(slots)){
