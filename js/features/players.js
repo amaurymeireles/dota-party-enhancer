@@ -1063,12 +1063,22 @@ function ratingChips(player) {
   if (!r) return null;
   const pos = r.positions;
   if (!pos.length) return null;
+  let anyPair = false, anyLow = false;
   const chips = pos.map(p => {
-    const g = p.tier && GRADE_C[p.tier] ? p.tier : grade(p.rating);
-    const c = GRADE_C[g] || '#7d8695';
-    return `<i class="rchip" style="--gc:${c};--c:var(--p${p.pos})" title="${esc(t('Pos {n} · nota {r} · jogos {g}', { n: p.pos, r: Math.round(p.rating), g: p.games || 0 }))}">${p.pos}:${Math.round(p.rating)}</i>`;
+    // 1ª letra: do número mostrado (nota). 2ª letra: do skill. Poucas partidas: só "!".
+    const low = p.n_eff != null && p.n_eff < LOW_N;
+    const g1 = gradeOf(p.rating), g2 = Number.isFinite(p.skill) ? gradeOf(p.skill) : null;
+    const c = low ? LOW_C : GRADE_C[g1];
+    const what = low ? t('Amostra pequena') : g2 ? t('letra da nota {a}, letra do skill {b}', { a: g1, b: g2 }) : t('letra da nota {a}', { a: g1 });
+    const tip = t('Pos {n} · nota {r} · jogos {g}', { n: p.pos, r: Math.round(p.rating), g: p.games || 0 }) + ' · ' + what;
+    if (low) anyLow = true; else if (g2) anyPair = true;
+    const letters = low
+      ? `<b class="rl" data-lowtip="${esc(t('Amostra pequena'))}" aria-label="${esc(t('Amostra pequena'))}">!</b>`
+      : `<b class="rl" style="--l:${GRADE_C[g1]}">${g1}</b>${g2 ? `<b class="rl" style="--l:${GRADE_C[g2]}">${g2}</b>` : ''}`;
+    return `<i class="rchip" style="--gc:${c};--c:var(--p${p.pos})" title="${low ? '' : esc(tip)}">${p.pos}:${Math.round(p.rating)}<span class="rls">${letters}</span></i>`;
   }).join('');
-  return `<span class="rvrat">${chips}</span>`;
+  const legend = [anyPair ? t('Letras: nota, depois skill') : '', anyLow ? '! = ' + t('Amostra pequena') : ''].filter(Boolean).join(' · ');
+  return `<span class="rvrat">${chips}</span>${legend ? `<span class="nr">${legend}</span>` : ''}`;
 }
 
 async function recalcRatings() {

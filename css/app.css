@@ -457,8 +457,11 @@ input[type=range]{padding:0;min-height:28px;accent-color:var(--red);border:0;bac
 .mini.unset{font-size:12px;font-weight:700;color:var(--warn);background:rgba(224,166,58,.1);border-radius:999px;padding:4px 10px;white-space:nowrap}
 .edhead .ns{display:none;font-size:12px;font-weight:700;color:#8fb8f2;background:rgba(79,143,230,.14);border-radius:999px;padding:3px 9px;white-space:nowrap}
 .edrow.dirty .ns{display:inline-block}
-.edhead .who .rvrat{display:flex;gap:3px;margin-top:3px}
-.edhead .rchip{width:34px;height:24px;border-radius:6px;display:grid;place-items:center;font:700 12px/1 var(--cond);font-style:normal;color:var(--c);background:color-mix(in srgb,var(--gc) 10%,transparent);border:1px solid color-mix(in srgb,var(--gc) 24%,transparent);white-space:nowrap;min-width:0}
+.edhead .who .rvrat{display:flex;flex-wrap:wrap;gap:3px;margin-top:3px}
+.edhead .rchip{min-width:34px;height:24px;padding:0 5px;border-radius:6px;display:flex;gap:4px;align-items:center;justify-content:center;font:700 12px/1 var(--cond);font-style:normal;color:var(--c);background:color-mix(in srgb,var(--gc) 10%,transparent);border:1px solid color-mix(in srgb,var(--gc) 24%,transparent);white-space:nowrap}
+.rchip .rls{display:inline-flex;gap:2px}
+.rchip .rl{font-weight:800;color:var(--l,#9aa3b2)}
+.rchip .rl[data-lowtip]{min-width:12px;text-align:center;cursor:help}
 .edhead .who .nr{font-size:11px;font-weight:600;color:var(--mute);margin-top:3px}
 .edhead .who .cnts{margin-top:3px;display:flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;color:var(--mute);white-space:nowrap}
 .edhead .who .pcnt{font-size:11.5px;font-weight:600;color:var(--mute)}
@@ -1332,3 +1335,14 @@ button.drarm:hover .ph{box-shadow:inset 0 0 0 1px var(--us)}
 .clog li{line-height:1.5}
 .clog li::marker{color:var(--red)}
 @media(max-width:380px){.brand{font-size:19px}.mlang .lsw button{padding:0 8px}.bar .dots{display:none}}
+
+/* Duas letras (nota e skill) e o "!" de amostra pequena */
+.gpair{display:inline-flex;gap:3px;align-items:flex-start}
+.gcap{display:inline-flex;flex-direction:column;align-items:center;gap:2px}
+.gcap small{font-size:9px;line-height:1;font-weight:700;color:var(--mute);text-transform:lowercase}
+button.gr.glow{height:20px;min-height:0;min-width:22px;width:auto;padding:0 5px;margin:0}
+.slot .rt button.gr.glow{height:22px}
+.tm .rt button.gr.glow{height:26px}
+.gr.glow,.slot .rt .gr.glow{background:transparent;color:#c4ccd6;border:1.5px solid #9aa3b2;box-shadow:none;cursor:help}
+.glegend{margin:6px 0 0;font-size:11.5px;color:var(--mute)}
+.lowtip{position:fixed;z-index:999;pointer-events:none;background:#1b2028;color:#e9ecf1;border:1px solid #9aa3b2;border-radius:6px;padding:5px 9px;font-size:12px;font-weight:600;white-space:nowrap}

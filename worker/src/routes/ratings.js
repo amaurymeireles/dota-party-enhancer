@@ -14,7 +14,8 @@
 //           matchMetrics(), robust(), toScale() reproduzidos aqui, com o bench vindo de GET /bench)
 //   winc  = (w + WR_K*0.5) / (g + WR_K)  -> escala 0-100 como toScale
 //   hybrid= 0.65*skill + 0.35*winc_adj
-//   tier  = grade S-F (cortes 90/80/70/60/50), conf = n/(n+CONF_K)
+//   tier  = grade S-F do rating (cortes 90/80/70/60/50, sobre o número arredondado);
+//   skill_tier = o mesmo para o skill; conf = n/(n+CONF_K)
 //   radar continua calculado no navegador (roles.js), não entra aqui.
 
 import { jsonResponse } from '../infrastructure/cors.js';
@@ -26,7 +27,7 @@ function benchPoint(p) { return Array.isArray(p) && p.length >= 2 && Number.isFi
 
 const MIN_DUR = 15 * 60;
 const SHRINK_K = 8, NEW_POS_PENALTY = 0.04, CONF_K = 10, WR_K = 10;
-export const FORMULA_VERSION = 2; // bump a cada mudança de pesos/fórmula/WR_K/bench bin.
+export const FORMULA_VERSION = 3; // bump a cada mudança de pesos/fórmula/WR_K/bench bin.
 
 // Fallback de posição a partir da LANE (v2.49.11). Espelha EXATAMENTE o classify() do navegador
 // (js/core/model.js) para paridade: mesmos thresholds e mesmas ramificações de lane_role.
@@ -85,6 +86,8 @@ function robust(a) {
 }
 const toScale = m => Math.max(0, Math.min(100, 50 + (m - .5) * 125));
 const grade = n => n >= 90 ? 'S' : n >= 80 ? 'A' : n >= 70 ? 'B' : n >= 60 ? 'C' : n >= 50 ? 'D' : 'F';
+// A letra sai do número arredondado que a tela mostra (69,6 aparece como 70, então é B).
+const gradeOf = n => grade(Math.round(n));
 
 // matchMetrics replicado: usa o bench do herói (arrays [percentile,value]) + os campos guardados.
 // Retorna null quando a partida não pode ser avaliada (sem bench, sem duração, sem componente), igual
@@ -126,19 +129,55 @@ export async function loadBenchByHero(env, usage, heroes) {
   return out;
 }
 
+// Dois companheiros não ocupam a mesma posição. Só palpites (pos null) mudam de lugar: a posição real
+// sempre fica; entre palpites iguais fica quem teve mais GPM; o outro vai para a posição de apoio.
+// Se o destino também estiver ocupado no time, o palpite fica como está. Grava o palpite em r.guess.
+const MOVE_TO = { 1: 5, 2: 4, 3: 4, 4: 5, 5: 4 };
+export function resolveCollisions(rows) {
+  const byAcc = {}, teams = {};
+  for (const r of rows) (byAcc[r.account_id] = byAcc[r.account_id] || []).push(r);
+  for (const list of Object.values(byAcc)) {
+    const resolve = resolverFor(list);
+    for (const r of list) r.guess = r.pos != null ? null : classifyLaneFallback(r.lane_role, r.is_roaming, r.gpm, r.last_hits, r.duration, resolve);
+  }
+  for (const r of rows) {
+    if (r.match_id == null) continue;
+    const key = r.match_id + ':' + (r.player_slot < 128 ? 'r' : 'd');
+    (teams[key] = teams[key] || []).push(r);
+  }
+  for (const team of Object.values(teams)) {
+    const taken = new Set(team.filter(r => r.pos != null).map(r => r.pos));
+    const losers = [];
+    for (const r of team.filter(r => r.guess != null).sort((a, b) => (b.gpm || 0) - (a.gpm || 0) || a.account_id - b.account_id)) {
+      if (taken.has(r.guess)) losers.push(r); else taken.add(r.guess);
+    }
+    for (const r of losers) {
+      const to = MOVE_TO[r.guess];
+      if (!taken.has(to)) { r.guess = to; taken.add(to); }
+    }
+  }
+  return rows;
+}
+
+// Resolvedor das ambiguidades de uma conta: só as posições REAIS contam.
+function resolverFor(rows) {
+  const knownCount = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+  for (const r of rows) if (r.pos != null && knownCount[r.pos] != null) knownCount[r.pos]++;
+  return makeAmbiguityResolver(knownCount);
+}
+
 // Recalcula por conta. `rows` = match_player_stats JOIN matches para has_parsed=1 da conta, com pos.
 // Exportado para o fixture de teste (worker/test/ratings-fixture.mjs).
 export function computeAccount(rows, bench) {
-  // Fallback v2.49.11: posições REAIS (pos conhecida) do jogador para resolver buckets ambíguos
-  // (J/C/S) do fallback de lane. Só usa pos conhecida das OUTRAS partidas — nunca a própria linha.
-  const knownCount = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
-  for (const r of rows) if (r.pos != null && knownCount[r.pos] != null) knownCount[r.pos]++;
-  const resolve = makeAmbiguityResolver(knownCount);
+  // Fallback v2.49.11: posições REAIS (pos conhecida) do jogador resolvem os buckets ambíguos
+  // (J/C/S) do fallback de lane.
+  const resolve = resolverFor(rows);
   // rec por partida (has_parsed=1). win = (slot<128) === radiant_win (lado do jogador == lado vencedor).
   // pos REAL sempre ganha; só usa o fallback de lane quando pos é null (e não sobrescreve nunca).
   const recs = [];
   for (const r of rows) {
-    let pos = r.pos;
+    // r.guess: palpite já sem colisão no time (resolveCollisions).
+    let pos = r.pos ?? r.guess;
     if (pos == null) pos = classifyLaneFallback(r.lane_role, r.is_roaming, r.gpm, r.last_hits, r.duration, resolve);
     if (pos == null) continue; // sem pos real e sem lane para fallback: fora do skill e do winc
     const rec = { hero: r.hero_id, pos, dur: r.duration, gpm: r.gpm, xpm: r.xpm, lh: r.last_hits, k: r.kills, d: r.deaths, a: r.assists, hd: r.hero_damage, td: r.tower_damage, hh: r.hero_healing, win: Number((r.player_slot < 128) === (r.radiant_win === 1)) };
@@ -149,10 +188,12 @@ export function computeAccount(rows, bench) {
   for (const r of recs) { r.m = matchMetrics(r, bench[r.hero]); if (r.pos) by[r.pos].push(r); }
   const scored = recs.filter(r => r.m && r.pos);
   const overall = scored.length ? robust(scored.map(r => r.m)) : .5;
+  // Com poucas partidas no total, o nível geral do jogador também é puxado para o típico (50).
+  const overallAdj = (scored.length * overall + SHRINK_K * .5) / (scored.length + SHRINK_K);
   const pos = {};
   for (const p of [1, 2, 3, 4, 5]) {
     const all = by[p], sc = all.filter(r => r.m).map(r => r.m), n = sc.length, g = all.length, w = all.reduce((s, r) => s + r.win, 0);
-    const prior = overall - NEW_POS_PENALTY, m = n ? (n * robust(sc) + SHRINK_K * prior) / (n + SHRINK_K) : prior;
+    const prior = overallAdj - NEW_POS_PENALTY, m = n ? (n * robust(sc) + SHRINK_K * prior) / (n + SHRINK_K) : prior;
     const skill = toScale(m);
     const winc = g ? (w + WR_K * .5) / (g + WR_K) : null; // na mesma faixa 0-100 do navegador
     const wincAdj = winc == null ? null : toScale(winc);
@@ -179,7 +220,7 @@ export async function handleRatingsRequests(request, env, url, usage) {
     // v2.49.11: inclui lane_role/is_roaming e aceita linhas sem pos mas COM lane_role, para o fallback
     // de posição derivado da lane (pos real continua sempre ganhando; linhas sem pos e sem lane ficam fora).
     const rows = await executeQuery(env, usage,
-      'SELECT s.account_id, s.player_slot, s.hero_id, s.pos, s.lane_role, s.is_roaming, s.gold_per_min AS gpm, s.xp_per_min AS xpm, s.last_hits, s.kills, s.deaths, s.assists, ' +
+      'SELECT s.account_id, s.match_id, s.player_slot, s.hero_id, s.pos, s.lane_role, s.is_roaming, s.gold_per_min AS gpm, s.xp_per_min AS xpm, s.last_hits, s.kills, s.deaths, s.assists, ' +
         's.hero_damage, s.tower_damage, s.hero_healing, m.duration, m.radiant_win ' +
         'FROM match_player_stats s JOIN matches m ON m.match_id = s.match_id ' +
         'WHERE m.has_parsed = 1 AND (s.pos IS NOT NULL OR s.lane_role IS NOT NULL) AND m.start_time >= ?',
@@ -188,6 +229,7 @@ export async function handleRatingsRequests(request, env, url, usage) {
     const bench = await loadBenchByHero(env, usage, rows.map(r => r.hero_id));
     const now = Date.now();
     const byAcc = {};
+    resolveCollisions(rows);
     for (const r of rows) (byAcc[r.account_id] = byAcc[r.account_id] || []).push(r);
     let written = 0, recomputed = 0;
     // Apaga as linhas atuais (todas as versões) para regravar com a versão vigente — evita mistura.
@@ -206,7 +248,7 @@ export async function handleRatingsRequests(request, env, url, usage) {
           'VALUES (?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(player_id, pos) DO UPDATE SET ' +
           'rating=excluded.rating, tier=excluded.tier, games=excluded.games, n_eff=excluded.n_eff, win_rate=excluded.win_rate, ' +
           'formula_version=excluded.formula_version, computed_at=excluded.computed_at, skill=excluded.skill, adjusted_win_rate=excluded.adjusted_win_rate',
-          playerId, p, v.hybrid == null ? v.skill : v.hybrid, grade(v.skill), v.g, v.n, v.wr, FORMULA_VERSION, now, v.skill, v.hybrid == null ? null : toScale(v.winc)]);
+          playerId, p, v.hybrid == null ? v.skill : v.hybrid, gradeOf(v.hybrid == null ? v.skill : v.hybrid), v.g, v.n, v.wr, FORMULA_VERSION, now, v.skill, v.hybrid == null ? null : toScale(v.winc)]);
         n++; written++;
       }
       if (n) recomputed++;
@@ -229,7 +271,7 @@ export async function handleRatingsRequests(request, env, url, usage) {
         account_id: accountId,
         player_id: playerId,
         positions: posRows.map(r => ({
-          pos: r.pos, rating: r.rating, tier: r.tier, skill: r.skill, win_rate: r.win_rate,
+          pos: r.pos, rating: r.rating, tier: r.tier, skill: r.skill, skill_tier: r.skill == null ? null : gradeOf(r.skill), win_rate: r.win_rate,
           adjusted_win_rate: r.adjusted_win_rate, games: r.games, n_eff: r.n_eff,
           confidence: r.n_eff == null ? null : Math.min(1, r.n_eff / (r.n_eff + CONF_K)), computed_at: r.computed_at
         })).sort((a, b) => a.pos - b.pos)

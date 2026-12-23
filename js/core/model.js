@@ -263,6 +263,10 @@ function robust(a){
 }
 const toScale=m=>Math.max(0,Math.min(100,50+(m-.5)*125)); // percentil médio .5 → 50, .7 → 75, .82 → 90
 function grade(n){return n>=90?'S':n>=80?'A':n>=70?'B':n>=60?'C':n>=50?'D':'F'}
+// A letra sai do número arredondado que a tela mostra (69,6 aparece como 70, então é B).
+const gradeOf=n=>grade(Math.round(n));
+// Menos de LOW_N partidas avaliadas na posição: "!" no lugar das letras.
+const LOW_N=5, LOW_C='#9aa3b2';
 // Classes: cor + estilo do selo (classe .g{X}), sem repetir as cores das posições (--p1..--p5).
 // S diamante · A ouro metálico · B contorno dourado metálico · C contorno prata metálico · D contorno cobre metálico · F tracejado.
 const GRADE_C={S:'#a8e6ff',A:'#f2c53d',B:'#f0c93c',C:'#c4ccd6',D:'#d98c5f',F:'#7d8695'};
@@ -274,12 +278,14 @@ function rate(an){
   for(const r of an.recs){ r.m=matchMetrics(r); if(r.pos) by[r.pos].push(r) }
   const scored=an.recs.filter(r=>r.m&&r.pos);
   const overall=scored.length?robust(scored.map(r=>r.m.score)):.5;
+  // Com poucas partidas no total, o nível geral também é puxado para 50 (paridade com o Worker).
+  const overallAdj=(scored.length*overall+SHRINK_K*.5)/(scored.length+SHRINK_K);
   const pos={};
   for(const p of [1,2,3,4,5]){
     const all=by[p], sc=all.filter(r=>r.m).map(r=>r.m.score), n=sc.length, g=all.length, w=all.reduce((s,r)=>s+r.win,0);
     // Encolhimento bayesiano: com poucas partidas, a nota se aproxima do nível geral do jogador
     // (um pouco abaixo, pela falta de experiência na posição).
-    const prior=overall-NEW_POS_PENALTY, m=n?(n*robust(sc)+SHRINK_K*prior)/(n+SHRINK_K):prior;
+    const prior=overallAdj-NEW_POS_PENALTY, m=n?(n*robust(sc)+SHRINK_K*prior)/(n+SHRINK_K):prior;
     pos[p]={g,n,skill:toScale(m),conf:n/(n+CONF_K),winc:(w+WR_K*.5)/(g+WR_K),wr:g?w/g:null};
   }
   const dim=k=>{const v=scored.map(r=>r.m[k]).filter(x=>x!=null);return v.length>=5?Math.round(toScale(robust(v))):null};
@@ -359,7 +365,7 @@ function utility(pl,rt,r,deficit){
   const prefPts=PREF_PTS*(pref-.5), rotPts=state.settings.rot?ROT_PTS*deficit*pref:0;
   // srv/srvOnly (PR 4e): srv = a nota numérica veio do servidor; srvOnly = sem dados locais (fetch
   // falhou) — a interface mostra o número/classe do servidor mas com confiança/jogos neutros ("—").
-  return {total:skill+prefPts+rotPts,skill,pref,prefPts,rotPts,conf:sk?sk.conf:0,g:sk?sk.g:0,n:sk?sk.n:0,winc:sk?sk.winc:null,srv:sk?(sk.srv||false):false,srvOnly:sk?(sk.srvOnly||false):false};
+  return {total:skill+prefPts+rotPts,skill,pref,prefPts,rotPts,conf:sk?sk.conf:0,g:sk?sk.g:0,n:sk?sk.n:0,winc:sk?sk.winc:null,srvSkill:sk?(sk.srvSkill??null):null,srvN:sk?(sk.srvN??null):null,srv:sk?(sk.srv||false):false,srvOnly:sk?(sk.srvOnly||false):false};
 }
 const PARTNER={1:5,5:1,3:4,4:3};
 function solve(players,scores,syn){
