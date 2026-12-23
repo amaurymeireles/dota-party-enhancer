@@ -6,19 +6,23 @@
 //   node worker/scripts/backfill-matches.mjs --days 30     # janela customizada
 //   node worker/scripts/backfill-matches.mjs --dry-run     # só mostra o plano, não envia
 //   node worker/scripts/backfill-matches.mjs --max 200     # teto de partidas detalhadas por execução
-//   node worker/scripts/backfill-matches.mjs --no-strangers  --max 600   # PR 4c: preenchimento dos
-//                                                          # portraits de estranho das partidas já
-//                                                          # guardadas (sem chamada nova de lista).
+//   node worker/scripts/backfill-matches.mjs --incomplete             # só mostra quantas partidas guardadas
+//                                                          # não têm os 5 heróis (ou a rota/farm) do time
+//   node worker/scripts/backfill-matches.mjs --incomplete --apply --max 400   # completa e envia
 //
 // Custo OpenDota: 1 chamada /players/{acc}/matches por conta + 1 chamada /matches/{id}
 // por partida nova. Respeita 60/min (pausa entre chamadas) e usa margem do teto diário.
-// É resumível: partidas já guardadas (GET /matches) são puladas.
+// É resumível: partidas já guardadas (GET /matches) são puladas; no modo --incomplete, as já completas.
+// O modo --incomplete é dry-run por padrão, gasta 1 chamada por partida e para antes de acabar a cota do dia.
+
+import { fileURLToPath } from 'node:url';
 
 const WORKER = process.env.WORKER_URL || 'https://steam-proxy.amaurymeireles.workers.dev';
-const OPENDOTA = 'https://api.opendota.com/api';
+const OPENDOTA = process.env.OPENDOTA_URL || 'https://api.opendota.com/api';
 const UA = 'dota-tools-backfill';
 const THROTTLE_MS = 1100;   // ~54 chamadas/min, abaixo do limite de 60/min
 const BATCH = 100;          // teto do POST /matches
+const QUOTA_FLOOR = 300;    // --incomplete: chamadas do dia que sobram para o app
 const RANKED_LOBBY = 7;     // lobby_type ranqueado
 
 const args = new Set(process.argv.slice(2));
@@ -100,7 +104,11 @@ function reshape(match, groupAccounts) {
     if (!Number.isInteger(p.player_slot) || p.player_slot < 0 || p.player_slot > 255) continue;
     const h = Number.isInteger(p.hero_id) && p.hero_id > 0 ? p.hero_id : null;
     if (!h) continue;
-    strangers.push({ match_id: match.match_id, player_slot: p.player_slot, hero_id: h, side: p.player_slot < 128 ? 1 : 0 });
+    strangers.push({
+      match_id: match.match_id, player_slot: p.player_slot, hero_id: h, side: p.player_slot < 128 ? 1 : 0,
+      lane_role: p.lane_role ?? null, is_roaming: p.is_roaming == null ? null : Number(!!p.is_roaming),
+      gold_per_min: p.gold_per_min ?? null, last_hits: p.last_hits ?? null, pos: null
+    });
   }
   return {
     match_id: match.match_id,
@@ -116,6 +124,19 @@ function reshape(match, groupAccounts) {
     players,
     strangers
   };
+}
+
+// Partida guardada em que um time do grupo não tem 5 heróis, ou (analisada) tem estranho sem rota/farm.
+export function incomplete(match) {
+  const players = match.players || [];
+  const slots = new Set(players.map(p => p.player_slot));
+  const strangers = (match.strangers || []).filter(s => !slots.has(s.player_slot));
+  return [true, false].some(radiant => {
+    const side = p => (p.player_slot < 128) === radiant;
+    if (!players.some(side)) return false;
+    const others = strangers.filter(side);
+    return players.filter(side).length + others.length < 5 || others.some(s => s.gold_per_min == null);
+  });
 }
 
 async function main() {
@@ -157,48 +178,42 @@ async function main() {
   }
   console.log(`Já guardadas: ${stored.size} partidas`);
 
-  // PR 4c — passe incremental de estranhos (--no-strangers): preenche portraits de estranho nas
-  // partidas JÁ guardadas no D1 (sem chamada nova de lista). Para cada partida sem linha em
-  // match_strangers, re-detala /matches/{id} (1 chamada), reshape() agora inclui strangers e o
-  // POST /matches grava. Resumível: partidas com strangers preenchidos não são candidatas.
-  // Custo OpenDota: 1 /matches/{id} por partida sem estranho (~560), throttle 1,1s (~54/min).
-  if (args.has('--no-strangers')) {
-    console.log(`Passe incremental de estranhos (--no-strangers), teto ${MAX_MATCHES} partidas...`);
-    const all = await getJson(`${WORKER}/matches?days=365`).catch(() => ({ matches: [] }));
-    const missing = (Array.isArray(all.matches) ? all.matches : [])
-      .filter(m => !(Array.isArray(m.strangers) && m.strangers.length));
-    const todo = missing.slice(0, MAX_MATCHES);
-    console.log(`Sem estranhos no D1: ${missing.length} partidas (a detalhar: ${todo.length})`);
-    if (DRY) {
-      console.log('DRY-RUN: nenhum POST enviado.');
+  // Passe das partidas JÁ guardadas que não têm, em um time do grupo, os 5 heróis com rota/farm.
+  // 1 chamada /matches/{id} cada, mais recentes primeiro. Resumível: as completas deixam de ser candidatas.
+  if (args.has('--incomplete')) {
+    const all = await getJson(`${WORKER}/matches?days=365`);
+    const todoAll = (all.matches || []).filter(incomplete);
+    const todo = todoAll.slice(0, MAX_MATCHES);
+    console.log(`Incompletas no D1: ${todoAll.length} partidas (nesta execução: ${todo.length}, 1 chamada cada)`);
+    if (!args.has('--apply') || DRY) {
+      console.log('DRY-RUN: nenhuma chamada ao OpenDota e nenhum POST. Use --apply para completar.');
       return;
     }
-    let done = 0, matched = 0, strangerRows = 0, batch = [];
+    let done = 0, sent = 0, batch = [];
     const flush = async () => {
       if (!batch.length) return;
       const res = await fetch(`${WORKER}/matches`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ matches: batch })
       });
-      const body = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(`POST /matches falhou: HTTP ${res.status} ${JSON.stringify(body)}`);
-      strangerRows += body.strangers || 0;
-      console.log(`  lote: +${body.saved || 0} partidas, +${body.strangers || 0} estranhos (total ${strangerRows})`);
+      if (!res.ok) throw new Error(`POST /matches falhou: HTTP ${res.status}`);
+      sent += batch.length;
       batch = [];
     };
-    for (let i = 0; i < todo.length; i++) {
-      const id = todo[i].match_id;
-      const detail = await getJson(`${OPENDOTA}/matches/${id}`).catch(() => null);
-      if (detail) {
-        const shaped = reshape(detail, groupAccounts);
-        if (shaped) { batch.push(shaped); matched++; }
-      }
-      if (batch.length >= BATCH) await flush();
-      done++;
-      if (done % 25 === 0) console.log(`  ${done}/${todo.length} detalhadas`);
+    for (const stored of todo) {
+      const res = await fetch(`${OPENDOTA}/matches/${stored.match_id}`, { headers: { 'User-Agent': UA } });
+      if (res.status === 429) { console.warn('429: cota atingida. Rode de novo mais tarde.'); break; }
+      if (res.ok) {
+        const shaped = reshape(await res.json(), groupAccounts);
+        if (shaped) batch.push(shaped);
+      } else console.warn(`  partida ${stored.match_id}: HTTP ${res.status}`);
+      if (batch.length >= 20) await flush();
+      if (++done % 25 === 0) console.log(`  ${done}/${todo.length}`);
+      const left = res.headers.get('x-rate-limit-remaining-day');
+      if (left != null && Number(left) < QUOTA_FLOOR) { console.warn(`Restam ${left} chamadas hoje: parando.`); break; }
       await sleep(THROTTLE_MS);
     }
     await flush();
-    console.log(`\n[--no-strangers] Concluído: ${matched} partidas detalhadas, ${strangerRows} linhas de estranho enviadas.`);
+    console.log(`Concluído: ${done} consultadas, ${sent} enviadas.`);
     return;
   }
 
@@ -260,4 +275,6 @@ async function main() {
   console.log(`\nConcluído: ${sentMatches} partidas e ${sentPlayers} linhas de jogador + ${sentStrangers} linhas de estranho enviadas.`);
 }
 
-main().catch(e => { console.error('Falhou:', e); process.exit(1); });
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  main().catch(e => { console.error('Falhou:', e); process.exit(1); });
+}

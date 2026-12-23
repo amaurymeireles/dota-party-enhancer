@@ -127,6 +127,8 @@ A tela **Análise de Partidas** lista as partidas ranqueadas dos últimos 14 dia
 
 O Worker guarda tudo no D1 em duas tabelas criadas automaticamente: `review_matches` (Match Id, início, time vencedor, nível médio) e `review_players` (Match Id, ID da conta, lado, herói usado e posição 1–5, pelo OpenDota; as colunas são adicionadas sozinhas em bancos antigos). Partidas com mais de 14 dias são apagadas a cada envio (a Valve guarda os replays por cerca de 2 semanas, e sem replay não há relatório completo). Nome e avatar não são guardados: vêm dos perfis já cadastrados no app. `GET /reviews` devolve a lista. Os Match Ids ficam como número puro para serem reaproveitados em ferramentas de análise de partidas.
 
+Os cards sempre mostram 5 vagas em cada time em que o grupo jogou. Jogadores do grupo aparecem com nome e foto; os demais como "Aleatório" (nenhuma conta ou nome deles é guardado, só herói, lado e rota/farm). Sem posição informada, ela é estimada pela rota e pelo farm e marcada com `≈`. Os retratos ficam no repositório (`img/heroes/`), então não dependem do OpenDota; para atualizá-los quando sair herói novo: `node worker/scripts/update-heroes.mjs` (macOS).
+
 ### Relatório por jogador (dota2.ai)
 
 O botão **Relatório** de cada partida abre a análise de cada jogador do grupo feita pelo [dota2.ai](https://dota2.ai/) ([código aberto](https://github.com/qianhaoq/dota2.ai), licença PolyForm Noncommercial: uso pessoal e sem fins comerciais). O dota2.ai baixa o replay da partida, analisa e escreve, por herói, um resumo, o que foi bem, o que mudar (com tempos e números do replay) e um foco para a próxima partida. Os textos vêm em inglês.
@@ -205,6 +207,8 @@ O script [`worker/scripts/backfill-matches.mjs`](worker/scripts/backfill-matches
 node worker/scripts/backfill-matches.mjs              # 60 dias
 node worker/scripts/backfill-matches.mjs --days 30    # janela customizada
 node worker/scripts/backfill-matches.mjs --dry-run    # só mostra o plano, não envia
+node worker/scripts/backfill-matches.mjs --incomplete                     # conta as partidas guardadas sem os 5 heróis
+node worker/scripts/backfill-matches.mjs --incomplete --apply --max 400   # completa (1 chamada por partida; para com folga na cota)
 ```
 
 Custo OpenDota: 1 chamada `/players/{id}/matches` por conta + 1 chamada `/matches/{id}` por partida nova. O ritmo de ~1 chamada por segundo respeita o limite de 60/min; 429 são aguardados e repetidos. As estatísticas completas (GPM, XPM, last hits, etc.) só existem quando o replay já foi analisado (`has_parsed = 1`); o restante é enriquecido depois.

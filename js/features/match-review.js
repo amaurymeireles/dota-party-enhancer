@@ -21,11 +21,11 @@ function rvMerge(...lists){
     const o=by.get(m[0]);
     if(!o){by.set(m[0],[m[0],m[1],m[2],m[3]??null,m[4].map(p=>p.slice())]);continue}
     if(o[3]==null&&m[3]!=null) o[3]=m[3];
-    for(const p of m[4]){const x=o[4].find(x=>x[0]===p[0]); if(!x) o[4].push(p.slice()); else{if(x[2]==null&&p[2]!=null) x[2]=p[2]; if(x[3]==null&&p[3]!=null) x[3]=p[3]; if(x[4]==null&&p[4]!=null) x[4]=p[4]}}
+    for(const p of m[4]){const x=o[4].find(x=>x[0]===p[0]); if(!x) o[4].push(p.slice()); else{if(x[2]==null&&p[2]!=null) x[2]=p[2]; if(x[3]==null&&p[3]!=null) x[3]=p[3]; if(x[4]==null&&p[4]!=null) x[4]=p[4]; if(x[5]==null&&p[5]!=null) x[5]=p[5]}}
   }
   // Descarta slots de fora (id negativo) que duplicam um jogador do grupo OU outro estranho no mesmo
   // (lado,slot): uma partida renderiza no máximo UMA entrada por slot, preferindo o jogador do grupo
-  // (account>0). [PR 4d fix] O filtro antigo por herói+lado não pega clones com herói diferente no mesmo
+  // (account>0). O 6º elemento é a posição estimada (rota e farm), separada da real para nunca ser gravada como real. [PR 4d fix] O filtro antigo por herói+lado não pega clones com herói diferente no mesmo
   // slot; agora comparamos o player_slot (5º elemento) que rvTupleFromD1/rvRawToTuple passam a guardar.
   for(const o of by.values())
     o[4]=o[4].filter((p,ix)=>{
@@ -109,39 +109,39 @@ function rvSkeleton(){
   return `<div class="rvday">${SK('70px',16)}</div><div class="rvg">`+Array.from({length:5},()=>`<div class="rvc" aria-hidden="true"><div class="cr">${SK('76px',22,999)}${SK('110px',14)}</div><div class="rvp">${tile.repeat(5)}</div><div class="dt">${SK('48px',16)}${SK('60px',12)}</div><div class="avg">${SK('110px',34,8)}</div><div class="act">${SK('118px',38,12)}</div></div>`).join('')+'</div>';
 }
 // Avatar do jogador com o ícone do herói que ele usou logo abaixo.
-function rvHeroHTML(h){
-  if(h==null) return `<i class="hx nd" title="${t('Herói ainda não buscado. Clique em Atualizar.')}">?</i>`;
-  const n=HEROES.names&&HEROES.names[h];
-  if(!n) return HEROES.names||HEROES.failed?`<i class="hx nd" title="${t('Herói desconhecido')}">?</i>`:SK('34px',20,5);
+function rvHeroHTML(h,missing='Herói ainda não buscado. Clique em Atualizar.'){
+  if(h==null) return `<i class="hx nd" title="${t(missing)}">?</i>`;
+  const n=HEROES.names[h];
+  if(!n){askNewHeroes(); return `<i class="hx nd" title="${t('Herói desconhecido')}">?</i>`}
   return `<img class="hx" src="${heroIcon(n[0])}" alt="${esc(n[1])}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('i'),{className:'hx nd',textContent:'?',title:this.alt}))">`;
 }
 // Ícone genérico de perfil para quem jogou no time do grupo sem ser do grupo.
 const RV_USER='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8.5" r="4"/><path d="M4 20.5c.6-4 3.9-6.5 8-6.5s7.4 2.5 8 6.5z"/></svg>';
-// Quem aparece no card: os jogadores do grupo e, nos times em que o grupo jogou, quem é de fora (com o herói).
-// Partida analisada (alguma posição conhecida): ordena por posição, 1 a 5 (em partidas divididas, primeiro o lado do primeiro
-// jogador do grupo). Sem posição nenhuma, mantém a ordem em que os jogadores foram guardados.
-// [PR 4d fix] Passo defensivo final: colapsa entradas com o mesmo (lado,slot) para UMA, preferindo o jogador do grupo.
+// Quem aparece no card: sempre 5 vagas em cada time em que o grupo jogou. Jogadores do grupo com nome e foto; os demais
+// anônimos ("Aleatório"), com o herói quando ele foi registrado; vaga sem registro fica com "?" (nunca some).
+// Ordem por posição, 1 a 5 (real ou estimada; em partidas divididas, primeiro o lado do primeiro jogador do grupo).
+// Uma entrada por slot, preferindo o jogador do grupo.
+const rvPos=p=>p[3]??p[5]??null;
 function rvLineup(m,accs){
   const sides=new Set(m[4].filter(p=>accs.has(p[0])).map(p=>p[1]));
-  const list=m[4].filter(p=>accs.has(p[0])||(p[0]<0&&sides.has(p[1])));
-  const dedup=[]; const seen=new Set();
+  const list=m[4].filter(p=>sides.has(p[1])).sort((a,b)=>!accs.has(a[0])-!accs.has(b[0]));
+  const seen=new Set(), out=[];
   for(const p of list){
-    const key=p[0]>0?p[4]:-p[0]; // grupo: slot do 5º elem; estranho: -id já é o slot
-    const k=p[0]>0||!Number.isInteger(key)?`${p[1]}:${p[0]}`:`${p[1]}:${key}`;
-    if(seen.has(k)) continue;   // mantém a primeira (grupo vem antes dos estranhos)
-    seen.add(k); dedup.push(p);
+    const k=Number.isInteger(p[4])?`s${p[4]}`:`a${p[0]}`;
+    if(seen.has(k)) continue;
+    seen.add(k); out.push(p);
   }
-  if(!dedup.some(p=>p[3]!=null)) return dedup;
-  const first=dedup.find(p=>accs.has(p[0]))[1];
-  return dedup.map((p,i)=>({p,i})).sort((a,b)=>(a.p[1]!==first)-(b.p[1]!==first)||(a.p[3]??9)-(b.p[3]??9)||a.i-b.i).map(x=>x.p);
+  for(const side of sides) for(let n=out.filter(p=>p[1]===side).length;n<5;n++) out.push([null,side,null,null,null,null]);
+  const first=out.find(p=>accs.has(p[0]))?.[1];
+  return out.map((p,i)=>({p,i})).sort((a,b)=>(a.p[1]!==first)-(b.p[1]!==first)||(rvPos(a.p)??(a.p[0]==null?10:9))-(rvPos(b.p)??(b.p[0]==null?10:9))||a.i-b.i).map(x=>x.p);
 }
 function rvCard({m,who,r,sel},accs){
   const [id,start,,avg]=m;
   const nm=x=>x.a.persona||x.p.name;
   // uma tile por jogador (grupo ou estranho) — mesmo desenho de antes, só que por lado.
-  const tile=([acc,,h,pos])=>{const x=accs.get(acc), hn=h!=null&&HEROES.names&&HEROES.names[h]?HEROES.names[h][1]:'';
-    const c=pos!=null?` style="--c:var(--p${pos})"`:'', pl=pos!=null?`Pos ${pos} · ${POS[pos]}`:t('Posição desconhecida'), pp=pos!=null?`<span class="rvpos" title="${esc(pl)}" aria-label="${esc(pl)}">${POS_SVG[pos]}<b>${pos}</b></span>`:'';
-    if(!x) return `<div class="rvpl ext${sel?' dim':''}"${c} title="${esc(t('Jogador de fora do grupo')+(hn?' · '+hn:'')+' · '+pl)}"><div class="rvph">${rvHeroHTML(h)}${pp}</div><div class="rvwho"><i class="av" role="img" aria-label="${esc(t('Jogador de fora do grupo')+' · '+pl)}">${RV_USER}</i><span class="rvnm">${t('Aleatório')}</span></div></div>`;
+  const tile=q=>{const [acc,,h]=q, pos=rvPos(q), est=q[3]==null&&pos!=null, x=accs.get(acc), hn=h!=null&&HEROES.names[h]?HEROES.names[h][1]:'';
+    const c=pos!=null?` style="--c:var(--p${pos})"`:'', pl=pos!=null?`Pos ${pos} · ${POS[pos]}${est?' '+t('(estimada pela rota e pelo farm)'):''}`:t('Posição desconhecida'), pp=pos!=null?`<span class="rvpos${est?' est':''}" title="${esc(pl)}" aria-label="${esc(pl)}">${POS_SVG[pos]}<b>${est?'≈':''}${pos}</b></span>`:'';
+    if(!x) return `<div class="rvpl ext${sel?' dim':''}"${c} title="${esc(t('Jogador de fora do grupo')+(hn?' · '+hn:'')+' · '+pl)}"><div class="rvph">${rvHeroHTML(h,'Herói não registrado nesta partida.')}${pp}</div><div class="rvwho"><i class="av" role="img" aria-label="${esc(t('Jogador de fora do grupo')+' · '+pl)}">${RV_USER}</i><span class="rvnm">${t('Aleatório')}</span></div></div>`;
     return `<div class="rvpl${sel&&!sel.has(acc)?' dim':''}"${c} title="${esc(x.p.name+(x.a.persona&&x.a.persona!==x.p.name?` (${x.a.persona})`:'')+(hn?' · '+hn:'')+' · '+pl)}"><div class="rvph">${rvHeroHTML(h)}${pp}</div><div class="rvwho">${x.a.avatar?`<img class="av" src="${esc(x.a.avatar)}" alt="${esc(nm(x)+' · '+pl)}" loading="lazy">`:`<i class="av" role="img" aria-label="${esc(nm(x)+' · '+pl)}">${esc(nm(x).slice(0,1).toUpperCase())}</i>`}<span class="rvnm">${esc(nm(x))}</span></div></div>`};
   // [PR 4e fix] Layout à prova de 6º tile: separa por lado e limita a 5 tiles por lado.
   // rvLineup já dedupa por (lado,slot); mesmo assim, um lado nunca pode renderizar mais de 5
@@ -229,31 +229,21 @@ function renderReview(){
 $('rvRows').addEventListener('click',e=>{if(e.target.closest('[data-rv-more]'))loadMoreReview()});
 // Reshape de uma resposta do GET /matches (D1) para o formato interno da tela:
 //   x.m = [match_id, start_time, radiant_win(0/1), average_rank|null, players[], has_parsed(0/1)]
-//   who player = [account_id, side(0/1), hero_id|null, pos|null]
-// O D1 guarda só contas do grupo; quando houver chave `strangers` (PR 4c) também entram no time,
-// sem badge de posição (pos null). Lado pelo CÓDIGO: player_slot < 128 => Radiante = 1.
+// O D1 guarda conta só do grupo; quem é de fora vem em `strangers` (slot, herói, posição), sem identidade,
+// e entra com um id negativo de -1 a -10 pela vaga. Lado: player_slot < 128 => Radiante = 1.
+const rvExtId=slot=>-(slot<128?slot+1:slot-122);
 function rvTupleFromD1(j){
   return (j&&Array.isArray(j.matches)?j.matches:[]).map(me=>{
-    // who player = [account_id, side(0/1), hero_id|null, pos|null, player_slot]. Guardamos o slot
-    // (PR 4d fix) para dedup por (lado,slot), não por herói: uma partida tem no máximo UMA entrada por slot.
-    const who=(me.players||[]).map(p=>[
-      p.account_id,
-      Number.isInteger(p.player_slot)?(p.player_slot<128?1:0):0,
-      Number.isInteger(p.hero_id)&&p.hero_id>0?p.hero_id:null,
-      Number.isInteger(p.pos)&&p.pos>=1&&p.pos<=5?p.pos:null,
-      Number.isInteger(p.player_slot)?p.player_slot:null
-    ]);
-    // Slots já ocupados por jogadores do grupo + estranhos já adicionados (para dedup por slot).
-    const groupSlots=new Set(who.map(p=>p[4]).filter(Number.isInteger));
-    // PR 4c/4d defensivo: estranhos entram como slot negativo sem posição. Um estranho cujo slot já
-    // está ocupado por um jogador do grupo (ou por outro estranho) NÃO pode duplicar a mesma entrada
-    // (o clone pode trazer herói diferente no mesmo slot, antes iledível pelo filtro de herói+lado).
-    if(Array.isArray(me.strangers)) for(const s of me.strangers){
-      if(!Number.isInteger(s.player_slot)||groupSlots.has(s.player_slot)) continue;
-      const side=s.player_slot<128?1:0;
-      const h=Number.isInteger(s.hero_id)&&s.hero_id>0?s.hero_id:null;
-      who.push([-s.player_slot,side,h,null,s.player_slot]);
-      groupSlots.add(s.player_slot);
+    // who player = [account_id, side(0/1), hero_id|null, pos|null, player_slot, pos estimada|null]. O slot serve
+    // para uma só entrada por vaga da partida (grupo tem prioridade sobre o estranho no mesmo slot).
+    const posOk=v=>Number.isInteger(v)&&v>=1&&v<=5?v:null, slotOk=v=>Number.isInteger(v)?v:null;
+    const heroOk=v=>Number.isInteger(v)&&v>0?v:null;
+    const who=(me.players||[]).map(p=>[p.account_id,slotOk(p.player_slot)!=null&&p.player_slot<128?1:0,heroOk(p.hero_id),posOk(p.pos),slotOk(p.player_slot),posOk(p.pos_est)]);
+    const slots=new Set(who.map(p=>p[4]).filter(Number.isInteger));
+    for(const x of me.strangers||[]){
+      if(!Number.isInteger(x.player_slot)||slots.has(x.player_slot)) continue;
+      who.push([rvExtId(x.player_slot),x.player_slot<128?1:0,heroOk(x.hero_id),posOk(x.pos),x.player_slot,posOk(x.pos_est)]);
+      slots.add(x.player_slot);
     }
     // Auto-checagem de lado (dev apenas): o resultado (rvRes) compara who[][1] com m[2]=radiant_win.
     // Se a convenção player_slot<128=>Radiante=1 estiver invertida, todo resultado fica errado; este warn
@@ -265,24 +255,30 @@ function rvTupleFromD1(j){
       me.has_parsed===1?1:0];
   });
 }
-// Partida nova descoberta na lista do OpenDota (fora do D1) -> tupla interna p/ exibir já.
-// Próprio jogador do grupo num slot positivo; slot guardado como 5º elemento para dedup por (lado,slot).
+// Partida descoberta na lista do OpenDota -> tupla interna p/ exibir já (grupo e, sem identidade, os demais).
 function rvRawToTuple(m,acc){
+  const {players,strangers}=listRoster(m,acc,rvAccounts()), side=slot=>slot<128?1:0, slot=v=>Number.isInteger(v)?v:null;
   return [m.match_id,m.start_time,m.radiant_win?1:0,
     Number.isInteger(m.average_rank)&&m.average_rank>=10?m.average_rank:null,
-    [[acc,m.player_slot<128?1:0,Number.isInteger(m.hero_id)&&m.hero_id>0?m.hero_id:null,null,Number.isInteger(m.player_slot)?m.player_slot:null]],0];
+    [...players.map(p=>[p.account_id,side(p.player_slot),p.hero_id,null,slot(p.player_slot),null]),
+     ...strangers.map(x=>[rvExtId(x.player_slot),x.side,x.hero_id,null,x.player_slot,null])],0];
 }
-// Partida nova -> contrato do POST /matches (valores ausentes como null, nunca 0).
+// Partida -> contrato do POST /matches (valores ausentes como null, nunca 0).
 function rvRawToContract(m,acc){
+  const {players,strangers}=listRoster(m,acc,rvAccounts());
   return {match_id:m.match_id,start_time:m.start_time,duration:null,radiant_win:m.radiant_win?1:0,lobby_type:null,
     average_rank:Number.isInteger(m.average_rank)&&m.average_rank>=10?m.average_rank:null,
     radiant_score:null,dire_score:null,has_parsed:0,patch:null,
-    players:[{account_id:acc,player_slot:m.player_slot,
-      hero_id:Number.isInteger(m.hero_id)&&m.hero_id>0?m.hero_id:null,
+    players:players.map(p=>({...p,
       lane_role:null,is_roaming:null,pos:null,kills:null,deaths:null,assists:null,
       gold_per_min:null,xp_per_min:null,last_hits:null,denies:null,hero_damage:null,
       tower_damage:null,hero_healing:null,net_worth:null,obs_placed:null,sen_placed:null,
-      camps_stacked:null,stuns:null,teamfight_participation:null}]};
+      camps_stacked:null,stuns:null,teamfight_participation:null})),
+    strangers};
+}
+// Partida já guardada em que algum time do grupo não tem os 5 heróis.
+function rvIncomplete(tuple){
+  return !!tuple&&rvLineup(tuple,rvAccounts()).some(p=>p[2]==null);
 }
 // PR 3 — enriquecimento: reenvia um detalhe /matches/{id} já baixado para o POST /matches, sem chamada
 // extra além da busca acima (option (b): refresh-time, limitada a partidas recentes não analisadas).
@@ -317,7 +313,8 @@ async function rvEnrichMatchDetail(d){
     if(!Number.isInteger(x.player_slot)||x.player_slot<0||x.player_slot>255) continue;
     const h=Number.isInteger(x.hero_id)&&x.hero_id>0?x.hero_id:null;
     if(!h) continue;
-    match.strangers.push({match_id:d.match_id,player_slot:x.player_slot,hero_id:h,side:x.player_slot<128?1:0});
+    match.strangers.push({match_id:d.match_id,player_slot:x.player_slot,hero_id:h,side:x.player_slot<128?1:0,
+      lane_role:num(x.lane_role),is_roaming:x.is_roaming==null?null:Number(!!x.is_roaming),gold_per_min:num(x.gold_per_min),last_hits:num(x.last_hits),pos:okPos(x.position_est)});
   }
   if(!match.players.length&&!match.strangers.length) return;
   try{const t0=performance.now(); let r,j;
@@ -396,14 +393,17 @@ async function refreshReviews(){
     // lista. Partidas que já estão no D1 E já foram analisadas NÃO são rebuscadas nem re-disparadas.
     const knownD1=new Set((rv.remote||[]).map(m=>m[0]));
     const knownParsed=rv.parsed;
-    const newRaw=[], parseTuples=[], fails=[]; let k=0;
-    const parseSeen=new Set();
+    const newRaw=[], fillRaw=[], parseTuples=[], fails=[]; let k=0;
+    const parseSeen=new Set(), filled=new Set();
+    const byId=new Map((rv.remote||[]).map(m=>[m[0],m]));
     for(const acc of accs){
       say(t('Buscando partidas no OpenDota: conta {i} de {n}…',{i:++k,n:accs.length}));
       try{
-        const list=await api(`/players/${acc}/matches`,{date:RV_DAYS,lobby_type:7,project:['match_id','start_time','radiant_win','player_slot','average_rank','hero_id']});
+        const list=await api(`/players/${acc}/matches`,{date:RV_DAYS,lobby_type:7,project:['match_id','start_time','radiant_win','player_slot','average_rank','hero_id','heroes']});
         for(const m of list||[]){
           if(!m.match_id||!(m.start_time>=rvCut())||m.radiant_win==null) continue;
+          // guardada sem os 5 heróis: a própria lista já traz os 10, então completa sem chamada extra
+          if(!filled.has(m.match_id)&&m.heroes&&rvIncomplete(byId.get(m.match_id))){filled.add(m.match_id);fillRaw.push({m,acc})}
           if(knownParsed.has(m.match_id)) continue; // já analisada no D1: pula
           if(knownD1.has(m.match_id)){
             // está no D1 mas ainda não analisada: só precisa do trigger de análise
@@ -420,8 +420,8 @@ async function refreshReviews(){
 
     let saveErr='';
     // Insere partidas novas no histórico compartilhado (/matches), em lotes de até 100.
-    if(newRaw.length&&!rv.old){
-      const insertBody=newRaw.map(({m,acc})=>rvRawToContract(m,acc));
+    if((newRaw.length||fillRaw.length)&&!rv.old){
+      const insertBody=[...newRaw,...fillRaw].map(({m,acc})=>rvRawToContract(m,acc));
       try{const t0=performance.now(); let r,j;
         for(let i=0;i<insertBody.length;i+=100){
           try{r=await fetch(WORKER+'/matches',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({matches:insertBody.slice(i,i+100)})});j=await r.json().catch(()=>({}))}finally{callDone(performance.now()-t0)}

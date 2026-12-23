@@ -94,6 +94,10 @@ export async function initializeTables(env, usage) {
     'CREATE TABLE IF NOT EXISTS match_strangers (' +
     'match_id INTEGER NOT NULL, player_slot INTEGER NOT NULL, hero_id INTEGER NOT NULL, ' +
     'side INTEGER NOT NULL, PRIMARY KEY (match_id, player_slot))');
+  // Rota e farm dos estranhos, para estimar a posição no card. Continuam sem conta nem nome.
+  for (const column of ['lane_role', 'is_roaming', 'gold_per_min', 'last_hits', 'pos']) {
+    await ensureColumn(env, usage, 'match_strangers', column, `${column} INTEGER`);
+  }
   await executeQuery(env, usage, 'CREATE INDEX IF NOT EXISTS match_strangers_match ON match_strangers (match_id)');
   await executeQuery(env, usage,
     'CREATE TABLE IF NOT EXISTS player_ratings (' +

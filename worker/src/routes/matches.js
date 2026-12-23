@@ -37,6 +37,7 @@
 
 import { jsonResponse } from '../infrastructure/cors.js';
 import { executeQuery, initializeTables } from '../infrastructure/database.js';
+import { estimatePositions } from '../lib/positions.js';
 
 const MATCHES_RETENTION_DAYS = 365;
 // Limite de partidas por POST /matches. Fica baixo de propósito: cada partida leva até
@@ -128,7 +129,11 @@ function coerceMatch(match, cutoffTimestamp, now) {
     const playerSlot = s?.player_slot, heroId = s?.hero_id, side = s?.side;
     if (s == null || s.account_id != null) continue; // item de estranho não pode carregar account_id
     if (!isIntegerInRange(playerSlot, 0, 255) || !isIntegerInRange(heroId, 1, 1e6) || !(side === 0 || side === 1)) continue;
-    strangers.push({ match_id: matchId, player_slot: playerSlot, hero_id: heroId, side });
+    strangers.push({
+      match_id: matchId, player_slot: playerSlot, hero_id: heroId, side,
+      lane_role: optInt(s.lane_role, 0, 255), is_roaming: optInt(s.is_roaming, 0, 1),
+      gold_per_min: optInt(s.gold_per_min, 0, 1e6), last_hits: optInt(s.last_hits, 0, 1e6), pos: optInt(s.pos, 1, 5)
+    });
   }
 
   return { match: matchRow, players, strangers };
@@ -178,16 +183,18 @@ function playerStatsFromRow(row) {
   };
 }
 
-// Linha de estranho (PR 4c) -> objeto de resposta. SÓ match_id+slot+herói+lado; nunca account_id.
+// Linha de estranho (PR 4c) -> objeto de resposta. Slot, herói, lado e os dados de rota/farm; nunca account_id.
 function strangerFromRow(row) {
-  return { player_slot: row.player_slot, hero_id: row.hero_id, side: row.side };
+  return { player_slot: row.player_slot, hero_id: row.hero_id, side: row.side,
+    lane_role: row.lane_role ?? null, is_roaming: row.is_roaming ?? null,
+    gold_per_min: row.gold_per_min ?? null, last_hits: row.last_hits ?? null, pos: row.pos ?? null };
 }
 // Anexa os estranhos das partidas já montadas (uma query acessória por página/lista).
 async function attachStrangers(env, usage, output, matchMap) {
   if (!matchMap.size) return;
   const ids = [...matchMap.keys()];
   const sRows = await executeQuery(env, usage,
-    'SELECT match_id, player_slot, hero_id, side FROM match_strangers ' +
+    'SELECT match_id, player_slot, hero_id, side, lane_role, is_roaming, gold_per_min, last_hits, pos FROM match_strangers ' +
     'WHERE match_id IN (SELECT value FROM json_each(?))',
     JSON.stringify(ids)
   );
@@ -297,13 +304,20 @@ export async function handleMatchRequests(request, env, url, usage) {
       // PR 4c — upsert de estranhos: só match_id + slot + herói + lado. Sem account_id (privacidade).
       // hero_id usa COALESCE defensivo; side acompanha o payload (não é rebaixado com null).
       await executeQuery(env, usage,
-        `INSERT INTO match_strangers (match_id, player_slot, hero_id, side) ` +
+        `INSERT INTO match_strangers (match_id, player_slot, hero_id, side, lane_role, is_roaming, gold_per_min, last_hits, pos) ` +
         `SELECT json_extract(value, '$.match_id'), json_extract(value, '$.player_slot'), ` +
-        `json_extract(value, '$.hero_id'), json_extract(value, '$.side') ` +
+        `json_extract(value, '$.hero_id'), json_extract(value, '$.side'), ` +
+        `json_extract(value, '$.lane_role'), json_extract(value, '$.is_roaming'), ` +
+        `json_extract(value, '$.gold_per_min'), json_extract(value, '$.last_hits'), json_extract(value, '$.pos') ` +
         `FROM json_each(?) WHERE true ` +
         `ON CONFLICT(match_id, player_slot) DO UPDATE SET ` +
         `hero_id = COALESCE(excluded.hero_id, match_strangers.hero_id), ` +
-        `side = excluded.side`,
+        `side = excluded.side, ` +
+        `lane_role = COALESCE(excluded.lane_role, match_strangers.lane_role), ` +
+        `is_roaming = COALESCE(excluded.is_roaming, match_strangers.is_roaming), ` +
+        `gold_per_min = COALESCE(excluded.gold_per_min, match_strangers.gold_per_min), ` +
+        `last_hits = COALESCE(excluded.last_hits, match_strangers.last_hits), ` +
+        `pos = COALESCE(excluded.pos, match_strangers.pos)`,
         JSON.stringify(strangersData)
       );
     }
@@ -392,6 +406,16 @@ export async function handleMatchRequests(request, env, url, usage) {
 
     // PR 4c: anexar os estranhos das partidas desta lista (query acessória).
     await attachStrangers(env, usage, output, matchMap);
+    // Posição estimada (pos_est) para os cards, com o mesmo critério das notas. Só na resposta paginada (a da tela).
+    if (output.length) {
+      const accounts = [...new Set(rows.map(r => r.account_id))];
+      const history = await executeQuery(env, usage,
+        'SELECT account_id, pos FROM match_player_stats WHERE pos IS NOT NULL ' +
+        'AND account_id IN (SELECT value FROM json_each(?)) AND match_id NOT IN (SELECT value FROM json_each(?))',
+        JSON.stringify(accounts), JSON.stringify(pageIds)
+      );
+      estimatePositions(output, history);
+    }
     const hasMore = offset + output.length < total;
     return jsonResponse({ now: Date.now(), days, limit, offset, total, has_more: hasMore, matches: output });
   }
