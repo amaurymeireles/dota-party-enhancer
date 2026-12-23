@@ -7,6 +7,12 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.49.8] - 2026-12-22
+
+### Correções
+
+- **App quebrado por ordem de carregamento dos scripts:** a versão 2.49.7 injetava os scripts locais com `document.createElement('script')`, que são **async por padrão** — carregavam/executavam em paralelo e fora de ordem, deixando `js/app.js` rodar antes das dependências (`config.js`/`i18n.js`/`dom.js`) e o app **não inicializar** (erro de referência; telas em branco). A injeção agora marca `s.async = false` em cada script, então o navegador os executa **na ordem de inserção** (i18n → config → dom → model → app → router → features → app.js), como os `<script>` estáticos de antes. O `?v=` do cache-busting continua (fonte única `window.APP_V`) — só o mecanismo de carregamento foi corrigido. O teste `test/cache-busting-version.mjs` agora também falha se o loader perder o `async=false` (ordem não garantida), além de checar as versões/cache.
+
 ## [2.49.7] - 2026-12-22
 
 ### Correções

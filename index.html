@@ -8,7 +8,7 @@
 /* Cache-busting robusto (PR cache-busting-version): a versão dos assets locais é fonte única
    (window.APP_V) e é aplicada no carregamento — nada fica preso num ?v= antigo (como o ?v=2.49.1
    de antes), que deixou browsers com cópia em cache mesmo após releases novas. */
-window.APP_V = '2.49.7';
+window.APP_V = '2.49.8';
 (function () {
   var v = window.APP_V;
   var css = document.createElement('link');
@@ -281,13 +281,19 @@ window.APP_V = '2.49.7';
 <!-- Cache-busting: cada asset local ganha ?v=<window.APP_V> (fonte única definida no <head>), na
      ordem de dependência. Assim o query nunca diverge da versão do app e browsers antigos (que
      tinham copiado ?v=2.49.1) re-fetcham a versão nova. -->
+<!-- REGRESSION FIX (v2.49.8): scripts injetados dinamicamente são async por padrão e rodariam fora
+     de ordem (í app.js antes das dependências). s.async=false coloca cada um na fila in-order —
+     executam na ordem de inserção, como os <script> estáticos parser-blocking de antes. -->
 <script>
 (function () {
   var v = window.APP_V;
   ['js/core/i18n.js','js/core/config.js','js/core/dom.js','js/core/model.js','js/core/app.js','js/core/router.js',
    'js/features/roles.js','js/features/players.js','js/features/match-review.js','js/features/usage.js','js/features/draft.js',
    'js/app.js'].forEach(function (p) {
-    var s = document.createElement('script'); s.src = p + '?v=' + v; document.body.appendChild(s);
+    var s = document.createElement('script');
+    s.async = false; // garante execução EM ORDEM de inserção (i18n -> ... -> app.js)
+    s.src = p + '?v=' + v;
+    document.body.appendChild(s);
   });
 })();
 </script>
