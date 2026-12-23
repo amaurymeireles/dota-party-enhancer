@@ -7,6 +7,16 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.53.0] - 2026-12-23
+
+### Análise de Partidas
+- Os retratos dos heróis agora vêm junto com o app: aparecem mesmo quando o OpenDota está no limite.
+- Cada card mostra sempre os 5 heróis do time do grupo. Quem é de fora aparece como "Aleatório", sem nome nem conta; vaga sem herói registrado fica com "?".
+- Sem posição informada, o card estima pela rota e pelo farm e marca com "≈".
+- Corrigido: o jogador de fora na primeira vaga do Radiant sumia do card.
+- Corrigido: no celular, os 5 heróis agora cabem no card sem cortar.
+- O botão Atualizar passa a completar os heróis que faltam com a mesma lista que já buscava, sem chamadas a mais.
+
 ## [2.52.0] - 2026-12-23
 
 ### Ajustes na nota

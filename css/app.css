@@ -590,6 +590,7 @@ input[type=range]{padding:0;min-height:28px;accent-color:var(--red);border:0;bac
 .rvc .rvph>.sk{width:100%!important;height:100%!important}
 .rvc .rvpos{position:absolute;left:-5px;top:-5px;width:24px;height:24px;border-radius:7px;display:grid;place-items:center;color:#fff;background:color-mix(in srgb,var(--c) 24%,var(--panel));box-shadow:0 0 0 2px var(--panel),0 2px 6px rgba(0,0,0,.4)}
 .rvc .rvpos svg{width:15px;height:15px;color:var(--c)}
+.rvc .rvpos.est{outline:1px dashed var(--c);outline-offset:-2px}
 .rvc .rvpos b{position:absolute;right:-4px;bottom:-4px;min-width:13px;height:13px;padding:0 3px;border-radius:5px;display:grid;place-items:center;font-family:var(--cond);font-size:11px;font-weight:700;line-height:1;color:#fff;background:var(--c);box-shadow:0 0 0 2px var(--panel),0 1px 3px rgba(0,0,0,.5)}
 .rvc .rvwho{display:flex;align-items:center;gap:6px;min-width:0}
 .rvc .rvpl .av{width:22px;height:22px;flex:none;border-radius:50%;object-fit:cover;background:var(--panel2);display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:700;color:var(--mute);box-shadow:0 0 0 2px var(--c,var(--line2))}
@@ -623,6 +624,7 @@ input[type=range]{padding:0;min-height:28px;accent-color:var(--red);border:0;bac
   .rvform li{width:20px;height:20px}
   .rvc{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"res dt" "pl pl" "avg act";gap:14px;padding:14px 14px 14px 18px}
   .rvc .rvp{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px 7px}
+  .rvc .rvp .rvrow{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px 7px}
   .rvc .rvpos{left:-4px;top:-4px;width:22px;height:22px;border-radius:7px}
   .rvc .rvpos svg{width:14px;height:14px}
   .rvc .rvpos b{min-width:12px;height:12px;font-size:10px}

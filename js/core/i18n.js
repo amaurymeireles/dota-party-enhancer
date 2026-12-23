@@ -255,6 +255,8 @@ dict:{
 "Herói ainda não buscado. Clique em Atualizar.": "Hero not fetched yet. Click Update.",
 "Herói desconhecido": "Unknown hero",
 "Jogador de fora do grupo": "Player outside the group",
+"Herói não registrado nesta partida.": "Hero not recorded for this match.",
+"(estimada pela rota e pelo farm)": "(estimated from lane and farm)",
 "O OpenDota não informou o rank dos jogadores desta partida.": "OpenDota did not report the ranks of the players in this match.",
 "Nível médio sem dados": "No average rank data",
 "Abrir a partida no OpenDota": "Open the match on OpenDota",

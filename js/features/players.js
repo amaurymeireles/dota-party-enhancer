@@ -728,7 +728,7 @@ let syncMatchesBusy = false;          // impede execuções simultâneas
 // Campos projetados da lista do OpenDota (mesmos de model.js FIELDS, que são válidos).
 // O account_id não precisa vir da resposta: já sabemos qual conta consultamos.
 const SYNC_MATCHES_PROJECT = ['match_id', 'start_time', 'duration', 'radiant_win', 'lobby_type',
-  'average_rank', 'player_slot', 'hero_id', 'kills', 'deaths', 'assists'];
+  'average_rank', 'player_slot', 'hero_id', 'kills', 'deaths', 'assists', 'heroes'];
 
 // Contagem total e "updated_at" mais novo das partidas guardadas (um só GET /matches).
 // Usado para medir quantas partidas são realmente novas e para a linha "última sincronização".
@@ -767,9 +767,10 @@ function matchesAccountIds(players) {
 // Reshape de uma partida da LISTA do OpenDota para o contrato do POST /matches.
 // Cada linha da lista traz as estatísticas inline de uma conta do grupo naquela partida;
 // montamos um jogador por linha (e o upsert junta as demais contas do grupo depois).
-function reshapeMatchListRecord(record, accountId) {
+function reshapeMatchListRecord(record, accountId, groupIds) {
   const radiantWin = record.radiant_win === true || record.radiant_win === 1 ? 1 : 0;
   const num = v => Number.isInteger(v) ? v : null;
+  const roster = listRoster(record, accountId, groupIds);
   return {
     match_id: record.match_id,
     start_time: record.start_time,
@@ -781,16 +782,18 @@ function reshapeMatchListRecord(record, accountId) {
     dire_score: null,
     has_parsed: 0, // a lista não traz a versão do replay; o MAX no Worker nunca rebaixa 1 → 0
     patch: null,
-    players: [{
-      account_id: accountId,
-      player_slot: num(record.player_slot),
-      hero_id: num(record.hero_id),
+    // O jogador consultado leva as estatísticas; os outros do grupo e os estranhos (sem conta) levam só o herói.
+    players: roster.players.map((p, i) => ({
+      account_id: p.account_id,
+      player_slot: num(p.player_slot),
+      hero_id: num(p.hero_id),
       lane_role: null, is_roaming: null, pos: null,
-      kills: num(record.kills), deaths: num(record.deaths), assists: num(record.assists),
+      kills: i ? null : num(record.kills), deaths: i ? null : num(record.deaths), assists: i ? null : num(record.assists),
       gold_per_min: null, xp_per_min: null, last_hits: null, denies: null,
       hero_damage: null, tower_damage: null, hero_healing: null, net_worth: null,
       obs_placed: null, sen_placed: null, camps_stacked: null, stuns: null, teamfight_participation: null
-    }]
+    })),
+    strangers: roster.strangers
   };
 }
 
@@ -866,7 +869,7 @@ async function syncMatches(accountIds) {
         continue; // conta sem resposta (sem perfil etc.) — segue para a próxima
       }
       for (const rec of Array.isArray(list) ? list : []) {
-        const shaped = reshapeMatchListRecord(rec, ids[i]);
+        const shaped = reshapeMatchListRecord(rec, ids[i], new Set(matchesAccountIds(state.players)));
         if (shaped) all.push(shaped);
       }
     }

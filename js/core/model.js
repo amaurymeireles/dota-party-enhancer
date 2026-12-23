@@ -111,13 +111,34 @@ async function fetchAccount(acc,force){
 const periodTxt=()=>{const d=state.settings.days;return !d?t('no histórico todo'):d===180?t('em 6 meses'):d%365===0?tn(d/365,'em {n} ano','em {n} anos'):t('em {n} dias',{n:d})};
 // ---------- análise (posição estimada pelas estatísticas do OpenDota) ----------
 // ---------- referências de desempenho por herói ----------
-// Lista de heróis do OpenDota (id → [slug, nome]), guardada no navegador; usada nos ícones do Match Review.
-let HEROES=load('dota-roles-heroes',{}).names?load('dota-roles-heroes',{}):{names:null};
+// Lista de heróis (id → [slug, nome]). Vem junto com o app (js/core/heroes-data.js, com os retratos em img/heroes/),
+// então os ícones não dependem do OpenDota. O Worker só é consultado se aparecer um herói mais novo que a lista.
+const HERO_SLUGS=new Set(HERO_LIST.map(h=>h[1]));
+const HERO_STATIC=Object.fromEntries(HERO_LIST.map(([id,slug,name])=>[id,[slug,name]]));
+const heroState=(at,fetched)=>{const names={...HERO_STATIC,...fetched}; return {at,ids:Object.keys(names).map(Number),names}};
+let HEROES=(c=>heroState(c.at,c.names))(load('dota-roles-heroes',{}));
 function saveHeroes(list){
   const names={}; for(const h of list) if(h&&h.id&&h.name) names[h.id]=[String(h.name).replace('npc_dota_hero_',''),h.localized_name||''];
-  HEROES={at:Date.now(),ids:list.map(h=>h.id).filter(Boolean),names}; save('dota-roles-heroes',HEROES); return HEROES;
+  HEROES=heroState(Date.now(),names); save('dota-roles-heroes',HEROES); return HEROES;
 }
-const heroIcon=slug=>`https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/${encodeURIComponent(slug)}.png`;
+let heroesAsked=false;
+function askNewHeroes(){
+  if(heroesAsked) return; heroesAsked=true;
+  workerGet('/heroes').then(list=>{if(Array.isArray(list)&&list.length>100){saveHeroes(list);renderReview()}}).catch(()=>{});
+}
+const heroIcon=slug=>HERO_SLUGS.has(slug)?`img/heroes/${slug}.jpg`:`https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/${encodeURIComponent(slug)}.png`;
+// Quem jogou, a partir de uma linha da lista /players/{id}/matches pedida com project=heroes (sem chamada extra):
+// os jogadores do grupo (com conta) e os de fora SÓ com slot, herói e lado. A conta de um estranho é descartada aqui.
+function listRoster(rec,accountId,groupIds){
+  const players=[{account_id:accountId,player_slot:rec.player_slot,hero_id:rec.hero_id>0?rec.hero_id:null}], strangers=[];
+  for(const [key,x] of Object.entries(rec.heroes||{})){
+    const slot=Number(key);
+    if(!x||!Number.isInteger(slot)||slot===rec.player_slot||!(x.hero_id>0)||x.account_id===accountId) continue;
+    if(groupIds.has(x.account_id)) players.push({account_id:x.account_id,player_slot:slot,hero_id:x.hero_id});
+    else strangers.push({player_slot:slot,hero_id:x.hero_id,side:slot<128?1:0});
+  }
+  return {players,strangers};
+}
 const BENCH_KEY='dota-roles-bench2', BENCH_TTL=30*864e5;
 let BENCH=load(BENCH_KEY,{});
 const WORKER=STEAM_PROXY.replace(/\/+$/,'');
@@ -174,9 +195,7 @@ let warming=false;
 async function warmBench(){
   if(warming) return; warming=true;
   try{
-    let heroes=load('dota-roles-heroes',null);
-    if(!heroes||Date.now()-heroes.at>BENCH_TTL){heroes=saveHeroes(await api('/heroes'))}
-    let todo=heroes.ids.filter(h=>!isFresh(h));
+    let todo=HEROES.ids.filter(h=>!isFresh(h));
     if(todo.length){await pullShared(todo);todo=todo.filter(h=>!isFresh(h))}
     // primeiro os heróis sem referência nenhuma, depois os vencidos
     todo.sort((a,b)=>hasRef(a)-hasRef(b));

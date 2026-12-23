@@ -14,11 +14,11 @@
 //   GET    /reviews                            partidas ranqueadas dos últimos 14 dias (Match Review), sem duplicar
 //   POST   /reviews                            guarda partidas buscadas pelo navegador {matches: [[match_id, início (s), radiant venceu 0/1, nível médio | null, [[account_id (ou -1 a -10 para quem é de fora do grupo), radiant 0/1, hero_id | null, posição 1-5 | null], ...]], ...]}
 //                                               (também pede ao OpenDota a análise do replay das partidas ainda não analisadas, no servidor)
-//   GET    /matches                            partidas armazenadas por janela de dias (POST/GET, retenção 365 dias; ?days=1..365, ?account_id=<32-bit>)
+//   GET    /matches                            partidas armazenadas por janela de dias (POST/GET, retenção 365 dias; ?days=1..365, ?account_id=<32-bit>; com ?limit traz pos_est, a posição estimada)
 //   POST   /matches                            guarda um lote de partidas + estatísticas do grupo {matches: [{match_id, start_time, radiant_win, players: [{account_id, player_slot, hero_id, ...}]}]}
 //   GET    /ratings                            rating híbrido calculado no Worker (skill 0-100 + win rate ajustada 65/35), filtrado pela formula_version vigente
 //   POST   /ratings/recompute                  recalcula e grava o player_ratings de todas as contas do grupo (on-demand, idempotente, re-executável)
-//   GET    /heroes                             lista de heróis no formato do navegador [{id, name:'npc_dota_hero_<slug>', localized_name}] (cache Cloudflare 86400s; o navegador não chama o OpenDota)
+//   GET    /heroes                             lista de heróis no formato do navegador [{id, name:'npc_dota_hero_<slug>', localized_name}] (lista do repositório; o OpenDota só acrescenta heróis novos)
 //   GET    /d2ai/<match>/scoreboard            placar da partida pelo dota2.ai (herói, K/D/A, GPM...) — só partidas do Match Review
 //   GET    /d2ai/<match>/status                se o replay já foi analisado pelo dota2.ai (trace) e o andamento da análise
 //   POST   /d2ai/<match>/prepare               pede ao dota2.ai para baixar e analisar o replay
