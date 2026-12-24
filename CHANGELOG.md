@@ -7,6 +7,11 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.54.3] - 2026-12-24
+
+### Alterado
+- **Assistente de Seleção escondido**, porque ninguém estava usando: saiu do menu e o botão **Escolher composição** saiu do Assistente de Funções. Links antigos abrem o Assistente de Funções. Nada foi apagado; a tela pode voltar depois.
+
 ## [2.54.2] - 2026-12-23
 
 ### Corrigido

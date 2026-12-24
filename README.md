@@ -1,6 +1,6 @@
 # Dota Tools
 
-Página única que reúne ferramentas para ajudar o grupo no Dota 2. A principal é o **Assistente de Funções** (Roles Assistant, em inglês), que sugere a melhor distribuição de posições (Pos 1 a 5) para o grupo. O app também tem o **Assistente de Seleção** (Draft Assistant), Análise de Partidas, gerenciamento de jogadores e acompanhamento de uso dos serviços.
+Página única que reúne ferramentas para ajudar o grupo no Dota 2. A principal é o **Assistente de Funções** (Roles Assistant, em inglês), que sugere a melhor distribuição de posições (Pos 1 a 5) para o grupo. O app também tem Análise de Partidas, gerenciamento de jogadores e acompanhamento de uso dos serviços.
 
 O repositório agora se chama `dota-tools` (antes `dota-roles-assistant`). O Worker continua com o nome antigo. O endereço antigo do site deixou de funcionar; use o novo.
 
@@ -89,6 +89,8 @@ Acima da lista de serviços, o rodapé mostra se o **Dota 2** está no ar. O Wor
 Cada card da composição sugerida mostra 3 heróis para o jogador naquela posição (`js/features/role-picks.js`; a pontuação fica em `js/core/picks.js`, a mesma do Assistente de Seleção). Entram o meta da faixa de rank do time (`GET /heroStats`, sem filtro por patch), o encaixe na posição, os jogos do jogador nos últimos 365 dias (`GET /players/<id>/heroes?date=365`, cache de 6 horas) e o equilíbrio do time. Heróis com 5 ou mais jogos e taxa de vitória suavizada de 47% ou mais vêm antes (os demais disputam só pela nota); o 1º de cada jogador é escolhido em conjunto e nenhum herói se repete. **A sinergia entre duplas de heróis ainda não entra.**
 
 ## Assistente de Seleção (Draft Assistant)
+
+> **Tela escondida desde a versão 2.54.3**, porque ninguém estava usando: sem item no menu, sem o botão **Escolher composição**, e `#draft` abre o Assistente de Funções. O código e as rotas do Worker continuam. Para trazer de volta, mude `DRAFT_ON` para `true` em `js/core/config.js`. A descrição abaixo vale quando a tela está ligada.
 
 Indica os melhores heróis para cada posição durante a seleção. A composição (jogador por posição) vem do botão **Escolher composição** do Assistente de Funções (segurar 1,2 s para confirmar) ou é montada à mão nos seletores de cada posição.
 
