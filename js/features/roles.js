@@ -43,13 +43,20 @@ function streakBadge(a){
 function streakTier(a){const c=STREAK[stkKey(a)];if(!c||Date.now()-c.at>=STREAK_SHOW) return '';return c.n>=STREAK_MIN?String(stkTier(c.n)):c.l>=STREAK_MIN?'l'+stkTier(c.l):''}
 async function fetchStreak(a){
   const k=stkKey(a), ranked=!!state.settings.ranked;
-  const prm={limit:STREAK_N,project:['start_time','radiant_win','player_slot']}; if(ranked) prm.lobby_type=7;
-  const list=(await api(`/players/${a.accountId}/matches`,prm)).sort((x,y)=>y.start_time-x.start_time);
+  const shared=await matchList(a.accountId,{need:STREAK_N});
+  let at=shared.at, list=shared.rows.slice(0,STREAK_N).sort((x,y)=>y.start_time-x.start_time);
   // conta a sequência a partir da partida mais recente: vitórias (n) ou derrotas (l); só uma delas passa de 0
-  const won=m=>m.radiant_win==null?null:(m.player_slot<128)===m.radiant_win, first=list.length?won(list[0]):null;
-  let s=0; if(first!=null) for(const m of list){if(won(m)!==first) break; s++}
+  const won=m=>m.radiant_win==null?null:(m.player_slot<128)===m.radiant_win;
+  const run=()=>{const first=list.length?won(list[0]):null; let s=0; if(first!=null) for(const m of list){if(won(m)!==first) break; s++} return [first,s]};
+  let [first,s]=run();
+  // poucas partidas no período e a sequência vai até o fim delas: ela pode continuar em partidas mais antigas
+  if(list.length<STREAK_N&&s===list.length){
+    const prm={limit:STREAK_N,project:['start_time','radiant_win','player_slot']}; if(ranked) prm.lobby_type=7;
+    at=Date.now(); list=(await api(`/players/${a.accountId}/matches`,prm)).sort((x,y)=>y.start_time-x.start_time);
+    [first,s]=run();
+  }
   const n=first===true?s:0, l=first===false?s:0;
-  STREAK[k]={at:Date.now(),n,l,more:s>=STREAK_N&&list.length>=STREAK_N,last:list[0]?.start_time||null,r:ranked};
+  STREAK[k]={at,n,l,more:s>=STREAK_N&&list.length>=STREAK_N,last:list[0]?.start_time||null,r:ranked};
 }
 // Busca as contas selecionadas nos cards cujo dado venceu, 2 por vez, sem passar de STREAK_N partidas cada.
 function loadStreaks(){ // contas já em consulta ('wait') ficam de fora, então chamadas seguidas não duplicam pedidos

@@ -725,11 +725,6 @@ $('addPl').onclick = () => {
 const SYNC_MATCHES_DAYS = 60;        // janela, igual à retenção das partidas
 const SYNC_MATCHES_DAILY_FLOOR = 300; // para de antemão se restarem < 300 chamadas no dia
 let syncMatchesBusy = false;          // impede execuções simultâneas
-// Campos projetados da lista do OpenDota (mesmos de model.js FIELDS, que são válidos).
-// O account_id não precisa vir da resposta: já sabemos qual conta consultamos.
-const SYNC_MATCHES_PROJECT = ['match_id', 'start_time', 'duration', 'radiant_win', 'lobby_type',
-  'average_rank', 'player_slot', 'hero_id', 'kills', 'deaths', 'assists', 'heroes'];
-
 // Contagem total e "updated_at" mais novo das partidas guardadas (um só GET /matches).
 // Usado para medir quantas partidas são realmente novas e para a linha "última sincronização".
 async function syncMatchesSummary() {
@@ -858,7 +853,10 @@ async function syncMatches(accountIds) {
       syncMatchesStatus(t('conta {i} de {n}: {acc}', { i: i + 1, n: ids.length, acc: ids[i] }));
       let list;
       try {
-        list = await api(`/players/${ids[i]}/matches`, { date: SYNC_MATCHES_DAYS, lobby_type: 7, project: SYNC_MATCHES_PROJECT });
+        // botão apertado: sempre busca de novo (e deixa a lista pronta para as outras telas)
+        const cut = Date.now() / 1000 - SYNC_MATCHES_DAYS * 86400;
+        list = (await matchList(ids[i], { days: SYNC_MATCHES_DAYS, force: true, heroes: true })).rows
+          .filter(m => m.lobby_type === 7 && m.start_time >= cut);
       } catch (error) {
         if (error && error.rate) {
           // Defesa 2 — parar em 429: aborta o restante e informa.
@@ -1018,6 +1016,7 @@ async function updatePlayerAndParse(player, messageEl, btn) {
       if (!r.ok) { if (r.status === 429) { rateBlocked = true; } continue; }
       const answer = await r.json().catch(() => ({}));
       asked += answer.asked ?? tuples.length;
+      rvForget(tuples.map(m => m[0])); // pediu análise: a Análise de Partidas pode ler o resultado
     }
     await loadMatchCountsNow(); // conta fica em dia com o que foi guardado
     const parseTxt = mine.length === 0

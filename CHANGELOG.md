@@ -7,6 +7,12 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.54.4] - 2026-12-24
+
+### Alterado
+- **Menos chamadas ao OpenDota:** a lista de partidas de cada conta agora é buscada uma vez e reaproveitada por 15 minutos entre o cálculo de funções e os selos de sequência. Os botões **Atualizar** continuam buscando dados novos.
+- **Análise de Partidas:** uma partida cujo detalhe já foi consultado não é consultada de novo por 6 horas, mesmo depois de recarregar a página. Pedir a análise libera a partida para ser lida de novo.
+
 ## [2.54.3] - 2026-12-24
 
 ### Alterado

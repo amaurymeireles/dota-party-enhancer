@@ -8,7 +8,7 @@
 /* Cache-busting robusto (PR cache-busting-version): a versão dos assets locais é fonte única
    (window.APP_V) e é aplicada no carregamento — nada fica preso num ?v= antigo (como o ?v=2.49.1
    de antes), que deixou browsers com cópia em cache mesmo após releases novas. */
-window.APP_V = '2.54.3';
+window.APP_V = '2.54.4';
 (function () {
   var v = window.APP_V;
   var css = document.createElement('link');
@@ -291,7 +291,7 @@ window.APP_V = '2.54.3';
 <script>
 (function () {
   var v = window.APP_V;
-  ['js/core/i18n.js','js/core/config.js','js/core/dom.js','js/core/heroes-data.js','js/core/model.js','js/core/app.js','js/core/router.js','js/core/picks.js',
+  ['js/core/i18n.js','js/core/config.js','js/core/dom.js','js/core/heroes-data.js','js/core/model.js','js/core/match-list.js','js/core/app.js','js/core/router.js','js/core/picks.js',
    'js/features/roles.js','js/features/role-picks.js','js/features/players.js','js/features/match-review.js','js/features/usage.js','js/features/draft.js',
    'js/app.js'].forEach(function (p) {
     var s = document.createElement('script');

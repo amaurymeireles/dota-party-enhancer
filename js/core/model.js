@@ -95,15 +95,21 @@ async function fetchAccount(acc,force){
   const c=load(key,null);
   if(c&&!force&&Date.now()-c.at<TTL) return c;
   const prof=await api(`/players/${id}`);
-  const prm={project:FIELDS}; if(days) prm.date=days; if(limit) prm.limit=limit; if(state.settings.ranked) prm.lobby_type=7;
-  let matches=await api(`/players/${id}/matches`,prm);
+  let matches, at=Date.now();
+  if(days){ // lista compartilhada; o recorte por período e quantidade é feito aqui
+    const l=await matchList(id,{days,need:limit||Infinity,force}), cut=Date.now()/1e3-days*86400;
+    matches=l.rows.filter(m=>m.start_time>=cut).slice(0,limit||undefined); at=l.at;
+  }else{ // histórico todo: a lista compartilhada tem período, então pede direto
+    const prm={project:FIELDS}; if(limit) prm.limit=limit; if(state.settings.ranked) prm.lobby_type=7;
+    matches=await api(`/players/${id}/matches`,prm);
+  }
   let source='matches';
   if(matches.length&&matches.every(m=>m.gold_per_min==null&&m.last_hits==null)){
     const cut=days?Date.now()/1e3-days*86400:0;
     matches=(await api(`/players/${id}/recentMatches`)).filter(m=>m.start_time>=cut&&(!state.settings.ranked||m.lobby_type===7)); source='recent';
   }
   if(!acc.persona&&prof.profile){acc.persona=prof.profile.personaname||'';acc.avatar=prof.profile.avatarmedium||acc.avatar;acc.nameAt=Date.now();persist()}
-  const out={at:Date.now(),source,rank_tier:prof.rank_tier??null,leaderboard:prof.leaderboard_rank??null,
+  const out={at,source,rank_tier:prof.rank_tier??null,leaderboard:prof.leaderboard_rank??null,
     matches:matches.map(m=>FIELDS.map(f=>m[f]??null))};
   cacheSave(key,out); return out;
 }
