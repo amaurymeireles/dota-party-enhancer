@@ -321,8 +321,13 @@ async function rvEnrichMatchDetail(d){
     try{r=await fetch(WORKER+'/matches',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({matches:[match]})});j=await r.json().catch(()=>({}))}finally{callDone(performance.now()-t0)}
     if(!r.ok) throw new Error(tw(j.error)||t('Worker respondeu {s}',{s:r.status}));
     return Number(j.saved??0);
-  }catch(e){return 0} // falha silenciosa: o enriquecimento é retomado na próxima visita
+  }catch(e){return null} // falha silenciosa: o enriquecimento é retomado na próxima visita
 }
+// Partidas cujo detalhe o OpenDota já respondeu: não são pedidas de novo por 6 h (mesma espera do Worker entre
+// tentativas de análise). rvForget é usado quando a pessoa pede a análise, para o resultado poder ser lido depois.
+const RV_TRIED_KEY='dota-roles-enrich', RV_TRIED_TTL=6*3600e3;
+const rvTried=()=>Object.fromEntries(Object.entries(load(RV_TRIED_KEY,{})||{}).filter(([,at])=>Date.now()-at<RV_TRIED_TTL));
+function rvForget(ids){const m=rvTried(); ids.forEach(id=>delete m[id]); save(RV_TRIED_KEY,m)}
 // Carrega a primeira página do histórico do grupo direto do banco D1 (/matches).
 async function loadReviews(){
   try{
@@ -381,11 +386,12 @@ async function refreshReviews(){
       if(m[5]===1) continue;                  // já analisada: nada a enriquecer
       if(!(m[1]>=rvCut())) continue;          // recente (janela de 14 dias)
       if(enrichCount>=RV_ENRICH_PER_RUN) break;
-      if(rv.enrichTried&&rv.enrichTried.has(m[0])) continue; // não repete no mesmo refresh
-      rv.enrichTried=rv.enrichTried||new Set(); rv.enrichTried.add(m[0]);
-      let d;
-      try{d=await api(`/matches/${m[0]}`)}catch(e){if(e&&e.rate){break}continue}
-      if(d&&d.players){ await rvEnrichMatchDetail(d); enrichCount++; }
+      if(rvTried()[m[0]]) continue;          // já consultada há pouco, mesmo antes de recarregar a página
+      let d, saved;
+      try{d=await api(`/matches/${m[0]}`)}catch(e){if(e&&e.rate){break}continue} // sem resposta: não marca
+      if(d&&d.players){ saved=await rvEnrichMatchDetail(d); enrichCount++; }
+      // analisada mas não salva no banco: não marca, para tentar de novo
+      if(!(saved===null&&d.od_data?.has_parsed===true)) save(RV_TRIED_KEY,{...rvTried(),[m[0]]:Date.now()});
     }
 
     // Recuperação seletiva (catch-up): o OpenDota serve só para descobrir o que o D1 ainda não
@@ -399,9 +405,9 @@ async function refreshReviews(){
     for(const acc of accs){
       say(t('Buscando partidas no OpenDota: conta {i} de {n}…',{i:++k,n:accs.length}));
       try{
-        const list=await api(`/players/${acc}/matches`,{date:RV_DAYS,lobby_type:7,project:['match_id','start_time','radiant_win','player_slot','average_rank','hero_id','heroes']});
-        for(const m of list||[]){
-          if(!m.match_id||!(m.start_time>=rvCut())||m.radiant_win==null) continue;
+        const list=(await matchList(acc,{days:RV_DAYS,force:true,heroes:true})).rows; // botão apertado: busca de novo
+        for(const m of list){
+          if(m.lobby_type!==7||!m.match_id||!(m.start_time>=rvCut())||m.radiant_win==null) continue;
           // guardada sem os 5 heróis: a própria lista já traz os 10, então completa sem chamada extra
           if(!filled.has(m.match_id)&&m.heroes&&rvIncomplete(byId.get(m.match_id))){filled.add(m.match_id);fillRaw.push({m,acc})}
           if(knownParsed.has(m.match_id)) continue; // já analisada no D1: pula
@@ -492,6 +498,7 @@ async function parseRecentReview(){
         if(r.status===429){blocked++;continue}
         if(!r.ok){blocked++;continue}
         if(j.saved==null) rv.old=true; else done+=j.asked??chunk.length;
+        rvForget(chunk.map(m=>m[0])); // pediu análise: o próximo Atualizar pode ler o resultado
       }
       rv.msg=blocked
         ? `<span class="warn">${t('Pedimos a análise de {n} partida(s), mas o OpenDota está no limite por enquanto. As posições aparecem após alguns minutos, ao atualizar.',{n:done})}</span>`

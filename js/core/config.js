@@ -42,7 +42,7 @@ const DEFAULT_PLAYERS=[
 // Fonte única da versão: window.APP_V é definido num script inline do <head> do index.html e é o
 // mesmo valor usado para o ?v= dos assets locais (cache-busting). APP_VERSION vem de lá, com falta
 // para rodar standalone (testes); os dois só divergem se alguém editar os dois lugares ao mesmo tempo.
-const APP_VERSION = (typeof window !== 'undefined' && window.APP_V) || '2.54.3';
+const APP_VERSION = (typeof window !== 'undefined' && window.APP_V) || '2.54.4';
 const APP_DATE = '2026-12-24';
 // Assistente de Seleção (#draft): escondido porque ninguém usa. `true` traz de volta o menu, o endereço e o
 // botão "Escolher composição". draft.js continua carregado nos dois casos (outras telas usam funções dele).

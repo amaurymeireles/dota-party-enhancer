@@ -6,7 +6,7 @@ Regras para qualquer mudança no Dota Tools (antes Roles Assistant).
 ```
 index.html              — HTML estático, único ponto de entrada
 css/app.css             — estilos (1311 linhas)
-js/core/                — base do app: i18n.js, config.js, dom.js, model.js, app.js, router.js
+js/core/                — base do app: i18n.js, config.js, dom.js, model.js, match-list.js, app.js, router.js
 js/features/            — funcionalidades: roles.js, draft.js, match-review.js, players.js, usage.js
 js/app.js               — inicialização e seletor de idioma (carrega por último; 40 linhas)
 worker/src/index.js     — entrypoint do Worker, roteamento

@@ -53,7 +53,7 @@ const orderOk = html.indexOf('js/core/i18n.js') < html.indexOf('js/core/config.j
   && html.indexOf('js/features/draft.js') > html.indexOf('js/features/roles.js');
 check('Loader declara ordem de dependência (i18n -> ... -> app.js último)', orderOk);
 
-const localAssets = ['css/app.css', 'js/core/i18n.js', 'js/core/config.js', 'js/core/dom.js', 'js/core/model.js',
+const localAssets = ['css/app.css', 'js/core/i18n.js', 'js/core/config.js', 'js/core/dom.js', 'js/core/model.js', 'js/core/match-list.js',
   'js/core/app.js', 'js/core/router.js', 'js/features/roles.js', 'js/features/players.js', 'js/features/match-review.js',
   'js/features/usage.js', 'js/features/draft.js', 'js/app.js'];
 for (const a of localAssets) check(`asset presente: ${a}`, html.includes(a));
