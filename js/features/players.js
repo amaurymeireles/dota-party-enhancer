@@ -1016,12 +1016,15 @@ async function updatePlayerAndParse(player, messageEl, btn) {
         r = await fetch(WORKER + '/reviews', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ matches: tuples }) });
       } catch (e) { continue; }
       if (!r.ok) { if (r.status === 429) { rateBlocked = true; } continue; }
-      asked += tuples.length;
+      const answer = await r.json().catch(() => ({}));
+      asked += answer.asked ?? tuples.length;
     }
     await loadMatchCountsNow(); // conta fica em dia com o que foi guardado
     const parseTxt = mine.length === 0
       ? t('sem novas para analisar.')
-      : t('análise pedida para {asked}.', { asked });
+      : asked || rateBlocked
+        ? t('análise pedida para {asked}.', { asked })
+        : t('nenhum pedido de análise novo agora.');
     messageEl.innerHTML =
       `<span>${t('Atualizado: {total} partidas · {parse}', { total: mineAll.length, parse: parseTxt })}` +
       `${asked ? ` ${t('Posições aparecem em alguns minutos, no próximo refresh.')}` : ''}` +

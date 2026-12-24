@@ -13,7 +13,7 @@
 //   POST   /history                            confirma uma composição {players: [{id, pos}]}
 //   GET    /reviews                            partidas ranqueadas dos últimos 14 dias (Match Review), sem duplicar
 //   POST   /reviews                            guarda partidas buscadas pelo navegador {matches: [[match_id, início (s), radiant venceu 0/1, nível médio | null, [[account_id (ou -1 a -10 para quem é de fora do grupo), radiant 0/1, hero_id | null, posição 1-5 | null], ...]], ...]}
-//                                               (também pede ao OpenDota a análise do replay das partidas ainda não analisadas, no servidor)
+//                                               (também pede ao OpenDota a análise do replay: até 5 por envio e 100 por dia, 3 tentativas por partida com 6 h de espera; devolve {saved, asked})
 //   GET    /matches                            partidas armazenadas por janela de dias (POST/GET, retenção 365 dias; ?days=1..365, ?account_id=<32-bit>; com ?limit traz pos_est, a posição estimada)
 //   POST   /matches                            guarda um lote de partidas + estatísticas do grupo {matches: [{match_id, start_time, radiant_win, players: [{account_id, player_slot, hero_id, ...}]}]}
 //   GET    /ratings                            rating híbrido calculado no Worker (skill 0-100 + win rate ajustada 65/35), filtrado pela formula_version vigente
@@ -31,7 +31,7 @@
 //                                               confronto (seu herói x herói do inimigo), do lado de cada time, nos últimos dias
 //                                               de partidas ranqueadas All Pick coletadas do OpenDota (sinergia e counter do Assistente de Seleção)
 //
-// Tarefa agendada (cron, a cada minuto): busca uma página de partidas públicas do OpenDota (/publicMatches, ~4 h atrás)
+// Tarefa agendada (PAUSADA: `crons = []` no wrangler.toml). Quando ativa, a cada minuto busca uma página de partidas públicas do OpenDota (/publicMatches, ~4 h atrás)
 // e soma as ranqueadas All Pick com os 10 heróis nos contadores do dia (tabela duo_days). Ver collectDuoPublicMatches().
 //
 // Publicação: automática pelo GitHub Actions a cada push na main que altere worker/

@@ -7,6 +7,16 @@ Numeração `MAJOR.MINOR.PATCH`:
 - **MINOR** (1.**1**.0): recursos novos.
 - **MAJOR** (**2**.0.0): mudanças grandes ou que alteram o funcionamento.
 
+## [2.54.2] - 2026-12-23
+
+### Corrigido
+- **Análise de replay sem repetir pedidos:** o servidor pedia de novo a mesma partida a cada atualização. Agora cada partida é pedida no máximo 3 vezes, com 6 horas de espera entre elas, até 5 por envio e 100 por dia. Um pedido recusado pelo OpenDota não gasta tentativa.
+- Os botões **Analisar** e **Atualizar e analisar** mostram quantas análises foram de fato pedidas.
+- A tela **Consumo** não soma mais os pedidos ao OpenDota nos "Relatórios pedidos" do dota2.ai (os dias anteriores continuam com o número inflado).
+
+### Alterado
+- **Coleta de partidas para a sinergia pausada:** ela consumia o OpenDota a cada minuto sem juntar partidas. O Assistente de Seleção avisa que não há dados de sinergia e usa os confrontos gerais.
+
 ## [2.54.1] - 2026-12-23
 
 ### Assistente de Funções

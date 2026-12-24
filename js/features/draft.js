@@ -206,10 +206,10 @@ function drRecHtml(){
     ${fails.length?`<p class="drmsg err">${t('Sem dados do OpenDota para: {l}. Esses itens ficam de fora da conta.',{l:esc(fails.join(', '))})}</p>`:''}</section>`;
 }
 // ---------- sinergia, counter e chance de vitória da seleção concluída ----------
-// O Worker coleta partidas ranqueadas All Pick do OpenDota a cada minuto e devolve, para os 10 heróis, as partidas e vitórias
+// O Worker soma partidas ranqueadas All Pick do OpenDota (coleta pausada no momento) e devolve, para os 10 heróis, as partidas e vitórias
 // de cada herói, de cada par do mesmo time e de cada confronto, com cada herói do lado em que está nesta seleção (rota /duos).
 // Sinergia e counter em pontos percentuais de vitória acima do esperado pelas taxas de cada herói naquele lado.
-// Enquanto o Worker tem poucas partidas (ou é a versão anterior), o counter usa os confrontos gerais (sem lado) e a sinergia avisa.
+// Enquanto o Worker tem poucas partidas (ou é a versão anterior), o counter usa os confrontos gerais (sem lado) e a sinergia fica de fora, com aviso.
 const DRX={}, DRX_TTL=3600e3, DRX_MIN=2000;
 let drFoc=null, drRT=null, drWinPrev=null;
 function drRxKey(){
@@ -289,12 +289,13 @@ function drWinHtml(){
 function drRxNote(){
   const R=drRT; if(!R) return '';
   const f=drFoc, ic=k=>`<i class="li">${DRX_IC[k]}</i>`;
-  const what=f!=null?(()=>{const fn=esc(drHeroName(f));return t('Do ponto de vista de {h}: nos inimigos, verde é vantagem de {h} contra aquele herói e vermelho é desvantagem; nos aliados, verde é que combinam bem.',{h:`<b>${fn}</b>`})})()
+  const what=!R.side&&R.st!=='load'?(f!=null?t('Do ponto de vista de {h}: nos inimigos, verde é vantagem de {h} contra aquele herói e vermelho é desvantagem.',{h:`<b>${esc(drHeroName(f))}</b>`}):`${ic('c')} ${t('vantagem média contra o time inimigo')}. ${t('Em pontos percentuais de vitória.')}`)
+    :f!=null?(()=>{const fn=esc(drHeroName(f));return t('Do ponto de vista de {h}: nos inimigos, verde é vantagem de {h} contra aquele herói e vermelho é desvantagem; nos aliados, verde é que combinam bem.',{h:`<b>${fn}</b>`})})()
     :`${ic('s')} ${t('sinergia média com os aliados')} · ${ic('c')} ${t('vantagem média contra o time inimigo')}. ${t('Em pontos percentuais de vitória. Passe o mouse ou toque em um herói para ver como ele se sai contra cada inimigo e com cada aliado.')}`;
   let src='';
   if(R.st==='err') src=`<span class="err">${t('Não foi possível buscar as partidas no Worker. A vantagem usa os confrontos gerais, sem o lado, e a sinergia fica de fora.')}</span> <button type="button" class="btn sm" data-dr-rxretry>${t('Tentar de novo')}</button>`;
   else if(R.old) src=t('O Worker publicado ainda não coleta as partidas para a sinergia. Ele é atualizado sozinho quando esta versão entrar na main; até lá, a vantagem usa os confrontos gerais, sem o lado.');
-  else if(R.st==='ok'&&!R.side) src=t('Coletando partidas para a sinergia: {n} de {m} necessárias. Até lá, a vantagem usa os confrontos gerais, sem o lado.',{n:nf(R.n),m:nf(DRX_MIN)});
+  else if(R.st==='ok'&&!R.side) src=t('Sem dados de sinergia entre heróis: a coleta de partidas está pausada. A vantagem usa os confrontos gerais, sem o lado.');
   else if(R.side) src=t('{n} partidas ranqueadas All Pick dos últimos dias, com cada herói do lado em que está nesta partida (seu time de {s}).',{n:nf(R.n),s:DR_SIDE[dr.side]});
   return `<p class="drrtn" id="drRtn" aria-live="polite">${what}${src?` <span class="src">${src}</span>`:''}</p>`;
 }

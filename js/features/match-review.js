@@ -491,11 +491,12 @@ async function parseRecentReview(){
         finally{callDone(performance.now()-t0)}
         if(r.status===429){blocked++;continue}
         if(!r.ok){blocked++;continue}
-        if(j.saved==null) rv.old=true; else done+=chunk.length;
+        if(j.saved==null) rv.old=true; else done+=j.asked??chunk.length;
       }
       rv.msg=blocked
         ? `<span class="warn">${t('Pedimos a análise de {n} partida(s), mas o OpenDota está no limite por enquanto. As posições aparecem após alguns minutos, ao atualizar.',{n:done})}</span>`
-        : t('Análise pedida para {n} partida(s). As posições aparecem após alguns minutos, ao atualizar.',{n:done});
+        : done?t('Análise pedida para {n} partida(s). As posições aparecem após alguns minutos, ao atualizar.',{n:done})
+        : t('Nenhum pedido novo agora: essas partidas já foram pedidas há pouco, já estão analisadas ou chegaram a um limite de pedidos.');
       renderReview();
     }
   }catch(e){
