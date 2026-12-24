@@ -1,4 +1,5 @@
-const VIEWS=['roles','draft','review','ajustes','jogadores','usage','changelog','sobre'];
+const VIEWS=['roles','draft','review','ajustes','jogadores','usage','changelog','sobre'].filter(v=>v!=='draft'||DRAFT_ON);
+document.querySelector('#nav a[data-v=draft]').hidden=!DRAFT_ON;
 let routed=false;
 function route(){
   if(!routed){routed=true;routeNow();return}

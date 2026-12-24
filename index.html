@@ -8,7 +8,7 @@
 /* Cache-busting robusto (PR cache-busting-version): a versão dos assets locais é fonte única
    (window.APP_V) e é aplicada no carregamento — nada fica preso num ?v= antigo (como o ?v=2.49.1
    de antes), que deixou browsers com cópia em cache mesmo após releases novas. */
-window.APP_V = '2.54.2';
+window.APP_V = '2.54.3';
 (function () {
   var v = window.APP_V;
   var css = document.createElement('link');
@@ -27,7 +27,7 @@ window.APP_V = '2.54.2';
   <div class="mlang" data-lang></div>
   <nav class="nav" id="nav">
     <a href="#roles" data-v="roles"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 4v16M13 4v16M18 4v16" opacity=".6"/></svg><span><span class="lg">Assistente de </span>Funções</span></a>
-    <a href="#draft" data-v="draft"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h6v7H4zM14 13h6v7h-6z"/><path d="M14 4h6v5h-6zM4 15h6v5H4z" opacity=".55"/></svg><span><span class="lg">Assistente de </span>Seleção</span></a>
+    <a href="#draft" data-v="draft" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h6v7H4zM14 13h6v7h-6z"/><path d="M14 4h6v5h-6zM4 15h6v5H4z" opacity=".55"/></svg><span><span class="lg">Assistente de </span>Seleção</span></a>
     <a href="#review" data-v="review"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16M4 10h16M4 15h9M4 20h6"/><circle cx="18" cy="17.5" r="3"/><path d="M20.2 19.7 22 21.5"/></svg><span>Análise<span class="lg"> de Partidas</span></span></a>
     <a href="#ajustes" data-v="ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>Config<span class="lg">urações</span><span class="sm">.</span></span></a>
     <a href="#jogadores" data-v="jogadores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14.5c2.3 0 4 1.5 4.5 4"/></svg><span>Jogadores</span></a>
